@@ -113,6 +113,20 @@
       "when": 1796750881889,
       "tag": "0015_one_application_per_day_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796752877443,
+      "tag": "0016_notification_channels",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796752960052,
+      "tag": "0017_whatsapp_delivery_tracking",
+      "breakpoints": true
     }
   ]
 }

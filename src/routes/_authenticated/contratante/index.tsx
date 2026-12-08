@@ -4,6 +4,7 @@ import { Briefcase, CalendarDays, CheckCircle2, Eye, MousePointerClick, Target, 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
+import { EnableNoticesCard } from "@/components/notices";
 import { useMe } from "@/lib/session";
 import { companyEventsQuery, companyJobsQuery } from "@/lib/contractor-queries";
 import { fillRate } from "@/lib/jobs";
@@ -36,6 +37,7 @@ function Dashboard() {
     <div className="space-y-8">
       <PageHeader title={me?.company?.name ?? "Painel"} subtitle="Resumo das suas vagas"
         action={<Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button>} />
+      <EnableNoticesCard />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Publicadas" value={published.length} icon={Briefcase} />
         <StatCard label="Abertas" value={open.length} icon={CheckCircle2} />

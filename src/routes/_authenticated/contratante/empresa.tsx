@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CompanyLogo, Field, PageHeader, Spinner } from "@/components/gj";
 import { uploadMedia } from "@/lib/media";
+import { NoticeSettings } from "@/components/notices";
 import { useMe } from "@/lib/session";
 import { fetchCep, fetchCnpj } from "@/lib/br-lookup";
 import { errMsg } from "@/lib/format";
@@ -112,6 +113,7 @@ function Company() {
         <Field label="Sobre"><Textarea value={f.description} onChange={set("description")} maxLength={1000} /></Field>
         <Button variant="cta" disabled={busy || looking}>{busy ? "Salvando…" : looking ? "Consultando…" : "Salvar"}</Button>
       </form>
+      {me.company && <div className="mt-6"><NoticeSettings audience="company" /></div>}
     </div>
   );
 }

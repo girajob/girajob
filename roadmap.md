@@ -16,3 +16,8 @@
 - [x] Etapa 1a: nova identidade visual (turquesa, laranja, lima, azul-marinho).
 - [x] Etapa 1b: candidatura por cargo e histórico de status (falta teste completo com usuários reais).
 - [ ] Etapas 2–10 conforme plano aprovado (aguardam aprovação de cada etapa).
+# Avisos fora do app
+- [ ] Avisos no celular (push): inscrição, envio, preferências por tipo e registro de envios.
+- [ ] WhatsApp pela conexão pronta da Lovable: envio por modelo, consentimento e retorno de entrega.
+- [ ] Bloco "Avisos" no admin com enviados, falhas e custo estimado do WhatsApp.
+- [ ] Testes das regras de envio (sem consentimento, inscrição expirada, vagas novas, WhatsApp desligado).

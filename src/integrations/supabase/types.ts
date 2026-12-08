@@ -508,33 +508,118 @@ export type Database = {
           },
         ]
       }
+      notification_deliveries: {
+        Row: {
+          channel: string
+          error: string | null
+          id: string
+          notification_id: string
+          provider_events: NonNullable<Json>
+          provider_message_id: string | null
+          provider_status: string | null
+          provider_status_at: string | null
+          sent_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          error?: string | null
+          id?: string
+          notification_id: string
+          provider_events?: NonNullable<Json>
+          provider_message_id?: string | null
+          provider_status?: string | null
+          provider_status_at?: string | null
+          sent_at?: string
+          status: string
+        }
+        Update: {
+          channel?: string
+          error?: string | null
+          id?: string
+          notification_id?: string
+          provider_events?: NonNullable<Json>
+          provider_message_id?: string | null
+          provider_status?: string | null
+          provider_status_at?: string | null
+          sent_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_deliveries_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          kind: string
+          push: boolean
+          updated_at: string
+          user_id: string
+          whatsapp: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          push?: boolean
+          updated_at?: string
+          user_id?: string
+          whatsapp?: boolean
+        }
+        Update: {
+          kind?: string
+          push?: boolean
+          updated_at?: string
+          user_id?: string
+          whatsapp?: boolean
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
           created_at: string
+          data: NonNullable<Json>
+          dispatched_at: string | null
           id: string
+          kind: string | null
           link: string | null
           read_at: string | null
           title: string
+          urgent: boolean
           user_id: string
         }
         ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
+          data?: NonNullable<Json>
+          dispatched_at?: string | null
           id?: string
+          kind?: string | null
           link?: string | null
           read_at?: string | null
           title: string
+          urgent?: boolean
           user_id: string
         }
         Update: {
           body?: string | null
           created_at?: string
+          data?: NonNullable<Json>
+          dispatched_at?: string | null
           id?: string
+          kind?: string | null
           link?: string | null
           read_at?: string | null
           title?: string
+          urgent?: boolean
           user_id?: string
         }
         Relationships: [
@@ -791,6 +876,8 @@ export type Database = {
           updated_at: string
           verification_provider: string | null
           verification_ref: string | null
+          whatsapp_opt_in: boolean
+          whatsapp_opt_in_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -818,6 +905,8 @@ export type Database = {
           updated_at?: string
           verification_provider?: string | null
           verification_ref?: string | null
+          whatsapp_opt_in?: boolean
+          whatsapp_opt_in_at?: string | null
         }
         Update: {
           account_type?: Database["public"]["Enums"]["app_role"] | null
@@ -844,6 +933,39 @@ export type Database = {
           updated_at?: string
           verification_provider?: string | null
           verification_ref?: string | null
+          whatsapp_opt_in?: boolean
+          whatsapp_opt_in_at?: string | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -1026,6 +1148,43 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_webhook_events: {
+        Row: {
+          attempts: number
+          delivery_id: string
+          event: string
+          id: string
+          last_attempt_at: string | null
+          payload: NonNullable<Json>
+          processed_at: string | null
+          processing_error: string | null
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          delivery_id: string
+          event: string
+          id?: string
+          last_attempt_at?: string | null
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Update: {
+          attempts?: number
+          delivery_id?: string
+          event?: string
+          id?: string
+          last_attempt_at?: string | null
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1081,6 +1240,7 @@ export type Database = {
           state: string
         }[]
       }
+      admin_notification_stats: { Args: { _days?: number }; Returns: Json }
       admin_revenue_report: {
         Args: { _from?: string; _to?: string }
         Returns: Json
@@ -1207,15 +1367,33 @@ export type Database = {
         }[]
       }
       notify: {
-        Args: { _body: string; _link: string; _title: string; _user: string }
+        Args: {
+          _body: string
+          _data?: Json
+          _kind?: string
+          _link: string
+          _title: string
+          _urgent?: boolean
+          _user: string
+        }
         Returns: undefined
       }
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
+      process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
       request_payout: { Args: { _job: string }; Returns: string }
       role_starts_at: {
         Args: { _entry: string; _starts: string }
         Returns: string
+      }
+      save_push_subscription: {
+        Args: {
+          _auth: string
+          _endpoint: string
+          _p256dh: string
+          _user_agent?: string
+        }
+        Returns: undefined
       }
       service_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       set_application_status: {
@@ -1264,6 +1442,7 @@ export type Database = {
           starts_at: string
         }[]
       }
+      whatsapp_status_rank: { Args: { _s: string }; Returns: number }
       withdraw_application: { Args: { _app: string }; Returns: undefined }
       write_audit: {
         Args: { _action: string; _details?: Json; _entity: string; _id: string }

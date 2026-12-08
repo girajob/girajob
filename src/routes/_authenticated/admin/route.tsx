@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { ChartColumn, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
+import { Bell, ChartColumn, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { meQuery } from "@/lib/session";
 
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { to: "/admin/financeiro", label: "Financeiro", icon: CircleDollarSign },
       { to: "/admin/relatorios", label: "Relatórios", icon: ChartColumn },
       { to: "/admin/auditoria", label: "Clientes", icon: Building2 },
+      { to: "/admin/avisos", label: "Avisos", icon: Bell },
       { to: "/admin/aparencia", label: "Aparência", icon: Palette },
     ]}>
       <Outlet />

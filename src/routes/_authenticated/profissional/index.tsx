@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, Compass, Hourglass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, JobCard, Spinner } from "@/components/gj";
+import { EnableNoticesCard } from "@/components/notices";
 import { useMe } from "@/lib/session";
 import { myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
 import { fmtShift } from "@/lib/format";
@@ -37,6 +38,7 @@ function ProHome() {
           </Link>
         )}
       </section>
+      <EnableNoticesCard />
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-extrabold">Vagas abertas</h2>

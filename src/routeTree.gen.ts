@@ -21,6 +21,7 @@ import { Route as AuthenticatedProfissionalRouteRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAparenciaRouteImport } from './routes/_authenticated/admin/aparencia'
 import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin/auditoria'
+import { Route as AuthenticatedAdminAvisosRouteImport } from './routes/_authenticated/admin/avisos'
 import { Route as AuthenticatedAdminCadastrosRouteImport } from './routes/_authenticated/admin/cadastros'
 import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin/categorias'
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin/financeiro'
@@ -43,6 +44,8 @@ import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes
 import { Route as AuthenticatedContratanteVagasIdRouteImport } from './routes/_authenticated/contratante/vagas.$id'
 import { Route as AuthenticatedContratanteVagasNovaRouteImport } from './routes/_authenticated/contratante/vagas.nova'
 import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_authenticated/profissional/vagas.$id'
+import { Route as ApiPublicNotificationsSendRouteImport } from './routes/api/public/notifications/send'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as AuthenticatedContratanteVagasIdEditarRouteImport } from './routes/_authenticated/contratante/vagas.$id_.editar'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +110,12 @@ const AuthenticatedAdminAuditoriaRoute =
   AuthenticatedAdminAuditoriaRouteImport.update({
     id: '/auditoria',
     path: '/auditoria',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAvisosRoute =
+  AuthenticatedAdminAvisosRouteImport.update({
+    id: '/avisos',
+    path: '/avisos',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminCadastrosRoute =
@@ -241,6 +250,18 @@ const AuthenticatedProfissionalVagasIdRoute =
     path: '/vagas/$id',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const ApiPublicNotificationsSendRoute =
+  ApiPublicNotificationsSendRouteImport.update({
+    id: '/api/public/notifications/send',
+    path: '/api/public/notifications/send',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedContratanteVagasIdEditarRoute =
   AuthenticatedContratanteVagasIdEditarRouteImport.update({
     id: '/vagas/$id_/editar',
@@ -259,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AuthenticatedInicioRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
@@ -281,6 +303,8 @@ export interface FileRoutesByFullPath {
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
+  '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
 }
@@ -292,6 +316,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
@@ -314,6 +339,8 @@ export interface FileRoutesByTo {
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
+  '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas': typeof AuthenticatedContratanteVagasIndexRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
 }
@@ -330,6 +357,7 @@ export interface FileRoutesById {
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/_authenticated/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/_authenticated/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
@@ -352,6 +380,8 @@ export interface FileRoutesById {
   '/_authenticated/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/_authenticated/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/_authenticated/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
+  '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/_authenticated/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
   '/_authenticated/contratante/vagas/$id_/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
 }
@@ -368,6 +398,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/admin/aparencia'
     | '/admin/auditoria'
+    | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
     | '/admin/financeiro'
@@ -390,6 +421,8 @@ export interface FileRouteTypes {
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
     | '/profissional/vagas/$id'
+    | '/api/public/notifications/send'
+    | '/api/public/whatsapp/webhook'
     | '/contratante/vagas/'
     | '/contratante/vagas/$id/editar'
   fileRoutesByTo: FileRoutesByTo
@@ -401,6 +434,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/admin/aparencia'
     | '/admin/auditoria'
+    | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
     | '/admin/financeiro'
@@ -423,6 +457,8 @@ export interface FileRouteTypes {
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
     | '/profissional/vagas/$id'
+    | '/api/public/notifications/send'
+    | '/api/public/whatsapp/webhook'
     | '/contratante/vagas'
     | '/contratante/vagas/$id/editar'
   id:
@@ -438,6 +474,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inicio'
     | '/_authenticated/admin/aparencia'
     | '/_authenticated/admin/auditoria'
+    | '/_authenticated/admin/avisos'
     | '/_authenticated/admin/cadastros'
     | '/_authenticated/admin/categorias'
     | '/_authenticated/admin/financeiro'
@@ -460,6 +497,8 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante/vagas/$id'
     | '/_authenticated/contratante/vagas/nova'
     | '/_authenticated/profissional/vagas/$id'
+    | '/api/public/notifications/send'
+    | '/api/public/whatsapp/webhook'
     | '/_authenticated/contratante/vagas/'
     | '/_authenticated/contratante/vagas/$id_/editar'
   fileRoutesById: FileRoutesById
@@ -469,6 +508,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicNotificationsSendRoute: typeof ApiPublicNotificationsSendRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -555,6 +596,13 @@ declare module '@tanstack/react-router' {
       path: '/auditoria'
       fullPath: '/admin/auditoria'
       preLoaderRoute: typeof AuthenticatedAdminAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/avisos': {
+      id: '/_authenticated/admin/avisos'
+      path: '/avisos'
+      fullPath: '/admin/avisos'
+      preLoaderRoute: typeof AuthenticatedAdminAvisosRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/cadastros': {
@@ -711,6 +759,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalVagasIdRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/api/public/notifications/send': {
+      id: '/api/public/notifications/send'
+      path: '/api/public/notifications/send'
+      fullPath: '/api/public/notifications/send'
+      preLoaderRoute: typeof ApiPublicNotificationsSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/contratante/vagas/$id_/editar': {
       id: '/_authenticated/contratante/vagas/$id_/editar'
       path: '/vagas/$id/editar'
@@ -724,6 +786,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAparenciaRoute: typeof AuthenticatedAdminAparenciaRoute
   AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
+  AuthenticatedAdminAvisosRoute: typeof AuthenticatedAdminAvisosRoute
   AuthenticatedAdminCadastrosRoute: typeof AuthenticatedAdminCadastrosRoute
   AuthenticatedAdminCategoriasRoute: typeof AuthenticatedAdminCategoriasRoute
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
@@ -736,6 +799,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
   {
     AuthenticatedAdminAparenciaRoute: AuthenticatedAdminAparenciaRoute,
     AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
+    AuthenticatedAdminAvisosRoute: AuthenticatedAdminAvisosRoute,
     AuthenticatedAdminCadastrosRoute: AuthenticatedAdminCadastrosRoute,
     AuthenticatedAdminCategoriasRoute: AuthenticatedAdminCategoriasRoute,
     AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
@@ -845,6 +909,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicNotificationsSendRoute: ApiPublicNotificationsSendRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
