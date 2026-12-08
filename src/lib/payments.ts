@@ -1,0 +1,53 @@
+export type PayRow = {
+  booking_id: string; name: string; role_label: string | null;
+  entry_at: string | null; exit_at: string | null; gross: number;
+  payment_id: string | null; status: string; paid_at: string | null; paid_method: string | null;
+  can_undo: boolean | null; not_received_at: string | null; not_received_note: string | null;
+  pix_key: string | null; pix_key_type: string | null; city: string | null;
+};
+export type PayBoard = { payer: "company" | "girajob"; fee_total: number; rows: PayRow[] };
+export type PayFilter = "todos" | "a_pagar" | "pagos" | "sem_entrada";
+export type PayMethod = "pix" | "dinheiro" | "outro";
+
+export const METHOD_LABEL: Record<string, string> = { pix: "Pix", dinheiro: "Dinheiro no evento", outro: "Outro", girajob: "GiraJob" };
+export const PIX_TYPE_LABEL: Record<string, string> = { cpf: "CPF", cnpj: "CNPJ", email: "e-mail", phone: "celular", random: "aleatória" };
+
+export const isPaid = (r: Pick<PayRow, "status">) => r.status === "paid";
+
+export function payTotals(rows: PayRow[]) {
+  const total = rows.reduce((s, r) => s + Number(r.gross), 0);
+  const paid = rows.filter(isPaid).reduce((s, r) => s + Number(r.gross), 0);
+  return { total, paid, due: total - paid };
+}
+
+export function matchesPayFilter(r: PayRow, filter: PayFilter) {
+  if (filter === "a_pagar") return !isPaid(r);
+  if (filter === "pagos") return isPaid(r);
+  if (filter === "sem_entrada") return !r.entry_at;
+  return true;
+}
+
+/** "20/12 22H10" */
+export function paidStamp(at: string | Date) {
+  const d = new Date(at);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}H${p(d.getMinutes())}`;
+}
+
+/** "7h13" between entry and exit; null while one of them is missing. */
+export function workedHours(entry: string | null, exit: string | null) {
+  if (!entry || !exit) return null;
+  const minutes = Math.round((new Date(exit).getTime() - new Date(entry).getTime()) / 60_000);
+  if (minutes < 0) return null;
+  return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
+}
+
+/** What the professional reads about a job's pay. */
+export function proPayLabel(p: { status: string; paid_method: string | null; paid_at: string | null }) {
+  if (p.status !== "paid") return "A receber";
+  if (p.paid_method === "girajob") return "Pago pela GiraJob";
+  const d = p.paid_at ? new Date(p.paid_at) : null;
+  const day = d ? ` · ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : "";
+  const how = p.paid_method === "pix" ? " · Pix" : p.paid_method === "dinheiro" ? " · Dinheiro" : "";
+  return `Pago pela empresa${how}${day}`;
+}

@@ -169,6 +169,27 @@
       "when": 1796759005044,
       "tag": "0023_checkin_by_location_and_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796760405076,
+      "tag": "0024_payments_mark_paid_and_payout_flow",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796760604327,
+      "tag": "0025_admin_girajob_payouts_net",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796760756394,
+      "tag": "0026_notification_kind_pagamento",
+      "breakpoints": true
     }
   ]
 }

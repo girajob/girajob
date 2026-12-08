@@ -13,6 +13,7 @@ import { brl, errMsg, fmtShift, fmtTime } from "@/lib/format";
 import { myWaitlistQuery } from "@/lib/presence-queries";
 import { confirmBadge, presenceState } from "@/lib/presence";
 import { ProCheckin } from "@/components/pro-checkin";
+import { ProPay, type MyPay } from "@/components/pro-pay";
 
 export const Route = createFileRoute("/_authenticated/profissional/agenda")({
   head: () => ({ meta: [{ title: "Minha agenda — GiraJob" }] }),
@@ -22,6 +23,19 @@ export const Route = createFileRoute("/_authenticated/profissional/agenda")({
 function Agenda() {
   const q = useQuery(myBookingsQuery);
   const [qr, setQr] = useState<string | null>(null);
+  const pays = useQuery({
+    queryKey: ["my-booking-payments"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_booking_payments");
+      if (error) throw error;
+      return data as MyPay[];
+    },
+  });
+  // Pay shows once there is something to receive: the person worked, or the company already paid.
+  const payOf = (b: { id: string; checked_in_at: string | null }) => {
+    const pay = pays.data?.find((p) => p.booking_id === b.id);
+    return pay && (pay.status === "paid" || b.checked_in_at) ? pay : null;
+  };
   const calls = useQuery({ ...myWaitlistQuery, refetchInterval: 60_000 });
   const openCalls = (calls.data ?? []).filter((w) => w.status === "chamado" && w.expires_at && new Date(w.expires_at) > new Date());
   async function showQr(id: string) {
@@ -70,6 +84,7 @@ function Agenda() {
                       </div>
                     </div>
                     <ProCheckin booking={b} />
+                    {(() => { const pay = payOf(b); return pay ? <ProPay pay={pay} jobTitle={b.jobs?.title ?? "evento"} /> : null; })()}
                   </div>
                 ))}
               </div>

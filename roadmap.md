@@ -47,3 +47,11 @@
 - [x] Contratante: tela "Check-in" por vaga com abas por cargo, contagens, coluna "Onde" e "Marcar pela portaria"; "Área do check-in" com círculo no formulário da vaga.
 - [x] Testes: 150 m aceito e 1,2 km recusado com a distância, antes de 60 minutos recusado, portaria só pela empresa, atrasado após 15 minutos.
 - [ ] Conferir o check-in pelo celular num aparelho real, no local de um evento (o teste simulou a posição).
+
+# Pagamentos do contratante
+- [x] Banco: quando, como e por quem cada diária foi paga; marcar como pago, desfazer em 24 h, "Não recebi" e marcações do admin para vagas pagas pela GiraJob, com auditoria e avisos.
+- [x] Contratante: tela Pagamentos nova (lista gerada sozinha, totais, filtros, chave Pix, Pix copia e cola, seleção em lote, desfazer) e cartão "Pague à GiraJob" com cobrança gerada sozinha.
+- [x] Admin (Financeiro): "Marcar depósito recebido" e "Marcar repasse feito". Profissional (Agenda): "A receber", "Pago pela empresa", "Pago pela GiraJob" e "Não recebi".
+- [x] Testes: 3 pagos por Pix com aviso, desfazer recusado depois de 24 h, vaga paga pela GiraJob recusa a empresa, CRC e valor do Pix copia e cola.
+- [ ] Pagar de verdade com um Pix copia e cola gerado pela tela, num app de banco (o código foi conferido pelo padrão, não num banco).
+- [ ] Mostrar o status de pagamento em "Ganhos" do profissional, quando essa tela existir.

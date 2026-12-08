@@ -1,6 +1,6 @@
 export const NOTICE_KINDS = [
   "contratado", "confirmar_presenca", "chamado_reserva", "convite", "evento_alterado",
-  "vagas_novas", "empresa_desistencia", "empresa_atraso", "ocorrencia",
+  "vagas_novas", "pagamento", "empresa_desistencia", "empresa_atraso", "ocorrencia",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -11,15 +11,16 @@ export const KIND_LABEL: Record<NoticeKind, string> = {
   convite: "Convite para uma vaga",
   evento_alterado: "Evento alterado",
   vagas_novas: "Vagas novas",
+  pagamento: "Pagamento da diária",
   empresa_desistencia: "Profissional desistiu",
   empresa_atraso: "Profissional atrasado",
   ocorrencia: "Ocorrência no evento",
 };
 
-export const PRO_KINDS: NoticeKind[] = ["contratado", "confirmar_presenca", "chamado_reserva", "convite", "evento_alterado", "vagas_novas"];
+export const PRO_KINDS: NoticeKind[] = ["contratado", "confirmar_presenca", "chamado_reserva", "convite", "evento_alterado", "vagas_novas", "pagamento"];
 export const COMPANY_KINDS: NoticeKind[] = ["empresa_desistencia", "empresa_atraso", "ocorrencia"];
 
-/** Approved WhatsApp template per kind. "vagas_novas" is never here: push only. */
+/** Approved WhatsApp template per kind. "vagas_novas" and "pagamento" are never here: push only. */
 const WHATSAPP_TEMPLATES: Partial<Record<NoticeKind, string>> = {
   contratado: "girajob_contratado",
   confirmar_presenca: "girajob_confirmar_presenca",

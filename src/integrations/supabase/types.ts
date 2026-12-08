@@ -750,6 +750,13 @@ export type Database = {
           kind: string
           method: string | null
           net_amount: number
+          not_received_at: string | null
+          not_received_note: string | null
+          paid_at: string | null
+          paid_by: string | null
+          paid_marked_at: string | null
+          paid_method: string | null
+          paid_note: string | null
           pro_fee_amount: number
           provider: string | null
           provider_ref: string | null
@@ -772,6 +779,13 @@ export type Database = {
           kind: string
           method?: string | null
           net_amount?: number
+          not_received_at?: string | null
+          not_received_note?: string | null
+          paid_at?: string | null
+          paid_by?: string | null
+          paid_marked_at?: string | null
+          paid_method?: string | null
+          paid_note?: string | null
           pro_fee_amount?: number
           provider?: string | null
           provider_ref?: string | null
@@ -793,6 +807,13 @@ export type Database = {
           kind?: string
           method?: string | null
           net_amount?: number
+          not_received_at?: string | null
+          not_received_note?: string | null
+          paid_at?: string | null
+          paid_by?: string | null
+          paid_marked_at?: string | null
+          paid_method?: string | null
+          paid_note?: string | null
           pro_fee_amount?: number
           provider?: string | null
           provider_ref?: string | null
@@ -1387,6 +1408,7 @@ export type Database = {
         }[]
       }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_list_users: {
         Args: { _search?: string }
         Returns: {
@@ -1400,6 +1422,11 @@ export type Database = {
           status: Database["public"]["Enums"]["profile_status"]
         }[]
       }
+      admin_mark_deposit_received: {
+        Args: { _payment: string }
+        Returns: undefined
+      }
+      admin_mark_payout_done: { Args: { _payment: string }; Returns: undefined }
       admin_new_registrations: {
         Args: { _days?: number }
         Returns: {
@@ -1563,6 +1590,7 @@ export type Database = {
           role_label: string
         }[]
       }
+      job_payment_board: { Args: { _job: string }; Returns: Json }
       job_payment_list: {
         Args: { _job: string }
         Returns: {
@@ -1622,6 +1650,27 @@ export type Database = {
         Args: { _booking: string; _reason: string }
         Returns: string
       }
+      mark_payments_paid: {
+        Args: {
+          _method: string
+          _note?: string
+          _paid_at?: string
+          _payments: string[]
+        }
+        Returns: number
+      }
+      my_booking_payments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          booking_id: string
+          not_received_at: string
+          paid_at: string
+          paid_method: string
+          payer: string
+          payment_id: string
+          status: string
+        }[]
+      }
       notify: {
         Args: {
           _body: string
@@ -1635,6 +1684,7 @@ export type Database = {
         Returns: undefined
       }
       owns_company: { Args: { _company: string }; Returns: boolean }
+      payment_for_booking: { Args: { _booking: string }; Returns: string }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
       process_late_checkins: {
         Args: { _job?: string; _now?: string }
@@ -1650,6 +1700,10 @@ export type Database = {
         Returns: undefined
       }
       remove_from_waitlist: { Args: { _waitlist: string }; Returns: undefined }
+      report_payment_not_received: {
+        Args: { _note?: string; _payment: string }
+        Returns: undefined
+      }
       request_payout: { Args: { _job: string }; Returns: string }
       role_starts_at: {
         Args: { _entry: string; _starts: string }
@@ -1707,6 +1761,10 @@ export type Database = {
       }
       track_job_event: {
         Args: { _job: string; _type: string }
+        Returns: undefined
+      }
+      undo_payment_paid: {
+        Args: { _payment: string; _reason: string }
         Returns: undefined
       }
       verify_qr_token: {

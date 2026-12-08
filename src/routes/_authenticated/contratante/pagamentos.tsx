@@ -1,182 +1,393 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { CircleDollarSign, LogIn, Wallet } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Copy, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
-import { PayInstructionsButton, PayInstructionsDialog } from "@/components/pay-instructions";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { EmptyState, Field, PageHeader, Spinner } from "@/components/gj";
 import { useMe } from "@/lib/session";
 import { companyJobsQuery } from "@/lib/contractor-queries";
-import { brl, errMsg, fmtShift, fmtTime } from "@/lib/format";
+import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
+import { pixCopyPaste } from "@/lib/pix";
+import {
+  isPaid, matchesPayFilter, METHOD_LABEL, paidStamp, payTotals, PIX_TYPE_LABEL, workedHours,
+  type PayBoard, type PayFilter, type PayMethod, type PayRow,
+} from "@/lib/payments";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/contratante/pagamentos")({
   head: () => ({ meta: [{ title: "Pagamentos — GiraJob" }] }),
   component: Payments,
 });
 
-type Row = {
-  booking_id: string; professional_name: string; booking_status: string;
-  checked_in_at: string | null; gross: number; payment_id: string | null;
-  payment_status: string | null; fee: number | null; net: number | null;
-  pro_fee: number | null; contractor_fee: number | null; total_charge: number | null;
-  pix_key: string | null; pix_key_type: string | null;
-  role_label: string | null;
-};
+type Charge = { payment_id: string; amount: number; status: string; pix_key: string; boleto: string; reference: string };
 
-const PIX_TYPE_LABEL: Record<string, string> = { cpf: "CPF", cnpj: "CNPJ", email: "E-mail", phone: "Telefone", random: "Chave aleatória" };
+const FILTERS: [PayFilter, string][] = [["todos", "Todos"], ["a_pagar", "A pagar"], ["pagos", "Pagos"], ["sem_entrada", "Sem entrada"]];
+const METHODS: [PayMethod, string][] = [["pix", "Pix"], ["dinheiro", "Dinheiro no evento"], ["outro", "Outro"]];
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
+const money = (v: number) => (Number.isInteger(v) ? `R$ ${v.toLocaleString("pt-BR")}` : brl(v));
 
-const PAY_LABEL: Record<string, string> = { pending: "Pendente", paid: "Pago", failed: "Falhou", refunded: "Reembolsado", cancelled: "Cancelado" };
+async function copy(text: string, done: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast.success(done);
+  } catch {
+    toast.error("Não foi possível copiar");
+  }
+}
 
 function Payments() {
   const { data: me } = useMe();
   const qc = useQueryClient();
   const jobs = useQuery({ ...companyJobsQuery(me?.company?.id ?? ""), enabled: !!me?.company?.id });
+  const withHires = useMemo(() => jobs.data?.filter((j) => (j.bookings ?? []).some((b) => b.status !== "cancelled")) ?? [], [jobs.data]);
   const [jobId, setJobId] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [payoutId, setPayoutId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<PayFilter>("todos");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [marking, setMarking] = useState<PayRow[] | null>(null);
+  const [undoing, setUndoing] = useState<PayRow | null>(null);
 
-  const list = useQuery({
-    queryKey: ["payment-list", jobId],
+  useEffect(() => {
+    if (!jobId && withHires[0]) setJobId(withHires[0].id);
+  }, [jobId, withHires]);
+
+  // Opening a job brings its payment list up to date (and the GiraJob charge, when GiraJob pays): both calls are idempotent.
+  const board = useQuery({
+    queryKey: ["payment-board", jobId],
     enabled: !!jobId,
     queryFn: async () => {
-      if (!jobId) return [];
-      const { data, error } = await supabase.rpc("job_payment_list_with_role", { _job: jobId });
+      const made = await supabase.rpc("generate_payment_list", { _job: jobId! });
+      if (made.error) throw made.error;
+      const { data, error } = await supabase.rpc("job_payment_board", { _job: jobId! });
       if (error) throw error;
-      return data as unknown as Row[];
+      const b = data as unknown as PayBoard;
+      let charge: Charge | null = null;
+      if (b.payer === "girajob" && b.rows.length) {
+        const req = await supabase.rpc("request_payout", { _job: jobId! });
+        if (req.error) throw req.error;
+        const ins = await supabase.rpc("payment_instructions", { _payment: req.data });
+        if (ins.error) throw ins.error;
+        charge = ins.data as unknown as Charge;
+      }
+      return { ...b, charge };
     },
   });
 
-  async function generate() {
-    if (!jobId) return;
-    setBusy(true);
-    const { data, error } = await supabase.rpc("generate_payment_list", { _job: jobId });
-    setBusy(false);
-    if (error) { toast.error(errMsg(error)); return; }
-    toast.success(data > 0 ? `${data} pagamento(s) gerado(s)` : "Nenhum pagamento novo — todos já estavam na lista");
-    qc.invalidateQueries({ queryKey: ["payment-list", jobId] });
-  }
-
-  async function requestPayout() {
-    if (!jobId) return;
-    setBusy(true);
-    const { data, error } = await supabase.rpc("request_payout", { _job: jobId });
-    setBusy(false);
-    if (error) { toast.error(errMsg(error)); return; }
-    setPayoutId(data as string);
+  const refresh = () => {
+    setPicked([]);
+    qc.invalidateQueries({ queryKey: ["payment-board", jobId] });
     qc.invalidateQueries({ queryKey: ["my-payments"] });
-  }
+  };
+  const choose = (id: string) => { setJobId(id); setPicked([]); setFilter("todos"); };
 
-  const withHires = jobs.data?.filter((j) => (j.bookings ?? []).some((b) => b.status !== "cancelled")) ?? [];
-  const selected = jobs.data?.find((j) => j.id === jobId);
-  const rows = list.data ?? [];
-  const pendingCheckin = rows.filter((r) => !r.checked_in_at).length;
-  const totalGross = rows.filter((r) => r.payment_id).reduce((s, r) => s + Number(r.gross), 0);
-  const totalNet = rows.filter((r) => r.payment_id).reduce((s, r) => s + Number(r.net ?? 0), 0);
-  const totalCharge = rows.filter((r) => r.payment_id).reduce((s, r) => s + Number(r.total_charge ?? r.gross), 0);
+  const data = board.data;
+  const rows = data?.rows ?? [];
+  const direct = data?.payer !== "girajob";
+  const totals = payTotals(rows);
+  const shown = rows.filter((r) => matchesPayFilter(r, filter));
+  const pickedRows = rows.filter((r) => picked.includes(r.booking_id) && !isPaid(r));
+  const pickedSum = pickedRows.reduce((s, r) => s + Number(r.gross), 0);
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Pagamentos" subtitle="Gere a lista de pagamento de cada vaga a partir das entradas validadas por QR Code." />
+    <div className="space-y-5">
+      <PageHeader
+        title="Pagamentos"
+        subtitle={!data ? "Veja quem trabalhou em cada vaga e o que falta pagar."
+          : direct ? "Sua empresa paga a equipe direto. Copie a chave de cada pessoa e marque quem já recebeu."
+          : "Esta vaga é paga pela GiraJob: você faz um pagamento só e nós pagamos cada pessoa."}
+      />
       {jobs.isLoading ? <Spinner /> : !withHires.length ? (
         <EmptyState icon={Wallet} title="Nenhuma contratação ainda" text="Quando você contratar profissionais para uma vaga, ela aparece aqui." />
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
             {withHires.map((j) => (
-              <button key={j.id} onClick={() => setJobId(j.id)}
-                className={`rounded-xl border px-4 py-2 text-left text-sm font-semibold shadow-card transition ${jobId === j.id ? "border-primary bg-primary-soft text-primary" : "bg-card"}`}>
+              <button key={j.id} type="button" onClick={() => choose(j.id)} aria-pressed={jobId === j.id}
+                className={cn("rounded-xl border-2 px-4 py-2 text-left text-sm font-bold shadow-card transition", jobId === j.id ? "border-primary bg-primary-soft" : "border-border bg-card")}>
                 {j.title}
-                <span className="block text-xs font-normal text-muted-foreground">{fmtShift(j.starts_at, j.ends_at)}</span>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {fmtDate(j.starts_at)}{new Date(j.ends_at) < new Date() ? " · encerrado" : ""}
+                </span>
               </button>
             ))}
           </div>
-          {!jobId ? (
-            <EmptyState icon={CircleDollarSign} title="Selecione uma vaga" text="Escolha acima a vaga para ver contratados, entradas e gerar a lista de pagamento." />
-          ) : list.isLoading ? <Spinner /> : (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card">
-                <div>
-                  <div className="font-bold">{selected?.title}</div>
-                  <div className="text-sm text-muted-foreground">
-                    {rows.length} contratado(s) · {rows.length - pendingCheckin} com entrada validada
-                    {pendingCheckin > 0 && ` · ${pendingCheckin} aguardando check-in`}
-                  </div>
+
+          {board.isLoading || !jobId ? <Spinner /> : board.error || !data ? (
+            <p className="rounded-xl bg-destructive-soft px-4 py-3 text-sm text-destructive">Não foi possível carregar os pagamentos desta vaga. {errMsg(board.error)}</p>
+          ) : !rows.length ? (
+            <EmptyState icon={Wallet} title="Nenhum contratado nesta vaga" />
+          ) : (
+            <>
+              {data.charge && <ChargeCard charge={data.charge} people={rows.length} gross={totals.total} />}
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border bg-card p-4 shadow-card">
+                  <div className="text-sm text-muted-foreground">Total da equipe</div>
+                  <div className="font-display text-2xl font-extrabold">{money(totals.total)}</div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {selected?.payer === "girajob" && (
-                    <Button variant="secondary" onClick={requestPayout} disabled={busy}>
-                      <Wallet /> {busy ? "Gerando…" : "Gerar cobrança GiraJob"}
-                    </Button>
-                  )}
-                  <Button variant="cta" onClick={generate} disabled={busy || rows.every((r) => r.payment_id) || rows.every((r) => !r.checked_in_at)}>
-                    <CircleDollarSign /> {busy ? "Gerando…" : "Gerar lista de pagamento"}
-                  </Button>
+                <div className="rounded-2xl bg-success-soft p-4 text-success">
+                  <div className="text-sm">Já pago</div>
+                  <div className="font-display text-2xl font-extrabold">{money(totals.paid)}</div>
+                </div>
+                <div className="rounded-2xl bg-cta-soft p-4 text-cta-ink">
+                  <div className="text-sm">Falta pagar</div>
+                  <div className="font-display text-2xl font-extrabold">{money(totals.due)}</div>
                 </div>
               </div>
-              {selected?.payer === "girajob" && (
-                <p className="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary">
-                  Esta vaga é paga pela GiraJob: clique em <strong>Gerar cobrança GiraJob</strong> para receber a chave Pix ou o
-                  boleto com o valor total dos contratados. Após sua transferência, nós pagamos cada profissional.
+
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar">
+                {FILTERS.map(([key, label]) => (
+                  <button key={key} type="button" onClick={() => setFilter(key)} aria-pressed={filter === key}
+                    className={cn("rounded-full border px-4 py-1.5 text-sm font-semibold transition", filter === key ? "border-foreground bg-foreground text-background" : "bg-card")}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {!shown.length ? (
+                <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">Ninguém neste filtro.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {shown.map((r) => (
+                    <PersonRow key={r.booking_id} row={r} direct={direct}
+                      picked={picked.includes(r.booking_id)} onToggle={() => toggle(r.booking_id)}
+                      onMark={() => setMarking([r])} onUndo={() => setUndoing(r)} />
+                  ))}
+                </ul>
+              )}
+
+              {direct && (
+                <p className="text-xs text-muted-foreground">
+                  Quem você marca como pago recebe um aviso e pode tocar em Não recebi. A taxa GiraJob desta vaga ({brl(data.fee_total)}) é cobrada à parte em Financeiro.
                 </p>
               )}
-              {!rows.length ? (
-                <EmptyState icon={Wallet} title="Nenhum contratado nesta vaga" />
-              ) : (
-                <div className="space-y-3">
-                  {rows.map((r) => (
-                    <div key={r.booking_id} className="animate-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card">
-                      <div>
-                        <div className="font-bold">{r.professional_name}</div>
-                        {r.role_label && <div className="text-sm font-semibold text-primary">{r.role_label}</div>}
-                        <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                          {r.checked_in_at ? (
-                            <span className="flex items-center gap-1 font-semibold text-success"><LogIn className="size-3.5" /> Entrada às {fmtTime(r.checked_in_at)}</span>
-                          ) : (
-                            <span className="text-warning">Entrada ainda não registrada</span>
-                          )}
-                        </div>
-                        {r.pix_key ? (
-                          <div className="mt-1 text-xs text-muted-foreground">
-                            Pix ({PIX_TYPE_LABEL[r.pix_key_type ?? ""] ?? "chave"}): <code className="rounded bg-muted px-1.5 py-0.5 font-semibold text-foreground">{r.pix_key}</code>
-                          </div>
-                        ) : (
-                          <div className="mt-1 text-xs text-warning">Profissional ainda não cadastrou a chave Pix</div>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <div className="font-display text-lg font-extrabold">{brl(r.gross)}</div>
-                        {r.payment_id ? (
-                          <div className="text-xs text-muted-foreground">
-                            profissional recebe {brl(r.net ?? 0)} (taxa {brl(r.pro_fee ?? 0)}) · sua taxa {brl(r.contractor_fee ?? 0)} · <strong>total a pagar {brl(r.total_charge ?? r.gross)}</strong>{" "}
-                            <StatusPill status={r.payment_status ?? "pending"} label={PAY_LABEL[r.payment_status ?? "pending"]} />
-                            {r.payment_status === "pending" && r.payment_id && (
-                              <span className="ml-2 inline-block align-middle"><PayInstructionsButton paymentId={r.payment_id} /></span>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="text-xs text-muted-foreground">fora da lista de pagamento</div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                  {totalGross > 0 && (
-                    <div className="flex flex-wrap justify-between gap-2 rounded-2xl bg-primary-soft p-4 text-primary">
-                      <span className="font-bold">Total da lista</span>
-                      <span className="font-display font-extrabold">{brl(totalCharge)} a pagar · {brl(totalNet)} aos profissionais</span>
-                    </div>
-                  )}
+
+              {direct && pickedRows.length > 0 && (
+                <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sidebar px-5 py-3 text-sidebar-foreground shadow-lg">
+                  <span className="font-bold">{pickedRows.length} {pickedRows.length === 1 ? "selecionado" : "selecionados"} · {money(pickedSum)}</span>
+                  <Button variant="cta" onClick={() => setMarking(pickedRows)}>Marcar como pago</Button>
                 </div>
               )}
-              <p className="text-xs text-muted-foreground">
-                Os pagamentos ficam como “Pendente” até a confirmação do recebimento pela GiraJob.
-              </p>
-            </div>
+            </>
           )}
-          <PayInstructionsDialog paymentId={payoutId} open={!!payoutId} onOpenChange={(v) => { if (!v) setPayoutId(null); }} />
         </>
       )}
+      <MarkDialog rows={marking} onClose={() => setMarking(null)} onDone={refresh} />
+      <UndoDialog row={undoing} onClose={() => setUndoing(null)} onDone={refresh} />
     </div>
+  );
+}
+
+function ChargeCard({ charge, people, gross }: { charge: Charge; people: number; gross: number }) {
+  const received = charge.status === "paid";
+  const fee = Math.max(0, Number(charge.amount) - gross);
+  const code = charge.pix_key
+    ? pixCopyPaste({ key: charge.pix_key, name: "GiraJob", city: null, amount: Number(charge.amount), txid: charge.reference })
+    : null;
+  return (
+    <section className="grid gap-5 rounded-3xl bg-sidebar p-5 text-sidebar-foreground md:grid-cols-2">
+      <div>
+        <span className={cn("inline-block rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide", received ? "bg-success-soft text-success" : "bg-cta-soft text-cta-ink")}>
+          {received ? "Recebido" : "Aguardando pagamento"}
+        </span>
+        <h2 className="mt-2 text-xl font-extrabold">Pague à GiraJob e nós pagamos a equipe</h2>
+        <p className="mt-1 text-sm opacity-80">
+          {people} {people === 1 ? "pessoa" : "pessoas"} · {brl(gross)} em diárias + {brl(fee)} de taxa GiraJob
+        </p>
+        <div className="mt-2 font-display text-4xl font-extrabold text-cta">{brl(charge.amount)}</div>
+        <p className="mt-1 text-sm opacity-80">Referência {charge.reference}</p>
+      </div>
+      <div className="rounded-2xl bg-sidebar-accent p-4 text-sidebar-foreground">
+        {received ? (
+          <p className="text-sm">Recebemos seu pagamento. A GiraJob paga cada pessoa e a linha dela fica verde.</p>
+        ) : charge.pix_key ? (
+          <>
+            <div className="text-sm opacity-80">Chave Pix da GiraJob</div>
+            <div className="mt-1.5 flex items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-xl bg-sidebar px-3 py-2.5 text-sm text-sidebar-foreground">{charge.pix_key}</code>
+              <Button variant="cta" onClick={() => copy(charge.pix_key, "Chave Pix copiada")}><Copy /> Copiar</Button>
+            </div>
+            {code && (
+              <Button variant="outline" className="mt-3 text-foreground" onClick={() => copy(code, "Código Pix copiado. Cole no app do seu banco.")}>
+                Pix copia e cola com o valor
+              </Button>
+            )}
+            <p className="mt-3 text-xs opacity-80">
+              {charge.boleto ? `Boleto: ${charge.boleto} ` : ""}Assim que o valor cair, a GiraJob paga cada pessoa e a linha fica verde.
+            </p>
+          </>
+        ) : (
+          <p className="text-sm">{charge.boleto || "A chave Pix da GiraJob ainda não foi informada. Fale com o suporte GiraJob para pagar."}</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo }: {
+  row: PayRow; direct: boolean; picked: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void;
+}) {
+  const paid = isPaid(r);
+  const hours = workedHours(r.entry_at, r.exit_at);
+  const type = PIX_TYPE_LABEL[r.pix_key_type ?? ""];
+  const code = r.pix_key ? pixCopyPaste({ key: r.pix_key, keyType: r.pix_key_type, name: r.name, city: r.city, amount: Number(r.gross) }) : null;
+  return (
+    <li className={cn("rounded-2xl border-2 bg-card p-4 shadow-card", picked && !paid ? "border-primary" : "border-border")}>
+      <div className="flex flex-wrap items-center gap-3">
+        {direct && !paid && (
+          <input type="checkbox" checked={picked} onChange={onToggle} aria-label={`Selecionar ${r.name}`} className="size-5 shrink-0 accent-primary" />
+        )}
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary" aria-hidden>{initials(r.name)}</span>
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-bold">{r.name}</div>
+          <div className="text-sm text-muted-foreground">
+            {r.role_label ? `${r.role_label} · ` : ""}
+            {r.entry_at ? (
+              <>{fmtTime(r.entry_at)}{r.exit_at ? ` às ${fmtTime(r.exit_at)}` : " · sem saída registrada"}{hours ? ` · ${hours}` : ""}</>
+            ) : (
+              <span className="font-semibold text-destructive">Sem entrada registrada</span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="font-display text-xl font-extrabold">{money(Number(r.gross))}</span>
+          {paid ? (
+            <span className="rounded-md bg-success-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-success">
+              {r.paid_method === "girajob" ? "Pago pela GiraJob" : `Pago · ${METHOD_LABEL[r.paid_method ?? ""] ?? "Outro"}`}{r.paid_at ? ` · ${paidStamp(r.paid_at)}` : ""}
+            </span>
+          ) : direct ? (
+            <span className="rounded-md bg-cta-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-cta-ink">A pagar</span>
+          ) : (
+            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">A GiraJob vai pagar</span>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        {r.pix_key ? (
+          <>
+            <span className="text-muted-foreground">{direct ? `Pix${type ? ` (${type})` : ""}:` : "Chave cadastrada:"}</span>
+            <code className="max-w-full truncate rounded-md bg-muted px-2 py-0.5">{r.pix_key}</code>
+            {direct && !paid && (
+              <>
+                <Button size="sm" variant="outline" onClick={() => copy(r.pix_key!, "Chave copiada")}>Copiar chave</Button>
+                {code && <Button size="sm" variant="outline" onClick={() => copy(code, `Código Pix de ${money(Number(r.gross))} copiado. Cole no app do seu banco.`)}>Pix copia e cola</Button>}
+              </>
+            )}
+          </>
+        ) : (
+          <span className="text-muted-foreground">
+            {direct ? "Ainda não cadastrou a chave Pix. Pague em dinheiro ou peça para cadastrar." : "Ainda não cadastrou a chave Pix."}
+          </span>
+        )}
+        {direct && !paid && <Button size="sm" variant="secondary" className="ml-auto" onClick={onMark}>Marcar como pago</Button>}
+        {direct && paid && r.can_undo && <Button size="sm" variant="ghost" className="ml-auto" onClick={onUndo}>Desfazer</Button>}
+      </div>
+      {r.not_received_at && (
+        <p className="mt-3 rounded-lg bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive">
+          {r.name.split(" ")[0]} avisou que não recebeu{r.not_received_note ? `: “${r.not_received_note}”` : "."}
+        </p>
+      )}
+    </li>
+  );
+}
+
+function MarkDialog({ rows, onClose, onDone }: { rows: PayRow[] | null; onClose: () => void; onDone: () => void }) {
+  const [method, setMethod] = useState<PayMethod>("pix");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (rows) { setMethod("pix"); setNote(""); } }, [rows]);
+  const sum = (rows ?? []).reduce((s, r) => s + Number(r.gross), 0);
+
+  async function save() {
+    if (!rows?.length) return;
+    setBusy(true);
+    try {
+      // People without a registered entry are not on the list yet: their line is created now.
+      const ids: string[] = [];
+      for (const r of rows) {
+        if (r.payment_id) { ids.push(r.payment_id); continue; }
+        const made = await supabase.rpc("payment_for_booking", { _booking: r.booking_id });
+        if (made.error) throw made.error;
+        ids.push(made.data);
+      }
+      const trimmed = note.trim();
+      const { error } = await supabase.rpc("mark_payments_paid", { _payments: ids, _method: method, ...(trimmed ? { _note: trimmed } : {}) });
+      if (error) throw error;
+      toast.success(rows.length === 1 ? `${rows[0]!.name} marcado como pago` : `${rows.length} pessoas marcadas como pagas`);
+      onClose();
+      onDone();
+    } catch (e) {
+      toast.error(errMsg(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={!!rows} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Como foi o pagamento?</DialogTitle>
+          <DialogDescription>
+            {rows?.length === 1 ? `${rows[0]!.name} · ${money(sum)}` : `${rows?.length ?? 0} pessoas · ${money(sum)}`}. Cada pessoa recebe um aviso.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2" role="radiogroup" aria-label="Forma de pagamento">
+          {METHODS.map(([key, label]) => (
+            <button key={key} type="button" role="radio" aria-checked={method === key} onClick={() => setMethod(key)}
+              className={cn("rounded-xl border-2 px-4 py-3 text-left font-semibold transition", method === key ? "border-primary bg-primary-soft" : "border-border bg-card")}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <Field label="Observação (opcional)">
+          <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder={method === "outro" ? "Ex.: transferência TED" : "Ex.: pago ao fim do evento"} />
+        </Field>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={busy}>Cancelar</Button>
+          <Button variant="cta" onClick={save} disabled={busy}>{busy ? "Salvando…" : "Confirmar pagamento"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function UndoDialog({ row, onClose, onDone }: { row: PayRow | null; onClose: () => void; onDone: () => void }) {
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (row) setReason(""); }, [row]);
+
+  async function save() {
+    if (!row?.payment_id) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("undo_payment_paid", { _payment: row.payment_id, _reason: reason });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success("Pagamento voltou para A pagar");
+    onClose();
+    onDone();
+  }
+
+  return (
+    <Dialog open={!!row} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Desfazer o pagamento</DialogTitle>
+          <DialogDescription>{row?.name} volta para “A pagar” e é avisado. Só é possível nas primeiras 24 horas.</DialogDescription>
+        </DialogHeader>
+        <Field label="Motivo">
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="Ex.: marquei a pessoa errada" />
+        </Field>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={busy}>Cancelar</Button>
+          <Button variant="destructive" onClick={save} disabled={busy || !reason.trim()}>{busy ? "Desfazendo…" : "Desfazer"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

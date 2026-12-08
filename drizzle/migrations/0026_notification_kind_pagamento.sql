@@ -1,0 +1,4 @@
+ALTER TABLE public.notifications DROP CONSTRAINT notifications_kind_check;
+ALTER TABLE public.notifications ADD CONSTRAINT notifications_kind_check CHECK (kind IS NULL OR kind IN ('contratado','confirmar_presenca','chamado_reserva','convite','evento_alterado','vagas_novas','empresa_desistencia','empresa_atraso','ocorrencia','pagamento'));
+ALTER TABLE public.notification_preferences DROP CONSTRAINT notification_preferences_kind_check;
+ALTER TABLE public.notification_preferences ADD CONSTRAINT notification_preferences_kind_check CHECK (kind IN ('contratado','confirmar_presenca','chamado_reserva','convite','evento_alterado','vagas_novas','empresa_desistencia','empresa_atraso','ocorrencia','pagamento'));
