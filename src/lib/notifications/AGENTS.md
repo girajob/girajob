@@ -1,2 +1,3 @@
 # src/lib/notifications
 - Web push uses Web Crypto (src/lib/notifications/webpush.server.ts), not the web-push package, because the server runtime is not Node. The VAPID pair is derived from the single VAPID_PRIVATE_KEY secret; the browser gets the public half from getPushPublicKey. public/sw.js is a push-only worker (no fetch handler, no caching) — never add caching to it.
+- WhatsApp goes through the Lovable WhatsApp connector gateway (WHATSAPP_API_KEY + LOVABLE_API_KEY), never graph.facebook.com. Receipts arrive at POST /api/public/whatsapp/webhook, are stored in whatsapp_webhook_events and applied by process_whatsapp_events(); without the connection the sender records 'sem_inscricao'.

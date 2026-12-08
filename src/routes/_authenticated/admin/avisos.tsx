@@ -6,6 +6,7 @@ import { PageHeader, Spinner, StatCard } from "@/components/gj";
 import { brl } from "@/lib/format";
 import { WHATSAPP_COST_BRL, whatsappCost } from "@/lib/notifications/kinds";
 
+import { PresenceDeadlines } from "@/components/presence-settings";
 export const Route = createFileRoute("/_authenticated/admin/avisos")({
   head: () => ({ meta: [{ title: "Avisos — GiraJob" }] }),
   component: Avisos,
@@ -60,6 +61,7 @@ function Avisos() {
           <StatCard label="Custo estimado" value={brl(whatsappCost(sent))} icon={CircleDollarSign} hint={`${sent} mensagens × R$ ${WHATSAPP_COST_BRL.toLocaleString("pt-BR", { minimumFractionDigits: 3 })}`} />
         </div>
       </section>
+      <PresenceDeadlines />
     </div>
   );
 }

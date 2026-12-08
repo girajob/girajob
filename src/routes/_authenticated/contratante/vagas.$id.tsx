@@ -16,6 +16,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { filterCandidates, hireApplicant, roleIsFull, type CandidateFilter } from "@/lib/role-candidates";
 import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-queries";
 import { StatusHistory } from "@/components/status-history";
+import { ConfirmationsBoard, WaitlistPanel } from "@/components/job-presence";
+import { jobWaitlistQuery } from "@/lib/presence-queries";
 import { brl, errMsg, fmtShift } from "@/lib/format";
 import { fillRate } from "@/lib/jobs";
 import type { Database } from "@/integrations/supabase/types";
@@ -37,6 +39,7 @@ function ManageJob() {
   const [filter, setFilter] = useState<CandidateFilter>("all");
   const roles = useQuery(jobRolesQuery(id));
   const availability = useQuery(roleAvailabilityQuery(id));
+  const waitlist = useQuery(jobWaitlistQuery(id));
   const [busy, setBusy] = useState(false);
   const refresh = () => { qc.invalidateQueries(); };
 
@@ -68,6 +71,15 @@ function ManageJob() {
     catch (error) { toast.error(errMsg(error)); }
     finally { setBusy(false); refresh(); }
   }
+  async function reserveAction(run: () => PromiseLike<{ error: unknown }>, done: string) {
+    if (busy) return;
+    setBusy(true);
+    try { const { error } = await run(); if (error) throw error; toast.success(done); }
+    catch (error) { toast.error(errMsg(error)); }
+    finally { setBusy(false); refresh(); }
+  }
+  const addToReserve = (appId: string) => reserveAction(() => supabase.rpc("add_to_waitlist", { _application: appId }), "Colocado na lista de reserva");
+  const removeFromReserve = (waitlistId: string) => reserveAction(() => supabase.rpc("remove_from_waitlist", { _waitlist: waitlistId }), "Removido da lista de reserva");
   async function batchAction(ids: string[], action: Action) {
     setBusy(true);
     let ok = 0; const fails: string[] = [];
@@ -91,6 +103,10 @@ function ManageJob() {
   const capacity = selectedRole?.positions ?? j.positions;
   const full = filled !== undefined && roleIsFull(filled, capacity);
   const filtered = filterCandidates(roleApps, filter);
+  const roleQueue = (waitlist.data ?? []).filter((w) => (selectedId === "legacy" ? !w.job_role_id : w.job_role_id === selectedId));
+  const reserved = new Set(roleQueue.filter((w) => w.status === "aguardando" || w.status === "chamado").map((w) => w.application_id));
+  const names = Object.fromEntries((apps.data ?? []).map((a) => [a.application_id, a.full_name ?? "Profissional"]));
+  const jobOpen = ["published", "paused", "filled"].includes(j.status) && new Date(j.starts_at) > new Date();
   const canHire = !busy && !availability.isLoading && !availability.isError && filled !== undefined && !full && ["published", "paused"].includes(j.status);
 
   return (
@@ -125,6 +141,7 @@ function ManageJob() {
         <div className="mb-2 flex justify-between text-sm font-semibold"><span>Preenchimento</span><span>{hired}/{j.positions}</span></div>
         <Progress value={fillRate(hired, j.positions)} />
       </div>
+      <ConfirmationsBoard jobId={id} />
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>
         {roles.isLoading || apps.isLoading ? <Spinner /> : roles.isError || apps.isError ? <p role="alert" className="text-destructive">Não foi possível carregar os candidatos. <Button variant="ghost" onClick={refresh}>Tentar novamente</Button></p> : <>
@@ -141,13 +158,16 @@ function ManageJob() {
             <Progress aria-label="Preenchimento do cargo" value={fillRate(filled ?? 0, capacity)} />
             {availability.isError && <p role="alert" className="text-sm text-destructive">Não foi possível conferir o preenchimento. <Button variant="ghost" onClick={() => void availability.refetch()}>Tentar novamente</Button></p>}
           </div>
+          <WaitlistPanel rows={roleQueue} names={names} busy={busy} canCall={jobOpen && !full && !!selectedRole}
+            onCall={() => { if (selectedRole) void reserveAction(() => supabase.rpc("call_from_waitlist", { _job_role: selectedRole.id }), "Reserva chamada"); }}
+            onRemove={(wid) => void removeFromReserve(wid)} />
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <Tabs value={filter} onValueChange={(value) => { if (value === "all" || value === "new" || value === "reliable") setFilter(value); }}>
               <TabsList aria-label="Filtrar candidatos"><TabsTrigger value="all">Todos</TabsTrigger><TabsTrigger value="new">Novos</TabsTrigger><TabsTrigger value="reliable">Sem faltas</TabsTrigger></TabsList>
             </Tabs>
             <div className="flex gap-1">{(["list", "board"] as const).map((mode) => <Button key={mode} size="sm" variant={view === mode ? "secondary" : "ghost"} aria-pressed={view === mode} onClick={() => setView(mode)}>{mode === "board" ? "Quadro" : "Lista"}</Button>)}</div>
           </div>
-          {!filtered.length ? <EmptyState icon={Users} title="Nenhum candidato neste filtro" /> : view === "board" ? <ApplicantBoard key={`${selectedId}-${filter}`} apps={filtered} onBatch={batchAction} canHire={canHire} full={full} onAction={appAction} busy={busy} /> : <div className="space-y-3">{filtered.map((a) => <Applicant key={a.application_id} a={a} onAction={appAction} canHire={canHire} full={full} busy={busy} />)}</div>}
+          {!filtered.length ? <EmptyState icon={Users} title="Nenhum candidato neste filtro" /> : view === "board" ? <ApplicantBoard key={`${selectedId}-${filter}`} apps={filtered} onBatch={batchAction} canHire={canHire} full={full} onAction={appAction} busy={busy} /> : <div className="space-y-3">{filtered.map((a) => <Applicant key={a.application_id} a={a} onAction={appAction} canHire={canHire} full={full} busy={busy} inReserve={reserved.has(a.application_id)} canReserve={jobOpen} onReserve={(appId) => void addToReserve(appId)} />)}</div>}
         </>}
 
       </section>
@@ -221,7 +241,7 @@ function ApplicantBoard({ apps, onBatch, canHire, full, onAction, busy: actionBu
   );
 }
 
-function Applicant({ a, onAction, canHire, full, busy }: { a: Row; onAction: (id: string, act: Action) => void; canHire: boolean; full: boolean; busy: boolean }) {
+function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canReserve = false, onReserve }: { a: Row; onAction: (id: string, act: Action) => void; canHire: boolean; full: boolean; busy: boolean; inReserve?: boolean; canReserve?: boolean; onReserve?: (id: string) => void }) {
   const locked = ["hired", "rejected", "withdrawn"].includes(a.status);
   const initials = (a.full_name ?? "Profissional").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join("");
   return (
@@ -234,6 +254,7 @@ function Applicant({ a, onAction, canHire, full, busy }: { a: Row; onAction: (id
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold">{a.full_name ?? "Profissional"}</span>
             <StatusPill status={a.status} />
+            {inReserve && <span className="rounded-md bg-primary-soft px-2 py-1 text-xs font-bold text-primary">Na reserva</span>}
             {a.recent_no_show && <span className="rounded-md bg-destructive-soft px-2 py-1 text-xs font-bold text-destructive">Faltou nos últimos 90 dias</span>}
           </div>
           {a.role_label && <div className="mt-1 text-sm font-semibold text-primary">{a.role_label} · {brl(a.role_pay_amount)} · {fmtShift(a.role_starts_at,a.role_starts_at).split("–")[0]}</div>}
@@ -254,6 +275,7 @@ function Applicant({ a, onAction, canHire, full, busy }: { a: Row; onAction: (id
         <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => onAction(a.application_id, "rejected")}>Recusar</Button>
           {full ? <span className="self-center text-sm font-semibold text-success">Cargo completo</span> : <Button size="sm" variant="cta" disabled={!canHire || a.has_conflict} onClick={() => onAction(a.application_id, "hire")}>Contratar</Button>}
+          {canReserve && !inReserve && onReserve && <Button size="sm" variant="outline" disabled={busy} onClick={() => onReserve(a.application_id)}>Reserva</Button>}
 
         </div>
       )}

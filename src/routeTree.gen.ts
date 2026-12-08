@@ -43,6 +43,8 @@ import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_a
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
 import { Route as AuthenticatedContratanteVagasIdRouteImport } from './routes/_authenticated/contratante/vagas.$id'
 import { Route as AuthenticatedContratanteVagasNovaRouteImport } from './routes/_authenticated/contratante/vagas.nova'
+import { Route as AuthenticatedProfissionalConfirmarIdRouteImport } from './routes/_authenticated/profissional/confirmar.$id'
+import { Route as AuthenticatedProfissionalReservaIdRouteImport } from './routes/_authenticated/profissional/reserva.$id'
 import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_authenticated/profissional/vagas.$id'
 import { Route as ApiPublicNotificationsSendRouteImport } from './routes/api/public/notifications/send'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
@@ -245,6 +247,18 @@ const AuthenticatedContratanteVagasNovaRoute =
     path: '/vagas/nova',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedProfissionalConfirmarIdRoute =
+  AuthenticatedProfissionalConfirmarIdRouteImport.update({
+    id: '/confirmar/$id',
+    path: '/confirmar/$id',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
+const AuthenticatedProfissionalReservaIdRoute =
+  AuthenticatedProfissionalReservaIdRouteImport.update({
+    id: '/reserva/$id',
+    path: '/reserva/$id',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
 const AuthenticatedProfissionalVagasIdRoute =
   AuthenticatedProfissionalVagasIdRouteImport.update({
     id: '/vagas/$id',
@@ -308,6 +322,8 @@ export interface FileRoutesByFullPath {
   '/profissional/': typeof AuthenticatedProfissionalIndexRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
+  '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
+  '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -345,6 +361,8 @@ export interface FileRoutesByTo {
   '/profissional': typeof AuthenticatedProfissionalIndexRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
+  '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
+  '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -387,6 +405,8 @@ export interface FileRoutesById {
   '/_authenticated/profissional/': typeof AuthenticatedProfissionalIndexRoute
   '/_authenticated/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/_authenticated/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
+  '/_authenticated/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
+  '/_authenticated/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/_authenticated/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -429,6 +449,8 @@ export interface FileRouteTypes {
     | '/profissional/'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
+    | '/profissional/confirmar/$id'
+    | '/profissional/reserva/$id'
     | '/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
@@ -466,6 +488,8 @@ export interface FileRouteTypes {
     | '/profissional'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
+    | '/profissional/confirmar/$id'
+    | '/profissional/reserva/$id'
     | '/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
@@ -507,6 +531,8 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/'
     | '/_authenticated/contratante/vagas/$id'
     | '/_authenticated/contratante/vagas/nova'
+    | '/_authenticated/profissional/confirmar/$id'
+    | '/_authenticated/profissional/reserva/$id'
     | '/_authenticated/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
@@ -765,6 +791,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratanteVagasNovaRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/_authenticated/profissional/confirmar/$id': {
+      id: '/_authenticated/profissional/confirmar/$id'
+      path: '/confirmar/$id'
+      fullPath: '/profissional/confirmar/$id'
+      preLoaderRoute: typeof AuthenticatedProfissionalConfirmarIdRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
+    '/_authenticated/profissional/reserva/$id': {
+      id: '/_authenticated/profissional/reserva/$id'
+      path: '/reserva/$id'
+      fullPath: '/profissional/reserva/$id'
+      preLoaderRoute: typeof AuthenticatedProfissionalReservaIdRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
     '/_authenticated/profissional/vagas/$id': {
       id: '/_authenticated/profissional/vagas/$id'
       path: '/vagas/$id'
@@ -880,6 +920,8 @@ interface AuthenticatedProfissionalRouteRouteChildren {
   AuthenticatedProfissionalExplorarRoute: typeof AuthenticatedProfissionalExplorarRoute
   AuthenticatedProfissionalPerfilRoute: typeof AuthenticatedProfissionalPerfilRoute
   AuthenticatedProfissionalIndexRoute: typeof AuthenticatedProfissionalIndexRoute
+  AuthenticatedProfissionalConfirmarIdRoute: typeof AuthenticatedProfissionalConfirmarIdRoute
+  AuthenticatedProfissionalReservaIdRoute: typeof AuthenticatedProfissionalReservaIdRoute
   AuthenticatedProfissionalVagasIdRoute: typeof AuthenticatedProfissionalVagasIdRoute
 }
 
@@ -894,6 +936,10 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
       AuthenticatedProfissionalExplorarRoute,
     AuthenticatedProfissionalPerfilRoute: AuthenticatedProfissionalPerfilRoute,
     AuthenticatedProfissionalIndexRoute: AuthenticatedProfissionalIndexRoute,
+    AuthenticatedProfissionalConfirmarIdRoute:
+      AuthenticatedProfissionalConfirmarIdRoute,
+    AuthenticatedProfissionalReservaIdRoute:
+      AuthenticatedProfissionalReservaIdRoute,
     AuthenticatedProfissionalVagasIdRoute:
       AuthenticatedProfissionalVagasIdRoute,
   }

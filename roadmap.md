@@ -10,7 +10,7 @@
 - [x] Testar que a segunda candidatura do mesmo profissional no evento é impedida, conforme confirmado por Paulo.
 - [x] Uma vaga por dia: recusar a segunda vaga no mesmo dia (mesmo evento ou outra empresa) informando qual é a outra.
 - [x] Aviso com "Ver minha vaga" e "Cancelar a outra e me candidatar a esta", faixa no topo da vaga e troca numa única ação, com cancelamento tardio (<24 h) e aviso à empresa.
-- [ ] Lista de reserva por cargo: chamar o primeiro da fila quando uma vaga é liberada (aguarda o próximo texto de Paulo).
+- [x] Lista de reserva por cargo: chamar o primeiro da fila quando uma vaga é liberada.
 - [x] Conferir categorias do perfil, abas por cargo e indicadores de trabalhos e faltas nos últimos 90 dias.
 # Evolução (plano completo)
 - [x] Etapa 1a: nova identidade visual (turquesa, laranja, lima, azul-marinho).
@@ -21,11 +21,17 @@
 - [ ] WhatsApp pela conexão pronta da Lovable: envio e retorno de entrega prontos; falta Paulo conectar o número e criar/aprovar os 6 modelos girajob_* na Meta.
 - [x] Bloco "Avisos" no admin com enviados, falhas e custo estimado do WhatsApp.
 - [x] Testes das regras de envio (sem consentimento, inscrição expirada, vagas novas, WhatsApp desligado).
-- [ ] Só contratação e desistência já usam os tipos novos; confirmar presença, reserva, convite, evento alterado, vagas novas, atraso e ocorrência entram quando essas funções existirem.
+- [ ] Contratação, desistência, confirmar presença e chamado da reserva já usam os tipos novos; convite, evento alterado, vagas novas, atraso e ocorrência entram quando essas funções existirem.
 # Mapa de vagas perto de mim
 - [x] Posição da vaga: busca do endereço ao salvar, ponto exato do check-in protegido e posição aproximada na vitrine; mapinha com pino arrastável no formulário.
 - [x] Explorar com "Lista | Mapa": pinos com diária, bolinhas com número, cargos do perfil em laranja, "Perto de mim", raios de 5/10/20/50 km e card com "Ver vaga".
 - [x] Busca por área visível (máx. 300) com índice; testes de posição, privacidade, distância e criação sem a chave.
 - [ ] Conferir "Perto de mim" num celular real (permissão de localização do aparelho não foi testada).
 - [ ] Usar o ponto exato para validar a distância no check-in por QR (ainda não pedido).
+# Confirmação na véspera e lista de reserva
+- [x] Banco: prazos de confirmação, fila de reserva por cargo, funções e rotina de 5 em 5 minutos (288 por dia).
+- [x] Profissional: tela "Confirme sua presença", chamado da reserva com contagem regressiva e selo "CONFIRME ATÉ" na agenda.
+- [x] Contratante: quadro "Confirmações" por cargo, botão "Reserva" e fila com posição e quem foi chamado; prazos editáveis pelo admin em Avisos.
+- [x] Testes: não confirmou no prazo, chamado não aceito em 30 minutos e pulo de quem tem outra vaga no dia.
+- [ ] Conferir na tela o botão "Reserva" e a edição dos prazos pelo admin (testados só pelas funções), e o chamado de 3 pessoas com menos de 2 horas.
 

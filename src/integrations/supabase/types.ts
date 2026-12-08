@@ -104,9 +104,12 @@ export type Database = {
       bookings: {
         Row: {
           application_id: string
+          cancel_reason: string | null
           cancelled_at: string | null
           checked_in_at: string | null
           company_id: string
+          confirm_deadline: string | null
+          confirmed_at: string | null
           created_at: string
           ends_at: string
           id: string
@@ -123,9 +126,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           application_id: string
+          cancel_reason?: string | null
           cancelled_at?: string | null
           checked_in_at?: string | null
           company_id: string
+          confirm_deadline?: string | null
+          confirmed_at?: string | null
           created_at?: string
           ends_at: string
           id?: string
@@ -141,9 +147,12 @@ export type Database = {
         }
         Update: {
           application_id?: string
+          cancel_reason?: string | null
           cancelled_at?: string | null
           checked_in_at?: string | null
           company_id?: string
+          confirm_deadline?: string | null
+          confirmed_at?: string | null
           created_at?: string
           ends_at?: string
           id?: string
@@ -1181,6 +1190,71 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist: {
+        Row: {
+          application_id: string
+          called_at: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          job_id: string
+          job_role_id: string | null
+          position: number
+          professional_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          called_at?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          job_id: string
+          job_role_id?: string | null
+          position: number
+          professional_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          called_at?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          job_id?: string
+          job_role_id?: string | null
+          position?: number
+          professional_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waitlist_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waitlist_job_role_id_fkey"
+            columns: ["job_role_id"]
+            isOneToOne: false
+            referencedRelation: "job_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whatsapp_webhook_events: {
         Row: {
           attempts: number
@@ -1223,10 +1297,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_waitlist_call: { Args: { _waitlist: string }; Returns: string }
       add_event_revenue: {
         Args: { _amount: number; _description: string; _job: string }
         Returns: string
       }
+      add_to_waitlist: { Args: { _application: string }; Returns: string }
       admin_client_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1301,6 +1377,11 @@ export type Database = {
         Args: { _job: string; _message?: string; _role?: string }
         Returns: string
       }
+      call_from_waitlist: { Args: { _job_role: string }; Returns: number }
+      call_waitlist_internal: {
+        Args: { _job: string; _now: string; _role: string }
+        Returns: number
+      }
       check_in_booking: {
         Args: { _token: string }
         Returns: {
@@ -1317,6 +1398,7 @@ export type Database = {
         Returns: undefined
       }
       confirm_hire: { Args: { _app: string }; Returns: string }
+      confirm_presence: { Args: { _booking: string }; Returns: undefined }
       contractor_events_report: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1335,6 +1417,8 @@ export type Database = {
         }[]
       }
       contractor_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
+      decline_presence: { Args: { _booking: string }; Returns: undefined }
+      decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
       generate_payment_list: { Args: { _job: string }; Returns: number }
       get_booking_qr: { Args: { _booking: string }; Returns: string }
@@ -1372,6 +1456,17 @@ export type Database = {
         }[]
       }
       job_applicants_with_role: { Args: { _job: string }; Returns: Json[] }
+      job_confirmations: {
+        Args: { _job: string }
+        Returns: {
+          awaiting: number
+          confirmed: number
+          declined: number
+          job_role_id: string
+          not_asked: number
+          role_label: string
+        }[]
+      }
       job_payment_list: {
         Args: { _job: string }
         Returns: {
@@ -1437,7 +1532,16 @@ export type Database = {
       }
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
+      process_presence_and_waitlist: {
+        Args: { _job?: string; _now?: string }
+        Returns: Json
+      }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
+      release_booking_internal: {
+        Args: { _booking: string; _now: string; _reason: string }
+        Returns: undefined
+      }
+      remove_from_waitlist: { Args: { _waitlist: string }; Returns: undefined }
       request_payout: { Args: { _job: string }; Returns: string }
       role_starts_at: {
         Args: { _entry: string; _starts: string }
@@ -1475,6 +1579,10 @@ export type Database = {
       set_user_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user: string }
         Returns: undefined
+      }
+      setting_number: {
+        Args: { _default: number; _key: string }
+        Returns: number
       }
       switch_application: {
         Args: {

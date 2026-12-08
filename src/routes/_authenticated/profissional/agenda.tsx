@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { CalendarDays, MapPin, QrCode } from "lucide-react";
+import { BellRing, CalendarDays, MapPin, QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { myBookingsQuery } from "@/lib/pro-queries";
-import { brl, errMsg, fmtShift } from "@/lib/format";
+import { brl, errMsg, fmtShift, fmtTime } from "@/lib/format";
+import { myWaitlistQuery } from "@/lib/presence-queries";
+import { confirmBadge, presenceState } from "@/lib/presence";
 
 export const Route = createFileRoute("/_authenticated/profissional/agenda")({
   head: () => ({ meta: [{ title: "Minha agenda — GiraJob" }] }),
@@ -19,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/profissional/agenda")({
 function Agenda() {
   const q = useQuery(myBookingsQuery);
   const [qr, setQr] = useState<string | null>(null);
+  const calls = useQuery({ ...myWaitlistQuery, refetchInterval: 60_000 });
+  const openCalls = (calls.data ?? []).filter((w) => w.status === "chamado" && w.expires_at && new Date(w.expires_at) > new Date());
   async function showQr(id: string) {
     const { data, error } = await supabase.rpc("get_booking_qr", { _booking: id });
     if (error || !data) { toast.error(error ? errMsg(error) : "QR Code indisponível"); return; }
@@ -30,6 +34,12 @@ function Agenda() {
   return (
     <div>
       <PageHeader title="Minha agenda" subtitle="Trabalhos confirmados" />
+      {openCalls.map((w) => (
+        <Link key={w.id} to="/profissional/reserva/$id" params={{ id: w.id }} className="mb-4 flex items-center gap-3 rounded-2xl bg-cta-soft p-4 font-semibold text-cta-ink">
+          <BellRing className="size-5 shrink-0" />
+          <span className="min-w-0">Abriu uma vaga para você: {w.job_roles?.label ?? w.jobs?.title}. Aceite até {w.expires_at ? fmtTime(w.expires_at) : ""}.</span>
+        </Link>
+      ))}
       {q.isLoading ? <Spinner /> : !q.data?.length ? (
         <EmptyState icon={CalendarDays} title="Nenhum trabalho confirmado" text="Quando um contratante confirmar sua contratação, ela aparece aqui." />
       ) : (
@@ -48,7 +58,11 @@ function Agenda() {
                         <div className="mt-1 flex items-center gap-1 text-sm"><MapPin className="size-3.5" />{b.jobs?.address ?? b.jobs?.venue_name} · {b.jobs?.city}</div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <StatusPill status={b.status} label={b.status === "confirmed" ? "Confirmado" : undefined} />
+                        {presenceState(b) === "awaiting" && b.confirm_deadline ? (
+                          <Link to="/profissional/confirmar/$id" params={{ id: b.id }} className="rounded-full bg-cta px-3 py-1.5 text-xs font-extrabold tracking-wide text-cta-foreground shadow-cta">{confirmBadge(b.confirm_deadline)}</Link>
+                        ) : (
+                          <StatusPill status={b.status} label={b.status === "confirmed" ? (b.confirmed_at ? "Presença confirmada" : "Contratado") : undefined} />
+                        )}
                         {b.status === "confirmed" && new Date(b.ends_at) > now && (
                           <Button size="sm" variant="outline" onClick={() => showQr(b.id)}><QrCode /> QR Code</Button>
                         )}
