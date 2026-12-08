@@ -225,6 +225,13 @@
       "when": 1796764518863,
       "tag": "0031_earnings_availability_consents",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796766392460,
+      "tag": "0032_apply_pending_professional_features",
+      "breakpoints": true
     }
   ]
 }

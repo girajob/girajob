@@ -101,6 +101,42 @@ export type Database = {
         }
         Relationships: []
       }
+      availability: {
+        Row: {
+          available: boolean
+          created_at: string
+          day: string | null
+          id: string
+          professional_id: string
+          weekday: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          available: boolean
+          created_at?: string
+          day?: string | null
+          id?: string
+          professional_id?: string
+          weekday?: number | null
+        }
+        Update: {
+          available?: boolean
+          created_at?: string
+          day?: string | null
+          id?: string
+          professional_id?: string
+          weekday?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "availability_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           application_id: string
@@ -449,6 +485,42 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consents: {
+        Row: {
+          accepted: boolean
+          accepted_at: string
+          id: string
+          item: string
+          user_id: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted: boolean
+          accepted_at?: string
+          id?: string
+          item: string
+          user_id?: string
+          version: string
+        }
+        Update: {
+          accepted?: boolean
+          accepted_at?: string
+          id?: string
+          item?: string
+          user_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1273,6 +1345,7 @@ export type Database = {
           experience_years: number | null
           full_name: string | null
           id: string
+          max_distance_km: number | null
           onboarding_step: number
           phone: string | null
           pix_key: string | null
@@ -1303,6 +1376,7 @@ export type Database = {
           experience_years?: number | null
           full_name?: string | null
           id: string
+          max_distance_km?: number | null
           onboarding_step?: number
           phone?: string | null
           pix_key?: string | null
@@ -1332,6 +1406,7 @@ export type Database = {
           experience_years?: number | null
           full_name?: string | null
           id?: string
+          max_distance_km?: number | null
           onboarding_step?: number
           phone?: string | null
           pix_key?: string | null
@@ -2018,6 +2093,29 @@ export type Database = {
           paid_method: string
           payer: string
           payment_id: string
+          status: string
+        }[]
+      }
+      my_earnings: {
+        Args: { _month: string }
+        Returns: {
+          booking_id: string
+          company_name: string
+          ends_at: string
+          entry_at: string
+          exit_at: string
+          gross: number
+          job_id: string
+          job_title: string
+          net: number
+          not_received_at: string
+          paid_at: string
+          paid_method: string
+          payer: string
+          payment_id: string
+          pro_fee: number
+          role_label: string
+          starts_at: string
           status: string
         }[]
       }
