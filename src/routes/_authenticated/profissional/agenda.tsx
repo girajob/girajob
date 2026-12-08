@@ -14,6 +14,10 @@ import { myWaitlistQuery } from "@/lib/presence-queries";
 import { confirmBadge, presenceState } from "@/lib/presence";
 import { ProCheckin } from "@/components/pro-checkin";
 import { ProPay, type MyPay } from "@/components/pro-pay";
+import { ProReview } from "@/components/pro-review";
+import { ProInvites } from "@/components/pro-invites";
+import { myReviewsQuery } from "@/lib/team-queries";
+import { reviewWindow } from "@/lib/team";
 
 export const Route = createFileRoute("/_authenticated/profissional/agenda")({
   head: () => ({ meta: [{ title: "Minha agenda — GiraJob" }] }),
@@ -36,6 +40,7 @@ function Agenda() {
     const pay = pays.data?.find((p) => p.booking_id === b.id);
     return pay && (pay.status === "paid" || b.checked_in_at) ? pay : null;
   };
+  const reviews = useQuery(myReviewsQuery);
   const calls = useQuery({ ...myWaitlistQuery, refetchInterval: 60_000 });
   const openCalls = (calls.data ?? []).filter((w) => w.status === "chamado" && w.expires_at && new Date(w.expires_at) > new Date());
   async function showQr(id: string) {
@@ -45,10 +50,11 @@ function Agenda() {
   }
   const now = new Date();
   const upcoming = q.data?.filter((b) => new Date(b.ends_at) > now) ?? [];
-  const past = q.data?.filter((b) => new Date(b.ends_at) <= now) ?? [];
+  const past = (q.data?.filter((b) => new Date(b.ends_at) <= now) ?? []).reverse();
   return (
     <div>
       <PageHeader title="Minha agenda" subtitle="Trabalhos confirmados" />
+      <ProInvites />
       {openCalls.map((w) => (
         <Link key={w.id} to="/profissional/reserva/$id" params={{ id: w.id }} className="mb-4 flex items-center gap-3 rounded-2xl bg-cta-soft p-4 font-semibold text-cta-ink">
           <BellRing className="size-5 shrink-0" />
@@ -85,6 +91,11 @@ function Agenda() {
                     </div>
                     <ProCheckin booking={b} />
                     {(() => { const pay = payOf(b); return pay ? <ProPay pay={pay} jobTitle={b.jobs?.title ?? "evento"} /> : null; })()}
+                    {(() => {
+                      if (!reviews.data || !["confirmed", "completed"].includes(b.status)) return null;
+                      const rated = reviews.data.find((r) => r.booking_id === b.id)?.rating ?? null;
+                      return rated || reviewWindow(b.ends_at) === "open" ? <ProReview bookingId={b.id} jobTitle={b.jobs?.title ?? "evento"} rated={rated} /> : null;
+                    })()}
                   </div>
                 ))}
               </div>

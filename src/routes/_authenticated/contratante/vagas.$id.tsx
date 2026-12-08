@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, CircleDollarSign, ClipboardList, MapPin, MapPinCheck, Pencil, Star, Users } from "lucide-react";
+import { AlertTriangle, CircleDollarSign, ClipboardList, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -20,6 +20,7 @@ import { ConfirmationsBoard, WaitlistPanel } from "@/components/job-presence";
 import { jobWaitlistQuery } from "@/lib/presence-queries";
 import { ExpandRoleDialog } from "@/components/expand-role";
 import { canExpand } from "@/lib/expand";
+import { reviewWindow } from "@/lib/team";
 import { brl, errMsg, fmtShift } from "@/lib/format";
 import { fillRate } from "@/lib/jobs";
 import type { Database } from "@/integrations/supabase/types";
@@ -80,6 +81,13 @@ function ManageJob() {
     catch (error) { toast.error(errMsg(error)); }
     finally { setBusy(false); refresh(); }
   }
+  async function addToTeam(professionalId: string) {
+    const companyId = job.data?.company_id;
+    if (!companyId) return;
+    const { error } = await supabase.from("company_favorites").insert({ company_id: companyId, professional_id: professionalId });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success("Adicionado à Minha equipe"); refresh();
+  }
   const addToReserve = (appId: string) => reserveAction(() => supabase.rpc("add_to_waitlist", { _application: appId }), "Colocado na lista de reserva");
   const removeFromReserve = (waitlistId: string) => reserveAction(() => supabase.rpc("remove_from_waitlist", { _waitlist: waitlistId }), "Removido da lista de reserva");
   async function batchAction(ids: string[], action: Action) {
@@ -125,6 +133,7 @@ function ManageJob() {
         )}
         {j.status !== "draft" && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
         {j.status !== "draft" && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
+        {reviewWindow(j.ends_at) !== "early" && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
         <Button asChild variant="outline"><Link to="/contratante/pagamentos"><CircleDollarSign /> Pagamentos</Link></Button>
         {j.status === "draft" && <Button variant="cta" onClick={() => setStatus("published")}>Publicar</Button>}
         {j.status === "published" && <Button variant="secondary" onClick={() => setStatus("paused")}>Pausar</Button>}
@@ -175,7 +184,7 @@ function ManageJob() {
             </Tabs>
             <div className="flex gap-1">{(["list", "board"] as const).map((mode) => <Button key={mode} size="sm" variant={view === mode ? "secondary" : "ghost"} aria-pressed={view === mode} onClick={() => setView(mode)}>{mode === "board" ? "Quadro" : "Lista"}</Button>)}</div>
           </div>
-          {!filtered.length ? <EmptyState icon={Users} title="Nenhum candidato neste filtro" /> : view === "board" ? <ApplicantBoard key={`${selectedId}-${filter}`} apps={filtered} onBatch={batchAction} canHire={canHire} full={full} onAction={appAction} busy={busy} /> : <div className="space-y-3">{filtered.map((a) => <Applicant key={a.application_id} a={a} onAction={appAction} canHire={canHire} full={full} busy={busy} inReserve={reserved.has(a.application_id)} canReserve={jobOpen} onReserve={(appId) => void addToReserve(appId)} />)}</div>}
+          {!filtered.length ? <EmptyState icon={Users} title="Nenhum candidato neste filtro" /> : view === "board" ? <ApplicantBoard key={`${selectedId}-${filter}`} apps={filtered} onBatch={batchAction} canHire={canHire} full={full} onAction={appAction} busy={busy} /> : <div className="space-y-3">{filtered.map((a) => <Applicant key={a.application_id} a={a} onAction={appAction} canHire={canHire} full={full} busy={busy} inReserve={reserved.has(a.application_id)} canReserve={jobOpen} onReserve={(appId) => void addToReserve(appId)} onAddTeam={(pid) => void addToTeam(pid)} />)}</div>}
         </>}
 
       </section>
@@ -249,7 +258,7 @@ function ApplicantBoard({ apps, onBatch, canHire, full, onAction, busy: actionBu
   );
 }
 
-function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canReserve = false, onReserve }: { a: Row; onAction: (id: string, act: Action) => void; canHire: boolean; full: boolean; busy: boolean; inReserve?: boolean; canReserve?: boolean; onReserve?: (id: string) => void }) {
+function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canReserve = false, onReserve, onAddTeam }: { onAddTeam?: (professionalId: string) => void; a: Row; onAction: (id: string, act: Action) => void; canHire: boolean; full: boolean; busy: boolean; inReserve?: boolean; canReserve?: boolean; onReserve?: (id: string) => void }) {
   const locked = ["hired", "rejected", "withdrawn"].includes(a.status);
   const initials = (a.full_name ?? "Profissional").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join("");
   return (
@@ -262,6 +271,8 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold">{a.full_name ?? "Profissional"}</span>
             <StatusPill status={a.status} />
+            {a.invited && <span className="rounded-md bg-cta-soft px-2 py-1 text-xs font-extrabold tracking-wide text-cta-ink">CONVIDADO</span>}
+            {a.in_team && <span className="rounded-md bg-success-soft px-2 py-1 text-xs font-extrabold tracking-wide text-success">NA SUA EQUIPE</span>}
             {inReserve && <span className="rounded-md bg-primary-soft px-2 py-1 text-xs font-bold text-primary">Na reserva</span>}
             {a.recent_no_show && <span className="rounded-md bg-destructive-soft px-2 py-1 text-xs font-bold text-destructive">Faltou nos últimos 90 dias</span>}
           </div>
@@ -274,6 +285,7 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
           {!!a.categories?.length && <div className="mt-2 flex flex-wrap gap-1">{a.categories.map((c) => <span key={c} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{c}</span>)}</div>}
           {a.message && <p className="mt-2 text-sm">“{a.message}”</p>}
           <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.application_id} /></details>
+          {!a.in_team && onAddTeam && <Button size="sm" variant="ghost" className="mt-1 px-0 text-primary" onClick={() => onAddTeam(a.professional_id)}><UserPlus /> Minha equipe</Button>}
           {a.has_conflict && a.status !== "hired" && (
             <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-warning"><AlertTriangle className="size-3.5" /> Já tem outro trabalho confirmado nesse horário</p>
           )}

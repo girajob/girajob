@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, Wallet } from "lucide-react";
+import { Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { CompanyLogo } from "@/components/gj";
 import { meQuery, useMe } from "@/lib/session";
@@ -30,6 +30,7 @@ function ContractorShell() {
         { to: "/contratante", label: "Painel", icon: LayoutDashboard, exact: true },
         { to: "/contratante/vagas", label: "Vagas", icon: Briefcase, exact: true },
         { to: "/contratante/vagas/nova", label: "Publicar", icon: PlusCircle },
+        { to: "/contratante/equipe", label: "Minha equipe", icon: UsersRound },
         { to: "/contratante/qr", label: "QR Code", icon: QrCode },
         { to: "/contratante/pagamentos", label: "Pagamentos", icon: Wallet },
         { to: "/contratante/financeiro", label: "Financeiro", icon: CircleDollarSign },

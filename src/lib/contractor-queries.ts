@@ -1,8 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { invitedFirst } from "./team";
 
-export type RoleApplicant = Database["public"]["Functions"]["job_applicants"]["Returns"][number] & { job_role_id: string | null; role_label: string | null; role_pay_amount: number; role_starts_at: string; completed_jobs: number | null; recent_no_show: boolean | null };
+export type RoleApplicant = Database["public"]["Functions"]["job_applicants"]["Returns"][number] & { job_role_id: string | null; role_label: string | null; role_pay_amount: number; role_starts_at: string; completed_jobs: number | null; recent_no_show: boolean | null; invited?: boolean; in_team?: boolean };
 
 export const companyJobsQuery = (companyId: string) =>
   queryOptions({
@@ -41,7 +42,7 @@ export const applicantsQuery = (jobId: string) =>
       ]);
       if (error) throw error;
       if (records.error) throw records.error;
-      return (data as unknown as RoleApplicant[]).map((applicant) => {
+      return invitedFirst(data as unknown as RoleApplicant[]).map((applicant) => {
         const record = records.data.find((item) => item.professional_id === applicant.professional_id);
         return { ...applicant, completed_jobs: record?.completed_jobs ?? null, recent_no_show: record?.recent_no_show ?? null };
       });

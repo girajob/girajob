@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, JobCard, Spinner } from "@/components/gj";
 import { EnableNoticesCard } from "@/components/notices";
 import { CpfCard } from "@/components/cpf-card";
+import { ProInvites } from "@/components/pro-invites";
 import { useMe } from "@/lib/session";
 import { myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
 import { fmtShift } from "@/lib/format";
@@ -39,6 +40,7 @@ function ProHome() {
           </Link>
         )}
       </section>
+      <ProInvites />
       <CpfCard onlyWhenMissing />
       <EnableNoticesCard />
       <section>

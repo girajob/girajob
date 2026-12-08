@@ -120,6 +120,7 @@ export type Database = {
           late_notified_at: string | null
           pay_amount: number | null
           professional_id: string
+          review_notified_at: string | null
           role_label: string | null
           starts_at: string
           status: Database["public"]["Enums"]["booking_status"]
@@ -144,6 +145,7 @@ export type Database = {
           late_notified_at?: string | null
           pay_amount?: number | null
           professional_id: string
+          review_notified_at?: string | null
           role_label?: string | null
           starts_at: string
           status?: Database["public"]["Enums"]["booking_status"]
@@ -167,6 +169,7 @@ export type Database = {
           late_notified_at?: string | null
           pay_amount?: number | null
           professional_id?: string
+          review_notified_at?: string | null
           role_label?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["booking_status"]
@@ -346,6 +349,110 @@ export type Database = {
           },
         ]
       }
+      company_favorites: {
+        Row: {
+          company_id: string
+          created_at: string
+          note: string | null
+          professional_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          note?: string | null
+          professional_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          note?: string | null
+          professional_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_favorites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_favorites_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_team_members: {
+        Row: {
+          position: number
+          professional_id: string
+          role_label: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          position?: number
+          professional_id: string
+          role_label: string
+          team_id: string
+        }
+        Update: {
+          position?: number
+          professional_id?: string
+          role_label?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_team_members_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "company_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_teams: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_teams_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_revenues: {
         Row: {
           amount: number
@@ -454,6 +561,66 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: true
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_invites: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          invited_by: string | null
+          job_id: string
+          job_role_id: string
+          professional_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          job_id: string
+          job_role_id: string
+          professional_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          job_id?: string
+          job_role_id?: string
+          professional_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_invites_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_invites_job_role_id_fkey"
+            columns: ["job_role_id"]
+            isOneToOne: false
+            referencedRelation: "job_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_invites_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1107,6 +1274,7 @@ export type Database = {
           rating: number
           reviewee_id: string
           reviewer_id: string
+          tags: string[]
         }
         ComputedFields: never
         Insert: {
@@ -1117,6 +1285,7 @@ export type Database = {
           rating: number
           reviewee_id: string
           reviewer_id?: string
+          tags?: string[]
         }
         Update: {
           booking_id?: string
@@ -1126,6 +1295,7 @@ export type Database = {
           rating?: number
           reviewee_id?: string
           reviewer_id?: string
+          tags?: string[]
         }
         Relationships: [
           {
@@ -1513,6 +1683,14 @@ export type Database = {
         Args: { _type: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
+      company_has_in_team: {
+        Args: { _company: string; _pro: string }
+        Returns: boolean
+      }
+      company_knows_professional: {
+        Args: { _company: string; _pro: string }
+        Returns: boolean
+      }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
       contractor_events_report: {
@@ -1554,6 +1732,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      invite_internal: {
+        Args: { _pro: string; _role: string }
+        Returns: boolean
+      }
+      invite_professionals: {
+        Args: { _job_role: string; _professionals: string[] }
+        Returns: Json
+      }
+      invite_team: { Args: { _job: string; _team: string }; Returns: Json }
       job_applicant_track_record: {
         Args: { _job: string }
         Returns: {
@@ -1630,6 +1817,19 @@ export type Database = {
         }[]
       }
       job_payment_list_with_role: { Args: { _job: string }; Returns: Json[] }
+      job_review_board: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          checked_in: boolean
+          ends_at: string
+          full_name: string
+          in_team: boolean
+          my_rating: number
+          professional_id: string
+          role_label: string
+        }[]
+      }
       job_role_availability: {
         Args: { _job: string }
         Returns: {
@@ -1690,6 +1890,36 @@ export type Database = {
           status: string
         }[]
       }
+      my_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          city: string
+          company_name: string
+          ends_at: string
+          invite_id: string
+          job_id: string
+          job_role_id: string
+          job_title: string
+          pay_amount: number
+          role_label: string
+          starts_at: string
+        }[]
+      }
+      my_team: {
+        Args: { _company: string; _date?: string }
+        Returns: {
+          avatar_url: string
+          avg_rating: number
+          free_on_date: boolean
+          full_name: string
+          is_favorite: boolean
+          jobs_with_company: number
+          note: string
+          professional_id: string
+          roles: string[]
+          teams: Json
+        }[]
+      }
       notify: {
         Args: {
           _body: string
@@ -1712,6 +1942,10 @@ export type Database = {
       process_presence_and_waitlist: {
         Args: { _job?: string; _now?: string }
         Returns: Json
+      }
+      process_review_prompts: {
+        Args: { _job?: string; _now?: string }
+        Returns: number
       }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
       release_booking_internal: {
@@ -1764,6 +1998,15 @@ export type Database = {
       setting_number: {
         Args: { _default: number; _key: string }
         Returns: number
+      }
+      submit_review: {
+        Args: {
+          _booking: string
+          _comment?: string
+          _rating: number
+          _tags?: string[]
+        }
+        Returns: string
       }
       switch_application: {
         Args: {

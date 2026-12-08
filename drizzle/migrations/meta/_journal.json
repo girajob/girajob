@@ -204,6 +204,13 @@
       "when": 1796761547143,
       "tag": "0028_profile_cpf_and_attendance_list",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796762732647,
+      "tag": "0029_reviews_team_invites",
+      "breakpoints": true
     }
   ]
 }

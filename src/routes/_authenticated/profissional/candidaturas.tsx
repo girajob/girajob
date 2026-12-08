@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { StatusHistory } from "@/components/status-history";
 import { myApplicationsQuery } from "@/lib/pro-queries";
+import { myInvitedJobsQuery } from "@/lib/team-queries";
 import { brl, errMsg, fmtShift } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/profissional/candidaturas")({
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/_authenticated/profissional/candidaturas"
 
 function Apps() {
   const q = useQuery(myApplicationsQuery);
+  const invited = useQuery(myInvitedJobsQuery);
   const qc = useQueryClient();
   async function withdraw(id: string) {
     const { error } = await supabase.rpc("withdraw_application", { _app: id });
@@ -40,6 +42,7 @@ function Apps() {
               </Link>
               <details className="mt-1"><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.id} /></details>
               <div className="flex items-center gap-2">
+                {invited.data?.includes(a.job_id) && a.status !== "withdrawn" && <span className="rounded-md bg-cta-soft px-2 py-1 text-xs font-extrabold tracking-wide text-cta-ink">CONVIDADO</span>}
                 <StatusPill status={a.status} />
                 {["applied", "in_review", "approved"].includes(a.status) && (
                   <Button size="sm" variant="ghost" onClick={() => withdraw(a.id)}>Retirar</Button>

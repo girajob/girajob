@@ -21,7 +21,7 @@
 - [ ] WhatsApp pela conexão pronta da Lovable: envio e retorno de entrega prontos; falta Paulo conectar o número e criar/aprovar os 6 modelos girajob_* na Meta.
 - [x] Bloco "Avisos" no admin com enviados, falhas e custo estimado do WhatsApp.
 - [x] Testes das regras de envio (sem consentimento, inscrição expirada, vagas novas, WhatsApp desligado).
-- [ ] Contratação, desistência, confirmar presença e chamado da reserva já usam os tipos novos; convite, evento alterado, vagas novas, atraso e ocorrência entram quando essas funções existirem.
+- [ ] Contratação, desistência, confirmar presença e chamado da reserva já usam os tipos novos, e o convite também; evento alterado, vagas novas, atraso e ocorrência entram quando essas funções existirem.
 # Mapa de vagas perto de mim
 - [x] Posição da vaga: busca do endereço ao salvar, ponto exato do check-in protegido e posição aproximada na vitrine; mapinha com pino arrastável no formulário.
 - [x] Explorar com "Lista | Mapa": pinos com diária, bolinhas com número, cargos do perfil em laranja, "Perto de mim", raios de 5/10/20/50 km e card com "Ver vaga".
@@ -63,3 +63,10 @@
 - [x] Contratante: tela "Lista de presença" (botão na vaga e no Check-in) com opções, prévia A4, "Imprimir" e "Baixar planilha".
 - [x] Testes: profissional e outra empresa sem acesso, CPF completo só a pedido e registrado, filtro por cargo.
 - [ ] Conferir a folha numa impressora de verdade e a planilha aberta no Excel (conferidas pelo arquivo gerado, não no papel).
+
+# Avaliação depois do evento e Minha equipe
+- [x] Banco: avaliação com etiquetas (só quem participou, uma por lado, até 7 dias), favoritos, equipes, convites e aviso de avaliação depois do evento (dentro da rotina que já roda).
+- [x] Profissional: "Como foi trabalhar no <evento>?" na Agenda e cartão de convite com "Ver vaga" no Início e na Agenda.
+- [x] Contratante: "Avaliar equipe" na vaga, página "Minha equipe" (Favoritos e Equipes), convidar e convocar, selos "CONVIDADO" e "NA SUA EQUIPE" nos candidatos.
+- [x] Testes: avaliar depois de 7 dias e duas vezes recusados, equipe convidada no cargo certo com a lista "sem cargo", favoritos invisíveis para outra empresa.
+- [ ] Conferir o aviso de convite e o de avaliação chegando num celular real (o convite por WhatsApp depende da conexão do número).

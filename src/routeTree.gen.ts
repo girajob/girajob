@@ -29,6 +29,7 @@ import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin/usuarios'
 import { Route as AuthenticatedContratanteIndexRouteImport } from './routes/_authenticated/contratante/index'
 import { Route as AuthenticatedContratanteEmpresaRouteImport } from './routes/_authenticated/contratante/empresa'
+import { Route as AuthenticatedContratanteEquipeRouteImport } from './routes/_authenticated/contratante/equipe'
 import { Route as AuthenticatedContratanteFinanceiroRouteImport } from './routes/_authenticated/contratante/financeiro'
 import { Route as AuthenticatedContratantePagamentosRouteImport } from './routes/_authenticated/contratante/pagamentos'
 import { Route as AuthenticatedContratantePrecosRouteImport } from './routes/_authenticated/contratante/precos'
@@ -48,6 +49,7 @@ import { Route as AuthenticatedProfissionalReservaIdRouteImport } from './routes
 import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_authenticated/profissional/vagas.$id'
 import { Route as ApiPublicNotificationsSendRouteImport } from './routes/api/public/notifications/send'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as AuthenticatedContratanteVagasIdAvaliarRouteImport } from './routes/_authenticated/contratante/vagas.$id_.avaliar'
 import { Route as AuthenticatedContratanteVagasIdCheckinRouteImport } from './routes/_authenticated/contratante/vagas.$id_.checkin'
 import { Route as AuthenticatedContratanteVagasIdEditarRouteImport } from './routes/_authenticated/contratante/vagas.$id_.editar'
 import { Route as AuthenticatedContratanteVagasIdPresencaRouteImport } from './routes/_authenticated/contratante/vagas.$id_.presenca'
@@ -165,6 +167,12 @@ const AuthenticatedContratanteEmpresaRoute =
     path: '/empresa',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedContratanteEquipeRoute =
+  AuthenticatedContratanteEquipeRouteImport.update({
+    id: '/equipe',
+    path: '/equipe',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const AuthenticatedContratanteFinanceiroRoute =
   AuthenticatedContratanteFinanceiroRouteImport.update({
     id: '/financeiro',
@@ -279,6 +287,12 @@ const ApiPublicWhatsappWebhookRoute =
     path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedContratanteVagasIdAvaliarRoute =
+  AuthenticatedContratanteVagasIdAvaliarRouteImport.update({
+    id: '/vagas/$id_/avaliar',
+    path: '/vagas/$id/avaliar',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const AuthenticatedContratanteVagasIdCheckinRoute =
   AuthenticatedContratanteVagasIdCheckinRouteImport.update({
     id: '/vagas/$id_/checkin',
@@ -321,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
+  '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
   '/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
@@ -342,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
+  '/contratante/vagas/$id/avaliar': typeof AuthenticatedContratanteVagasIdAvaliarRoute
   '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/contratante/vagas/$id/presenca': typeof AuthenticatedContratanteVagasIdPresencaRoute
@@ -362,6 +378,7 @@ export interface FileRoutesByTo {
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
+  '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
   '/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
@@ -383,6 +400,7 @@ export interface FileRoutesByTo {
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas': typeof AuthenticatedContratanteVagasIndexRoute
+  '/contratante/vagas/$id/avaliar': typeof AuthenticatedContratanteVagasIdAvaliarRoute
   '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/contratante/vagas/$id/presenca': typeof AuthenticatedContratanteVagasIdPresencaRoute
@@ -408,6 +426,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/_authenticated/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
+  '/_authenticated/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/_authenticated/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
   '/_authenticated/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
   '/_authenticated/contratante/precos': typeof AuthenticatedContratantePrecosRoute
@@ -429,6 +448,7 @@ export interface FileRoutesById {
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/_authenticated/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
+  '/_authenticated/contratante/vagas/$id_/avaliar': typeof AuthenticatedContratanteVagasIdAvaliarRoute
   '/_authenticated/contratante/vagas/$id_/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/_authenticated/contratante/vagas/$id_/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/_authenticated/contratante/vagas/$id_/presenca': typeof AuthenticatedContratanteVagasIdPresencaRoute
@@ -454,6 +474,7 @@ export interface FileRouteTypes {
     | '/admin/relatorios'
     | '/admin/usuarios'
     | '/contratante/empresa'
+    | '/contratante/equipe'
     | '/contratante/financeiro'
     | '/contratante/pagamentos'
     | '/contratante/precos'
@@ -475,6 +496,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/contratante/vagas/'
+    | '/contratante/vagas/$id/avaliar'
     | '/contratante/vagas/$id/checkin'
     | '/contratante/vagas/$id/editar'
     | '/contratante/vagas/$id/presenca'
@@ -495,6 +517,7 @@ export interface FileRouteTypes {
     | '/admin/relatorios'
     | '/admin/usuarios'
     | '/contratante/empresa'
+    | '/contratante/equipe'
     | '/contratante/financeiro'
     | '/contratante/pagamentos'
     | '/contratante/precos'
@@ -516,6 +539,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/contratante/vagas'
+    | '/contratante/vagas/$id/avaliar'
     | '/contratante/vagas/$id/checkin'
     | '/contratante/vagas/$id/editar'
     | '/contratante/vagas/$id/presenca'
@@ -540,6 +564,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/relatorios'
     | '/_authenticated/admin/usuarios'
     | '/_authenticated/contratante/empresa'
+    | '/_authenticated/contratante/equipe'
     | '/_authenticated/contratante/financeiro'
     | '/_authenticated/contratante/pagamentos'
     | '/_authenticated/contratante/precos'
@@ -561,6 +586,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/_authenticated/contratante/vagas/'
+    | '/_authenticated/contratante/vagas/$id_/avaliar'
     | '/_authenticated/contratante/vagas/$id_/checkin'
     | '/_authenticated/contratante/vagas/$id_/editar'
     | '/_authenticated/contratante/vagas/$id_/presenca'
@@ -719,6 +745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratanteEmpresaRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/_authenticated/contratante/equipe': {
+      id: '/_authenticated/contratante/equipe'
+      path: '/equipe'
+      fullPath: '/contratante/equipe'
+      preLoaderRoute: typeof AuthenticatedContratanteEquipeRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/_authenticated/contratante/financeiro': {
       id: '/_authenticated/contratante/financeiro'
       path: '/financeiro'
@@ -852,6 +885,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/contratante/vagas/$id_/avaliar': {
+      id: '/_authenticated/contratante/vagas/$id_/avaliar'
+      path: '/vagas/$id/avaliar'
+      fullPath: '/contratante/vagas/$id/avaliar'
+      preLoaderRoute: typeof AuthenticatedContratanteVagasIdAvaliarRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/_authenticated/contratante/vagas/$id_/checkin': {
       id: '/_authenticated/contratante/vagas/$id_/checkin'
       path: '/vagas/$id/checkin'
@@ -915,6 +955,7 @@ const AuthenticatedAdminRouteRouteWithChildren =
 
 interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratanteEmpresaRoute: typeof AuthenticatedContratanteEmpresaRoute
+  AuthenticatedContratanteEquipeRoute: typeof AuthenticatedContratanteEquipeRoute
   AuthenticatedContratanteFinanceiroRoute: typeof AuthenticatedContratanteFinanceiroRoute
   AuthenticatedContratantePagamentosRoute: typeof AuthenticatedContratantePagamentosRoute
   AuthenticatedContratantePrecosRoute: typeof AuthenticatedContratantePrecosRoute
@@ -924,6 +965,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratanteVagasIdRoute: typeof AuthenticatedContratanteVagasIdRoute
   AuthenticatedContratanteVagasNovaRoute: typeof AuthenticatedContratanteVagasNovaRoute
   AuthenticatedContratanteVagasIndexRoute: typeof AuthenticatedContratanteVagasIndexRoute
+  AuthenticatedContratanteVagasIdAvaliarRoute: typeof AuthenticatedContratanteVagasIdAvaliarRoute
   AuthenticatedContratanteVagasIdCheckinRoute: typeof AuthenticatedContratanteVagasIdCheckinRoute
   AuthenticatedContratanteVagasIdEditarRoute: typeof AuthenticatedContratanteVagasIdEditarRoute
   AuthenticatedContratanteVagasIdPresencaRoute: typeof AuthenticatedContratanteVagasIdPresencaRoute
@@ -932,6 +974,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
 const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteRouteChildren =
   {
     AuthenticatedContratanteEmpresaRoute: AuthenticatedContratanteEmpresaRoute,
+    AuthenticatedContratanteEquipeRoute: AuthenticatedContratanteEquipeRoute,
     AuthenticatedContratanteFinanceiroRoute:
       AuthenticatedContratanteFinanceiroRoute,
     AuthenticatedContratantePagamentosRoute:
@@ -946,6 +989,8 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
       AuthenticatedContratanteVagasNovaRoute,
     AuthenticatedContratanteVagasIndexRoute:
       AuthenticatedContratanteVagasIndexRoute,
+    AuthenticatedContratanteVagasIdAvaliarRoute:
+      AuthenticatedContratanteVagasIdAvaliarRoute,
     AuthenticatedContratanteVagasIdCheckinRoute:
       AuthenticatedContratanteVagasIdCheckinRoute,
     AuthenticatedContratanteVagasIdEditarRoute:
