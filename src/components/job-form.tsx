@@ -114,7 +114,9 @@ export function JobForm({ job }: { job?: Job | null }) {
   const shift = f.date && f.start_time && f.end_time ? buildShift(f.date, f.start_time, f.end_time) : null;
   const editingLive = job && job.status !== "draft";
   const totals = staffingTotals(roles);
-  const eventForm = roles.length ? { ...f, positions: totals.positions } : f;
+  // With roles, the job's own count and pay come from them: the card shows the lowest daily rate.
+  const rolePays = roles.map((r) => r.pay_amount || 0).filter((v) => v > 0);
+  const eventForm = roles.length ? { ...f, positions: totals.positions, pay_amount: rolePays.length ? Math.min(...rolePays) : 0 } : f;
   const activeItems = catalog.data?.filter((item) => item.active) ?? [];
 
   function addCatalogRoles() {
@@ -150,7 +152,7 @@ export function JobForm({ job }: { job?: Job | null }) {
       title: f.title.trim(), category_id: f.category_id || null, description: f.description.trim(),
       venue_name: f.venue_name.trim(), positions: eventForm.positions, address: f.address.trim() || null,
       city: f.city.trim(), state: f.state.trim().toUpperCase(), starts_at: s.starts_at.toISOString(),
-      ends_at: s.ends_at.toISOString(), pay_amount: f.pay_amount, requirements: f.requirements.trim() || null,
+      ends_at: s.ends_at.toISOString(), pay_amount: eventForm.pay_amount, requirements: f.requirements.trim() || null,
       benefits: f.benefits.trim() || null, banner_url: banner, payer,
       application_deadline: f.deadline_date ? new Date(`${f.deadline_date}T${f.deadline_time || "23:59"}:00`).toISOString() : null,
       ...(publish ? { status: "published" as const } : {}),
@@ -183,56 +185,30 @@ export function JobForm({ job }: { job?: Job | null }) {
   }
 
   const cat = cats.data?.find((c) => c.id === f.category_id);
+  const addRole = () => setRoles([...roles, { category_id: f.category_id, label: "", positions: 1, pay_amount: 0, entry_time: f.start_time }]);
   return (
-    <div className="space-y-5">
-      <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
-        <Field label="Título *" error={errors.title}><Input value={f.title} onChange={set("title")} maxLength={120} placeholder="Ex.: Garçom para casamento" /></Field>
+    <div className="space-y-5 pb-24">
+      <Section n={1} title="Sobre o evento" hint="É o que o profissional lê primeiro na vitrine.">
+        <Field label="Nome da vaga *" error={errors.title}><Input value={f.title} onChange={set("title")} maxLength={120} placeholder="Ex.: Equipe para o Cê Tá Doido" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Categoria *" error={errors.category_id}>
+          <Field label="Evento ou estabelecimento *" error={errors.venue_name}><Input value={f.venue_name} onChange={set("venue_name")} maxLength={120} placeholder="Ex.: Cê Tá Doido" /></Field>
+          <Field label="Categoria principal *" error={errors.category_id}>
             <select className={sel} value={f.category_id} onChange={set("category_id")}>
               <option value="">Escolha…</option>
               {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>
-          <Field label="Evento ou estabelecimento *" error={errors.venue_name}><Input value={f.venue_name} onChange={set("venue_name")} maxLength={120} /></Field>
         </div>
-        <Field label="Descrição *" error={errors.description}><Textarea value={f.description} onChange={set("description")} maxLength={3000} rows={4} /></Field>
-      </div>
-      <div className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-semibold">Quadro de funcionários</span>
-          <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => setCatalogOpen(true)}><Tags /> Usar meus preços</Button>
-          <Button type="button" size="sm"
-            onClick={() => setRoles([...roles, { category_id: "", label: "", positions: 1, pay_amount: f.pay_amount || 0, entry_time: f.start_time }])}>
-            <Plus /> Adicionar cargo
-          </Button>
-          </div>
-        </div>
-        {roles.map((r, i) => (
-          <div key={i} className="space-y-3 rounded-xl border p-3">
-            <div className="flex items-center justify-between gap-2">
-              <Input aria-label={`Cargo ${i + 1}`} value={r.label} onChange={(e) => updRole(i, { label: e.target.value })} maxLength={80} placeholder="Nome do cargo — ex.: Segurança" className="max-w-xs" />
-              <Button type="button" variant="ghost" size="sm" aria-label={`Remover cargo ${i + 1}`} onClick={() => setRoles(roles.filter((_, j) => j !== i))}>
-                <Trash2 className="size-4 text-destructive" />
-              </Button>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-4">
-              <Field label="Categoria">
-                <select className={sel} value={r.category_id} onChange={(e) => updRole(i, { category_id: e.target.value })}>
-                  <option value="">Geral</option>
-                  {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-              </Field>
-              <Field label="Quantidade"><Input aria-label={`Quantidade de ${r.label || `cargo ${i + 1}`}`} type="number" min={1} max={500} value={r.positions} onChange={(e) => updRole(i, { positions: Number(e.target.value) })} /></Field>
-              <Field label="Valor por pessoa (R$)"><Input aria-label={`Valor de ${r.label || `cargo ${i + 1}`}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} /></Field>
-              <Field label="Entrada"><Input type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
-            </div>
-          </div>
-        ))}
-        {roles.length > 0 && <div className="flex flex-wrap justify-between gap-3 border-t pt-3 text-sm font-semibold"><span>{totals.positions} profissionais</span><span>Valores dos cargos (sem taxas): {brl(totals.amount)}</span></div>}
-      </div>
-      <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
+        <Field label="Descrição *" error={errors.description} hint="Tipo de evento, público, o que a equipe vai fazer, roupa.">
+          <Textarea value={f.description} onChange={set("description")} maxLength={3000} rows={4} />
+        </Field>
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary">
+          <ImagePlus className="size-5" /> {banner ? "Trocar foto do evento" : "Adicionar foto do evento (opcional)"}
+          <input type="file" accept="image/*" className="hidden" onChange={onBanner} />
+        </label>
+      </Section>
+
+      <Section n={2} title="Quando">
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Data *" error={errors.date}><Input type="date" value={f.date} onChange={set("date")} /></Field>
           <Field label="Início *" error={errors.start_time}><Input type="time" value={f.start_time} onChange={set("start_time")} /></Field>
@@ -243,20 +219,21 @@ export function JobForm({ job }: { job?: Job | null }) {
             <Moon className="size-4" /> O serviço termina no dia seguinte.
           </p>
         )}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Profissionais necessários *" error={errors.positions}><Input type="number" min={1} max={500} value={eventForm.positions} readOnly={roles.length > 0} onChange={set("positions")} /></Field>
-          <Field label={roles.length ? "Remuneração de referência (R$) *" : "Remuneração por pessoa (R$) *"} error={errors.pay_amount}><Input type="number" min={0} step="0.01" value={f.pay_amount} onChange={set("pay_amount")} /></Field>
-          <Field label="Prazo de candidatura" error={errors.deadline_date}><Input type="date" value={f.deadline_date} onChange={set("deadline_date")} /></Field>
+        <div className="sm:max-w-xs">
+          <Field label="Receber candidaturas até" error={errors.deadline_date} hint="Opcional. Sem data, aceita até o início."><Input type="date" value={f.deadline_date} onChange={set("deadline_date")} /></Field>
         </div>
+      </Section>
+
+      <Section n={3} title="Onde" hint="O endereço exato só aparece para quem for contratado.">
         <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
           <Field label="CEP" hint="Preenche o endereço."><Input value={cep} onChange={(e) => void onCep(e.target.value)} onBlur={() => void locate()} inputMode="numeric" maxLength={9} placeholder="00000-000" /></Field>
-          <Field label="Endereço com número" hint="Mostrado somente para os contratados."><Input value={f.address} onChange={set("address")} onBlur={() => void locate()} maxLength={200} placeholder="Rua, número, bairro" /></Field>
+          <Field label="Endereço com número"><Input value={f.address} onChange={set("address")} onBlur={() => void locate()} maxLength={200} placeholder="Rua, número, bairro" /></Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
           <Field label="Cidade *" error={errors.city}><Input value={f.city} onChange={set("city")} onBlur={() => void locate()} maxLength={80} /></Field>
           <Field label="UF *" error={errors.state}><Input value={f.state} onChange={set("state")} onBlur={() => void locate()} maxLength={2} /></Field>
         </div>
-        <div className="space-y-3 rounded-xl border p-3">
+        <div className="space-y-3 rounded-xl bg-muted/60 p-3">
           {pin
             ? <LocationPicker value={pin} onChange={setPin} />
             : <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 text-primary" /> Informe o endereço com número para a vaga aparecer no mapa e para marcar o ponto do check-in.</p>}
@@ -265,41 +242,86 @@ export function JobForm({ job }: { job?: Job | null }) {
             <MapPin /> {geo === "loading" ? "Procurando…" : pin ? "Procurar o endereço de novo" : "Localizar no mapa"}
           </Button>
         </div>
-      </div>
-      <div className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
-        <span className="text-sm font-semibold">Quem paga os contratados? *</span>
+      </Section>
+
+      <Section n={4} title="Equipe e diárias" hint="Um cargo por linha. Cada cargo aparece só para quem trabalha com ele."
+        action={<div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => setCatalogOpen(true)}><Tags /> Usar meus preços</Button>
+          <Button type="button" size="sm" onClick={addRole}><Plus /> Adicionar cargo</Button>
+        </div>}>
+        {roles.length === 0 ? (
+          <div className="space-y-3 rounded-xl border border-dashed p-4">
+            <p className="text-sm text-muted-foreground">Só um tipo de função? Informe aqui. Para vários (garçom, segurança, limpeza…), use <strong>Adicionar cargo</strong>.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Quantas pessoas *" error={errors.positions}><Input type="number" min={1} max={500} value={f.positions} onChange={set("positions")} /></Field>
+              <Field label="Diária por pessoa (R$) *" error={errors.pay_amount}><Input type="number" min={0} step="0.01" value={f.pay_amount} onChange={set("pay_amount")} /></Field>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_90px_120px_110px_40px] gap-3 px-1 text-xs font-semibold text-muted-foreground md:grid">
+              <span>Cargo</span><span>Categoria</span><span>Pessoas</span><span>Diária (R$)</span><span>Entrada</span><span />
+            </div>
+            {roles.map((r, i) => (
+              <div key={i} className="grid grid-cols-2 gap-3 rounded-xl border p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_90px_120px_110px_40px] md:items-center md:border-0 md:p-0">
+                <Input className="col-span-2 md:col-span-1" aria-label={`Cargo ${i + 1}`} value={r.label} onChange={(e) => updRole(i, { label: e.target.value })} maxLength={80} placeholder="Ex.: Segurança" />
+                <select aria-label={`Categoria do cargo ${i + 1}`} className={`${sel} col-span-2 md:col-span-1`} value={r.category_id} onChange={(e) => updRole(i, { category_id: e.target.value })}>
+                  <option value="">Geral</option>
+                  {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                <Input aria-label={`Quantidade de ${r.label || `cargo ${i + 1}`}`} type="number" min={1} max={500} value={r.positions} onChange={(e) => updRole(i, { positions: Number(e.target.value) })} />
+                <Input aria-label={`Diária de ${r.label || `cargo ${i + 1}`}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} />
+                <Input aria-label={`Entrada de ${r.label || `cargo ${i + 1}`}`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} />
+                <Button type="button" variant="ghost" size="icon" className="justify-self-end" aria-label={`Remover cargo ${i + 1}`} onClick={() => setRoles(roles.filter((_, j) => j !== i))}>
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+            ))}
+            {errors.positions && <p className="text-xs font-semibold text-destructive">{errors.positions}</p>}
+            {errors.pay_amount && <p className="text-xs font-semibold text-destructive">Informe a diária dos cargos</p>}
+          </div>
+        )}
+      </Section>
+
+      <Section n={5} title="Quem paga os contratados?">
         <div className="grid gap-3 sm:grid-cols-2">
           <button type="button" onClick={() => setPayer("company")}
-            className={`rounded-xl border p-4 text-left text-sm transition ${payer === "company" ? "border-primary bg-primary-soft" : "bg-card"}`}>
+            className={`rounded-xl border-2 p-4 text-left text-sm transition ${payer === "company" ? "border-primary bg-primary-soft" : "border-border bg-card"}`}>
             <span className="block font-bold">Minha empresa paga diretamente</span>
             <span className="mt-1 block text-xs text-muted-foreground">Você acerta o valor com cada profissional por conta própria.</span>
           </button>
           <button type="button" onClick={() => setPayer("girajob")}
-            className={`rounded-xl border p-4 text-left text-sm transition ${payer === "girajob" ? "border-primary bg-primary-soft" : "bg-card"}`}>
+            className={`rounded-xl border-2 p-4 text-left text-sm transition ${payer === "girajob" ? "border-primary bg-primary-soft" : "border-border bg-card"}`}>
             <span className="block font-bold">A GiraJob paga por mim</span>
             <span className="mt-1 block text-xs text-muted-foreground">Você transfere o valor total à GiraJob (Pix ou boleto) e nós pagamos os contratados.</span>
           </button>
         </div>
         {payer === "girajob" && (
           <p className="rounded-xl bg-cta-soft px-3 py-2 text-sm font-semibold text-cta-ink">
-            Após as contratações, gere a cobrança na tela Pagamentos — você receberá a chave Pix ou o boleto para transferir o valor à GiraJob.
+            Após as contratações, gere a cobrança na tela Pagamentos: você recebe a chave Pix ou o boleto para transferir o valor à GiraJob.
           </p>
         )}
-      </div>
-      <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
-        <Field label="Requisitos"><Textarea value={f.requirements} onChange={set("requirements")} maxLength={2000} /></Field>
-        <Field label="Benefícios"><Textarea value={f.benefits} onChange={set("benefits")} maxLength={2000} /></Field>
-        <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary">
-          <ImagePlus className="size-5" /> {banner ? "Trocar banner" : "Adicionar banner do evento"}
-          <input type="file" accept="image/*" className="hidden" onChange={onBanner} />
-        </label>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <Button variant="outline" onClick={() => setPreview(true)}>Pré-visualizar</Button>
-        {!editingLive && <Button variant="secondary" disabled={busy} onClick={() => save(false)}>Salvar rascunho</Button>}
-        {editingLive
-          ? <Button variant="cta" disabled={busy} onClick={() => save(false)}>Salvar alterações</Button>
-          : <Button variant="cta" disabled={busy} onClick={() => save(true)}>Publicar vaga</Button>}
+      </Section>
+
+      <Section n={6} title="Detalhes" hint="Opcional, mas ajuda a atrair as pessoas certas.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Requisitos"><Textarea value={f.requirements} onChange={set("requirements")} maxLength={2000} placeholder="Ex.: experiência em festas grandes, roupa preta." /></Field>
+          <Field label="Benefícios"><Textarea value={f.benefits} onChange={set("benefits")} maxLength={2000} placeholder="Ex.: alimentação no local, transporte na volta." /></Field>
+        </div>
+      </Section>
+
+      <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sidebar p-4 text-sidebar-foreground shadow-card md:bottom-4">
+        <div className="flex gap-6 text-sm">
+          <div><div className="opacity-70">Pessoas</div><div className="font-display text-xl font-extrabold">{eventForm.positions || 0}</div></div>
+          <div><div className="opacity-70">Total em diárias</div><div className="font-display text-xl font-extrabold text-cta">{brl(roles.length ? totals.amount : (f.positions || 0) * (f.pay_amount || 0))}</div></div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={() => setPreview(true)}>Pré-visualizar</Button>
+          {!editingLive && <Button variant="secondary" disabled={busy} onClick={() => save(false)}>Salvar rascunho</Button>}
+          {editingLive
+            ? <Button variant="cta" disabled={busy} onClick={() => save(false)}>Salvar alterações</Button>
+            : <Button variant="cta" disabled={busy} onClick={() => save(true)}>Publicar vaga</Button>}
+        </div>
       </div>
       <Dialog open={preview} onOpenChange={setPreview}>
         <DialogContent>
@@ -307,7 +329,7 @@ export function JobForm({ job }: { job?: Job | null }) {
           <JobCard job={{
             id: job?.id ?? "preview", title: f.title || "Título da vaga", venue_name: f.venue_name, city: f.city || "Cidade",
             state: f.state.toUpperCase() || "UF", starts_at: (shift?.starts_at ?? new Date()).toISOString(),
-            ends_at: (shift?.ends_at ?? new Date()).toISOString(), pay_amount: f.pay_amount, status: "published",
+            ends_at: (shift?.ends_at ?? new Date()).toISOString(), pay_amount: eventForm.pay_amount, status: "published",
             banner_url: banner, positions: eventForm.positions, professional_categories: cat ? { name: cat.name } : null,
           }} />
         </DialogContent>
@@ -327,5 +349,23 @@ export function JobForm({ job }: { job?: Job | null }) {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function Section({ n, title, hint, action, children }: { n: number; title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary">{n}</span>
+          <div>
+            <h2 className="text-lg font-bold leading-7">{title}</h2>
+            {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+          </div>
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }
