@@ -131,8 +131,8 @@ function ManageJob() {
           <Tabs value={selectedId} onValueChange={(value) => { setRoleFilter(value); setFilter("all"); }}>
             <div className="overflow-x-auto pb-1">
               <TabsList aria-label="Cargos do evento" className="h-auto justify-start gap-1 bg-transparent">
-                {roles.data?.map((role) => <TabsTrigger key={role.id} value={role.id}>{role.label} <span className="ml-2 text-xs text-primary">{apps.data?.filter((a) => a.job_role_id === role.id && a.status === "applied").length ?? 0} novos</span></TabsTrigger>)}
-                {(!roles.data?.length || apps.data?.some((a) => !a.job_role_id)) && <TabsTrigger value="legacy">{roles.data?.length ? "Sem cargo (antigas)" : "Candidatos do evento"} <span className="ml-2 text-xs text-primary">{apps.data?.filter((a) => !a.job_role_id && a.status === "applied").length ?? 0} novos</span></TabsTrigger>}
+                {roles.data?.map((role) => <TabsTrigger key={role.id} value={role.id}>{role.label} <span className="ml-2 text-xs text-primary">{newLabel(apps.data?.filter((a) => a.job_role_id === role.id && a.status === "applied").length ?? 0)}</span></TabsTrigger>)}
+                {(!roles.data?.length || apps.data?.some((a) => !a.job_role_id)) && <TabsTrigger value="legacy">{roles.data?.length ? "Sem cargo (antigas)" : "Candidatos do evento"} <span className="ml-2 text-xs text-primary">{newLabel(apps.data?.filter((a) => !a.job_role_id && a.status === "applied").length ?? 0)}</span></TabsTrigger>}
               </TabsList>
             </div>
           </Tabs>
@@ -154,6 +154,8 @@ function ManageJob() {
     </div>
   );
 }
+
+const newLabel = (n: number) => `${n} ${n === 1 ? "novo" : "novos"}`;
 
 type Row = RoleApplicant;
 type Action = "in_review" | "approved" | "rejected" | "hire";
