@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { CalendarDays, Compass, FileText, Home, User } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { meQuery } from "@/lib/session";
+import { missingRequired, myConsentsQuery } from "@/lib/consents";
 
 export const Route = createFileRoute("/_authenticated/profissional")({
   beforeLoad: async ({ context, location }) => {
@@ -10,6 +11,11 @@ export const Route = createFileRoute("/_authenticated/profissional")({
     const free = ["/profissional/cadastro", "/profissional/perfil"];
     if (me.profile?.status === "incomplete" && !free.includes(location.pathname))
       throw redirect({ to: "/profissional/cadastro" });
+    // Required terms first. If consents can't be read (e.g. the table isn't there yet), let the person in.
+    if (!["/profissional/termos", "/profissional/cadastro"].includes(location.pathname)) {
+      const rows = await context.queryClient.ensureQueryData(myConsentsQuery).catch(() => null);
+      if (rows && missingRequired(rows).length) throw redirect({ to: "/profissional/termos" });
+    }
   },
   component: () => (
     <AppShell

@@ -39,8 +39,11 @@ import { Route as AuthenticatedProfissionalIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedProfissionalAgendaRouteImport } from './routes/_authenticated/profissional/agenda'
 import { Route as AuthenticatedProfissionalCadastroRouteImport } from './routes/_authenticated/profissional/cadastro'
 import { Route as AuthenticatedProfissionalCandidaturasRouteImport } from './routes/_authenticated/profissional/candidaturas'
+import { Route as AuthenticatedProfissionalDisponibilidadeRouteImport } from './routes/_authenticated/profissional/disponibilidade'
 import { Route as AuthenticatedProfissionalExplorarRouteImport } from './routes/_authenticated/profissional/explorar'
+import { Route as AuthenticatedProfissionalGanhosRouteImport } from './routes/_authenticated/profissional/ganhos'
 import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_authenticated/profissional/perfil'
+import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_authenticated/profissional/termos'
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
 import { Route as AuthenticatedContratanteVagasIdRouteImport } from './routes/_authenticated/contratante/vagas.$id'
 import { Route as AuthenticatedContratanteVagasNovaRouteImport } from './routes/_authenticated/contratante/vagas.nova'
@@ -227,16 +230,34 @@ const AuthenticatedProfissionalCandidaturasRoute =
     path: '/candidaturas',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const AuthenticatedProfissionalDisponibilidadeRoute =
+  AuthenticatedProfissionalDisponibilidadeRouteImport.update({
+    id: '/disponibilidade',
+    path: '/disponibilidade',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
 const AuthenticatedProfissionalExplorarRoute =
   AuthenticatedProfissionalExplorarRouteImport.update({
     id: '/explorar',
     path: '/explorar',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const AuthenticatedProfissionalGanhosRoute =
+  AuthenticatedProfissionalGanhosRouteImport.update({
+    id: '/ganhos',
+    path: '/ganhos',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
 const AuthenticatedProfissionalPerfilRoute =
   AuthenticatedProfissionalPerfilRouteImport.update({
     id: '/perfil',
     path: '/perfil',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
+const AuthenticatedProfissionalTermosRoute =
+  AuthenticatedProfissionalTermosRouteImport.update({
+    id: '/termos',
+    path: '/termos',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
 const AuthenticatedContratanteVagasIndexRoute =
@@ -344,8 +365,11 @@ export interface FileRoutesByFullPath {
   '/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
+  '/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
+  '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/profissional/': typeof AuthenticatedProfissionalIndexRoute
@@ -387,8 +411,11 @@ export interface FileRoutesByTo {
   '/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
+  '/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
+  '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/contratante': typeof AuthenticatedContratanteIndexRoute
   '/profissional': typeof AuthenticatedProfissionalIndexRoute
@@ -435,8 +462,11 @@ export interface FileRoutesById {
   '/_authenticated/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/_authenticated/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/_authenticated/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
+  '/_authenticated/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/_authenticated/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
+  '/_authenticated/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/_authenticated/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/_authenticated/profissional/': typeof AuthenticatedProfissionalIndexRoute
@@ -483,8 +513,11 @@ export interface FileRouteTypes {
     | '/profissional/agenda'
     | '/profissional/cadastro'
     | '/profissional/candidaturas'
+    | '/profissional/disponibilidade'
     | '/profissional/explorar'
+    | '/profissional/ganhos'
     | '/profissional/perfil'
+    | '/profissional/termos'
     | '/admin/'
     | '/contratante/'
     | '/profissional/'
@@ -526,8 +559,11 @@ export interface FileRouteTypes {
     | '/profissional/agenda'
     | '/profissional/cadastro'
     | '/profissional/candidaturas'
+    | '/profissional/disponibilidade'
     | '/profissional/explorar'
+    | '/profissional/ganhos'
     | '/profissional/perfil'
+    | '/profissional/termos'
     | '/admin'
     | '/contratante'
     | '/profissional'
@@ -573,8 +609,11 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/agenda'
     | '/_authenticated/profissional/cadastro'
     | '/_authenticated/profissional/candidaturas'
+    | '/_authenticated/profissional/disponibilidade'
     | '/_authenticated/profissional/explorar'
+    | '/_authenticated/profissional/ganhos'
     | '/_authenticated/profissional/perfil'
+    | '/_authenticated/profissional/termos'
     | '/_authenticated/admin/'
     | '/_authenticated/contratante/'
     | '/_authenticated/profissional/'
@@ -815,6 +854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalCandidaturasRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/_authenticated/profissional/disponibilidade': {
+      id: '/_authenticated/profissional/disponibilidade'
+      path: '/disponibilidade'
+      fullPath: '/profissional/disponibilidade'
+      preLoaderRoute: typeof AuthenticatedProfissionalDisponibilidadeRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
     '/_authenticated/profissional/explorar': {
       id: '/_authenticated/profissional/explorar'
       path: '/explorar'
@@ -822,11 +868,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalExplorarRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/_authenticated/profissional/ganhos': {
+      id: '/_authenticated/profissional/ganhos'
+      path: '/ganhos'
+      fullPath: '/profissional/ganhos'
+      preLoaderRoute: typeof AuthenticatedProfissionalGanhosRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
     '/_authenticated/profissional/perfil': {
       id: '/_authenticated/profissional/perfil'
       path: '/perfil'
       fullPath: '/profissional/perfil'
       preLoaderRoute: typeof AuthenticatedProfissionalPerfilRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
+    '/_authenticated/profissional/termos': {
+      id: '/_authenticated/profissional/termos'
+      path: '/termos'
+      fullPath: '/profissional/termos'
+      preLoaderRoute: typeof AuthenticatedProfissionalTermosRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
     '/_authenticated/contratante/vagas/': {
@@ -1008,8 +1068,11 @@ interface AuthenticatedProfissionalRouteRouteChildren {
   AuthenticatedProfissionalAgendaRoute: typeof AuthenticatedProfissionalAgendaRoute
   AuthenticatedProfissionalCadastroRoute: typeof AuthenticatedProfissionalCadastroRoute
   AuthenticatedProfissionalCandidaturasRoute: typeof AuthenticatedProfissionalCandidaturasRoute
+  AuthenticatedProfissionalDisponibilidadeRoute: typeof AuthenticatedProfissionalDisponibilidadeRoute
   AuthenticatedProfissionalExplorarRoute: typeof AuthenticatedProfissionalExplorarRoute
+  AuthenticatedProfissionalGanhosRoute: typeof AuthenticatedProfissionalGanhosRoute
   AuthenticatedProfissionalPerfilRoute: typeof AuthenticatedProfissionalPerfilRoute
+  AuthenticatedProfissionalTermosRoute: typeof AuthenticatedProfissionalTermosRoute
   AuthenticatedProfissionalIndexRoute: typeof AuthenticatedProfissionalIndexRoute
   AuthenticatedProfissionalConfirmarIdRoute: typeof AuthenticatedProfissionalConfirmarIdRoute
   AuthenticatedProfissionalReservaIdRoute: typeof AuthenticatedProfissionalReservaIdRoute
@@ -1023,9 +1086,13 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
       AuthenticatedProfissionalCadastroRoute,
     AuthenticatedProfissionalCandidaturasRoute:
       AuthenticatedProfissionalCandidaturasRoute,
+    AuthenticatedProfissionalDisponibilidadeRoute:
+      AuthenticatedProfissionalDisponibilidadeRoute,
     AuthenticatedProfissionalExplorarRoute:
       AuthenticatedProfissionalExplorarRoute,
+    AuthenticatedProfissionalGanhosRoute: AuthenticatedProfissionalGanhosRoute,
     AuthenticatedProfissionalPerfilRoute: AuthenticatedProfissionalPerfilRoute,
+    AuthenticatedProfissionalTermosRoute: AuthenticatedProfissionalTermosRoute,
     AuthenticatedProfissionalIndexRoute: AuthenticatedProfissionalIndexRoute,
     AuthenticatedProfissionalConfirmarIdRoute:
       AuthenticatedProfissionalConfirmarIdRoute,

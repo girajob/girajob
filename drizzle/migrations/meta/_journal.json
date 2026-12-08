@@ -218,6 +218,13 @@
       "when": 1796763466519,
       "tag": "0030_job_series_recurring_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796764518863,
+      "tag": "0031_earnings_availability_consents",
+      "breakpoints": true
     }
   ]
 }

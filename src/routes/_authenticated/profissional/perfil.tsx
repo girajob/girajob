@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LogOut, MapPin, Pencil } from "lucide-react";
+import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { NoticeSettings } from "@/components/notices";
@@ -37,6 +37,19 @@ function Profile() {
         {p.bio && <p className="mt-4 text-sm">{p.bio}</p>}
         {!!p.skills.length && <div className="mt-3 flex flex-wrap gap-1">{p.skills.map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{s}</span>)}</div>}
       </div>
+      <nav aria-label="Mais do seu perfil" className="mt-4 divide-y rounded-2xl border bg-card shadow-card">
+        {[
+          { to: "/profissional/ganhos", icon: Wallet, label: "Meus ganhos", hint: "Horas, valores e pagamentos do mês" },
+          { to: "/profissional/disponibilidade", icon: CalendarCheck, label: "Minha disponibilidade", hint: "Dias livres e até onde você vai" },
+          { to: "/profissional/termos", icon: ShieldCheck, label: "Termos e privacidade", hint: "O que você aceitou" },
+        ].map((l) => (
+          <Link key={l.to} to={l.to as never} className="flex items-center gap-3 p-4 hover:bg-muted/50">
+            <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary"><l.icon className="size-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block font-semibold">{l.label}</span><span className="block text-sm text-muted-foreground">{l.hint}</span></span>
+            <ChevronRight className="size-4 text-muted-foreground" />
+          </Link>
+        ))}
+      </nav>
       <div className="mt-4"><CpfCard /></div>
       <div className="mt-4"><NoticeSettings audience="pro" /></div>
       <div className="mt-4 flex gap-3">
