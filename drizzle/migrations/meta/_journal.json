@@ -232,6 +232,13 @@
       "when": 1796766392460,
       "tag": "0032_apply_pending_professional_features",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796766393460,
+      "tag": "0033_event_sales_and_bonus",
+      "breakpoints": true
     }
   ]
 }
