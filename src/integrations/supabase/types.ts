@@ -1142,6 +1142,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      job_applicant_track_record: {
+        Args: { _job: string }
+        Returns: {
+          completed_jobs: number
+          professional_id: string
+          recent_no_show: boolean
+        }[]
+      }
       job_applicants: {
         Args: { _job: string }
         Returns: {
@@ -1181,6 +1189,13 @@ export type Database = {
         }[]
       }
       job_payment_list_with_role: { Args: { _job: string }; Returns: Json[] }
+      job_role_availability: {
+        Args: { _job: string }
+        Returns: {
+          filled: number
+          job_role_id: string
+        }[]
+      }
       notify: {
         Args: { _body: string; _link: string; _title: string; _user: string }
         Returns: undefined

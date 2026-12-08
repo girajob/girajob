@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState, Spinner, StatusPill } from "@/components/gj";
-import { jobQuery, myApplicationsQuery } from "@/lib/pro-queries";
+import { jobQuery, myApplicationsQuery, jobRolesQuery, roleAvailabilityQuery, myCategoriesQuery } from "@/lib/pro-queries";
 import { useMediaUrl } from "@/lib/media";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
+import { rolesForProfile, roleIsFull } from "@/lib/role-candidates";
 
 export const Route = createFileRoute("/_authenticated/profissional/vagas/$id")({
   head: () => ({ meta: [{ title: "Escolher cargo e candidatar-se — GiraJob" }, { name: "description", content: "Escolha o cargo, confira o valor e horário e envie sua candidatura ao evento." }, { property: "og:title", content: "Escolher cargo e candidatar-se — GiraJob" }, { property: "og:description", content: "Candidaturas para cargos de eventos GiraJob." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -22,18 +23,10 @@ function JobDetail() {
   const qc = useQueryClient();
   const job = useQuery(jobQuery(id));
   const mine = useQuery(myApplicationsQuery);
-  const roles = useQuery({
-    queryKey: ["job-roles", id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("job_roles")
-        .select("*, professional_categories(name)")
-        .eq("job_id", id)
-        .order("created_at");
-      if (error) throw error;
-      return data;
-    },
-  });
+  const roles = useQuery(jobRolesQuery(id));
+  const availability = useQuery(roleAvailabilityQuery(id));
+  const categories = useQuery(myCategoriesQuery);
+  const grouped = rolesForProfile(roles.data ?? [], categories.data ?? []);
   const banner = useMediaUrl(job.data?.banner_url);
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -51,6 +44,7 @@ function JobDetail() {
     && (!j.application_deadline || new Date(j.application_deadline) > new Date());
 
   async function apply() {
+    if (busy || mine.isLoading || availability.isLoading || availability.isError) return;
     if (roles.data?.length && !selectedRole) { toast.error("Escolha o cargo para se candidatar"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("apply_to_job_role", { _job: id, ... (selectedRole ? { _role: selectedRole.id } : {}), _message: msg });
@@ -59,6 +53,24 @@ function JobDetail() {
     setOpen(false);
     toast.success("Candidatura enviada!");
     qc.invalidateQueries({ queryKey: ["my-applications"] });
+    qc.invalidateQueries({ queryKey: ["role-availability", id] });
+  }
+
+  function renderRole(r: NonNullable<typeof roles.data>[number]) {
+    const filled = availability.data?.find((item) => item.job_role_id === r.id)?.filled;
+    const full = filled !== undefined && roleIsFull(filled, r.positions);
+    const chosen = app?.job_role_id === r.id;
+    return <article key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
+      <div className="min-w-0">
+        <h3 className="font-bold">{r.label}</h3>
+        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span>Entrada {r.entry_time?.slice(0, 5) ?? fmtTime(j?.starts_at ?? "")}</span>
+          <span className="font-bold text-cta-ink">{brl(r.pay_amount)}</span>
+          <span>{filled === undefined ? "Vagas indisponíveis" : `${filled} de ${r.positions} vagas`}</span>
+        </div>
+      </div>
+      {chosen ? <StatusPill status={app.status} /> : full ? <span className="text-sm font-semibold text-success">Cargo completo</span> : !app && <Button size="sm" variant="cta" aria-label={`Candidatar a ${r.label}`} disabled={!accepting || mine.isLoading || mine.isError || filled === undefined} onClick={() => { setRoleId(r.id); setOpen(true); }}>Candidatar</Button>}
+    </article>;
   }
 
   return (
@@ -80,26 +92,18 @@ function JobDetail() {
         <Info icon={Users} label="Vagas" value={String(j.positions)} />
         <div><div className="text-xs font-semibold text-muted-foreground">Remuneração</div><div className="font-display text-2xl font-extrabold text-cta-ink">{roles.data?.length ? "Por cargo" : brl(j.pay_amount)}</div></div>
       </div>
+      {(roles.isError || categories.isError || availability.isError || mine.isError) && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os cargos ou suas candidaturas. <Button variant="ghost" onClick={() => { void roles.refetch(); void categories.refetch(); void availability.refetch(); void mine.refetch(); }}>Tentar novamente</Button></p>}
       {!!roles.data?.length && (
-        <section>
-          <h2 className="mb-2 text-lg font-bold">Cargos deste evento</h2>
-          <div className="space-y-2">
-            {roles.data.map((r) => (
-              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm shadow-card">
-                <div>
-                  <span className="font-bold">{r.label}</span>
-                  <span className="ml-2 text-muted-foreground">
-                    {r.professional_categories?.name ?? "Geral"} · {r.positions} vaga(s)
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="font-display font-extrabold text-cta-ink">{brl(r.pay_amount)}</span>
-                  {r.entry_time && <span className="ml-2 text-xs text-muted-foreground">entrada às {String(r.entry_time).slice(0, 5)}</span>}
-                </div>
-                {!app && <Button size="sm" variant="outline" disabled={!accepting} onClick={() => { setRoleId(r.id); setOpen(true); }}>Candidatar-se a {r.label}</Button>}
-              </div>
-            ))}
+        <section className="space-y-4">
+          <div>
+            <h2 className="mb-3 text-xl font-bold">Para você</h2>
+            {categories.isLoading ? <Spinner /> : !categories.isError && !grouped.recommended.length ? <p className="text-sm text-muted-foreground">Nenhum cargo corresponde às suas categorias neste evento.</p> : null}
+            <div className="space-y-2">{grouped.recommended.map(renderRole)}</div>
           </div>
+          {!!grouped.others.length && <details className="border-y py-3">
+            <summary className="cursor-pointer text-sm font-semibold">Outros cargos neste evento <span className="text-muted-foreground">({grouped.others.length})</span></summary>
+            <div className="mt-3 space-y-2">{grouped.others.map(renderRole)}</div>
+          </details>}
         </section>
       )}
       {[["Descrição", j.description], ["Requisitos", j.requirements], ["Benefícios", j.benefits]].map(([t, v]) => v ? (
@@ -112,12 +116,12 @@ function JobDetail() {
           <div className="flex items-center gap-2 rounded-2xl bg-success-soft p-4 font-semibold text-success">
             <CheckCircle2 className="size-5" /> Você já se candidatou{app.job_roles?.label ? ` a ${app.job_roles.label}` : ""} · <StatusPill status={app.status} />
           </div>
-        ) : (
-          <Button variant="cta" size="lg" className="w-full" disabled={!accepting || roles.isLoading || roles.isError}
+        ) : !roles.data?.length ? (
+          <Button variant="cta" size="lg" className="w-full" disabled={!accepting || roles.isLoading || roles.isError || mine.isLoading || mine.isError || availability.isLoading || availability.isError}
             onClick={() => { setOpen(true); supabase.rpc("track_job_event", { _job: id, _type: "apply_started" }); }}>
             {accepting ? "Candidatar-se" : "Esta vaga não está aceitando candidaturas"}
           </Button>
-        )}
+        ) : null}
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
@@ -125,7 +129,7 @@ function JobDetail() {
           {!!roles.data?.length && <label className="space-y-2 text-sm font-semibold">Cargo da candidatura<select aria-label="Cargo da candidatura" className="h-10 w-full rounded-lg border border-input bg-card px-3" value={roleId} onChange={(e) => setRoleId(e.target.value)}><option value="">Selecione o cargo…</option>{roles.data.map((r) => <option key={r.id} value={r.id}>{r.label} · {brl(r.pay_amount)} · entrada {r.entry_time?.slice(0,5) ?? fmtTime(j.starts_at)}</option>)}</select></label>}
           <p className="text-sm text-muted-foreground">{j.title} · {fmtDate(j.starts_at)} · entrada {selectedRole?.entry_time?.slice(0,5) ?? fmtTime(j.starts_at)}–{fmtTime(j.ends_at)} · {brl(selectedRole?.pay_amount ?? j.pay_amount)}</p>
           <Textarea placeholder="Mensagem para o contratante (opcional)" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={1000} />
-          <DialogFooter><Button variant="cta" disabled={busy || (!!roles.data?.length && !selectedRole)} onClick={apply}>{busy ? "Enviando…" : "Enviar candidatura"}</Button></DialogFooter>
+          <DialogFooter><Button variant="cta" disabled={busy || mine.isLoading || mine.isError || availability.isLoading || availability.isError || (!!roles.data?.length && (!selectedRole || roleIsFull(availability.data?.find((item) => item.job_role_id === selectedRole.id)?.filled ?? selectedRole.positions, selectedRole.positions)))} onClick={apply}>{busy ? "Enviando…" : "Enviar candidatura"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

@@ -99,6 +99,13 @@
       "when": 1793930032340,
       "tag": "0013_public_theme_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796749968480,
+      "tag": "0014_role_candidate_read_metrics",
+      "breakpoints": true
     }
   ]
 }

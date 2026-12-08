@@ -3,6 +3,36 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const JOB_SELECT = "*, professional_categories(name), companies(name, logo_url)";
 
+export const jobRolesQuery = (id: string) => queryOptions({
+  queryKey: ["job-roles", id],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("job_roles").select("*, professional_categories(name)").eq("job_id", id).order("created_at");
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const roleAvailabilityQuery = (id: string) => queryOptions({
+  queryKey: ["role-availability", id],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("job_role_availability", { _job: id });
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const myCategoriesQuery = queryOptions({
+  queryKey: ["my-categories"],
+  queryFn: async () => {
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!user) throw new Error("Entre para consultar suas categorias");
+    const { data, error } = await supabase.from("professional_categories_map").select("category_id").eq("professional_id", user.id);
+    if (error) throw error;
+    return data.map((item) => item.category_id);
+  },
+});
+
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
   queryFn: async () => {

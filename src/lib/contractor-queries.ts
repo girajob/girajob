@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
-export type RoleApplicant = Database["public"]["Functions"]["job_applicants"]["Returns"][number] & { job_role_id: string | null; role_label: string | null; role_pay_amount: number; role_starts_at: string };
+export type RoleApplicant = Database["public"]["Functions"]["job_applicants"]["Returns"][number] & { job_role_id: string | null; role_label: string | null; role_pay_amount: number; role_starts_at: string; completed_jobs: number | null; recent_no_show: boolean | null };
 
 export const companyJobsQuery = (companyId: string) =>
   queryOptions({
@@ -35,8 +35,15 @@ export const applicantsQuery = (jobId: string) =>
   queryOptions({
     queryKey: ["applicants", jobId],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("job_applicants_with_role", { _job: jobId });
+      const [{ data, error }, records] = await Promise.all([
+        supabase.rpc("job_applicants_with_role", { _job: jobId }),
+        supabase.rpc("job_applicant_track_record", { _job: jobId }),
+      ]);
       if (error) throw error;
-      return data as unknown as RoleApplicant[];
+      if (records.error) throw records.error;
+      return (data as unknown as RoleApplicant[]).map((applicant) => {
+        const record = records.data.find((item) => item.professional_id === applicant.professional_id);
+        return { ...applicant, completed_jobs: record?.completed_jobs ?? null, recent_no_show: record?.recent_no_show ?? null };
+      });
     },
   });

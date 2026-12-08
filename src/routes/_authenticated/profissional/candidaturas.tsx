@@ -10,7 +10,7 @@ import { myApplicationsQuery } from "@/lib/pro-queries";
 import { brl, errMsg, fmtShift } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/profissional/candidaturas")({
-  head: () => ({ meta: [{ title: "Minhas candidaturas — GiraJob" }] }),
+  head: () => ({ meta: [{ title: "Minhas candidaturas — GiraJob" }, { name: "description", content: "Acompanhe o cargo escolhido e o andamento das suas candidaturas GiraJob." }, { property: "og:title", content: "Minhas candidaturas — GiraJob" }, { property: "og:description", content: "Cargos e situação das candidaturas do profissional." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Apps,
 });
 
@@ -35,10 +35,10 @@ function Apps() {
             <div key={a.id} className="animate-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card">
               <Link to="/profissional/vagas/$id" params={{ id: a.job_id }} className="min-w-0">
                 <div className="font-bold">{a.jobs.title}</div>
-                {a.job_roles && <div className="font-semibold text-primary">{a.job_roles.label} · entrada {a.job_roles.entry_time?.slice(0,5)}</div>}
+                {a.job_roles && <div className="font-semibold text-primary">{a.job_roles.label} · entrada {a.job_roles.entry_time?.slice(0,5) ?? new Date(a.jobs.starts_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</div>}
                 <div className="text-sm text-muted-foreground">{fmtShift(a.jobs.starts_at, a.jobs.ends_at)} · {a.jobs.city} · {brl(a.job_roles?.pay_amount ?? a.jobs.pay_amount)}</div>
-                <details className="mt-1" onClick={(e) => e.stopPropagation()}><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.id} /></details>
               </Link>
+              <details className="mt-1"><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.id} /></details>
               <div className="flex items-center gap-2">
                 <StatusPill status={a.status} />
                 {["applied", "in_review", "approved"].includes(a.status) && (
