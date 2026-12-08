@@ -15,6 +15,20 @@ export function Logo({ className, light }: { className?: string; light?: boolean
   );
 }
 
+const LOGO_SIZE = { sm: "size-8 rounded-lg text-xs", md: "size-11 rounded-xl text-sm", lg: "size-24 rounded-2xl text-2xl" } as const;
+
+/** Company logo on a white tile; falls back to the company's initials. */
+export function CompanyLogo({ name, path, size = "md", className }: { name: string; path?: string | null | undefined; size?: keyof typeof LOGO_SIZE; className?: string }) {
+  const url = useMediaUrl(path);
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+  return (
+    <span className={cn("grid shrink-0 place-items-center overflow-hidden border bg-white font-bold", LOGO_SIZE[size], className)}>
+      {url ? <img src={url} alt={`Logo de ${name}`} className="size-full object-contain p-[10%]" />
+        : <span aria-hidden="true" className="grid size-full place-items-center bg-primary-soft text-primary">{initials}</span>}
+    </span>
+  );
+}
+
 const tone: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
   published: "bg-success-soft text-success",
@@ -26,7 +40,7 @@ const tone: Record<string, string> = {
   approved: "bg-success-soft text-success",
   rejected: "bg-destructive-soft text-destructive",
   withdrawn: "bg-muted text-muted-foreground",
-  hired: "bg-cta-soft text-cta",
+  hired: "bg-cta-soft text-cta-ink",
   confirmed: "bg-success-soft text-success",
   cancelled: "bg-destructive-soft text-destructive",
   incomplete: "bg-muted text-muted-foreground",
@@ -101,7 +115,7 @@ export type JobCardData = {
   banner_url: string | null;
   positions: number;
   professional_categories?: { name: string } | null;
-  companies?: { name: string } | null;
+  companies?: { name: string; logo_url?: string | null } | null;
 };
 
 export function JobCard({ job, distanceKm, footer }: { job: JobCardData; distanceKm?: number | null; footer?: ReactNode }) {
@@ -118,9 +132,12 @@ export function JobCard({ job, distanceKm, footer }: { job: JobCardData; distanc
           </div>
         </div>
         <div className="space-y-2 p-4">
-          <div>
-            <h3 className="text-lg font-bold leading-tight">{job.title}</h3>
-            <p className="text-sm text-muted-foreground">{job.venue_name || job.companies?.name}</p>
+          <div className="flex items-center gap-3">
+            {job.companies && <CompanyLogo name={job.companies.name} path={job.companies.logo_url} />}
+            <div className="min-w-0">
+              <h3 className="text-lg font-bold leading-tight">{job.title}</h3>
+              <p className="text-sm text-muted-foreground">{job.venue_name || job.companies?.name}</p>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
             <span className="flex items-center gap-1.5"><CalendarDays className="size-4 text-primary" />{fmtDate(job.starts_at)}</span>

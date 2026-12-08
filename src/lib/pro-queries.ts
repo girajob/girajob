@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const JOB_SELECT = "*, professional_categories(name), companies(name)";
+export const JOB_SELECT = "*, professional_categories(name), companies(name, logo_url)";
 
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],

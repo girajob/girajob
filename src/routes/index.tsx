@@ -25,11 +25,11 @@ function Landing() {
       </header>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 md:grid-cols-2">
         <div className="animate-rise">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-cta-soft px-3 py-1 text-xs font-bold text-cta">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-cta-soft px-3 py-1 text-xs font-bold text-cta-ink">
             <Sparkles className="size-3.5" /> Renda extra no seu ritmo
           </span>
           <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] md:text-6xl">
-            O trabalho certo para <span className="text-cta">cada evento</span>.
+            O trabalho certo para <span className="text-cta-ink">cada evento</span>.
           </h1>
           <p className="mt-4 max-w-md text-lg text-muted-foreground">
             Profissionais encontram vagas em festas, bares e restaurantes. Contratantes montam equipes confiáveis em minutos.

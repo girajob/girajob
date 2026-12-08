@@ -128,7 +128,7 @@ function AuthPage() {
             {mode === "signin" && (
               <>
                 <button className="font-semibold text-primary" onClick={() => setMode("forgot")}>Esqueci minha senha</button>
-                <p>Novo por aqui? <button className="font-bold text-cta" onClick={() => setMode("signup")}>Criar conta</button></p>
+                <p>Novo por aqui? <button className="font-bold text-cta-ink" onClick={() => setMode("signup")}>Criar conta</button></p>
               </>
             )}
             {mode !== "signin" && (

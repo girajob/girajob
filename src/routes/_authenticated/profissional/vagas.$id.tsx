@@ -78,7 +78,7 @@ function JobDetail() {
         <Info icon={MapPin} label="Local" value={`${j.city}/${j.state}`} />
         <Info icon={Tag} label="Categoria" value={j.professional_categories?.name ?? "Geral"} />
         <Info icon={Users} label="Vagas" value={String(j.positions)} />
-        <div><div className="text-xs font-semibold text-muted-foreground">Remuneração</div><div className="font-display text-2xl font-extrabold text-cta">{roles.data?.length ? "Por cargo" : brl(j.pay_amount)}</div></div>
+        <div><div className="text-xs font-semibold text-muted-foreground">Remuneração</div><div className="font-display text-2xl font-extrabold text-cta-ink">{roles.data?.length ? "Por cargo" : brl(j.pay_amount)}</div></div>
       </div>
       {!!roles.data?.length && (
         <section>
@@ -93,7 +93,7 @@ function JobDetail() {
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="font-display font-extrabold text-cta">{brl(r.pay_amount)}</span>
+                  <span className="font-display font-extrabold text-cta-ink">{brl(r.pay_amount)}</span>
                   {r.entry_time && <span className="ml-2 text-xs text-muted-foreground">entrada às {String(r.entry_time).slice(0, 5)}</span>}
                 </div>
                 {!app && <Button size="sm" variant="outline" disabled={!accepting} onClick={() => { setRoleId(r.id); setOpen(true); }}>Candidatar-se a {r.label}</Button>}

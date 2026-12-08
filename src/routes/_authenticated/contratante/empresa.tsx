@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Field, PageHeader, Spinner } from "@/components/gj";
+import { CompanyLogo, Field, PageHeader, Spinner } from "@/components/gj";
+import { uploadMedia } from "@/lib/media";
 import { useMe } from "@/lib/session";
 import { fetchCep, fetchCnpj } from "@/lib/br-lookup";
 import { errMsg } from "@/lib/format";
@@ -90,6 +91,7 @@ function Company() {
   return (
     <div className="max-w-2xl">
       <PageHeader title={me.company ? "Minha empresa" : "Cadastre sua empresa"} subtitle="Essas informações aparecem nas suas vagas." />
+      {me.company && <LogoBlock company={me.company} userId={me.user.id} />}
       <form onSubmit={save} className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
         <Field label="CNPJ" hint="Digite os 14 números e saia do campo: a razão social e o endereço são preenchidos automaticamente.">
           <Input value={f.document} onChange={set("document")} onBlur={lookupCnpj} maxLength={20} inputMode="numeric" placeholder="00.000.000/0000-00" />
@@ -111,5 +113,64 @@ function Company() {
         <Button variant="cta" disabled={busy || looking}>{busy ? "Salvando…" : looking ? "Consultando…" : "Salvar"}</Button>
       </form>
     </div>
+  );
+}
+
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+/** Lets the owner upload, replace or remove the company logo (companies.logo_url, private media bucket). */
+function LogoBlock({ company, userId }: { company: { id: string; name: string; logo_url: string | null }; userId: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+
+  async function setLogo(path: string | null) {
+    const { error } = await supabase.from("companies").update({ logo_url: path }).eq("id", company.id);
+    if (error) throw error;
+    await qc.invalidateQueries({ queryKey: ["me"] });
+  }
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!LOGO_TYPES.includes(file.type)) { toast.error("Use uma imagem PNG, JPG ou WebP."); return; }
+    if (file.size > 2 * 1024 * 1024) { toast.error("A logo pode ter até 2 MB."); return; }
+    setBusy(true);
+    try {
+      await setLogo(await uploadMedia(userId, file, "logo"));
+      toast.success("Logo atualizada!");
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    try { await setLogo(null); toast.success("Logo removida"); }
+    catch (err) { toast.error(errMsg(err)); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <section className="mb-4 flex flex-wrap items-center gap-5 rounded-2xl border-2 border-dashed bg-card p-5">
+      <CompanyLogo name={company.name} path={company.logo_url} size="lg" />
+      <div className="min-w-0 flex-1 space-y-3">
+        <div>
+          <h2 className="font-bold">Logo da empresa</h2>
+          <p className="text-sm text-muted-foreground">Aparece no seu portal e nas suas vagas. PNG, JPG ou WebP, até 2 MB, de preferência quadrada.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild disabled={busy}>
+            <label className="cursor-pointer">
+              {busy ? "Enviando…" : company.logo_url ? "Trocar logo" : "Enviar logo"}
+              <input type="file" accept={LOGO_TYPES.join(",")} className="sr-only" onChange={onFile} disabled={busy} />
+            </label>
+          </Button>
+          {company.logo_url && <Button type="button" variant="ghost" disabled={busy} onClick={remove}>Remover</Button>}
+        </div>
+      </div>
+    </section>
   );
 }

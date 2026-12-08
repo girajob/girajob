@@ -222,7 +222,7 @@ export function JobForm({ job }: { job?: Job | null }) {
           </button>
         </div>
         {payer === "girajob" && (
-          <p className="rounded-xl bg-cta-soft px-3 py-2 text-sm font-semibold text-cta">
+          <p className="rounded-xl bg-cta-soft px-3 py-2 text-sm font-semibold text-cta-ink">
             Após as contratações, gere a cobrança na tela Pagamentos — você receberá a chave Pix ou o boleto para transferir o valor à GiraJob.
           </p>
         )}
