@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, DoorOpen, QrCode, Users } from "lucide-react";
+import { ArrowLeft, ClipboardList, DoorOpen, QrCode, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,12 @@ function CheckinBoard() {
     <div className="space-y-5">
       <Link to="/contratante/vagas/$id" params={{ id }} className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> Voltar para a vaga</Link>
       <PageHeader title="Check-in" subtitle={job.data ? `${job.data.title} · ${fmtShift(job.data.starts_at, job.data.ends_at)}` : "Entradas e saídas da equipe"}
-        action={<Button asChild variant="outline"><Link to="/contratante/qr"><QrCode /> Ler QR Code</Link></Button>} />
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>
+            <Button asChild variant="outline"><Link to="/contratante/qr"><QrCode /> Ler QR Code</Link></Button>
+          </div>
+        } />
       {board.isLoading ? <Spinner /> : board.isError ? (
         <p role="alert" className="text-destructive">Não foi possível carregar o check-in. <Button variant="ghost" onClick={() => void board.refetch()}>Tentar novamente</Button></p>
       ) : !rows.length ? (

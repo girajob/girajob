@@ -986,6 +986,7 @@ export type Database = {
           bio: string | null
           birth_date: string | null
           city: string | null
+          cpf: string | null
           created_at: string
           experience_years: number | null
           full_name: string | null
@@ -1015,6 +1016,7 @@ export type Database = {
           bio?: string | null
           birth_date?: string | null
           city?: string | null
+          cpf?: string | null
           created_at?: string
           experience_years?: number | null
           full_name?: string | null
@@ -1043,6 +1045,7 @@ export type Database = {
           bio?: string | null
           birth_date?: string | null
           city?: string | null
+          cpf?: string | null
           created_at?: string
           experience_years?: number | null
           full_name?: string | null
@@ -1467,6 +1470,21 @@ export type Database = {
         Args: { _job: string; _message?: string; _role?: string }
         Returns: string
       }
+      attendance_list: {
+        Args: { _full_cpf?: boolean; _job: string; _job_role?: string }
+        Returns: {
+          booking_id: string
+          cpf: string
+          entry_at: string
+          entry_distance_m: number
+          entry_document: string
+          entry_method: string
+          exit_at: string
+          job_role_id: string
+          name: string
+          role_label: string
+        }[]
+      }
       call_from_waitlist: { Args: { _job_role: string }; Returns: number }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
@@ -1515,6 +1533,7 @@ export type Database = {
         }[]
       }
       contractor_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
+      cpf_is_valid: { Args: { _cpf: string }; Returns: boolean }
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }

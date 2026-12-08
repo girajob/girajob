@@ -4,6 +4,7 @@ import { CalendarCheck, Compass, Hourglass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, JobCard, Spinner } from "@/components/gj";
 import { EnableNoticesCard } from "@/components/notices";
+import { CpfCard } from "@/components/cpf-card";
 import { useMe } from "@/lib/session";
 import { myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
 import { fmtShift } from "@/lib/format";
@@ -38,6 +39,7 @@ function ProHome() {
           </Link>
         )}
       </section>
+      <CpfCard onlyWhenMissing />
       <EnableNoticesCard />
       <section>
         <div className="mb-4 flex items-center justify-between">

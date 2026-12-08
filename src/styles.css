@@ -39,6 +39,8 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -95,6 +97,9 @@
   --chart-3: #f5c142;
   --chart-4: #170f2e;
   --chart-5: #e85ad6;
+  /* Printed sheets: always white paper and dark ink, whatever the theme. */
+  --paper: #ffffff;
+  --paper-ink: #14121c;
   --sidebar: #0d0822;
   --sidebar-foreground: #f4ede2;
   --sidebar-primary: #c4a6f7;
@@ -141,4 +146,19 @@
 @keyframes rise {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
+}
+
+/* Printed sheets (lista de presença): A4, white page, no app chrome. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+  [data-sonner-toaster] {
+    display: none;
+  }
 }

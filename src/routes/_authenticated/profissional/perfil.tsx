@@ -3,6 +3,7 @@ import { LogOut, MapPin, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { NoticeSettings } from "@/components/notices";
+import { CpfCard } from "@/components/cpf-card";
 import { useSignOut } from "@/components/shell";
 import { useMe } from "@/lib/session";
 import { useMediaUrl } from "@/lib/media";
@@ -36,6 +37,7 @@ function Profile() {
         {p.bio && <p className="mt-4 text-sm">{p.bio}</p>}
         {!!p.skills.length && <div className="mt-3 flex flex-wrap gap-1">{p.skills.map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{s}</span>)}</div>}
       </div>
+      <div className="mt-4"><CpfCard /></div>
       <div className="mt-4"><NoticeSettings audience="pro" /></div>
       <div className="mt-4 flex gap-3">
         <Button asChild variant="outline"><Link to="/profissional/cadastro"><Pencil /> Editar cadastro</Link></Button>

@@ -23,8 +23,8 @@ export function useSignOut() {
 export function AppShell({ nav, children, badge, brand }: { nav: NavItem[]; children: ReactNode; badge?: string; brand?: ReactNode }) {
   const signOut = useSignOut();
   return (
-    <div className="min-h-screen md:flex">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground md:flex">
+    <div className="min-h-screen md:flex print:block print:min-h-0">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground md:flex print:hidden">
         <div className="px-2 py-2"><Logo light /></div>
         {badge && <span className="mx-2 mt-1 w-fit rounded-full bg-sidebar-accent px-2 py-0.5 text-[11px] font-bold">{badge}</span>}
         {brand && <div className="mx-2 mt-4">{brand}</div>}
@@ -42,13 +42,13 @@ export function AppShell({ nav, children, badge, brand }: { nav: NavItem[]; chil
         </Button>
       </aside>
       <div className="flex-1">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:hidden print:hidden">
           {brand ?? <Logo />}
           <Button size="sm" variant="ghost" onClick={signOut} aria-label="Sair"><LogOut /></Button>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8 print:max-w-none print:p-0">{children}</main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card md:hidden" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0,1fr))` }}>
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card md:hidden print:hidden" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0,1fr))` }}>
         {nav.map((n) => (
           <Link key={n.to} to={n.to as never} activeOptions={{ exact: !!n.exact }}
             className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold text-muted-foreground"
