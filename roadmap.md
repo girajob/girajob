@@ -56,3 +56,10 @@
 - [x] "Quem paga" travado depois da primeira contratação, no banco e no formulário da vaga, com teste.
 - [ ] Pagar de verdade com um Pix copia e cola gerado pela tela, num app de banco (o código foi conferido pelo padrão, não num banco).
 - [ ] Mostrar o status de pagamento em "Ganhos" do profissional, quando essa tela existir.
+
+# Lista de presença
+- [x] Banco: CPF do profissional com validação e lista de presença por vaga e cargo, com CPF mascarado e pedido de CPF completo registrado.
+- [x] Profissional: CPF no cadastro, edição no perfil e cartão no início para quem ainda não informou.
+- [x] Contratante: tela "Lista de presença" (botão na vaga e no Check-in) com opções, prévia A4, "Imprimir" e "Baixar planilha".
+- [x] Testes: profissional e outra empresa sem acesso, CPF completo só a pedido e registrado, filtro por cargo.
+- [ ] Conferir a folha numa impressora de verdade e a planilha aberta no Excel (conferidas pelo arquivo gerado, não no papel).
