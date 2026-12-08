@@ -116,7 +116,10 @@ export function JobForm({ job }: { job?: Job | null }) {
   const totals = staffingTotals(roles);
   // With roles, the job's own count and pay come from them: the card shows the lowest daily rate.
   const rolePays = roles.map((r) => r.pay_amount || 0).filter((v) => v > 0);
-  const eventForm = roles.length ? { ...f, positions: totals.positions, pay_amount: rolePays.length ? Math.min(...rolePays) : 0 } : f;
+  // The event name is the venue, and the job's category comes from its roles when it has them.
+  const roleCategory = roles.find((r) => r.category_id)?.category_id ?? "";
+  const base = { ...f, venue_name: f.venue_name.trim() || me?.company?.name || f.title, category_id: roles.length ? roleCategory : f.category_id };
+  const eventForm = roles.length ? { ...base, positions: totals.positions, pay_amount: rolePays.length ? Math.min(...rolePays) : 0 } : base;
   const activeItems = catalog.data?.filter((item) => item.active) ?? [];
 
   function addCatalogRoles() {
@@ -149,8 +152,8 @@ export function JobForm({ job }: { job?: Job | null }) {
     if (Object.keys(errs).length) { toast.error("Revise os campos destacados"); return; }
     const s = buildShift(f.date, f.start_time, f.end_time);
     const row = {
-      title: f.title.trim(), category_id: f.category_id || null, description: f.description.trim(),
-      venue_name: f.venue_name.trim(), positions: eventForm.positions, address: f.address.trim() || null,
+      title: f.title.trim(), category_id: eventForm.category_id || null, description: f.description.trim(),
+      venue_name: eventForm.venue_name.trim(), positions: eventForm.positions, address: f.address.trim() || null,
       city: f.city.trim(), state: f.state.trim().toUpperCase(), starts_at: s.starts_at.toISOString(),
       ends_at: s.ends_at.toISOString(), pay_amount: eventForm.pay_amount, requirements: f.requirements.trim() || null,
       benefits: f.benefits.trim() || null, banner_url: banner, payer,
@@ -184,21 +187,12 @@ export function JobForm({ job }: { job?: Job | null }) {
     navigate({ to: "/contratante/vagas/$id", params: { id: res.data.id } });
   }
 
-  const cat = cats.data?.find((c) => c.id === f.category_id);
+  const cat = cats.data?.find((c) => c.id === eventForm.category_id);
   const addRole = () => setRoles([...roles, { category_id: f.category_id, label: "", positions: 1, pay_amount: 0, entry_time: f.start_time }]);
   return (
     <div className="space-y-5 pb-24">
-      <Section n={1} title="Sobre o evento" hint="É o que o profissional lê primeiro na vitrine.">
-        <Field label="Nome da vaga *" error={errors.title}><Input value={f.title} onChange={set("title")} maxLength={120} placeholder="Ex.: Equipe para o Cê Tá Doido" /></Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Evento ou estabelecimento *" error={errors.venue_name}><Input value={f.venue_name} onChange={set("venue_name")} maxLength={120} placeholder="Ex.: Cê Tá Doido" /></Field>
-          <Field label="Categoria principal *" error={errors.category_id}>
-            <select className={sel} value={f.category_id} onChange={set("category_id")}>
-              <option value="">Escolha…</option>
-              {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </Field>
-        </div>
+      <Section n={1} title="Sobre o evento" hint="O nome e a descrição aparecem na vitrine.">
+        <Field label="Nome do evento *" error={errors.title}><Input value={f.title} onChange={set("title")} maxLength={120} placeholder="Ex.: Cê Tá Doido" /></Field>
         <Field label="Descrição *" error={errors.description} hint="Tipo de evento, público, o que a equipe vai fazer, roupa.">
           <Textarea value={f.description} onChange={set("description")} maxLength={3000} rows={4} />
         </Field>
@@ -252,31 +246,64 @@ export function JobForm({ job }: { job?: Job | null }) {
         {roles.length === 0 ? (
           <div className="space-y-3 rounded-xl border border-dashed p-4">
             <p className="text-sm text-muted-foreground">Só um tipo de função? Informe aqui. Para vários (garçom, segurança, limpeza…), use <strong>Adicionar cargo</strong>.</p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Função *" error={errors.category_id}>
+                <select className={sel} value={f.category_id} onChange={set("category_id")}>
+                  <option value="">Escolha…</option>
+                  {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </Field>
               <Field label="Quantas pessoas *" error={errors.positions}><Input type="number" min={1} max={500} value={f.positions} onChange={set("positions")} /></Field>
               <Field label="Diária por pessoa (R$) *" error={errors.pay_amount}><Input type="number" min={0} step="0.01" value={f.pay_amount} onChange={set("pay_amount")} /></Field>
             </div>
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_90px_120px_110px_40px] gap-3 px-1 text-xs font-semibold text-muted-foreground md:grid">
-              <span>Cargo</span><span>Categoria</span><span>Pessoas</span><span>Diária (R$)</span><span>Entrada</span><span />
+            <div className="flex flex-wrap gap-2">
+              {roles.map((r, i) => (
+                <span key={i} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold" style={{ background: roleColor(i).soft, color: roleColor(i).ink }}>
+                  {r.label.trim() || `Cargo ${i + 1}`} <span className="rounded-full bg-white/70 px-1.5 text-xs">{r.positions || 0}</span>
+                </span>
+              ))}
             </div>
-            {roles.map((r, i) => (
-              <div key={i} className="grid grid-cols-2 gap-3 rounded-xl border p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_90px_120px_110px_40px] md:items-center md:border-0 md:p-0">
-                <Input className="col-span-2 md:col-span-1" aria-label={`Cargo ${i + 1}`} value={r.label} onChange={(e) => updRole(i, { label: e.target.value })} maxLength={80} placeholder="Ex.: Segurança" />
-                <select aria-label={`Categoria do cargo ${i + 1}`} className={`${sel} col-span-2 md:col-span-1`} value={r.category_id} onChange={(e) => updRole(i, { category_id: e.target.value })}>
-                  <option value="">Geral</option>
-                  {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-                <Input aria-label={`Quantidade de ${r.label || `cargo ${i + 1}`}`} type="number" min={1} max={500} value={r.positions} onChange={(e) => updRole(i, { positions: Number(e.target.value) })} />
-                <Input aria-label={`Diária de ${r.label || `cargo ${i + 1}`}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} />
-                <Input aria-label={`Entrada de ${r.label || `cargo ${i + 1}`}`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} />
-                <Button type="button" variant="ghost" size="icon" className="justify-self-end" aria-label={`Remover cargo ${i + 1}`} onClick={() => setRoles(roles.filter((_, j) => j !== i))}>
-                  <Trash2 className="size-4 text-destructive" />
-                </Button>
-              </div>
-            ))}
+            {roles.map((r, i) => {
+              const c = roleColor(i);
+              const name = r.label.trim() || `cargo ${i + 1}`;
+              return (
+                <div key={i} className="overflow-hidden rounded-2xl border bg-card" style={{ borderLeft: `6px solid ${c.main}` }}>
+                  <div className="flex items-center gap-3 px-4 pt-3" style={{ background: `linear-gradient(90deg, ${c.soft}, transparent 70%)` }}>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold text-white" style={{ background: c.main }} aria-hidden="true">{(r.label.trim()[0] ?? String(i + 1)).toUpperCase()}</span>
+                    <Input aria-label={`Cargo ${i + 1}`} value={r.label} onChange={(e) => updRole(i, { label: e.target.value })} maxLength={80} placeholder="Nome do cargo, ex.: Segurança" className="h-10 border-0 bg-transparent px-0 text-base font-bold shadow-none focus-visible:ring-0" />
+                    <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${name}`} onClick={() => setRoles(roles.filter((_, j) => j !== i))}>
+                      <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
+                    <Field label="Categoria">
+                      <select aria-label={`Categoria de ${name}`} className={sel} value={r.category_id} onChange={(e) => updRole(i, { category_id: e.target.value })}>
+                        <option value="">Escolha…</option>
+                        {cats.data?.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                      </select>
+                    </Field>
+                    <Field label="Pessoas">
+                      <div className="flex h-10 items-center rounded-xl border border-input bg-card">
+                        <button type="button" aria-label={`Menos uma pessoa em ${name}`} className="grid h-full w-10 place-items-center text-lg font-bold" onClick={() => updRole(i, { positions: Math.max(1, (r.positions || 1) - 1) })}>−</button>
+                        <input aria-label={`Quantidade de ${name}`} type="number" min={1} max={500} value={r.positions} onChange={(e) => updRole(i, { positions: Number(e.target.value) })} className="h-full w-full min-w-0 bg-transparent text-center text-sm font-bold outline-none" />
+                        <button type="button" aria-label={`Mais uma pessoa em ${name}`} className="grid h-full w-10 place-items-center text-lg font-bold" onClick={() => updRole(i, { positions: Math.min(500, (r.positions || 0) + 1) })}>+</button>
+                      </div>
+                    </Field>
+                    <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} /></Field>
+                    <Field label="Entrada"><Input aria-label={`Entrada de ${name}`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
+                  </div>
+                  <div className="flex justify-between border-t px-4 py-2 text-sm">
+                    <span className="text-muted-foreground">{r.positions || 0} × {brl(r.pay_amount || 0)}</span>
+                    <strong style={{ color: c.ink }}>{brl((r.positions || 0) * (r.pay_amount || 0))}</strong>
+                  </div>
+                </div>
+              );
+            })}
+            <Button type="button" variant="outline" className="w-full border-dashed" onClick={addRole}><Plus /> Adicionar outro cargo</Button>
+            {errors.category_id && <p className="text-xs font-semibold text-destructive">Escolha a categoria de pelo menos um cargo.</p>}
             {errors.positions && <p className="text-xs font-semibold text-destructive">{errors.positions}</p>}
             {errors.pay_amount && <p className="text-xs font-semibold text-destructive">Informe a diária dos cargos</p>}
           </div>
@@ -327,7 +354,7 @@ export function JobForm({ job }: { job?: Job | null }) {
         <DialogContent>
           <DialogHeader><DialogTitle>Como os profissionais verão</DialogTitle></DialogHeader>
           <JobCard job={{
-            id: job?.id ?? "preview", title: f.title || "Título da vaga", venue_name: f.venue_name, city: f.city || "Cidade",
+            id: job?.id ?? "preview", title: f.title || "Nome do evento", venue_name: eventForm.venue_name, city: f.city || "Cidade",
             state: f.state.toUpperCase() || "UF", starts_at: (shift?.starts_at ?? new Date()).toISOString(),
             ends_at: (shift?.ends_at ?? new Date()).toISOString(), pay_amount: eventForm.pay_amount, status: "published",
             banner_url: banner, positions: eventForm.positions, professional_categories: cat ? { name: cat.name } : null,
@@ -369,3 +396,14 @@ function Section({ n, title, hint, action, children }: { n: number; title: strin
     </section>
   );
 }
+
+// Fixed order of role colors (brand violet, orange, magenta, green, blue, brown), repeated after six.
+const ROLE_COLORS = [
+  { main: "#5b12e0", soft: "#efe6ff", ink: "#4a0fb8" },
+  { main: "#f07a2e", soft: "#fdeadb", ink: "#a33a06" },
+  { main: "#c0399f", soft: "#fbe4f6", ink: "#8c2172" },
+  { main: "#1f8a55", soft: "#dcf3e5", ink: "#126b41" },
+  { main: "#1f4fa3", soft: "#e0eafb", ink: "#1f4fa3" },
+  { main: "#b06a12", soft: "#fdf0cc", ink: "#7a4d00" },
+];
+function roleColor(i: number) { return ROLE_COLORS[i % ROLE_COLORS.length]!; }
