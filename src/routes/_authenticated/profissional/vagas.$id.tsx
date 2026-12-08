@@ -112,13 +112,14 @@ function JobDetail() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <Link to="/profissional/explorar" className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> Voltar</Link>
-      {known && (
+      {/* Only when this job still takes applications and the other job is a different one. */}
+      {accepting && known && known.job_id !== id && (
         <div role="status" className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-cta/40 bg-cta-soft p-4 text-sm">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-cta-ink" />
           <div className="min-w-0">
             <div className="font-bold">Você já tem vaga neste dia</div>
             <p className="text-muted-foreground">{describe(known)}. Para se candidatar a outra vaga neste dia, cancele essa primeiro.</p>
-            {known.job_id !== id && <Link to="/profissional/vagas/$id" params={{ id: known.job_id }} className="mt-1 inline-block font-semibold text-primary">Ver minha vaga</Link>}
+            <Link to="/profissional/vagas/$id" params={{ id: known.job_id }} className="mt-1 inline-block font-semibold text-primary">Ver minha vaga</Link>
           </div>
         </div>
       )}
