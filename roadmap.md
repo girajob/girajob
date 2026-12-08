@@ -70,3 +70,10 @@
 - [x] Contratante: "Avaliar equipe" na vaga, página "Minha equipe" (Favoritos e Equipes), convidar e convocar, selos "CONVIDADO" e "NA SUA EQUIPE" nos candidatos.
 - [x] Testes: avaliar depois de 7 dias e duas vezes recusados, equipe convidada no cargo certo com a lista "sem cargo", favoritos invisíveis para outra empresa.
 - [ ] Conferir o aviso de convite e o de avaliação chegando num celular real (o convite por WhatsApp depende da conexão do número).
+
+# Duplicar vaga e vagas que se repetem
+- [x] "Duplicar" na lista e na tela da vaga: formulário de nova vaga preenchido (sem data, foto e contratados), salvo como rascunho.
+- [x] "Repetir toda semana" no formulário (dias, até a data ou por N semanas, "Publicar sozinho") e "Convidar a equipe"; rotina diária às 03:14 cria as vagas dos próximos 14 dias e avisa a empresa.
+- [x] Selo "SE REPETE", "Pausar repetição" e "Encerrar repetição" na tela da vaga.
+- [x] Testes: sexta e sábado por 3 semanas são 6 vagas sem repetir data; duplicar copia cargos e endereço, não contratados; empresa bloqueada só recebe rascunhos.
+- [ ] Limite do plano no "Publicar sozinho": Paulo confirmou que ainda não há limite; entra quando os planos tiverem um.
