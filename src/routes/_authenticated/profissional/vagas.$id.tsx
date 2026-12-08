@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Tag, Users } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Tag, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EmptyState, Spinner, StatusPill } from "@/components/gj";
+import { CompanyLogo, EmptyState, Spinner, StatusPill } from "@/components/gj";
 import { jobQuery, myApplicationsQuery, jobRolesQuery, roleAvailabilityQuery, myCategoriesQuery } from "@/lib/pro-queries";
 import { useMediaUrl } from "@/lib/media";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
@@ -76,6 +76,16 @@ function JobDetail() {
     refresh();
   }
 
+  async function withdraw() {
+    if (!app || busy) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("withdraw_application", { _app: app.id });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success("Candidatura retirada");
+    refresh();
+  }
+
   async function apply() {
     if (busy || mine.isLoading || availability.isLoading || availability.isError) return;
     if (roles.data?.length && !selectedRole) { toast.error("Escolha o cargo para se candidatar"); return; }
@@ -95,19 +105,37 @@ function JobDetail() {
   function renderRole(r: NonNullable<typeof roles.data>[number]) {
     const filled = availability.data?.find((item) => item.job_role_id === r.id)?.filled;
     const full = filled !== undefined && roleIsFull(filled, r.positions);
+    const free = filled === undefined ? null : Math.max(r.positions - filled, 0);
     const chosen = app?.job_role_id === r.id;
-    return <article key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
-      <div className="min-w-0">
-        <h3 className="font-bold">{r.label}</h3>
-        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span>Entrada {r.entry_time?.slice(0, 5) ?? fmtTime(j?.starts_at ?? "")}</span>
-          <span className="font-bold text-cta-ink">{brl(r.pay_amount)}</span>
-          <span>{filled === undefined ? "Vagas indisponíveis" : `${filled} de ${r.positions} vagas`}</span>
+    const canApply = !app && accepting && !full && !mine.isLoading && !mine.isError && filled !== undefined;
+    return <article key={r.id} className={`rounded-2xl border-2 bg-card p-4 shadow-card ${chosen ? "border-primary" : "border-transparent"}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold leading-tight">{r.label}</h3>
+          <p className="mt-0.5 text-sm text-muted-foreground">Chegada às {r.entry_time?.slice(0, 5) ?? fmtTime(j?.starts_at ?? "")} · até {fmtTime(j?.ends_at ?? "")}</p>
+        </div>
+        <div className="text-right">
+          <div className="font-display text-2xl font-extrabold leading-none">{brl(r.pay_amount)}</div>
+          <div className="text-xs text-muted-foreground">a diária</div>
         </div>
       </div>
-      {chosen ? <StatusPill status={app.status} /> : full ? <span className="text-sm font-semibold text-success">Cargo completo</span> : <Button size="sm" variant="cta" aria-label={`Candidatar a ${r.label}`} disabled={!accepting || mine.isLoading || mine.isError || filled === undefined} onClick={() => startApply(r.id)}>Candidatar</Button>}
+      <div className="mt-3 flex items-center gap-3">
+        <div className="h-1.5 flex-1 rounded-full bg-muted" aria-hidden="true">
+          {filled !== undefined && <div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round((filled / r.positions) * 100))}%` }} />}
+        </div>
+        <span className="text-xs font-semibold text-muted-foreground">{free === null ? "—" : full ? "Cargo completo" : `${free} ${free === 1 ? "vaga livre" : "vagas livres"} de ${r.positions}`}</span>
+      </div>
+      {chosen ? (
+        <div className="mt-3 flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="size-4 text-success" /> Você se candidatou a este cargo <StatusPill status={app.status} /></div>
+      ) : canApply ? (
+        <Button variant="cta" className="mt-3 w-full" aria-label={`Candidatar a ${r.label}`} onClick={() => { startApply(r.id); supabase.rpc("track_job_event", { _job: id, _type: "apply_started" }); }}>Quero este cargo</Button>
+      ) : null}
     </article>;
   }
+
+  const pays = (roles.data ?? []).map((r) => Number(r.pay_amount));
+  const payText = pays.length ? (Math.min(...pays) === Math.max(...pays) ? brl(pays[0]) : `${brl(Math.min(...pays))} a ${brl(Math.max(...pays))}`) : brl(j.pay_amount);
+  const chosenRole = selectedRole;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -123,33 +151,41 @@ function JobDetail() {
           </div>
         </div>
       )}
-      <div className="relative h-44 overflow-hidden rounded-3xl bg-hero">
-        {banner && <img src={banner} alt="" className="absolute inset-0 size-full object-cover" />}
-        <div className="absolute left-4 top-4"><StatusPill status={j.status} /></div>
+      {banner && (
+        <div className="relative h-44 overflow-hidden rounded-3xl bg-hero">
+          <img src={banner} alt="" className="absolute inset-0 size-full object-cover" />
+        </div>
+      )}
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          {j.companies && <CompanyLogo name={j.companies.name} path={(j.companies as { logo_url?: string | null }).logo_url} />}
+          <div className="min-w-0">
+            <div className="truncate font-semibold">{j.companies?.name}</div>
+            {j.venue_name && j.venue_name !== j.companies?.name && <div className="truncate text-sm text-muted-foreground">{j.venue_name}</div>}
+          </div>
+          {j.status !== "published" && <div className="ml-auto"><StatusPill status={j.status} /></div>}
+        </div>
+        <h1 className="text-3xl font-extrabold leading-tight">{j.title}</h1>
       </div>
-      <div>
-        <h1 className="text-3xl font-extrabold">{j.title}</h1>
-        <p className="text-muted-foreground">{j.venue_name} · {j.companies?.name}</p>
+      <div className="grid grid-cols-2 gap-4 rounded-2xl border bg-card p-4 shadow-card">
+        <Info icon={CalendarDays} label="Quando" value={fmtDate(j.starts_at)} />
+        <Info icon={Clock} label="Horário do evento" value={`${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)}`} />
+        <Info icon={MapPin} label="Onde" value={`${j.city}/${j.state}`} />
+        <Info icon={Wallet} label={roles.data && roles.data.length > 1 ? "Diárias" : "Diária"} value={payText} />
       </div>
-      <div className="grid grid-cols-2 gap-3 rounded-2xl border bg-card p-4 shadow-card sm:grid-cols-3">
-        <Info icon={CalendarDays} label="Data" value={fmtDate(j.starts_at)} />
-        <Info icon={Clock} label="Horário" value={`${fmtTime(j.starts_at)}–${fmtTime(j.ends_at)}`} />
-        <Info icon={MapPin} label="Local" value={`${j.city}/${j.state}`} />
-        <Info icon={Tag} label="Categoria" value={j.professional_categories?.name ?? "Geral"} />
-        <Info icon={Users} label="Vagas" value={String(j.positions)} />
-        <div><div className="text-xs font-semibold text-muted-foreground">Remuneração</div><div className="font-display text-2xl font-extrabold text-cta-ink">{roles.data?.length ? "Por cargo" : brl(j.pay_amount)}</div></div>
-      </div>
+      {!accepting && !app && <p role="status" className="rounded-2xl bg-muted p-4 text-sm font-semibold">Esta vaga não está mais aceitando candidaturas.</p>}
       {(roles.isError || categories.isError || availability.isError || mine.isError) && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os cargos ou suas candidaturas. <Button variant="ghost" onClick={() => { void roles.refetch(); void categories.refetch(); void availability.refetch(); void mine.refetch(); }}>Tentar novamente</Button></p>}
       {!!roles.data?.length && (
         <section className="space-y-4">
           <div>
-            <h2 className="mb-3 text-xl font-bold">Para você</h2>
+            <h2 className="text-xl font-bold">Para você</h2>
+            <p className="mb-3 text-sm text-muted-foreground">Cargos que combinam com o seu perfil. Escolha um.</p>
             {categories.isLoading ? <Spinner /> : !categories.isError && !grouped.recommended.length ? <p className="text-sm text-muted-foreground">Nenhum cargo corresponde às suas categorias neste evento.</p> : null}
-            <div className="space-y-2">{grouped.recommended.map(renderRole)}</div>
+            <div className="space-y-3">{grouped.recommended.map(renderRole)}</div>
           </div>
           {!!grouped.others.length && <details className="border-y py-3">
             <summary className="cursor-pointer text-sm font-semibold">Outros cargos neste evento <span className="text-muted-foreground">({grouped.others.length})</span></summary>
-            <div className="mt-3 space-y-2">{grouped.others.map(renderRole)}</div>
+            <div className="mt-3 space-y-3">{grouped.others.map(renderRole)}</div>
           </details>}
         </section>
       )}
@@ -157,26 +193,44 @@ function JobDetail() {
         <section key={t}><h2 className="mb-1 text-lg font-bold">{t}</h2><p className="whitespace-pre-line text-sm">{v}</p></section>
       ) : null)}
       {j.application_deadline && <p className="text-sm text-muted-foreground">Candidaturas até {fmtDate(j.application_deadline)} às {fmtTime(j.application_deadline)}</p>}
-      <p className="text-xs text-muted-foreground">O endereço completo é informado após a contratação.</p>
       <div className="sticky bottom-20 md:bottom-4">
         {app ? (
-          <div className="flex items-center gap-2 rounded-2xl bg-success-soft p-4 font-semibold text-success">
-            <CheckCircle2 className="size-5" /> Você já se candidatou{app.job_roles?.label ? ` a ${app.job_roles.label}` : ""} · <StatusPill status={app.status} />
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
+            <CheckCircle2 className="size-5 shrink-0 text-success" />
+            <div className="min-w-0 flex-1">
+              <div className="font-bold">Candidatura enviada{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</div>
+              <div className="text-sm text-muted-foreground">{app.status === "hired" ? "Você foi contratado. Veja os detalhes na Agenda." : "A empresa vai ver seu perfil. Você recebe um aviso quando ela decidir."}</div>
+            </div>
+            <StatusPill status={app.status} />
+            {(app.status === "applied" || app.status === "in_review") && <Button variant="ghost" size="sm" disabled={busy} onClick={withdraw}>Retirar</Button>}
           </div>
-        ) : !roles.data?.length ? (
-          <Button variant="cta" size="lg" className="w-full" disabled={!accepting || roles.isLoading || roles.isError || mine.isLoading || mine.isError || availability.isLoading || availability.isError}
+        ) : !roles.data?.length && accepting ? (
+          <Button variant="cta" size="lg" className="w-full" disabled={roles.isLoading || roles.isError || mine.isLoading || mine.isError || availability.isLoading || availability.isError}
             onClick={() => { startApply(""); supabase.rpc("track_job_event", { _job: id, _type: "apply_started" }); }}>
-            {accepting ? "Candidatar-se" : "Esta vaga não está aceitando candidaturas"}
+            Quero esta vaga
           </Button>
         ) : null}
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Confirmar candidatura</DialogTitle></DialogHeader>
-          {!!roles.data?.length && <label className="space-y-2 text-sm font-semibold">Cargo da candidatura<select aria-label="Cargo da candidatura" className="h-10 w-full rounded-lg border border-input bg-card px-3" value={roleId} onChange={(e) => setRoleId(e.target.value)}><option value="">Selecione o cargo…</option>{roles.data.map((r) => <option key={r.id} value={r.id}>{r.label} · {brl(r.pay_amount)} · entrada {r.entry_time?.slice(0,5) ?? fmtTime(j.starts_at)}</option>)}</select></label>}
-          <p className="text-sm text-muted-foreground">{j.title} · {fmtDate(j.starts_at)} · entrada {selectedRole?.entry_time?.slice(0,5) ?? fmtTime(j.starts_at)}–{fmtTime(j.ends_at)} · {brl(selectedRole?.pay_amount ?? j.pay_amount)}</p>
-          <Textarea placeholder="Mensagem para o contratante (opcional)" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={1000} />
-          <DialogFooter><Button variant="cta" disabled={busy || mine.isLoading || mine.isError || availability.isLoading || availability.isError || (!!roles.data?.length && (!selectedRole || roleIsFull(availability.data?.find((item) => item.job_role_id === selectedRole.id)?.filled ?? selectedRole.positions, selectedRole.positions)))} onClick={apply}>{busy ? "Enviando…" : "Enviar candidatura"}</Button></DialogFooter>
+          {!!roles.data?.length && !chosenRole && <label className="space-y-2 text-sm font-semibold">Cargo<select aria-label="Cargo da candidatura" className="h-11 w-full rounded-lg border border-input bg-card px-3" value={roleId} onChange={(e) => setRoleId(e.target.value)}><option value="">Escolha o cargo…</option>{roles.data.map((r) => <option key={r.id} value={r.id}>{r.label} · {brl(r.pay_amount)}</option>)}</select></label>}
+          <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted p-3 text-sm">
+            {chosenRole && <div className="col-span-2"><div className="text-xs font-semibold text-muted-foreground">Cargo</div><div className="font-bold">{chosenRole.label}</div></div>}
+            <div><div className="text-xs font-semibold text-muted-foreground">Quando</div><div className="font-bold">{fmtDate(j.starts_at)}</div></div>
+            <div><div className="text-xs font-semibold text-muted-foreground">Chegada</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)} às {fmtTime(j.ends_at)}</div></div>
+            <div><div className="text-xs font-semibold text-muted-foreground">Onde</div><div className="font-bold">{j.city}/{j.state}</div></div>
+            <div><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{brl(chosenRole?.pay_amount ?? j.pay_amount)}</div></div>
+          </div>
+          <label className="space-y-1.5 text-sm font-semibold">Mensagem para a empresa <span className="font-normal text-muted-foreground">(opcional)</span>
+            <Textarea placeholder="Ex.: trabalho como bartender há 3 anos em festas." value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={500} />
+          </label>
+          <ul className="space-y-1 text-sm text-muted-foreground">
+            <li>1. A empresa vê seu perfil e seu histórico de presença.</li>
+            <li>2. Se ela escolher você, chega um aviso e o trabalho entra na sua Agenda.</li>
+            <li>3. O endereço exato aparece depois da contratação.</li>
+          </ul>
+          <DialogFooter><Button variant="cta" size="lg" className="w-full" disabled={busy || mine.isLoading || mine.isError || availability.isLoading || availability.isError || (!!roles.data?.length && (!selectedRole || roleIsFull(availability.data?.find((item) => item.job_role_id === selectedRole.id)?.filled ?? selectedRole.positions, selectedRole.positions)))} onClick={apply}>{busy ? "Enviando…" : "Enviar candidatura"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={!!conflict} onOpenChange={(o) => { if (!o && !busy) setConflict(null); }}>
