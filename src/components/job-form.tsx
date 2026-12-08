@@ -46,7 +46,6 @@ export function JobForm({ job }: { job?: Job | null }) {
   const cats = useQuery(categoriesQuery);
   const catalog = useQuery(priceCatalogQuery(me?.company?.id));
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [f, setF] = useState<JobFormInput>(fromJob(job));
@@ -122,17 +121,17 @@ export function JobForm({ job }: { job?: Job | null }) {
   const eventForm = roles.length ? { ...base, positions: totals.positions, pay_amount: rolePays.length ? Math.min(...rolePays) : 0 } : base;
   const activeItems = catalog.data?.filter((item) => item.active) ?? [];
 
-  function addCatalogRoles() {
-    const selected = activeItems.filter((item) => (quantities[item.id] ?? 0) > 0);
-    if (!selected.length) return;
-    if (selected.some((item) => !Number.isInteger(quantities[item.id]) || (quantities[item.id] ?? 0) > 500)) {
-      toast.error("Informe quantidades inteiras entre 1 e 500"); return;
+  // "Meus preços": typing a quantity adds, updates or removes the matching role (matched by name).
+  const catalogQty = (name: string) => roles.find((r) => r.label === name)?.positions ?? 0;
+  function setCatalogQty(item: (typeof activeItems)[number], qty: number) {
+    const n = Math.max(0, Math.min(500, Math.floor(qty || 0)));
+    const at = roles.findIndex((r) => r.label === item.name);
+    if (at >= 0) {
+      if (n === 0) setRoles(roles.filter((_, j) => j !== at));
+      else updRole(at, { positions: n });
+    } else if (n > 0) {
+      setRoles([...roles, roleFromCatalog(item, n, f.start_time, cats.data?.filter((c) => c.active) ?? [])]);
     }
-    const newRoles = selected.map((item) => roleFromCatalog(item, quantities[item.id] ?? 1, f.start_time, cats.data?.filter((c) => c.active) ?? []));
-    setRoles([...roles, ...newRoles]);
-    const first = newRoles[0];
-    if (!roles.length && first) setF({ ...f, category_id: f.category_id || first.category_id, pay_amount: f.pay_amount || first.pay_amount });
-    setCatalogOpen(false); setQuantities({});
   }
 
   async function onBanner(e: React.ChangeEvent<HTMLInputElement>) {
@@ -146,6 +145,9 @@ export function JobForm({ job }: { job?: Job | null }) {
     if (!me?.company) { toast.error("Cadastre sua empresa primeiro"); return; }
     if (roles.some((r) => !r.label.trim() || !Number.isInteger(r.positions) || r.positions < 1 || r.positions > 500 || !Number.isFinite(r.pay_amount) || r.pay_amount < 0)) {
       toast.error("Revise o nome, quantidade e valor dos cargos"); return;
+    }
+    if ((publish || editingLive) && !roles.length) {
+      setErrors({ positions: "Adicione pelo menos um cargo" }); toast.error("Adicione pelo menos um cargo à equipe"); return;
     }
     const errs = validateJob(eventForm, { publishing: publish || !!editingLive });
     setErrors(errs);
@@ -188,7 +190,7 @@ export function JobForm({ job }: { job?: Job | null }) {
   }
 
   const cat = cats.data?.find((c) => c.id === eventForm.category_id);
-  const addRole = () => setRoles([...roles, { category_id: f.category_id, label: "", positions: 1, pay_amount: 0, entry_time: f.start_time }]);
+  const addRole = () => { setRoles([...roles, { category_id: "", label: "", positions: 1, pay_amount: 0, entry_time: f.start_time }]); setCatalogOpen(false); };
   return (
     <div className="space-y-5 pb-24">
       <Section n={1} title="Sobre o evento" hint="O nome e a descrição aparecem na vitrine.">
@@ -238,26 +240,58 @@ export function JobForm({ job }: { job?: Job | null }) {
         </div>
       </Section>
 
-      <Section n={4} title="Equipe e diárias" hint="Um cargo por linha. Cada cargo aparece só para quem trabalha com ele."
-        action={<div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => setCatalogOpen(true)}><Tags /> Usar meus preços</Button>
+      <Section n={4} title="Equipe e diárias" hint="Os cargos do evento. Cada cargo aparece só para quem trabalha com ele."
+        action={roles.length > 0 ? <div className="flex flex-wrap gap-2">
+          <Button type="button" variant={catalogOpen ? "secondary" : "outline"} size="sm" onClick={() => setCatalogOpen(!catalogOpen)}><Tags /> Meus preços</Button>
           <Button type="button" size="sm" onClick={addRole}><Plus /> Adicionar cargo</Button>
-        </div>}>
-        {roles.length === 0 ? (
-          <div className="space-y-3 rounded-xl border border-dashed p-4">
-            <p className="text-sm text-muted-foreground">Só um tipo de função? Informe aqui. Para vários (garçom, segurança, limpeza…), use <strong>Adicionar cargo</strong>.</p>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Função *" error={errors.category_id}>
-                <select className={sel} value={f.category_id} onChange={set("category_id")}>
-                  <option value="">Escolha…</option>
-                  {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-              </Field>
-              <Field label="Quantas pessoas *" error={errors.positions}><Input type="number" min={1} max={500} value={f.positions} onChange={set("positions")} /></Field>
-              <Field label="Diária por pessoa (R$) *" error={errors.pay_amount}><Input type="number" min={0} step="0.01" value={f.pay_amount} onChange={set("pay_amount")} /></Field>
+        </div> : undefined}>
+        {roles.length === 0 && !catalogOpen && (
+          <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-primary/30 bg-primary-soft/40 px-4 py-8 text-center">
+            <div className="flex -space-x-2" aria-hidden="true">
+              {["G", "S", "C"].map((l, i) => <span key={l} className="grid size-10 place-items-center rounded-full border-2 border-card text-sm font-extrabold text-white" style={{ background: roleColor(i).main }}>{l}</span>)}
             </div>
+            <div>
+              <p className="font-bold">Monte a equipe do evento</p>
+              <p className="text-sm text-muted-foreground">Garçom, segurança, caixa… um cargo para cada função.</p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button type="button" variant="cta" onClick={() => setCatalogOpen(true)}><Tags /> Usar meus preços</Button>
+              <Button type="button" variant="outline" onClick={addRole}><Plus /> Adicionar cargo</Button>
+            </div>
+            {errors.positions && <p className="text-xs font-semibold text-destructive">Adicione pelo menos um cargo.</p>}
           </div>
-        ) : (
+        )}
+        {catalogOpen && (
+          <div className="space-y-3 rounded-2xl border bg-muted/40 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="font-bold">Meus preços</p>
+                <p className="text-sm text-muted-foreground">Digite quantas pessoas de cada cargo. O cargo entra na equipe com o seu valor.</p>
+              </div>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setCatalogOpen(false)}>Fechar</Button>
+            </div>
+            {catalog.isLoading ? <p className="text-sm text-muted-foreground">Carregando seus preços…</p>
+              : catalog.isError ? <p className="text-sm text-destructive">Não foi possível carregar seus preços.</p>
+              : !activeItems.length ? <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-muted-foreground">Você ainda não cadastrou cargos e valores.</p><Button type="button" variant="outline" size="sm" onClick={() => navigate({ to: "/contratante/precos" })}>Cadastrar em Meus preços</Button></div>
+              : <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {activeItems.map((item, i) => {
+                    const q = catalogQty(item.name);
+                    const c = roleColor(i);
+                    return (
+                      <div key={item.id} className="flex items-center gap-3 rounded-xl border-2 bg-card p-3" style={{ borderColor: q > 0 ? c.main : "transparent" }}>
+                        <span className="grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold text-white" style={{ background: c.main }} aria-hidden="true">{item.name.trim()[0]?.toUpperCase()}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-semibold">{item.name}</p>
+                          <p className="text-xs text-muted-foreground">{brl(item.amount)} a diária</p>
+                        </div>
+                        <Stepper label={item.name} value={q} min={0} onChange={(v) => setCatalogQty(item, v)} />
+                      </div>
+                    );
+                  })}
+                </div>}
+          </div>
+        )}
+        {roles.length > 0 && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {roles.map((r, i) => (
@@ -273,25 +307,25 @@ export function JobForm({ job }: { job?: Job | null }) {
                 <div key={i} className="overflow-hidden rounded-2xl border bg-card" style={{ borderLeft: `6px solid ${c.main}` }}>
                   <div className="flex items-center gap-3 px-4 pt-3" style={{ background: `linear-gradient(90deg, ${c.soft}, transparent 70%)` }}>
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold text-white" style={{ background: c.main }} aria-hidden="true">{(r.label.trim()[0] ?? String(i + 1)).toUpperCase()}</span>
-                    <Input aria-label={`Cargo ${i + 1}`} value={r.label} onChange={(e) => updRole(i, { label: e.target.value })} maxLength={80} placeholder="Nome do cargo, ex.: Segurança" className="h-10 border-0 bg-transparent px-0 text-base font-bold shadow-none focus-visible:ring-0" />
+                    <Input aria-label={`Nome do cargo ${i + 1}`} value={r.label} onChange={(e) => updRole(i, { label: e.target.value })} maxLength={80} placeholder="Escolha a função abaixo" className="h-10 border-0 bg-transparent px-0 text-base font-bold shadow-none focus-visible:ring-0" />
                     <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${name}`} onClick={() => setRoles(roles.filter((_, j) => j !== i))}>
                       <Trash2 className="size-4 text-destructive" />
                     </Button>
                   </div>
                   <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
-                    <Field label="Categoria">
-                      <select aria-label={`Categoria de ${name}`} className={sel} value={r.category_id} onChange={(e) => updRole(i, { category_id: e.target.value })}>
+                    <Field label="Função *">
+                      <select aria-label={`Função de ${name}`} className={sel} value={r.category_id} onChange={(e) => {
+                        const next = cats.data?.find((x) => x.id === e.target.value);
+                        const prev = cats.data?.find((x) => x.id === r.category_id);
+                        // Fill the role name from the function unless the user typed a name of their own.
+                        const keepName = r.label.trim() && r.label !== prev?.name;
+                        updRole(i, { category_id: e.target.value, ...(keepName || !next ? {} : { label: next.name }) });
+                      }}>
                         <option value="">Escolha…</option>
                         {cats.data?.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                       </select>
                     </Field>
-                    <Field label="Pessoas">
-                      <div className="flex h-10 items-center rounded-xl border border-input bg-card">
-                        <button type="button" aria-label={`Menos uma pessoa em ${name}`} className="grid h-full w-10 place-items-center text-lg font-bold" onClick={() => updRole(i, { positions: Math.max(1, (r.positions || 1) - 1) })}>−</button>
-                        <input aria-label={`Quantidade de ${name}`} type="number" min={1} max={500} value={r.positions} onChange={(e) => updRole(i, { positions: Number(e.target.value) })} className="h-full w-full min-w-0 bg-transparent text-center text-sm font-bold outline-none" />
-                        <button type="button" aria-label={`Mais uma pessoa em ${name}`} className="grid h-full w-10 place-items-center text-lg font-bold" onClick={() => updRole(i, { positions: Math.min(500, (r.positions || 0) + 1) })}>+</button>
-                      </div>
-                    </Field>
+                    <Field label="Pessoas"><Stepper label={name} value={r.positions} min={1} onChange={(v) => updRole(i, { positions: v })} /></Field>
                     <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} /></Field>
                     <Field label="Entrada"><Input aria-label={`Entrada de ${name}`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
                   </div>
@@ -303,9 +337,8 @@ export function JobForm({ job }: { job?: Job | null }) {
               );
             })}
             <Button type="button" variant="outline" className="w-full border-dashed" onClick={addRole}><Plus /> Adicionar outro cargo</Button>
-            {errors.category_id && <p className="text-xs font-semibold text-destructive">Escolha a categoria de pelo menos um cargo.</p>}
-            {errors.positions && <p className="text-xs font-semibold text-destructive">{errors.positions}</p>}
-            {errors.pay_amount && <p className="text-xs font-semibold text-destructive">Informe a diária dos cargos</p>}
+            {errors.category_id && <p className="text-xs font-semibold text-destructive">Escolha a função de pelo menos um cargo.</p>}
+            {errors.pay_amount && <p className="text-xs font-semibold text-destructive">Informe a diária dos cargos.</p>}
           </div>
         )}
       </Section>
@@ -339,8 +372,8 @@ export function JobForm({ job }: { job?: Job | null }) {
 
       <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sidebar p-4 text-sidebar-foreground shadow-card md:bottom-4">
         <div className="flex gap-6 text-sm">
-          <div><div className="opacity-70">Pessoas</div><div className="font-display text-xl font-extrabold">{eventForm.positions || 0}</div></div>
-          <div><div className="opacity-70">Total em diárias</div><div className="font-display text-xl font-extrabold text-cta">{brl(roles.length ? totals.amount : (f.positions || 0) * (f.pay_amount || 0))}</div></div>
+          <div><div className="opacity-70">Pessoas</div><div className="font-display text-xl font-extrabold">{totals.positions}</div></div>
+          <div><div className="opacity-70">Total em diárias</div><div className="font-display text-xl font-extrabold text-cta">{brl(totals.amount)}</div></div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={() => setPreview(true)}>Pré-visualizar</Button>
@@ -359,20 +392,6 @@ export function JobForm({ job }: { job?: Job | null }) {
             ends_at: (shift?.ends_at ?? new Date()).toISOString(), pay_amount: eventForm.pay_amount, status: "published",
             banner_url: banner, positions: eventForm.positions, professional_categories: cat ? { name: cat.name } : null,
           }} />
-        </DialogContent>
-      </Dialog>
-      <Dialog open={catalogOpen} onOpenChange={setCatalogOpen}>
-        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl" aria-describedby={undefined}>
-          <DialogHeader><DialogTitle>Montar quadro com meus preços</DialogTitle></DialogHeader>
-          {catalog.isLoading ? <p className="text-sm text-muted-foreground">Carregando cargos…</p> : catalog.isError ? <p className="text-sm text-destructive">Não foi possível carregar seus preços.</p> : !activeItems.length ? <div className="space-y-3"><p className="text-sm text-muted-foreground">Nenhum cargo ativo cadastrado.</p><Button variant="outline" onClick={() => navigate({ to: "/contratante/precos" })}>Cadastrar em Meus preços</Button></div> : <>
-            <div className="divide-y">
-              {activeItems.map((item) => <div key={item.id} className="grid grid-cols-[1fr_100px] items-center gap-3 py-3">
-                <div className="min-w-0"><p className="break-words font-semibold">{item.name}</p><p className="text-sm text-muted-foreground">{brl(item.amount)} por pessoa</p></div>
-                <Field label="Quantidade"><Input aria-label={`Quantidade de ${item.name}`} type="number" min={0} max={500} value={quantities[item.id] ?? 0} onChange={(e) => setQuantities({ ...quantities, [item.id]: Number(e.target.value) })} /></Field>
-              </div>)}
-            </div>
-            <Button onClick={addCatalogRoles} disabled={!activeItems.some((item) => (quantities[item.id] ?? 0) > 0)}><Plus /> Adicionar ao evento</Button>
-          </>}
         </DialogContent>
       </Dialog>
     </div>
@@ -407,3 +426,14 @@ const ROLE_COLORS = [
   { main: "#b06a12", soft: "#fdf0cc", ink: "#7a4d00" },
 ];
 function roleColor(i: number) { return ROLE_COLORS[i % ROLE_COLORS.length]!; }
+
+function Stepper({ label, value, min, onChange }: { label: string; value: number; min: number; onChange: (v: number) => void }) {
+  const v = Number.isFinite(value) ? value : min;
+  return (
+    <div className="flex h-10 shrink-0 items-center rounded-xl border border-input bg-card">
+      <button type="button" aria-label={`Menos uma pessoa em ${label}`} disabled={v <= min} className="grid h-full w-10 place-items-center text-lg font-bold disabled:opacity-30" onClick={() => onChange(Math.max(min, v - 1))}>−</button>
+      <input aria-label={`Quantidade de ${label}`} type="number" inputMode="numeric" min={min} max={500} value={v} onChange={(e) => onChange(Math.max(min, Math.min(500, Number(e.target.value) || 0)))} className="h-full w-12 min-w-0 bg-transparent text-center text-sm font-bold outline-none" />
+      <button type="button" aria-label={`Mais uma pessoa em ${label}`} className="grid h-full w-10 place-items-center text-lg font-bold" onClick={() => onChange(Math.min(500, v + 1))}>+</button>
+    </div>
+  );
+}
