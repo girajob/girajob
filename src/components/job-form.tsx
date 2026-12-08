@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, JobCard } from "@/components/gj";
+import { FunctionPicker } from "@/components/function-picker";
 import { categoriesQuery } from "@/lib/pro-queries";
 import { buildShift, validateJob, type JobFormInput } from "@/lib/jobs";
 import { brl, errMsg, toDateInput, toTimeInput } from "@/lib/format";
@@ -314,16 +315,14 @@ export function JobForm({ job }: { job?: Job | null }) {
                   </div>
                   <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
                     <Field label="Função *">
-                      <select aria-label={`Função de ${name}`} className={sel} value={r.category_id} onChange={(e) => {
-                        const next = cats.data?.find((x) => x.id === e.target.value);
-                        const prev = cats.data?.find((x) => x.id === r.category_id);
-                        // Fill the role name from the function unless the user typed a name of their own.
-                        const keepName = r.label.trim() && r.label !== prev?.name;
-                        updRole(i, { category_id: e.target.value, ...(keepName || !next ? {} : { label: next.name }) });
-                      }}>
-                        <option value="">Escolha…</option>
-                        {cats.data?.filter((x) => x.active).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-                      </select>
+                      <FunctionPicker label={`Função de ${name}`} value={r.category_id}
+                        categories={[...(cats.data?.filter((x) => x.active) ?? [])].sort((x, y) => x.name.localeCompare(y.name, "pt-BR"))}
+                        onChange={(next) => {
+                          const prev = cats.data?.find((x) => x.id === r.category_id);
+                          // Fill the role name from the function unless the user typed a name of their own.
+                          const keepName = r.label.trim() && r.label !== prev?.name;
+                          updRole(i, { category_id: next.id, ...(keepName ? {} : { label: next.name }) });
+                        }} />
                     </Field>
                     <Field label="Pessoas"><Stepper label={name} value={r.positions} min={1} onChange={(v) => updRole(i, { positions: v })} /></Field>
                     <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} /></Field>
