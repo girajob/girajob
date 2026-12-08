@@ -26,8 +26,7 @@ let company = { id: "", name: "" };
 async function ok<T>(run: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<NonNullable<T>> {
   const r = await run;
   if (r.error) throw new Error(r.error.message);
-  if (r.data == null) throw new Error("No data");
-  return r.data;
+  return r.data as NonNullable<T>; // RPCs that return nothing are awaited only for their error
 }
 async function newJob(title: string, startsInHours: number, payer: "company" | "girajob") {
   const start = new Date(Date.now() + startsInHours * HOUR);
@@ -67,6 +66,21 @@ describe.skipIf(!ready)("pagamentos: marcar como pago, desfazer e não recebi", 
     await entry(bookB);
     await entry(bookGira);
   }, 120_000);
+
+  it("quem paga: livre sem contratação, travado com uma contratação ativa", { timeout: 60_000 }, async () => {
+    const free = await newJob("Livre Teste", 75, "company");
+    const changed = await owner!.api.from("jobs").update({ payer: "girajob" }).eq("id", free.id).select("payer").single();
+    expect(changed.error).toBeNull();
+    expect(changed.data?.payer).toBe("girajob");
+    expect((await owner!.api.from("jobs").update({ payer: "company" }).eq("id", free.id).select("payer").single()).data?.payer).toBe("company");
+
+    const locked = await owner!.api.from("jobs").update({ payer: "girajob" }).eq("id", direct.id).select("payer");
+    expect(locked.error?.message).toBe("Não dá para mudar quem paga depois de contratar");
+    expect((await ok(owner!.api.from("jobs").select("payer").eq("id", direct.id).single())).payer).toBe("company");
+    // Other edits to a job with hires still go through, the unchanged payer included.
+    const edited = await owner!.api.from("jobs").update({ payer: "company", benefits: "Jantar no local" }).eq("id", direct.id).select("benefits").single();
+    expect(edited.data?.benefits).toBe("Jantar no local");
+  });
 
   it("a lista nasce sozinha, só de quem tem entrada; quem não tem ainda pode ser pago", { timeout: 60_000 }, async () => {
     expect(await ok(owner!.api.rpc("generate_payment_list", { _job: direct.id }))).toBe(2);

@@ -54,6 +54,17 @@ export function JobForm({ job }: { job?: Job | null }) {
   const [payer, setPayer] = useState<"company" | "girajob">(job?.payer === "girajob" ? "girajob" : "company");
   const [banner, setBanner] = useState<string | null>(job?.banner_url ?? null);
   const [roles, setRoles] = useState<RoleInput[]>([]);
+  // Who pays is locked once someone is hired (the database refuses the change too).
+  const hires = useQuery({
+    queryKey: ["job-active-hires", job?.id],
+    enabled: !!job?.id,
+    queryFn: async () => {
+      const { count, error } = await supabase.from("bookings").select("id", { count: "exact", head: true }).eq("job_id", job!.id).neq("status", "cancelled");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  const payerLocked = !!job?.id && (hires.data ?? 0) > 0;
   const existingRoles = useQuery({
     queryKey: ["job-roles", job?.id],
     enabled: !!job?.id,
@@ -346,20 +357,24 @@ export function JobForm({ job }: { job?: Job | null }) {
 
       <Section n={5} title="Quem paga os contratados?">
         <div className="grid gap-3 sm:grid-cols-2">
-          <button type="button" onClick={() => setPayer("company")}
-            className={`rounded-xl border-2 p-4 text-left text-sm transition ${payer === "company" ? "border-primary bg-primary-soft" : "border-border bg-card"}`}>
+          <button type="button" onClick={() => setPayer("company")} disabled={payerLocked} aria-pressed={payer === "company"}
+            className={`rounded-xl border-2 p-4 text-left text-sm transition disabled:cursor-not-allowed ${payer === "company" ? "border-primary bg-primary-soft" : "border-border bg-card"} ${payerLocked && payer !== "company" ? "opacity-50" : ""}`}>
             <span className="block font-bold">Minha empresa paga diretamente</span>
             <span className="mt-1 block text-xs text-muted-foreground">Você acerta o valor com cada profissional por conta própria.</span>
           </button>
-          <button type="button" onClick={() => setPayer("girajob")}
-            className={`rounded-xl border-2 p-4 text-left text-sm transition ${payer === "girajob" ? "border-primary bg-primary-soft" : "border-border bg-card"}`}>
+          <button type="button" onClick={() => setPayer("girajob")} disabled={payerLocked} aria-pressed={payer === "girajob"}
+            className={`rounded-xl border-2 p-4 text-left text-sm transition disabled:cursor-not-allowed ${payer === "girajob" ? "border-primary bg-primary-soft" : "border-border bg-card"} ${payerLocked && payer !== "girajob" ? "opacity-50" : ""}`}>
             <span className="block font-bold">A GiraJob paga por mim</span>
             <span className="mt-1 block text-xs text-muted-foreground">Você transfere o valor total à GiraJob (Pix ou boleto) e nós pagamos os contratados.</span>
           </button>
         </div>
-        {payer === "girajob" && (
+        {payerLocked ? (
+          <p className="rounded-xl bg-muted px-3 py-2 text-sm font-semibold text-muted-foreground">
+            Não dá para mudar quem paga depois de contratar. Fale com o suporte se precisar.
+          </p>
+        ) : payer === "girajob" && (
           <p className="rounded-xl bg-cta-soft px-3 py-2 text-sm font-semibold text-cta-ink">
-            Após as contratações, gere a cobrança na tela Pagamentos: você recebe a chave Pix ou o boleto para transferir o valor à GiraJob.
+            Após as contratações, a cobrança aparece na tela Pagamentos, com a chave Pix para transferir o valor à GiraJob.
           </p>
         )}
       </Section>

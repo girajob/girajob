@@ -53,5 +53,6 @@
 - [x] Contratante: tela Pagamentos nova (lista gerada sozinha, totais, filtros, chave Pix, Pix copia e cola, seleção em lote, desfazer) e cartão "Pague à GiraJob" com cobrança gerada sozinha.
 - [x] Admin (Financeiro): "Marcar depósito recebido" e "Marcar repasse feito". Profissional (Agenda): "A receber", "Pago pela empresa", "Pago pela GiraJob" e "Não recebi".
 - [x] Testes: 3 pagos por Pix com aviso, desfazer recusado depois de 24 h, vaga paga pela GiraJob recusa a empresa, CRC e valor do Pix copia e cola.
+- [x] "Quem paga" travado depois da primeira contratação, no banco e no formulário da vaga, com teste.
 - [ ] Pagar de verdade com um Pix copia e cola gerado pela tela, num app de banco (o código foi conferido pelo padrão, não num banco).
 - [ ] Mostrar o status de pagamento em "Ganhos" do profissional, quando essa tela existir.
