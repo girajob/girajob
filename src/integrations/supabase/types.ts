@@ -1420,6 +1420,10 @@ export type Database = {
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
+      expand_job_role: {
+        Args: { _ask_referral?: boolean; _extra: number; _job_role: string }
+        Returns: Json
+      }
       generate_payment_list: { Args: { _job: string }; Returns: number }
       get_booking_qr: { Args: { _booking: string }; Returns: string }
       has_role: {

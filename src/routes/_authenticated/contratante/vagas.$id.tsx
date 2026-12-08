@@ -18,6 +18,8 @@ import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-querie
 import { StatusHistory } from "@/components/status-history";
 import { ConfirmationsBoard, WaitlistPanel } from "@/components/job-presence";
 import { jobWaitlistQuery } from "@/lib/presence-queries";
+import { ExpandRoleDialog } from "@/components/expand-role";
+import { canExpand } from "@/lib/expand";
 import { brl, errMsg, fmtShift } from "@/lib/format";
 import { fillRate } from "@/lib/jobs";
 import type { Database } from "@/integrations/supabase/types";
@@ -116,6 +118,10 @@ function ManageJob() {
       <div className="flex flex-wrap gap-2">
         {j.status !== "closed" && (
           <Button asChild variant="outline"><Link to="/contratante/vagas/$id/editar" params={{ id }}><Pencil /> Editar</Link></Button>
+        )}
+        {canExpand(j) && !!roles.data?.length && (
+          <ExpandRoleDialog roles={roles.data} defaultRoleId={selectedRole?.id} onDone={refresh}
+            filled={Object.fromEntries((availability.data ?? []).map((item) => [item.job_role_id, Number(item.filled)]))} />
         )}
         <Button asChild variant="outline"><Link to="/contratante/pagamentos"><CircleDollarSign /> Pagamentos</Link></Button>
         {j.status === "draft" && <Button variant="cta" onClick={() => setStatus("published")}>Publicar</Button>}

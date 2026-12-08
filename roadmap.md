@@ -35,3 +35,8 @@
 - [x] Testes: não confirmou no prazo, chamado não aceito em 30 minutos e pulo de quem tem outra vaga no dia.
 - [ ] Conferir na tela o botão "Reserva" e a edição dos prazos pelo admin (testados só pelas funções), e o chamado de 3 pessoas com menos de 2 horas.
 
+# Ampliar vagas de um cargo
+- [x] Banco: ampliar de 1 a 50 vagas em vaga publicada ou preenchida, reserva chamada primeiro, aviso de vagas novas e pedido de indicação, com registro na auditoria.
+- [x] Contratante: botão "Ampliar vagas" com cargo, − e +, novo total, custo extra estimado e caixa de indicação.
+- [x] Testes: vaga preenchida volta a ser publicada e chama a reserva primeiro; quem já está no evento só recebe o pedido de indicação; empresa bloqueada não amplia.
+- [ ] Conferir o aviso de vagas novas chegando num celular real e a busca por distância (30 km) com profissionais reais; o teste usou a regra de mesma cidade.
