@@ -71,3 +71,13 @@ describe("acesso às imagens do mapa", () => {
     expect(await verifyTileToken(null, "segredo")).toBe(false);
   });
 });
+
+describe("card do mapa", () => {
+  it("mostra a distância com uma casa e a hora curta", async () => {
+    const { preciseKm, shortHour } = await import("@/lib/geo");
+    expect(preciseKm({ lat: -23.55, lng: -46.63 }, -23.54, -46.63)).toBe(1.1);
+    expect(preciseKm(null, -23.54, -46.63)).toBeNull();
+    expect(shortHour(new Date(2026, 11, 20, 19, 0))).toBe("19h");
+    expect(shortHour(new Date(2026, 11, 20, 19, 30))).toBe("19h30");
+  });
+});

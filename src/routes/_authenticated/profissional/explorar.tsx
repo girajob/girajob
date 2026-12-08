@@ -43,8 +43,8 @@ function Explore() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <div>
-      <PageHeader title="Explorar vagas" subtitle="Inclui oportunidades em outras cidades." />
-      <div className="mb-4 inline-flex rounded-xl border bg-card p-1 shadow-card" role="group" aria-label="Como ver as vagas">
+      <PageHeader title={isMap ? "Vagas perto de você" : "Explorar vagas"} subtitle={isMap ? "Toque num pino para ver a vaga." : "Inclui oportunidades em outras cidades."}
+        action={<div className="inline-flex rounded-xl border bg-card p-1 shadow-card" role="group" aria-label="Como ver as vagas">
         <Link to="." from={Route.fullPath} search={{}} aria-current={isMap ? undefined : "page"}
           className={`flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${isMap ? "text-muted-foreground" : "bg-primary text-primary-foreground"}`}>
           <List className="size-4" /> Lista
@@ -53,9 +53,9 @@ function Explore() {
           className={`flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${isMap ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
           <MapIcon className="size-4" /> Mapa
         </Link>
-      </div>
+      </div>} />
       {isMap && (
-        <Button type="button" variant="outline" size="sm" className="mb-4 ml-2 align-top" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+        <Button type="button" variant="outline" size="sm" className="mb-3" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
           <SlidersHorizontal /> Filtros{activeFilters ? ` (${activeFilters})` : ""}
         </Button>
       )}

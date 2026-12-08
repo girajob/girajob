@@ -48,3 +48,17 @@ export function clusterPins<T extends { x: number; y: number }>(pins: T[], cell 
   }
   return [...groups.values()];
 }
+
+/** Distance with one decimal for the map card ("2,6 km de você"). */
+export function preciseKm(origin: Pos | null, lat: number, lng: number) {
+  if (!origin) return null;
+  const r = (d: number) => (d * Math.PI) / 180;
+  const a = Math.sin(r(lat - origin.lat) / 2) ** 2 + Math.cos(r(origin.lat)) * Math.cos(r(lat)) * Math.sin(r(lng - origin.lng) / 2) ** 2;
+  return Math.round(6371 * 2 * Math.asin(Math.sqrt(a)) * 10) / 10;
+}
+
+/** "19h" or "19h30", as people say it. */
+export function shortHour(d: string | Date) {
+  const x = new Date(d);
+  return x.getMinutes() ? `${x.getHours()}h${String(x.getMinutes()).padStart(2, "0")}` : `${x.getHours()}h`;
+}

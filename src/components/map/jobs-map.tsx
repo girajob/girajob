@@ -9,27 +9,29 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 function pinIcon(p: MapPin, selected: boolean) {
   const tone = p.match ? "border-cta bg-cta text-cta-foreground" : "border-border bg-white text-slate-500";
+  const ring = selected ? "outline outline-2 outline-offset-1 outline-primary" : "";
   return L.divIcon({
     className: "",
-    iconSize: [76, 32],
-    iconAnchor: [38, 16],
-    html: `<div class="flex size-full items-center justify-center"><span class="whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold shadow-md ${tone} ${selected ? "ring-3 ring-foreground/70" : ""}">${esc(p.label)}</span></div>`,
+    iconSize: [76, 38],
+    iconAnchor: [38, 36],
+    html: `<div class="flex size-full flex-col items-center justify-start pt-1"><span class="whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold shadow-md ${tone} ${ring}">${esc(p.label)}</span><span class="-mt-1 size-2 rotate-45 border-b border-r ${tone}"></span></div>`,
   });
 }
 function clusterIcon(count: number, match: boolean, selected: boolean) {
   const tone = match ? "border-cta bg-cta text-cta-foreground" : "border-border bg-white text-slate-500";
+  const ring = selected ? "outline outline-2 outline-offset-1 outline-primary" : "";
   return L.divIcon({
     className: "",
-    iconSize: [48, 48],
-    iconAnchor: [24, 24],
-    html: `<div class="flex size-full flex-col items-center justify-center rounded-full border-2 leading-none shadow-md ${tone} ${selected ? "ring-3 ring-foreground/70" : ""}"><span class="text-sm font-extrabold">${count}</span><span class="text-[9px] font-semibold">vagas</span></div>`,
+    iconSize: [76, 32],
+    iconAnchor: [38, 16],
+    html: `<div class="flex size-full items-center justify-center"><span class="whitespace-nowrap rounded-full border px-3 py-1 text-xs font-extrabold shadow-md ${tone} ${ring}">${count} vagas</span></div>`,
   });
 }
 const meIcon = L.divIcon({
   className: "",
   iconSize: [16, 16],
   iconAnchor: [8, 8],
-  html: '<div class="size-4 rounded-full border-2 border-white bg-blue-600 shadow-[0_0_0_6px_rgb(37_99_235_/_0.25)]"></div>',
+  html: '<div class="size-4 rounded-full border-2 border-white bg-blue-700 shadow-[0_0_0_6px_rgb(29_78_216_/_0.25)]"></div>',
 });
 
 type Props = {
@@ -85,6 +87,7 @@ export default function JobsMap(props: Props) {
   useEffect(() => {
     if (!el.current) return;
     const m = createBaseMap(el.current, latest.current.center, latest.current.zoom, latest.current.token, MAX_ZOOM);
+    m.zoomControl.setPosition("bottomright");
     pinLayer.current = L.layerGroup().addTo(m);
     meLayer.current = L.layerGroup().addTo(m);
     const report = () => {
@@ -108,7 +111,8 @@ export default function JobsMap(props: Props) {
     const { origin, radiusKm, center, zoom } = props;
     if (origin) L.marker([origin.lat, origin.lng], { icon: meIcon, interactive: false, keyboard: false, zIndexOffset: -100 }).addTo(layer);
     if (origin && radiusKm) {
-      const circle = L.circle([origin.lat, origin.lng], { radius: radiusKm * 1000, color: "#2563eb", weight: 1, opacity: 0.5, fillOpacity: 0.06, interactive: false }).addTo(layer);
+      const brand = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() || "#2563eb";
+      const circle = L.circle([origin.lat, origin.lng], { radius: radiusKm * 1000, color: brand, weight: 1, opacity: 0.45, fillColor: brand, fillOpacity: 0.1, interactive: false }).addTo(layer);
       m.fitBounds(circle.getBounds(), { maxZoom: MAX_ZOOM, padding: [16, 16] });
     } else {
       m.setView([center.lat, center.lng], zoom);

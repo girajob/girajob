@@ -3,15 +3,15 @@ import { Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Building2, CalendarDays, LocateFixed, MapPin, X } from "lucide-react";
+import { LocateFixed, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/gj";
 import { useMapToken } from "./use-map-token";
 import type { MapPin as Pin } from "./jobs-map";
 import { geocodeAddress } from "@/lib/geocode.functions";
 import { jobsInAreaQuery } from "@/lib/map-queries";
-import { distanceFrom, matchesFilters, RADIUS_OPTIONS, snapBounds, type Bounds, type ExploreFilters, type Pos } from "@/lib/geo";
-import { brl, fmtDate, fmtTime } from "@/lib/format";
+import { distanceFrom, matchesFilters, preciseKm, RADIUS_OPTIONS, shortHour, snapBounds, type Bounds, type ExploreFilters, type Pos } from "@/lib/geo";
+import { fmtDate } from "@/lib/format";
 
 const JobsMap = lazy(() => import("./jobs-map"));
 const BRAZIL: Pos = { lat: -15.78, lng: -47.93 };
@@ -85,25 +85,24 @@ export function ExploreMap({ filters, onFilters, profilePos, device, onDevice, c
     );
   }
 
+  const countLabel = jobs.isLoading ? "Buscando vagas…" : radiusKm ? `${total} ${total === 1 ? "vaga" : "vagas"} até ${radiusKm} km` : `${total} ${total === 1 ? "vaga" : "vagas"} nesta área`;
+  const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
+  const money = (v: number) => `R$ ${v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}`;
+
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={nearMe} disabled={locating}><LocateFixed /> Perto de mim</Button>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Raio de distância">
-          {RADIUS_OPTIONS.map((km) => {
-            const active = radiusKm === km;
-            return (
-              <button key={km} type="button" disabled={!origin} aria-pressed={active}
-                onClick={() => onFilters({ ...filters, maxKm: active ? "" : String(km) })}
-                className={`min-h-9 rounded-full border px-3 text-sm font-semibold transition disabled:opacity-50 ${active ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
-                {km} km
-              </button>
-            );
-          })}
-        </div>
-        <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">
-          {jobs.isLoading ? "Buscando vagas…" : radiusKm ? `${total} ${total === 1 ? "vaga" : "vagas"} até ${radiusKm} km` : `${total} ${total === 1 ? "vaga" : "vagas"} nesta área`}
-        </p>
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Raio de distância">
+        <span className="mr-1 text-sm font-semibold text-muted-foreground">Até</span>
+        {RADIUS_OPTIONS.map((km) => {
+          const active = radiusKm === km;
+          return (
+            <button key={km} type="button" disabled={!origin} aria-pressed={active}
+              onClick={() => onFilters({ ...filters, maxKm: active ? "" : String(km) })}
+              className={`min-h-9 rounded-full border px-3 text-sm font-semibold transition disabled:opacity-50 ${active ? "border-foreground bg-foreground text-background" : "bg-card"}`}>
+              {km} km
+            </button>
+          );
+        })}
       </div>
       {!origin && <p className="text-xs text-muted-foreground">Para filtrar por distância, toque em "Perto de mim" ou informe sua localização no perfil.</p>}
       <div className="relative isolate z-0 overflow-hidden rounded-2xl border bg-muted shadow-card">
@@ -112,30 +111,35 @@ export function ExploreMap({ filters, onFilters, profilePos, device, onDevice, c
               <JobsMap token={token} center={center} zoom={zoom} origin={origin} radiusKm={radiusKm} pins={pins} selectedIds={selected} onSelect={setSelected} onBounds={onBounds} />
             </Suspense>
           : <div className="flex h-[60dvh] max-h-[640px] min-h-[360px] items-center justify-center"><Spinner label="Abrindo o mapa…" /></div>}
-        {ready && !token && <p className="absolute left-3 top-3 z-[1000] rounded-lg bg-card px-3 py-2 text-xs font-semibold shadow-card">O fundo do mapa está indisponível no momento. Os pinos continuam funcionando.</p>}
+        <p className="pointer-events-none absolute left-3 top-3 z-[1000] rounded-full bg-card px-3 py-1.5 text-xs font-bold shadow-card" aria-live="polite">{countLabel}</p>
+        <Button type="button" variant="outline" size="sm" onClick={nearMe} disabled={locating} className="absolute right-3 top-3 z-[1000] rounded-full bg-card shadow-card"><LocateFixed /> Perto de mim</Button>
+        {ready && !token && <p className="absolute inset-x-3 top-14 z-[1000] rounded-lg bg-card px-3 py-2 text-xs font-semibold shadow-card">O fundo do mapa está indisponível no momento. Os pinos continuam funcionando.</p>}
         {open.length > 0 && (
-          <div className="absolute inset-x-2 bottom-2 z-[1000] max-h-[50%] space-y-2 overflow-y-auto rounded-2xl border bg-card p-3 shadow-card" role="region" aria-label="Vaga selecionada">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-muted-foreground">{open.length === 1 ? "Vaga selecionada" : `${open.length} vagas neste ponto`}</p>
-              <button type="button" onClick={() => setSelected([])} aria-label="Fechar" className="flex size-8 items-center justify-center rounded-full hover:bg-muted"><X className="size-4" /></button>
-            </div>
-            {open.map(({ j, km, pay, role, match }) => (
-              <article key={j.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-3">
-                <div className="min-w-0 space-y-1">
-                  <h3 className="truncate font-bold leading-tight">{role}{match && <span className="ml-2 rounded-full bg-cta-soft px-2 py-0.5 text-[11px] font-bold text-cta-ink">Para você</span>}</h3>
-                  <p className="truncate text-sm text-muted-foreground">{j.title}</p>
-                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                    <span className="flex items-center gap-1"><Building2 className="size-3.5 text-primary" />{j.company_name}</span>
-                    <span className="flex items-center gap-1"><MapPin className="size-3.5 text-primary" />{km != null ? `${km} km · ` : ""}{j.city}/{j.state}</span>
-                    <span className="flex items-center gap-1"><CalendarDays className="size-3.5 text-primary" />{fmtDate(j.starts_at)} · {fmtTime(j.starts_at)}</span>
+          <div className="absolute inset-x-2 bottom-2 z-[1000] max-h-[60%] space-y-3 overflow-y-auto rounded-2xl border bg-card p-3 shadow-card" role="region" aria-label="Vaga selecionada">
+            {open.length > 1 && <p className="pr-9 text-xs font-semibold text-muted-foreground">{open.length} vagas neste ponto</p>}
+            <button type="button" onClick={() => setSelected([])} aria-label="Fechar" className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-card hover:bg-muted"><X className="size-4" /></button>
+            {open.map(({ j, pay, role, match }) => {
+              const km = preciseKm(origin, Number(j.approx_lat), Number(j.approx_lng));
+              const place = j.venue_name || j.company_name;
+              return (
+                <article key={j.id} className="space-y-3">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 pr-7">
+                    <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-sm font-extrabold text-primary">{initials(j.company_name)}</span>
+                    <div className="min-w-0">
+                      {match && <p className="text-[11px] font-extrabold uppercase tracking-wide text-cta-ink">Cargo do seu perfil</p>}
+                      <h3 className="line-clamp-2 font-bold leading-tight">{role} · {j.title}</h3>
+                      <p className="text-sm text-muted-foreground">{place}{km != null ? ` · ${km.toLocaleString("pt-BR")} km de você` : ` · ${j.city}/${j.state}`}</p>
+                      <p className="text-sm text-muted-foreground">{fmtDate(j.starts_at)} · {shortHour(j.starts_at)} às {shortHour(j.ends_at)}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-display text-xl font-extrabold leading-none">{money(pay)}</p>
+                      <p className="text-xs text-muted-foreground">a diária</p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-2">
-                  <span className="font-display text-lg font-extrabold">{brl(pay)}</span>
-                  <Button asChild variant="cta" size="sm"><Link to="/profissional/vagas/$id" params={{ id: j.id }}>Ver vaga</Link></Button>
-                </div>
-              </article>
-            ))}
+                  <Button asChild variant="cta" className="w-full"><Link to="/profissional/vagas/$id" params={{ id: j.id }}>Ver vaga</Link></Button>
+                </article>
+              );
+            })}
             <p className="text-xs text-muted-foreground">A posição é aproximada. O endereço exato aparece quando você for contratado.</p>
           </div>
         )}
