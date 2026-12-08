@@ -22,3 +22,10 @@
 - [x] Bloco "Avisos" no admin com enviados, falhas e custo estimado do WhatsApp.
 - [x] Testes das regras de envio (sem consentimento, inscrição expirada, vagas novas, WhatsApp desligado).
 - [ ] Só contratação e desistência já usam os tipos novos; confirmar presença, reserva, convite, evento alterado, vagas novas, atraso e ocorrência entram quando essas funções existirem.
+# Mapa de vagas perto de mim
+- [x] Posição da vaga: busca do endereço ao salvar, ponto exato do check-in protegido e posição aproximada na vitrine; mapinha com pino arrastável no formulário.
+- [x] Explorar com "Lista | Mapa": pinos com diária, bolinhas com número, cargos do perfil em laranja, "Perto de mim", raios de 5/10/20/50 km e card com "Ver vaga".
+- [x] Busca por área visível (máx. 300) com índice; testes de posição, privacidade, distância e criação sem a chave.
+- [ ] Conferir "Perto de mim" num celular real (permissão de localização do aparelho não foi testada).
+- [ ] Usar o ponto exato para validar a distância no check-in por QR (ainda não pedido).
+

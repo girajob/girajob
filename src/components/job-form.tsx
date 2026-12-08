@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ImagePlus, Moon, Plus, Tags, Trash2 } from "lucide-react";
+import { ImagePlus, MapPin, Moon, Plus, Tags, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,11 @@ import { priceCatalogQuery } from "@/lib/price-catalog";
 import { roleFromCatalog, staffingTotals, type StaffRole } from "@/lib/staffing";
 import { uploadMedia } from "@/lib/media";
 import { useMe } from "@/lib/session";
+import { LocationPicker } from "@/components/map/location-picker";
+import { geocodeAddress } from "@/lib/geocode.functions";
+import { checkinPointQuery } from "@/lib/map-queries";
+import { GEOCODE_FAILED_MESSAGE, type Pos } from "@/lib/geo";
+import { fetchCep } from "@/lib/br-lookup";
 import type { Database } from "@/integrations/supabase/types";
 
 type Job = Database["public"]["Tables"]["jobs"]["Row"];
@@ -66,6 +72,39 @@ export function JobForm({ job }: { job?: Job | null }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingRoles.data]);
+  // Check-in point: found from the address, then confirmed or dragged by the company.
+  const findOnMap = useServerFn(geocodeAddress);
+  const savedPoint = useQuery(checkinPointQuery(job?.id));
+  const [cep, setCep] = useState("");
+  const [pin, setPin] = useState<Pos | null>(null);
+  const [geo, setGeo] = useState<"idle" | "loading" | "failed">("idle");
+  const lastLookup = useRef(job ? ["", job.address ?? "", job.city, job.state].join("|") : "");
+  useEffect(() => {
+    if (savedPoint.data && !pin) setPin({ lat: Number(savedPoint.data.checkin_lat), lng: Number(savedPoint.data.checkin_lng) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedPoint.data]);
+  async function locate(force = false): Promise<Pos | null> {
+    const address = f.address.trim(), city = f.city.trim(), state = f.state.trim().toUpperCase();
+    if (!address || !city || !/^[A-Z]{2}$/.test(state)) return pin;
+    const digits = cep.replace(/\D/g, "");
+    const key = [digits, address, city, state].join("|");
+    if (!force && key === lastLookup.current) return pin;
+    lastLookup.current = key;
+    setGeo("loading");
+    try {
+      const r = await findOnMap({ data: { address, city, state, ...(digits.length === 8 ? { cep: digits } : {}) } });
+      if (r.ok) { const found = { lat: r.lat, lng: r.lng }; setPin(found); setGeo("idle"); return found; }
+    } catch { /* the job is saved without a position */ }
+    setGeo("failed");
+    return null;
+  }
+  async function onCep(value: string) {
+    setCep(value);
+    const info = await fetchCep(value);
+    if (!info) return;
+    setF((prev) => ({ ...prev, address: [info.logradouro, info.bairro].filter(Boolean).join(", "), city: info.localidade, state: info.uf }));
+    toast.success("Endereço preenchido. Informe o número.");
+  }
   const updRole = (i: number, patch: Partial<RoleInput>) => setRoles(roles.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const [errors, setErrors] = useState<ReturnType<typeof validateJob>>({});
   const [busy, setBusy] = useState(false);
@@ -129,8 +168,16 @@ export function JobForm({ job }: { job?: Job | null }) {
     }));
     const { error: rErr } = await supabase.rpc("sync_job_roles", { _job: jobId, _roles: roleRows });
     if (rErr) { setBusy(false); toast.error(errMsg(rErr)); return; }
+    // The position never blocks saving: without it the job is saved and stays off the map.
+    const point = pin ?? (f.address.trim() ? await locate(true) : null);
+    let located = !f.address.trim() || !!point;
+    if (point) {
+      const { error: locErr } = await supabase.rpc("set_job_location", { _job: jobId, _lat: point.lat, _lng: point.lng });
+      if (locErr) located = false;
+    }
     setBusy(false);
     toast.success(publish ? "Vaga publicada!" : "Alterações salvas");
+    if (!located) toast.warning(GEOCODE_FAILED_MESSAGE, { duration: 10_000 });
     qc.invalidateQueries();
     navigate({ to: "/contratante/vagas/$id", params: { id: res.data.id } });
   }
@@ -201,10 +248,22 @@ export function JobForm({ job }: { job?: Job | null }) {
           <Field label={roles.length ? "Remuneração de referência (R$) *" : "Remuneração por pessoa (R$) *"} error={errors.pay_amount}><Input type="number" min={0} step="0.01" value={f.pay_amount} onChange={set("pay_amount")} /></Field>
           <Field label="Prazo de candidatura" error={errors.deadline_date}><Input type="date" value={f.deadline_date} onChange={set("deadline_date")} /></Field>
         </div>
-        <Field label="Endereço" hint="Mostrado somente para os contratados."><Input value={f.address} onChange={set("address")} maxLength={200} /></Field>
+        <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
+          <Field label="CEP" hint="Preenche o endereço."><Input value={cep} onChange={(e) => void onCep(e.target.value)} onBlur={() => void locate()} inputMode="numeric" maxLength={9} placeholder="00000-000" /></Field>
+          <Field label="Endereço com número" hint="Mostrado somente para os contratados."><Input value={f.address} onChange={set("address")} onBlur={() => void locate()} maxLength={200} placeholder="Rua, número, bairro" /></Field>
+        </div>
         <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-          <Field label="Cidade *" error={errors.city}><Input value={f.city} onChange={set("city")} maxLength={80} /></Field>
-          <Field label="UF *" error={errors.state}><Input value={f.state} onChange={set("state")} maxLength={2} /></Field>
+          <Field label="Cidade *" error={errors.city}><Input value={f.city} onChange={set("city")} onBlur={() => void locate()} maxLength={80} /></Field>
+          <Field label="UF *" error={errors.state}><Input value={f.state} onChange={set("state")} onBlur={() => void locate()} maxLength={2} /></Field>
+        </div>
+        <div className="space-y-3 rounded-xl border p-3">
+          {pin
+            ? <LocationPicker value={pin} onChange={setPin} />
+            : <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 text-primary" /> Informe o endereço com número para a vaga aparecer no mapa e para marcar o ponto do check-in.</p>}
+          {geo === "failed" && <p role="alert" className="text-sm font-semibold text-destructive">{GEOCODE_FAILED_MESSAGE}</p>}
+          <Button type="button" variant="outline" size="sm" disabled={geo === "loading" || !f.address.trim() || !f.city.trim()} onClick={() => void locate(true)}>
+            <MapPin /> {geo === "loading" ? "Procurando…" : pin ? "Procurar o endereço de novo" : "Localizar no mapa"}
+          </Button>
         </div>
       </div>
       <div className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">

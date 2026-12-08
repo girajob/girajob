@@ -47,6 +47,7 @@ import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_
 import { Route as ApiPublicNotificationsSendRouteImport } from './routes/api/public/notifications/send'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as AuthenticatedContratanteVagasIdEditarRouteImport } from './routes/_authenticated/contratante/vagas.$id_.editar'
+import { Route as ApiTilesZXYRouteImport } from './routes/api/tiles/$z.$x.$y'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -268,6 +269,11 @@ const AuthenticatedContratanteVagasIdEditarRoute =
     path: '/vagas/$id/editar',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const ApiTilesZXYRoute = ApiTilesZXYRouteImport.update({
+  id: '/api/tiles/$z/$x/$y',
+  path: '/api/tiles/$z/$x/$y',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -307,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
+  '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -343,6 +350,7 @@ export interface FileRoutesByTo {
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas': typeof AuthenticatedContratanteVagasIndexRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
+  '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -384,6 +392,7 @@ export interface FileRoutesById {
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/_authenticated/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
   '/_authenticated/contratante/vagas/$id_/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
+  '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -425,6 +434,7 @@ export interface FileRouteTypes {
     | '/api/public/whatsapp/webhook'
     | '/contratante/vagas/'
     | '/contratante/vagas/$id/editar'
+    | '/api/tiles/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -461,6 +471,7 @@ export interface FileRouteTypes {
     | '/api/public/whatsapp/webhook'
     | '/contratante/vagas'
     | '/contratante/vagas/$id/editar'
+    | '/api/tiles/$z/$x/$y'
   id:
     | '__root__'
     | '/'
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | '/api/public/whatsapp/webhook'
     | '/_authenticated/contratante/vagas/'
     | '/_authenticated/contratante/vagas/$id_/editar'
+    | '/api/tiles/$z/$x/$y'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -510,6 +522,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicNotificationsSendRoute: typeof ApiPublicNotificationsSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
+  ApiTilesZXYRoute: typeof ApiTilesZXYRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -780,6 +793,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratanteVagasIdEditarRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/api/tiles/$z/$x/$y': {
+      id: '/api/tiles/$z/$x/$y'
+      path: '/api/tiles/$z/$x/$y'
+      fullPath: '/api/tiles/$z/$x/$y'
+      preLoaderRoute: typeof ApiTilesZXYRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -911,6 +931,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicNotificationsSendRoute: ApiPublicNotificationsSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
+  ApiTilesZXYRoute: ApiTilesZXYRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -127,6 +127,13 @@
       "when": 1796752960052,
       "tag": "0017_whatsapp_delivery_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796754083214,
+      "tag": "0018_job_map_locations",
+      "breakpoints": true
     }
   ]
 }

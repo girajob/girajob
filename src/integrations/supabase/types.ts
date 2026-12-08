@@ -356,6 +356,39 @@ export type Database = {
           },
         ]
       }
+      job_checkin_points: {
+        Row: {
+          checkin_lat: number
+          checkin_lng: number
+          job_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checkin_lat: number
+          checkin_lng: number
+          job_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          checkin_lat?: number
+          checkin_lng?: number
+          job_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_checkin_points_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_roles: {
         Row: {
           category_id: string | null
@@ -1366,6 +1399,30 @@ export type Database = {
           job_role_id: string
         }[]
       }
+      jobs_in_area: {
+        Args: {
+          _max_lat: number
+          _max_lng: number
+          _min_lat: number
+          _min_lng: number
+        }
+        Returns: {
+          approx_lat: number
+          approx_lng: number
+          category_id: string
+          category_name: string
+          city: string
+          company_name: string
+          ends_at: string
+          id: string
+          pay_amount: number
+          roles: Json
+          starts_at: string
+          state: string
+          title: string
+          venue_name: string
+        }[]
+      }
       notify: {
         Args: {
           _body: string
@@ -1405,6 +1462,10 @@ export type Database = {
       }
       set_company_blocked: {
         Args: { _blocked: boolean; _company: string; _reason?: string }
+        Returns: undefined
+      }
+      set_job_location: {
+        Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined
       }
       set_platform_setting: {

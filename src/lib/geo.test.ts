@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from "vitest";
+import { approxCoord, approxPos, clusterPins, distanceFrom, EMPTY_FILTERS, matchesFilters, snapBounds } from "@/lib/geo";
+import { geocode, makeTileToken, verifyTileToken } from "@/lib/geocode.server";
+
+const job = { category_id: "garcom", city: "São Paulo", starts_at: "2027-03-10T18:00:00.000Z", pay_amount: 180 };
+
+describe("posição da vaga", () => {
+  it("arredonda a posição da vitrine para 2 casas e mantém a exata fora dela", () => {
+    const exact = { lat: -23.564886, lng: -46.651918 };
+    expect(approxPos(exact)).toEqual({ lat: -23.56, lng: -46.65 });
+    expect(approxCoord(-19.9245)).toBe(-19.92);
+    expect(approxPos(exact)).not.toEqual(exact);
+  });
+});
+
+describe("filtro de distância do Explorar", () => {
+  const me = { lat: -23.55, lng: -46.63 };
+  it("encontra a vaga que acabou de receber posição", () => {
+    const km = distanceFrom(me, -23.56, -46.65);
+    expect(km).not.toBeNull();
+    expect(matchesFilters(job, km, { ...EMPTY_FILTERS, maxKm: "5" })).toBe(true);
+  });
+  it("deixa de fora a vaga sem posição e a vaga longe demais", () => {
+    expect(matchesFilters(job, distanceFrom(me, null, null), { ...EMPTY_FILTERS, maxKm: "5" })).toBe(false);
+    expect(matchesFilters(job, distanceFrom(me, -22.9, -43.2), { ...EMPTY_FILTERS, maxKm: "50" })).toBe(false);
+  });
+  it("sem filtro de distância, mostra também a vaga sem posição", () => {
+    expect(matchesFilters(job, null, EMPTY_FILTERS)).toBe(true);
+  });
+  it("a categoria vale para qualquer cargo do evento", () => {
+    expect(matchesFilters({ ...job, roleCategoryIds: ["seguranca"] }, null, { ...EMPTY_FILTERS, cat: "seguranca" })).toBe(true);
+    expect(matchesFilters(job, null, { ...EMPTY_FILTERS, cat: "seguranca" })).toBe(false);
+  });
+});
+
+describe("mapa", () => {
+  it("junta pinos próximos e separa os distantes", () => {
+    const groups = clusterPins([{ x: 10, y: 10 }, { x: 40, y: 30 }, { x: 400, y: 10 }]);
+    expect(groups.map((g) => g.length).sort()).toEqual([1, 2]);
+  });
+  it("busca a área visível numa grade estável", () => {
+    expect(snapBounds({ minLat: -23.57, maxLat: -23.51, minLng: -46.68, maxLng: -46.61 })).toEqual({ minLat: -23.6, maxLat: -23.5, minLng: -46.7, maxLng: -46.6 });
+  });
+});
+
+describe("busca de endereço", () => {
+  const address = { address: "Avenida Paulista 1000", city: "São Paulo", state: "SP" };
+  it("sem a chave da MapTiler não busca nada e não quebra a criação da vaga", async () => {
+    const fetchImpl = vi.fn();
+    await expect(geocode(address, undefined, fetchImpl as unknown as typeof fetch)).resolves.toEqual({ ok: false, reason: "no_key" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+  it("quando a busca falha devolve um resultado, não um erro", async () => {
+    const down = (async () => { throw new Error("offline"); }) as unknown as typeof fetch;
+    await expect(geocode(address, "k", down)).resolves.toEqual({ ok: false, reason: "failed" });
+    const empty = (async () => new Response(JSON.stringify({ features: [] }))) as unknown as typeof fetch;
+    await expect(geocode(address, "k", empty)).resolves.toEqual({ ok: false, reason: "not_found" });
+  });
+  it("devolve lat e lng do primeiro resultado", async () => {
+    const found = (async () => new Response(JSON.stringify({ features: [{ center: [-46.651918, -23.564886] }] }))) as unknown as typeof fetch;
+    await expect(geocode(address, "k", found)).resolves.toEqual({ ok: true, lat: -23.564886, lng: -46.651918 });
+  });
+});
+
+describe("acesso às imagens do mapa", () => {
+  it("aceita só o código válido e dentro do prazo", async () => {
+    const token = await makeTileToken("segredo", 1_000);
+    expect(await verifyTileToken(token, "segredo", 2_000)).toBe(true);
+    expect(await verifyTileToken(token, "outro", 2_000)).toBe(false);
+    expect(await verifyTileToken(token, "segredo", 1_000 + 13 * 60 * 60 * 1000)).toBe(false);
+    expect(await verifyTileToken(null, "segredo")).toBe(false);
+  });
+});
