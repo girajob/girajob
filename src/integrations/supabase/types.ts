@@ -104,6 +104,7 @@ export type Database = {
       bookings: {
         Row: {
           application_id: string
+          cancelled_at: string | null
           checked_in_at: string | null
           company_id: string
           created_at: string
@@ -111,6 +112,7 @@ export type Database = {
           id: string
           job_id: string
           job_role_id: string | null
+          late_cancellation: boolean
           pay_amount: number | null
           professional_id: string
           role_label: string | null
@@ -121,6 +123,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           application_id: string
+          cancelled_at?: string | null
           checked_in_at?: string | null
           company_id: string
           created_at?: string
@@ -128,6 +131,7 @@ export type Database = {
           id?: string
           job_id: string
           job_role_id?: string | null
+          late_cancellation?: boolean
           pay_amount?: number | null
           professional_id: string
           role_label?: string | null
@@ -137,6 +141,7 @@ export type Database = {
         }
         Update: {
           application_id?: string
+          cancelled_at?: string | null
           checked_in_at?: string | null
           company_id?: string
           created_at?: string
@@ -144,6 +149,7 @@ export type Database = {
           id?: string
           job_id?: string
           job_role_id?: string | null
+          late_cancellation?: boolean
           pay_amount?: number | null
           professional_id?: string
           role_label?: string | null
@@ -1090,6 +1096,10 @@ export type Database = {
         Args: { _city?: string; _from?: string; _state?: string; _to?: string }
         Returns: Json
       }
+      application_day_conflict: {
+        Args: { _exclude?: string; _job: string; _pro: string }
+        Returns: Json
+      }
       apply_to_job: {
         Args: { _job: string; _message?: string }
         Returns: string
@@ -1226,6 +1236,15 @@ export type Database = {
       set_user_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user: string }
         Returns: undefined
+      }
+      switch_application: {
+        Args: {
+          _message?: string
+          _new_job?: string
+          _new_job_role?: string
+          _old_application: string
+        }
+        Returns: string
       }
       sync_job_roles: {
         Args: { _job: string; _roles: Json }

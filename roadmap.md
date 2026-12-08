@@ -8,6 +8,9 @@
 - [x] Vincular contratação, limite de vagas, horário e valor ao cargo escolhido, preservando eventos antigos.
 - [x] Preservar cargos vinculados ao editar eventos e testar o fluxo completo.
 - [x] Testar que a segunda candidatura do mesmo profissional no evento é impedida, conforme confirmado por Paulo.
+- [x] Uma vaga por dia: recusar a segunda vaga no mesmo dia (mesmo evento ou outra empresa) informando qual é a outra.
+- [x] Aviso com "Ver minha vaga" e "Cancelar a outra e me candidatar a esta", faixa no topo da vaga e troca numa única ação, com cancelamento tardio (<24 h) e aviso à empresa.
+- [ ] Lista de reserva por cargo: chamar o primeiro da fila quando uma vaga é liberada (aguarda o próximo texto de Paulo).
 - [x] Conferir categorias do perfil, abas por cargo e indicadores de trabalhos e faltas nos últimos 90 dias.
 # Evolução (plano completo)
 - [x] Etapa 1a: nova identidade visual (turquesa, laranja, lima, azul-marinho).
