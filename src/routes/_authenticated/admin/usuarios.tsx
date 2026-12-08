@@ -47,7 +47,7 @@ function UsersPage() {
             <tbody>
               {q.data?.map((u) => (
                 <tr key={u.id} className="border-t">
-                  <td className="p-3 font-semibold">{u.full_name ?? "—"}{u.is_admin && <span className="ml-2 text-xs text-cta">admin</span>}</td>
+                  <td className="p-3 font-semibold">{u.full_name ?? "—"}{u.is_admin && <span className="ml-2 text-xs text-cta-ink">admin</span>}</td>
                   <td className="p-3">{u.account_type ? TYPE[u.account_type] : "—"}</td>
                   <td className="p-3">{u.city ?? "—"}{u.state ? `/${u.state}` : ""}</td>
                   <td className="p-3"><StatusPill status={u.status} label={PROFILE_STATUS_LABEL[u.status]} /></td>

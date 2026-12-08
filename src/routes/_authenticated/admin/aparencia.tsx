@@ -12,10 +12,10 @@ export const Route = createFileRoute("/_authenticated/admin/aparencia")({
 });
 
 const FIELDS: { key: keyof BrandTheme; label: string; hint: string }[] = [
-  { key: "primary", label: "Cor principal", hint: "Botões, links e destaques (turquesa)" },
+  { key: "primary", label: "Cor principal", hint: "Botões, links e destaques (violeta)" },
   { key: "cta", label: "Cor de ação", hint: "Valores e chamadas importantes (laranja)" },
-  { key: "lime", label: "Cor de realce", hint: "Detalhes e gráficos (verde-lima)" },
-  { key: "navy", label: "Cor escura", hint: "Textos, menu lateral e fundos (azul-marinho)" },
+  { key: "lime", label: "Cor de realce", hint: "Detalhes e gráficos (amarelo)" },
+  { key: "navy", label: "Cor escura", hint: "Textos, menu lateral e fundos (noite)" },
 ];
 
 function Appearance() {

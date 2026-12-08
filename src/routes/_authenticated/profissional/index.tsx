@@ -31,7 +31,7 @@ function ProHome() {
         )}
         {next && (
           <Link to="/profissional/agenda" className="mt-5 block rounded-2xl bg-card p-4 text-card-foreground">
-            <span className="flex items-center gap-2 text-xs font-bold text-cta"><CalendarCheck className="size-4" /> Próximo trabalho</span>
+            <span className="flex items-center gap-2 text-xs font-bold text-cta-ink"><CalendarCheck className="size-4" /> Próximo trabalho</span>
             <span className="mt-1 block font-bold">{next.jobs?.title}</span>
             <span className="text-sm text-muted-foreground">{fmtShift(next.starts_at, next.ends_at)}</span>
           </Link>

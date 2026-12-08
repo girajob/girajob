@@ -192,7 +192,7 @@ function Wizard() {
               const on = picked.includes(c.id);
               return (
                 <button key={c.id} type="button" onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
-                  className={cn("flex items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-semibold", on ? "border-cta bg-cta-soft text-cta" : "bg-card")}>
+                  className={cn("flex items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-semibold", on ? "border-cta bg-cta-soft text-cta-ink" : "bg-card")}>
                   {on && <Check className="size-4" />}{c.name}
                 </button>
               );

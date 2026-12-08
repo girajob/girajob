@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, Wallet } from "lucide-react";
 import { AppShell } from "@/components/shell";
+import { CompanyLogo } from "@/components/gj";
 import { meQuery, useMe } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/contratante")({
@@ -15,9 +16,16 @@ export const Route = createFileRoute("/_authenticated/contratante")({
 function ContractorShell() {
   const { data: me } = useMe();
   const blocked = !!me?.company?.blocked;
+  const company = me?.company;
   return (
     <AppShell
       badge="Contratante"
+      brand={company ? (
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CompanyLogo name={company.name} path={company.logo_url} />
+          <span className="truncate text-sm font-bold">{company.name}</span>
+        </div>
+      ) : undefined}
       nav={[
         { to: "/contratante", label: "Painel", icon: LayoutDashboard, exact: true },
         { to: "/contratante/vagas", label: "Vagas", icon: Briefcase, exact: true },

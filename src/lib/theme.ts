@@ -2,7 +2,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type BrandTheme = { primary: string; cta: string; lime: string; navy: string };
 
-export const DEFAULT_THEME: BrandTheme = { primary: "#00BFA6", cta: "#FF6B3D", lime: "#C8FF5B", navy: "#0B2342" };
+/** Cores do logo GiraJob: violeta, laranja, amarelo e noite. */
+export const DEFAULT_THEME: BrandTheme = { primary: "#5B12E0", cta: "#F07A2E", lime: "#F5C142", navy: "#170F2E" };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -22,10 +23,14 @@ export function themeVars(t: BrandTheme): Record<string, string> {
     "--primary-soft": soft(t.primary),
     "--ring": t.primary,
     "--chart-1": t.primary,
-    "--sidebar-primary": t.primary,
+    // On the dark sidebar the brand color is lightened so active items stay readable.
+    "--sidebar-primary": `color-mix(in oklab, ${t.primary} 45%, white)`,
     "--sidebar-ring": t.primary,
     "--cta": t.cta,
     "--cta-soft": soft(t.cta),
+    // Light CTA colors (orange, yellow) need dark text to stay readable.
+    "--cta-foreground": t.navy,
+    "--cta-ink": `color-mix(in oklab, ${t.cta} 60%, black)`,
     "--chart-2": t.cta,
     "--shadow-cta": `0 10px 24px -10px color-mix(in oklab, ${t.cta} 60%, transparent)`,
     "--accent": soft(t.lime, 35),
