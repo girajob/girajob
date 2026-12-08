@@ -211,6 +211,13 @@
       "when": 1796762732647,
       "tag": "0029_reviews_team_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796763466519,
+      "tag": "0030_job_series_recurring_jobs",
+      "breakpoints": true
     }
   ]
 }

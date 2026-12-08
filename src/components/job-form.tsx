@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ImagePlus, MapPin, Moon, Plus, Tags, Trash2 } from "lucide-react";
+import { ImagePlus, MapPin, Moon, Plus, Repeat, Tags, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,9 @@ import { geocodeAddress } from "@/lib/geocode.functions";
 import { checkinPointQuery } from "@/lib/map-queries";
 import { GEOCODE_FAILED_MESSAGE, type Pos } from "@/lib/geo";
 import { fetchCep } from "@/lib/br-lookup";
+import { duplicateForm, duplicateRoles, seriesDates, seriesProblem, WEEKDAYS } from "@/lib/series";
+import { teamsQuery } from "@/lib/team-queries";
+import { jobSeriesQuery } from "@/components/job-series";
 import type { Database } from "@/integrations/supabase/types";
 
 type Job = Database["public"]["Tables"]["jobs"]["Row"];
@@ -43,15 +46,17 @@ function fromJob(j?: Job | null): JobFormInput {
   };
 }
 
-export function JobForm({ job }: { job?: Job | null }) {
+/** `copyFrom` opens a new job filled from another one ("Duplicar"): no date, no photo, no hires. */
+export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | null }) {
+  const source = job ?? copyFrom;
   const { data: me } = useMe();
   const cats = useQuery(categoriesQuery);
   const catalog = useQuery(priceCatalogQuery(me?.company?.id));
   const [catalogOpen, setCatalogOpen] = useState(false);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [f, setF] = useState<JobFormInput>(fromJob(job));
-  const [payer, setPayer] = useState<"company" | "girajob">(job?.payer === "girajob" ? "girajob" : "company");
+  const [f, setF] = useState<JobFormInput>(job ? fromJob(job) : copyFrom ? duplicateForm(fromJob(copyFrom)) : fromJob(null));
+  const [payer, setPayer] = useState<"company" | "girajob">(source?.payer === "girajob" ? "girajob" : "company");
   const [banner, setBanner] = useState<string | null>(job?.banner_url ?? null);
   const [roles, setRoles] = useState<RoleInput[]>([]);
   // Who pays is locked once someone is hired (the database refuses the change too).
@@ -66,32 +71,32 @@ export function JobForm({ job }: { job?: Job | null }) {
   });
   const payerLocked = !!job?.id && (hires.data ?? 0) > 0;
   const existingRoles = useQuery({
-    queryKey: ["job-roles", job?.id],
-    enabled: !!job?.id,
+    queryKey: ["job-roles", source?.id],
+    enabled: !!source?.id,
     queryFn: async () => {
-      if (!job) return [];
-      const { data, error } = await supabase.from("job_roles").select("*").eq("job_id", job.id).order("created_at");
+      if (!source) return [];
+      const { data, error } = await supabase.from("job_roles").select("*").eq("job_id", source.id).order("created_at");
       if (error) throw error;
       return data;
     },
   });
   useEffect(() => {
     if (existingRoles.data?.length && roles.length === 0) {
-      setRoles(existingRoles.data.map((r) => ({
+      setRoles(job ? existingRoles.data.map((r) => ({
         id: r.id, category_id: r.category_id ?? "", label: r.label, positions: r.positions,
         pay_amount: Number(r.pay_amount), entry_time: r.entry_time ?? "",
-      })));
+      })) : duplicateRoles(existingRoles.data));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existingRoles.data]);
   // Check-in point: found from the address, then confirmed or dragged by the company.
   const findOnMap = useServerFn(geocodeAddress);
-  const savedPoint = useQuery(checkinPointQuery(job?.id));
+  const savedPoint = useQuery(checkinPointQuery(source?.id));
   const [cep, setCep] = useState("");
   const [pin, setPin] = useState<Pos | null>(null);
-  const [radius, setRadius] = useState<number>(job?.checkin_radius_m ?? DEFAULT_CHECKIN_RADIUS);
+  const [radius, setRadius] = useState<number>(source?.checkin_radius_m ?? DEFAULT_CHECKIN_RADIUS);
   const [geo, setGeo] = useState<"idle" | "loading" | "failed">("idle");
-  const lastLookup = useRef(job ? ["", job.address ?? "", job.city, job.state].join("|") : "");
+  const lastLookup = useRef(source ? ["", source.address ?? "", source.city, source.state].join("|") : "");
   useEffect(() => {
     if (savedPoint.data && !pin) setPin({ lat: Number(savedPoint.data.checkin_lat), lng: Number(savedPoint.data.checkin_lng) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,6 +123,27 @@ export function JobForm({ job }: { job?: Job | null }) {
     setF((prev) => ({ ...prev, address: [info.logradouro, info.bairro].filter(Boolean).join(", "), city: info.localidade, state: info.uf }));
     toast.success("Endereço preenchido. Informe o número.");
   }
+  // "Repetir toda semana": the job being saved is the model and the first date of the repetition.
+  const savedSeries = useQuery(jobSeriesQuery(job?.series_id));
+  const teams = useQuery({ ...teamsQuery(me?.company?.id ?? ""), enabled: !!me?.company?.id });
+  const [repeat, setRepeat] = useState(false);
+  const [weekdays, setWeekdays] = useState<number[]>([]);
+  const [endMode, setEndMode] = useState<"weeks" | "until">("weeks");
+  const [until, setUntil] = useState("");
+  const [weeks, setWeeks] = useState(4);
+  const [autoPublish, setAutoPublish] = useState(false);
+  const [teamId, setTeamId] = useState("");
+  useEffect(() => {
+    const s = savedSeries.data;
+    if (!s) return;
+    setRepeat(s.active); setWeekdays(s.weekdays); setAutoPublish(s.auto_publish); setTeamId(s.invite_team_id ?? "");
+    setEndMode(s.weeks ? "weeks" : "until"); setUntil(s.until ?? ""); if (s.weeks) setWeeks(s.weeks);
+  }, [savedSeries.data]);
+  // A job created by a repetition follows its model: the repetition is changed in the model job.
+  const seriesMember = !!job?.series_id && !!savedSeries.data && savedSeries.data.template_job_id !== job.id;
+  const seriesOwner = !!job?.series_id && !!savedSeries.data && savedSeries.data.template_job_id === job.id;
+  const seriesRule = { weekdays, until: endMode === "until" ? until || null : null, weeks: endMode === "weeks" ? weeks : null };
+  const upcoming = repeat && f.date && !seriesProblem(f.date, seriesRule) ? seriesDates(f.date, seriesRule) : [];
   const updRole = (i: number, patch: Partial<RoleInput>) => setRoles(roles.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const [errors, setErrors] = useState<ReturnType<typeof validateJob>>({});
   const [busy, setBusy] = useState(false);
@@ -166,6 +192,10 @@ export function JobForm({ job }: { job?: Job | null }) {
     const errs = validateJob(eventForm, { publishing: publish || !!editingLive });
     setErrors(errs);
     if (Object.keys(errs).length) { toast.error("Revise os campos destacados"); return; }
+    if (repeat && !seriesMember) {
+      const problem = seriesProblem(f.date, seriesRule);
+      if (problem) { toast.error(problem); return; }
+    }
     const s = buildShift(f.date, f.start_time, f.end_time);
     const row = {
       title: f.title.trim(), category_id: eventForm.category_id || null, description: f.description.trim(),
@@ -195,6 +225,28 @@ export function JobForm({ job }: { job?: Job | null }) {
     if (point) {
       const { error: locErr } = await supabase.rpc("set_job_location", { _job: jobId, _lat: point.lat, _lng: point.lng });
       if (locErr) located = false;
+    }
+    if (seriesOwner && job?.series_id) {
+      const { error } = await supabase.from("job_series").update({
+        active: repeat, auto_publish: autoPublish, invite_team_id: teamId || null,
+        ...(repeat ? { weekdays: [...weekdays].sort((a, b) => a - b), until: seriesRule.until, weeks: seriesRule.weeks, start_time: f.start_time, end_time: f.end_time } : {}),
+      }).eq("id", job.series_id);
+      if (error) toast.error(errMsg(error));
+    } else if (repeat && !seriesMember) {
+      const { error } = await supabase.rpc("create_job_series", {
+        _job: jobId, _weekdays: weekdays, _auto_publish: autoPublish,
+        ...(seriesRule.until ? { _until: seriesRule.until } : {}), ...(seriesRule.weeks ? { _weeks: seriesRule.weeks } : {}), ...(teamId ? { _invite_team: teamId } : {}),
+      });
+      if (error) toast.error(`A vaga foi salva, mas a repetição não: ${errMsg(error)}`);
+      else toast.success("Repetição criada. As vagas dos próximos 14 dias já estão na sua lista.");
+    }
+    if (publish && teamId) {
+      const { data, error } = await supabase.rpc("invite_team", { _job: jobId, _team: teamId });
+      if (error) toast.error(`A equipe não foi convidada: ${errMsg(error)}`);
+      else {
+        const invited = (data as { invited?: number } | null)?.invited ?? 0;
+        toast.success(invited === 1 ? "1 pessoa da equipe foi convidada" : `${invited} pessoas da equipe foram convidadas`);
+      }
     }
     setBusy(false);
     toast.success(publish ? "Vaga publicada!" : "Alterações salvas");
@@ -228,6 +280,47 @@ export function JobForm({ job }: { job?: Job | null }) {
           <p className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-sm font-semibold text-primary">
             <Moon className="size-4" /> O serviço termina no dia seguinte.
           </p>
+        )}
+        {seriesMember ? (
+          <p className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2 text-sm font-semibold text-muted-foreground"><Repeat className="size-4" /> Esta vaga foi criada por uma repetição. Para mudar a repetição, abra a primeira vaga.</p>
+        ) : (
+          <div className="space-y-3 rounded-xl border p-3">
+            <label className="flex items-center gap-2 font-semibold">
+              <input type="checkbox" className="size-4" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} />
+              <Repeat className="size-4 text-primary" /> Repetir toda semana
+            </label>
+            {repeat && (
+              <>
+                <div role="group" aria-label="Dias da semana" className="flex flex-wrap gap-2">
+                  {WEEKDAYS.map((name, d) => {
+                    const on = weekdays.includes(d);
+                    return (
+                      <button key={name} type="button" aria-pressed={on} onClick={() => setWeekdays(on ? weekdays.filter((x) => x !== d) : [...weekdays, d])}
+                        className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{name}</button>
+                    );
+                  })}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex flex-wrap items-center gap-2 text-sm">
+                    <input type="radio" name="series-end" checked={endMode === "weeks"} onChange={() => setEndMode("weeks")} />
+                    por <Input aria-label="Número de semanas" type="number" min={1} max={52} value={weeks} onFocus={() => setEndMode("weeks")} onChange={(e) => setWeeks(Number(e.target.value))} className="h-9 w-20" /> semanas
+                  </label>
+                  <label className="flex flex-wrap items-center gap-2 text-sm">
+                    <input type="radio" name="series-end" checked={endMode === "until"} onChange={() => setEndMode("until")} />
+                    até <Input aria-label="Repetir até a data" type="date" value={until} onFocus={() => setEndMode("until")} onChange={(e) => setUntil(e.target.value)} className="h-9 w-44" />
+                  </label>
+                </div>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-0.5 size-4" checked={autoPublish} onChange={(e) => setAutoPublish(e.target.checked)} />
+                  <span><strong>Publicar sozinho</strong><span className="block text-muted-foreground">Sem isso, as novas vagas entram como rascunho para você conferir e publicar.</span></span>
+                </label>
+                <p className="text-sm text-muted-foreground" aria-live="polite">
+                  {!f.date ? "Informe a data da primeira vaga."
+                    : seriesProblem(f.date, seriesRule) ?? `Esta vaga e mais ${upcoming.length} ${upcoming.length === 1 ? "data" : "datas"}. Todo dia criamos as vagas dos 14 dias seguintes.`}
+                </p>
+              </>
+            )}
+          </div>
         )}
         <div className="sm:max-w-xs">
           <Field label="Receber candidaturas até" error={errors.deadline_date} hint="Opcional. Sem data, aceita até o início."><Input type="date" value={f.deadline_date} onChange={set("deadline_date")} /></Field>
@@ -352,6 +445,14 @@ export function JobForm({ job }: { job?: Job | null }) {
             {errors.category_id && <p className="text-xs font-semibold text-destructive">Escolha a função de pelo menos um cargo.</p>}
             {errors.pay_amount && <p className="text-xs font-semibold text-destructive">Informe a diária dos cargos.</p>}
           </div>
+        )}
+        {!!teams.data?.length && !seriesMember && (
+          <Field label="Convidar a equipe" hint={repeat ? "A equipe é convidada cada vez que uma vaga da repetição é publicada." : "A equipe é convidada quando você publicar a vaga."}>
+            <select className={sel} aria-label="Convidar a equipe" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+              <option value="">Não convidar</option>
+              {teams.data.map((t) => <option key={t.id} value={t.id}>Convidar a equipe {t.name}</option>)}
+            </select>
+          </Field>
         )}
       </Section>
 

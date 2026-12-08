@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Briefcase } from "lucide-react";
+import { Briefcase, Copy } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { SeriesBadge } from "@/components/job-series";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { Progress } from "@/components/ui/progress";
@@ -21,6 +23,15 @@ function Jobs() {
   const cid = me?.company?.id ?? "";
   const q = useQuery({ ...companyJobsQuery(cid), enabled: !!cid });
   const [tab, setTab] = useState<string>("all");
+  const series = useQuery({
+    queryKey: ["job-series", "company", cid],
+    enabled: !!cid,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("job_series").select("id, weekdays, active").eq("company_id", cid);
+      if (error) throw error;
+      return data;
+    },
+  });
   if (q.isLoading || !q.data) return <Spinner />;
   const rows = q.data.filter((j) => tab === "all" || j.status === tab);
   return (
@@ -39,10 +50,11 @@ function Jobs() {
           {rows.map((j) => {
             const h = j.bookings.filter((b) => b.status !== "cancelled").length;
             return (
-              <Link key={j.id} to="/contratante/vagas/$id" params={{ id: j.id }} className="block rounded-2xl border bg-card p-4 shadow-card hover:border-primary">
+              <div key={j.id} className="rounded-2xl border bg-card shadow-card hover:border-primary">
+              <Link to="/contratante/vagas/$id" params={{ id: j.id }} className="block p-4 pb-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-bold">{j.title}</div>
+                    <div className="flex flex-wrap items-center gap-2 font-bold">{j.title}{(() => { const s = series.data?.find((x) => x.id === j.series_id); return s?.active ? <SeriesBadge weekdays={s.weekdays} /> : null; })()}</div>
                     <div className="text-sm text-muted-foreground">{fmtShift(j.starts_at, j.ends_at)} · {j.city}/{j.state} · {brl(j.pay_amount)}</div>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
@@ -54,6 +66,10 @@ function Jobs() {
                   <Progress value={fillRate(h, j.positions)} className="h-2" /><span>{h}/{j.positions}</span>
                 </div>
               </Link>
+              <div className="px-4 pb-3">
+                <Button asChild variant="ghost" size="sm" className="px-0 text-primary"><Link to="/contratante/vagas/nova" search={{ de: j.id }} aria-label={`Duplicar ${j.title}`}><Copy /> Duplicar</Link></Button>
+              </div>
+              </div>
             );
           })}
         </div>

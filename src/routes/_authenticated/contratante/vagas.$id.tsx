@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, CircleDollarSign, ClipboardList, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users } from "lucide-react";
+import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -21,6 +21,7 @@ import { jobWaitlistQuery } from "@/lib/presence-queries";
 import { ExpandRoleDialog } from "@/components/expand-role";
 import { canExpand } from "@/lib/expand";
 import { reviewWindow } from "@/lib/team";
+import { JobSeriesBar } from "@/components/job-series";
 import { brl, errMsg, fmtShift } from "@/lib/format";
 import { fillRate } from "@/lib/jobs";
 import type { Database } from "@/integrations/supabase/types";
@@ -123,6 +124,7 @@ function ManageJob() {
     <div className="space-y-6">
       <PageHeader title={j.title} subtitle={`${fmtShift(j.starts_at, j.ends_at)} · ${j.city}/${j.state} · ${brl(j.pay_amount)}`}
         action={<StatusPill status={j.status} />} />
+      {j.series_id && <JobSeriesBar seriesId={j.series_id} />}
       <div className="flex flex-wrap gap-2">
         {j.status !== "closed" && (
           <Button asChild variant="outline"><Link to="/contratante/vagas/$id/editar" params={{ id }}><Pencil /> Editar</Link></Button>
@@ -131,6 +133,7 @@ function ManageJob() {
           <ExpandRoleDialog roles={roles.data} defaultRoleId={selectedRole?.id} onDone={refresh}
             filled={Object.fromEntries((availability.data ?? []).map((item) => [item.job_role_id, Number(item.filled)]))} />
         )}
+        <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>
         {j.status !== "draft" && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
         {j.status !== "draft" && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
         {reviewWindow(j.ends_at) !== "early" && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}

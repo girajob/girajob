@@ -674,6 +674,111 @@ export type Database = {
           },
         ]
       }
+      job_series: {
+        Row: {
+          active: boolean
+          auto_publish: boolean
+          company_id: string
+          created_at: string
+          end_time: string
+          id: string
+          invite_team_id: string | null
+          start_time: string
+          template_job_id: string
+          until: string | null
+          weekdays: number[]
+          weeks: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          auto_publish?: boolean
+          company_id: string
+          created_at?: string
+          end_time: string
+          id?: string
+          invite_team_id?: string | null
+          start_time: string
+          template_job_id: string
+          until?: string | null
+          weekdays: number[]
+          weeks?: number | null
+        }
+        Update: {
+          active?: boolean
+          auto_publish?: boolean
+          company_id?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          invite_team_id?: string | null
+          start_time?: string
+          template_job_id?: string
+          until?: string | null
+          weekdays?: number[]
+          weeks?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_series_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_series_invite_team_id_fkey"
+            columns: ["invite_team_id"]
+            isOneToOne: false
+            referencedRelation: "company_teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_series_template_job_id_fkey"
+            columns: ["template_job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_series_dates: {
+        Row: {
+          created_at: string
+          day: string
+          job_id: string | null
+          series_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          job_id?: string | null
+          series_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          job_id?: string | null
+          series_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_series_dates_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_series_dates_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "job_series"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           address: string | null
@@ -697,6 +802,7 @@ export type Database = {
           positions: number
           published_at: string | null
           requirements: string | null
+          series_id: string | null
           starts_at: string
           state: string
           status: Database["public"]["Enums"]["job_status"]
@@ -727,6 +833,7 @@ export type Database = {
           positions?: number
           published_at?: string | null
           requirements?: string | null
+          series_id?: string | null
           starts_at: string
           state: string
           status?: Database["public"]["Enums"]["job_status"]
@@ -756,6 +863,7 @@ export type Database = {
           positions?: number
           published_at?: string | null
           requirements?: string | null
+          series_id?: string | null
           starts_at?: string
           state?: string
           status?: Database["public"]["Enums"]["job_status"]
@@ -776,6 +884,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "job_series"
             referencedColumns: ["id"]
           },
         ]
@@ -1683,6 +1798,7 @@ export type Database = {
         Args: { _type: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
+      company_can_publish: { Args: { _company: string }; Returns: boolean }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
         Returns: boolean
@@ -1712,6 +1828,17 @@ export type Database = {
       }
       contractor_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       cpf_is_valid: { Args: { _cpf: string }; Returns: boolean }
+      create_job_series: {
+        Args: {
+          _auto_publish?: boolean
+          _invite_team?: string
+          _job: string
+          _until?: string
+          _weekdays: number[]
+          _weeks?: number
+        }
+        Returns: string
+      }
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
@@ -1741,6 +1868,10 @@ export type Database = {
         Returns: Json
       }
       invite_team: { Args: { _job: string; _team: string }; Returns: Json }
+      invite_team_internal: {
+        Args: { _job: string; _team: string }
+        Returns: Json
+      }
       job_applicant_track_record: {
         Args: { _job: string }
         Returns: {
@@ -1935,6 +2066,10 @@ export type Database = {
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_for_booking: { Args: { _booking: string }; Returns: string }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
+      process_job_series: {
+        Args: { _series?: string; _today?: string }
+        Returns: Json
+      }
       process_late_checkins: {
         Args: { _job?: string; _now?: string }
         Returns: number
