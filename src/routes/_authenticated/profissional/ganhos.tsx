@@ -31,7 +31,8 @@ function Earnings() {
   const shift = (d: number) => setYm(({ y, m }) => { const t = new Date(y, m + d, 1); return { y: t.getFullYear(), m: t.getMonth() }; });
   const rows = q.data ?? [];
   const paid = rows.filter((r) => r.status === "paid");
-  const sum = (list: typeof rows) => list.reduce((s, r) => s + Number(r.net ?? r.gross ?? 0), 0);
+  const value = (r: (typeof rows)[number]) => Number(r.net ?? r.gross ?? 0) + Number(r.bonus ?? 0);
+  const sum = (list: typeof rows) => list.reduce((s, r) => s + value(r), 0);
   const minutes = rows.reduce((s, r) => s + (r.entry_at && r.exit_at ? Math.max(0, (new Date(r.exit_at).getTime() - new Date(r.entry_at).getTime()) / 60_000) : 0), 0);
 
   return (
@@ -68,8 +69,9 @@ function Earnings() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="font-display text-xl font-extrabold">{brl(r.net ?? r.gross)}</div>
+                    <div className="font-display text-xl font-extrabold">{brl(value(r))}</div>
                     {r.pro_fee ? <div className="text-xs text-muted-foreground">diária {brl(r.gross)} · taxa {brl(r.pro_fee)}</div> : null}
+                    {r.bonus ? <div className="text-xs font-bold text-success">+ bônus {brl(r.bonus)}</div> : null}
                   </div>
                 </div>
                 <span className={cn("mt-3 inline-block rounded-md px-2 py-0.5 text-sm font-bold", isPaid ? "bg-success-soft text-success" : "bg-cta-soft text-cta-ink")}>

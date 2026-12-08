@@ -56,6 +56,7 @@ import { Route as AuthenticatedContratanteVagasIdAvaliarRouteImport } from './ro
 import { Route as AuthenticatedContratanteVagasIdCheckinRouteImport } from './routes/_authenticated/contratante/vagas.$id_.checkin'
 import { Route as AuthenticatedContratanteVagasIdEditarRouteImport } from './routes/_authenticated/contratante/vagas.$id_.editar'
 import { Route as AuthenticatedContratanteVagasIdPresencaRouteImport } from './routes/_authenticated/contratante/vagas.$id_.presenca'
+import { Route as AuthenticatedContratanteVagasIdVendasRouteImport } from './routes/_authenticated/contratante/vagas.$id_.vendas'
 import { Route as ApiTilesZXYRouteImport } from './routes/api/tiles/$z.$x.$y'
 
 const IndexRoute = IndexRouteImport.update({
@@ -332,6 +333,12 @@ const AuthenticatedContratanteVagasIdPresencaRoute =
     path: '/vagas/$id/presenca',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedContratanteVagasIdVendasRoute =
+  AuthenticatedContratanteVagasIdVendasRouteImport.update({
+    id: '/vagas/$id_/vendas',
+    path: '/vagas/$id/vendas',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const ApiTilesZXYRoute = ApiTilesZXYRouteImport.update({
   id: '/api/tiles/$z/$x/$y',
   path: '/api/tiles/$z/$x/$y',
@@ -385,6 +392,7 @@ export interface FileRoutesByFullPath {
   '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/contratante/vagas/$id/presenca': typeof AuthenticatedContratanteVagasIdPresencaRoute
+  '/contratante/vagas/$id/vendas': typeof AuthenticatedContratanteVagasIdVendasRoute
   '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
 export interface FileRoutesByTo {
@@ -431,6 +439,7 @@ export interface FileRoutesByTo {
   '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/contratante/vagas/$id/presenca': typeof AuthenticatedContratanteVagasIdPresencaRoute
+  '/contratante/vagas/$id/vendas': typeof AuthenticatedContratanteVagasIdVendasRoute
   '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
 export interface FileRoutesById {
@@ -482,6 +491,7 @@ export interface FileRoutesById {
   '/_authenticated/contratante/vagas/$id_/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/_authenticated/contratante/vagas/$id_/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/_authenticated/contratante/vagas/$id_/presenca': typeof AuthenticatedContratanteVagasIdPresencaRoute
+  '/_authenticated/contratante/vagas/$id_/vendas': typeof AuthenticatedContratanteVagasIdVendasRoute
   '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
 export interface FileRouteTypes {
@@ -533,6 +543,7 @@ export interface FileRouteTypes {
     | '/contratante/vagas/$id/checkin'
     | '/contratante/vagas/$id/editar'
     | '/contratante/vagas/$id/presenca'
+    | '/contratante/vagas/$id/vendas'
     | '/api/tiles/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -579,6 +590,7 @@ export interface FileRouteTypes {
     | '/contratante/vagas/$id/checkin'
     | '/contratante/vagas/$id/editar'
     | '/contratante/vagas/$id/presenca'
+    | '/contratante/vagas/$id/vendas'
     | '/api/tiles/$z/$x/$y'
   id:
     | '__root__'
@@ -629,6 +641,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante/vagas/$id_/checkin'
     | '/_authenticated/contratante/vagas/$id_/editar'
     | '/_authenticated/contratante/vagas/$id_/presenca'
+    | '/_authenticated/contratante/vagas/$id_/vendas'
     | '/api/tiles/$z/$x/$y'
   fileRoutesById: FileRoutesById
 }
@@ -973,6 +986,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratanteVagasIdPresencaRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/_authenticated/contratante/vagas/$id_/vendas': {
+      id: '/_authenticated/contratante/vagas/$id_/vendas'
+      path: '/vagas/$id/vendas'
+      fullPath: '/contratante/vagas/$id/vendas'
+      preLoaderRoute: typeof AuthenticatedContratanteVagasIdVendasRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/api/tiles/$z/$x/$y': {
       id: '/api/tiles/$z/$x/$y'
       path: '/api/tiles/$z/$x/$y'
@@ -1029,6 +1049,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratanteVagasIdCheckinRoute: typeof AuthenticatedContratanteVagasIdCheckinRoute
   AuthenticatedContratanteVagasIdEditarRoute: typeof AuthenticatedContratanteVagasIdEditarRoute
   AuthenticatedContratanteVagasIdPresencaRoute: typeof AuthenticatedContratanteVagasIdPresencaRoute
+  AuthenticatedContratanteVagasIdVendasRoute: typeof AuthenticatedContratanteVagasIdVendasRoute
 }
 
 const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteRouteChildren =
@@ -1057,6 +1078,8 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
       AuthenticatedContratanteVagasIdEditarRoute,
     AuthenticatedContratanteVagasIdPresencaRoute:
       AuthenticatedContratanteVagasIdPresencaRoute,
+    AuthenticatedContratanteVagasIdVendasRoute:
+      AuthenticatedContratanteVagasIdVendasRoute,
   }
 
 const AuthenticatedContratanteRouteRouteWithChildren =

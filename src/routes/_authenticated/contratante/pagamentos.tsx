@@ -83,8 +83,23 @@ function Payments() {
   };
   const choose = (id: string) => { setJobId(id); setPicked([]); setFilter("todos"); };
 
+  // Bonuses given in "Vendas do evento" are paid together with the daily rate.
+  const bookingIds = (board.data?.rows ?? []).map((r) => r.booking_id);
+  const bonuses = useQuery({
+    queryKey: ["payment-bonuses", jobId, bookingIds.join(",")],
+    enabled: bookingIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("booking_bonuses").select("booking_id, amount").in("booking_id", bookingIds);
+      if (error) return new Map<string, number>();
+      return new Map(data.map((b) => [b.booking_id, Number(b.amount)]));
+    },
+  });
+
   const data = board.data;
-  const rows = data?.rows ?? [];
+  const rows: BonusRow[] = (data?.rows ?? []).map((r) => {
+    const bonus = bonuses.data?.get(r.booking_id) ?? 0;
+    return { ...r, daily: Number(r.gross), bonus, gross: Number(r.gross) + bonus };
+  });
   const direct = data?.payer !== "girajob";
   const totals = payTotals(rows);
   const shown = rows.filter((r) => matchesPayFilter(r, filter));
@@ -228,8 +243,10 @@ function ChargeCard({ charge, people, gross }: { charge: Charge; people: number;
   );
 }
 
+type BonusRow = PayRow & { daily: number; bonus: number };
+
 function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo }: {
-  row: PayRow; direct: boolean; picked: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void;
+  row: BonusRow; direct: boolean; picked: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void;
 }) {
   const paid = isPaid(r);
   const hours = workedHours(r.entry_at, r.exit_at);
@@ -254,7 +271,10 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo }: {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-display text-xl font-extrabold">{money(Number(r.gross))}</span>
+          <span className="text-right">
+            <span className="block font-display text-xl font-extrabold">{money(Number(r.gross))}</span>
+            {r.bonus > 0 && <span className="block text-xs text-muted-foreground">diária {money(r.daily)} + bônus {money(r.bonus)}</span>}
+          </span>
           {paid ? (
             <span className="rounded-md bg-success-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-success">
               {r.paid_method === "girajob" ? "Pago pela GiraJob" : `Pago · ${METHOD_LABEL[r.paid_method ?? ""] ?? "Outro"}`}{r.paid_at ? ` · ${paidStamp(r.paid_at)}` : ""}
