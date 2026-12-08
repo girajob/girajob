@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Ban, CircleCheck, ScrollText, ShieldAlert } from "lucide-react";
+import { Ban, CircleCheck, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
-import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
+import { brl, errMsg, fmtDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/auditoria")({
-  head: () => ({ meta: [{ title: "Clientes e auditoria — GiraJob" }] }),
+  head: () => ({ meta: [{ title: "Clientes — GiraJob" }] }),
   component: Auditoria,
 });
 
@@ -34,19 +34,6 @@ type Client = {
 
 const SUB_LABEL: Record<string, string> = { pending: "Pendente", active: "Ativa", past_due: "Em atraso", cancelled: "Cancelada" };
 
-const ACTION_LABEL: Record<string, string> = {
-  qr_scanned: "QR Code verificado",
-  check_in: "Entrada registrada",
-  payment_list_generated: "Lista de pagamento gerada",
-  setting_changed: "Configuração alterada",
-  hire_confirmed: "Contratação confirmada",
-  application_status: "Status de candidatura alterado",
-  company_blocked: "Empresa bloqueada",
-  company_unblocked: "Empresa desbloqueada",
-  role_granted: "Papel concedido",
-  payout_requested: "Repasse GiraJob solicitado",
-};
-
 function Auditoria() {
   const qc = useQueryClient();
   const [blockingId, setBlockingId] = useState<string | null>(null);
@@ -62,19 +49,6 @@ function Auditoria() {
     },
   });
 
-  const logs = useQuery({
-    queryKey: ["admin-audit"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("audit_logs")
-        .select("id, action, entity, entity_id, details, created_at, actor_id")
-        .order("created_at", { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return data;
-    },
-  });
-
   async function setBlocked(companyId: string, blocked: boolean) {
     setBusy(true);
     const args: { _company: string; _blocked: boolean; _reason?: string } = { _company: companyId, _blocked: blocked };
@@ -86,7 +60,6 @@ function Auditoria() {
     setBlockingId(null);
     setReason("");
     qc.invalidateQueries({ queryKey: ["admin-clients"] });
-    qc.invalidateQueries({ queryKey: ["admin-audit"] });
   }
 
   function situation(c: Client): { status: string; label: string } {
@@ -101,7 +74,7 @@ function Auditoria() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Clientes e auditoria"
+        title="Clientes"
         subtitle="Situação financeira de cada contratante: quem está em dia, quem deve e quem está bloqueado."
       />
       {clients.isLoading ? <Spinner /> : !rows.length ? (
@@ -183,24 +156,6 @@ function Auditoria() {
         </>
       )}
 
-      <section>
-        <h2 className="mb-3 text-lg font-extrabold">Registros de auditoria</h2>
-        {logs.isLoading ? <Spinner /> : !logs.data?.length ? (
-          <EmptyState icon={ScrollText} title="Nenhum registro ainda" text="Ações como contratações, check-ins e bloqueios aparecem aqui." />
-        ) : (
-          <div className="space-y-2">
-            {logs.data.map((l) => (
-              <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3 text-sm shadow-card">
-                <div>
-                  <span className="font-bold">{ACTION_LABEL[l.action] ?? l.action}</span>
-                  <span className="ml-2 text-muted-foreground">{l.entity}</span>
-                </div>
-                <span className="text-xs text-muted-foreground">{fmtDate(l.created_at)} {fmtTime(l.created_at)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 }
