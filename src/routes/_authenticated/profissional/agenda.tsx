@@ -12,6 +12,7 @@ import { myBookingsQuery } from "@/lib/pro-queries";
 import { brl, errMsg, fmtShift, fmtTime } from "@/lib/format";
 import { myWaitlistQuery } from "@/lib/presence-queries";
 import { confirmBadge, presenceState } from "@/lib/presence";
+import { ProCheckin } from "@/components/pro-checkin";
 
 export const Route = createFileRoute("/_authenticated/profissional/agenda")({
   head: () => ({ meta: [{ title: "Minha agenda — GiraJob" }] }),
@@ -68,6 +69,7 @@ function Agenda() {
                         )}
                       </div>
                     </div>
+                    <ProCheckin booking={b} />
                   </div>
                 ))}
               </div>

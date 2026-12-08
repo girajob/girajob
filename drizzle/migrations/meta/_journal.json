@@ -162,6 +162,13 @@
       "when": 1796757886003,
       "tag": "0022_expand_job_role_own_category",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796759005044,
+      "tag": "0023_checkin_by_location_and_gate",
+      "breakpoints": true
     }
   ]
 }

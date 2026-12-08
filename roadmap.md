@@ -27,7 +27,7 @@
 - [x] Explorar com "Lista | Mapa": pinos com diária, bolinhas com número, cargos do perfil em laranja, "Perto de mim", raios de 5/10/20/50 km e card com "Ver vaga".
 - [x] Busca por área visível (máx. 300) com índice; testes de posição, privacidade, distância e criação sem a chave.
 - [ ] Conferir "Perto de mim" num celular real (permissão de localização do aparelho não foi testada).
-- [ ] Usar o ponto exato para validar a distância no check-in por QR (ainda não pedido).
+- [x] Usar o ponto exato para validar a distância no check-in (feito no check-in pelo celular).
 # Confirmação na véspera e lista de reserva
 - [x] Banco: prazos de confirmação, fila de reserva por cargo, funções e rotina de 5 em 5 minutos (288 por dia).
 - [x] Profissional: tela "Confirme sua presença", chamado da reserva com contagem regressiva e selo "CONFIRME ATÉ" na agenda.
@@ -40,3 +40,10 @@
 - [x] Contratante: botão "Ampliar vagas" com cargo, − e +, novo total, custo extra estimado e caixa de indicação.
 - [x] Testes: vaga preenchida volta a ser publicada e chama a reserva primeiro; quem já está no evento só recebe o pedido de indicação; empresa bloqueada não amplia.
 - [ ] Conferir o aviso de vagas novas chegando num celular real e a busca por distância (30 km) com profissionais reais; o teste usou a regra de mesma cidade.
+
+# Check-in completo
+- [x] Banco: área do check-in por vaga (100/200/500 m), lista de entradas e saídas, check-in e check-out pelo celular, portaria e QR gravando na mesma lista, aviso de atraso após 15 minutos.
+- [x] Profissional: "Fazer check-in" na agenda no dia do evento (perto, longe, sem localização, dentro, saiu com horas trabalhadas).
+- [x] Contratante: tela "Check-in" por vaga com abas por cargo, contagens, coluna "Onde" e "Marcar pela portaria"; "Área do check-in" com círculo no formulário da vaga.
+- [x] Testes: 150 m aceito e 1,2 km recusado com a distância, antes de 60 minutos recusado, portaria só pela empresa, atrasado após 15 minutos.
+- [ ] Conferir o check-in pelo celular num aparelho real, no local de um evento (o teste simulou a posição).

@@ -19,6 +19,7 @@ import { roleFromCatalog, staffingTotals, type StaffRole } from "@/lib/staffing"
 import { uploadMedia } from "@/lib/media";
 import { useMe } from "@/lib/session";
 import { LocationPicker } from "@/components/map/location-picker";
+import { DEFAULT_CHECKIN_RADIUS } from "@/lib/checkin";
 import { geocodeAddress } from "@/lib/geocode.functions";
 import { checkinPointQuery } from "@/lib/map-queries";
 import { GEOCODE_FAILED_MESSAGE, type Pos } from "@/lib/geo";
@@ -77,6 +78,7 @@ export function JobForm({ job }: { job?: Job | null }) {
   const savedPoint = useQuery(checkinPointQuery(job?.id));
   const [cep, setCep] = useState("");
   const [pin, setPin] = useState<Pos | null>(null);
+  const [radius, setRadius] = useState<number>(job?.checkin_radius_m ?? DEFAULT_CHECKIN_RADIUS);
   const [geo, setGeo] = useState<"idle" | "loading" | "failed">("idle");
   const lastLookup = useRef(job ? ["", job.address ?? "", job.city, job.state].join("|") : "");
   useEffect(() => {
@@ -159,7 +161,7 @@ export function JobForm({ job }: { job?: Job | null }) {
       venue_name: eventForm.venue_name.trim(), positions: eventForm.positions, address: f.address.trim() || null,
       city: f.city.trim(), state: f.state.trim().toUpperCase(), starts_at: s.starts_at.toISOString(),
       ends_at: s.ends_at.toISOString(), pay_amount: eventForm.pay_amount, requirements: f.requirements.trim() || null,
-      benefits: f.benefits.trim() || null, banner_url: banner, payer,
+      benefits: f.benefits.trim() || null, banner_url: banner, payer, checkin_radius_m: radius,
       application_deadline: f.deadline_date ? new Date(`${f.deadline_date}T${f.deadline_time || "23:59"}:00`).toISOString() : null,
       ...(publish ? { status: "published" as const } : {}),
     };
@@ -232,7 +234,7 @@ export function JobForm({ job }: { job?: Job | null }) {
         </div>
         <div className="space-y-3 rounded-xl bg-muted/60 p-3">
           {pin
-            ? <LocationPicker value={pin} onChange={setPin} />
+            ? <LocationPicker value={pin} onChange={setPin} radius={radius} onRadius={setRadius} />
             : <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 text-primary" /> Informe o endereço com número para a vaga aparecer no mapa e para marcar o ponto do check-in.</p>}
           {geo === "failed" && <p role="alert" className="text-sm font-semibold text-destructive">{GEOCODE_FAILED_MESSAGE}</p>}
           <Button type="button" variant="outline" size="sm" disabled={geo === "loading" || !f.address.trim() || !f.city.trim()} onClick={() => void locate(true)}>

@@ -107,6 +107,7 @@ export type Database = {
           cancel_reason: string | null
           cancelled_at: string | null
           checked_in_at: string | null
+          checked_out_at: string | null
           company_id: string
           confirm_deadline: string | null
           confirmed_at: string | null
@@ -116,6 +117,7 @@ export type Database = {
           job_id: string
           job_role_id: string | null
           late_cancellation: boolean
+          late_notified_at: string | null
           pay_amount: number | null
           professional_id: string
           role_label: string | null
@@ -129,6 +131,7 @@ export type Database = {
           cancel_reason?: string | null
           cancelled_at?: string | null
           checked_in_at?: string | null
+          checked_out_at?: string | null
           company_id: string
           confirm_deadline?: string | null
           confirmed_at?: string | null
@@ -138,6 +141,7 @@ export type Database = {
           job_id: string
           job_role_id?: string | null
           late_cancellation?: boolean
+          late_notified_at?: string | null
           pay_amount?: number | null
           professional_id: string
           role_label?: string | null
@@ -150,6 +154,7 @@ export type Database = {
           cancel_reason?: string | null
           cancelled_at?: string | null
           checked_in_at?: string | null
+          checked_out_at?: string | null
           company_id?: string
           confirm_deadline?: string | null
           confirmed_at?: string | null
@@ -159,6 +164,7 @@ export type Database = {
           job_id?: string
           job_role_id?: string | null
           late_cancellation?: boolean
+          late_notified_at?: string | null
           pay_amount?: number | null
           professional_id?: string
           role_label?: string | null
@@ -200,6 +206,60 @@ export type Database = {
             columns: ["professional_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checkins: {
+        Row: {
+          at: string
+          booking_id: string
+          created_at: string
+          distance_m: number | null
+          document_type: string | null
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          method: string
+          reason: string | null
+          validated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          booking_id: string
+          created_at?: string
+          distance_m?: number | null
+          document_type?: string | null
+          id?: string
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          method: string
+          reason?: string | null
+          validated_by?: string | null
+        }
+        Update: {
+          at?: string
+          booking_id?: string
+          created_at?: string
+          distance_m?: number | null
+          document_type?: string | null
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          method?: string
+          reason?: string | null
+          validated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkins_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
             referencedColumns: ["id"]
           },
         ]
@@ -456,6 +516,7 @@ export type Database = {
           banner_url: string | null
           benefits: string | null
           category_id: string | null
+          checkin_radius_m: number
           city: string
           company_id: string
           created_at: string
@@ -485,6 +546,7 @@ export type Database = {
           banner_url?: string | null
           benefits?: string | null
           category_id?: string | null
+          checkin_radius_m?: number
           city: string
           company_id: string
           created_at?: string
@@ -513,6 +575,7 @@ export type Database = {
           banner_url?: string | null
           benefits?: string | null
           category_id?: string | null
+          checkin_radius_m?: number
           city?: string
           company_id?: string
           created_at?: string
@@ -1393,6 +1456,14 @@ export type Database = {
           starts_at: string
         }[]
       }
+      check_in_by_location: {
+        Args: { _booking: string; _lat: number; _lng: number }
+        Returns: Json
+      }
+      check_out_by_location: {
+        Args: { _booking: string; _lat: number; _lng: number }
+        Returns: Json
+      }
       choose_account_type: {
         Args: { _type: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
@@ -1420,6 +1491,10 @@ export type Database = {
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
+      distance_m: {
+        Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
+        Returns: number
+      }
       expand_job_role: {
         Args: { _ask_referral?: boolean; _extra: number; _job_role: string }
         Returns: Json
@@ -1460,6 +1535,23 @@ export type Database = {
         }[]
       }
       job_applicants_with_role: { Args: { _job: string }; Returns: Json[] }
+      job_checkin_board: {
+        Args: { _job: string; _now?: string }
+        Returns: {
+          booking_id: string
+          checked_in_at: string
+          checked_out_at: string
+          in_distance_m: number
+          in_document: string
+          in_method: string
+          job_role_id: string
+          out_method: string
+          professional_name: string
+          role_label: string
+          starts_at: string
+          status: string
+        }[]
+      }
       job_confirmations: {
         Args: { _job: string }
         Returns: {
@@ -1522,6 +1614,14 @@ export type Database = {
           venue_name: string
         }[]
       }
+      manual_check_in: {
+        Args: { _booking: string; _document_type: string; _reason: string }
+        Returns: string
+      }
+      manual_check_out: {
+        Args: { _booking: string; _reason: string }
+        Returns: string
+      }
       notify: {
         Args: {
           _body: string
@@ -1536,6 +1636,10 @@ export type Database = {
       }
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
+      process_late_checkins: {
+        Args: { _job?: string; _now?: string }
+        Returns: number
+      }
       process_presence_and_waitlist: {
         Args: { _job?: string; _now?: string }
         Returns: Json

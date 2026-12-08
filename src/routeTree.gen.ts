@@ -48,6 +48,7 @@ import { Route as AuthenticatedProfissionalReservaIdRouteImport } from './routes
 import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_authenticated/profissional/vagas.$id'
 import { Route as ApiPublicNotificationsSendRouteImport } from './routes/api/public/notifications/send'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as AuthenticatedContratanteVagasIdCheckinRouteImport } from './routes/_authenticated/contratante/vagas.$id_.checkin'
 import { Route as AuthenticatedContratanteVagasIdEditarRouteImport } from './routes/_authenticated/contratante/vagas.$id_.editar'
 import { Route as ApiTilesZXYRouteImport } from './routes/api/tiles/$z.$x.$y'
 
@@ -277,6 +278,12 @@ const ApiPublicWhatsappWebhookRoute =
     path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedContratanteVagasIdCheckinRoute =
+  AuthenticatedContratanteVagasIdCheckinRouteImport.update({
+    id: '/vagas/$id_/checkin',
+    path: '/vagas/$id/checkin',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const AuthenticatedContratanteVagasIdEditarRoute =
   AuthenticatedContratanteVagasIdEditarRouteImport.update({
     id: '/vagas/$id_/editar',
@@ -328,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
+  '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
@@ -367,6 +375,7 @@ export interface FileRoutesByTo {
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/contratante/vagas': typeof AuthenticatedContratanteVagasIndexRoute
+  '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/contratante/vagas/$id/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
@@ -411,6 +420,7 @@ export interface FileRoutesById {
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/_authenticated/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
+  '/_authenticated/contratante/vagas/$id_/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
   '/_authenticated/contratante/vagas/$id_/editar': typeof AuthenticatedContratanteVagasIdEditarRoute
   '/api/tiles/$z/$x/$y': typeof ApiTilesZXYRoute
 }
@@ -455,6 +465,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/contratante/vagas/'
+    | '/contratante/vagas/$id/checkin'
     | '/contratante/vagas/$id/editar'
     | '/api/tiles/$z/$x/$y'
   fileRoutesByTo: FileRoutesByTo
@@ -494,6 +505,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/contratante/vagas'
+    | '/contratante/vagas/$id/checkin'
     | '/contratante/vagas/$id/editar'
     | '/api/tiles/$z/$x/$y'
   id:
@@ -537,6 +549,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/_authenticated/contratante/vagas/'
+    | '/_authenticated/contratante/vagas/$id_/checkin'
     | '/_authenticated/contratante/vagas/$id_/editar'
     | '/api/tiles/$z/$x/$y'
   fileRoutesById: FileRoutesById
@@ -826,6 +839,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/contratante/vagas/$id_/checkin': {
+      id: '/_authenticated/contratante/vagas/$id_/checkin'
+      path: '/vagas/$id/checkin'
+      fullPath: '/contratante/vagas/$id/checkin'
+      preLoaderRoute: typeof AuthenticatedContratanteVagasIdCheckinRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/_authenticated/contratante/vagas/$id_/editar': {
       id: '/_authenticated/contratante/vagas/$id_/editar'
       path: '/vagas/$id/editar'
@@ -884,6 +904,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratanteVagasIdRoute: typeof AuthenticatedContratanteVagasIdRoute
   AuthenticatedContratanteVagasNovaRoute: typeof AuthenticatedContratanteVagasNovaRoute
   AuthenticatedContratanteVagasIndexRoute: typeof AuthenticatedContratanteVagasIndexRoute
+  AuthenticatedContratanteVagasIdCheckinRoute: typeof AuthenticatedContratanteVagasIdCheckinRoute
   AuthenticatedContratanteVagasIdEditarRoute: typeof AuthenticatedContratanteVagasIdEditarRoute
 }
 
@@ -904,6 +925,8 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
       AuthenticatedContratanteVagasNovaRoute,
     AuthenticatedContratanteVagasIndexRoute:
       AuthenticatedContratanteVagasIndexRoute,
+    AuthenticatedContratanteVagasIdCheckinRoute:
+      AuthenticatedContratanteVagasIdCheckinRoute,
     AuthenticatedContratanteVagasIdEditarRoute:
       AuthenticatedContratanteVagasIdEditarRoute,
   }
