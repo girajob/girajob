@@ -239,6 +239,13 @@
       "when": 1796766393460,
       "tag": "0033_event_sales_and_bonus",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796775166560,
+      "tag": "0034_apply_pending_event_sales",
+      "breakpoints": true
     }
   ]
 }

@@ -137,6 +137,55 @@ export type Database = {
           },
         ]
       }
+      booking_bonuses: {
+        Row: {
+          amount: number
+          booking_id: string
+          company_id: string
+          created_at: string
+          created_by: string
+          note: string | null
+          pct: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          booking_id: string
+          company_id: string
+          created_at?: string
+          created_by?: string
+          note?: string | null
+          pct?: number | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          booking_id?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          note?: string | null
+          pct?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_bonuses_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_bonuses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           application_id: string
@@ -1497,6 +1546,189 @@ export type Database = {
           },
         ]
       }
+      sales_code_links: {
+        Row: {
+          code_key: string
+          company_id: string
+          professional_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_key: string
+          company_id: string
+          professional_id: string
+          updated_at?: string
+        }
+        Update: {
+          code_key?: string
+          company_id?: string
+          professional_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_code_links_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_code_links_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_hours: {
+        Row: {
+          amount: number
+          hour: number
+          import_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          hour: number
+          import_id: string
+        }
+        Update: {
+          amount?: number
+          hour?: number
+          import_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_hours_import_id_fkey"
+            columns: ["import_id"]
+            isOneToOne: false
+            referencedRelation: "sales_imports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_imports: {
+        Row: {
+          company_id: string
+          confirmed_at: string | null
+          created_at: string
+          created_by: string
+          file_name: string
+          has_hours: boolean
+          id: string
+          job_id: string
+          source_format: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string
+          file_name: string
+          has_hours?: boolean
+          id?: string
+          job_id: string
+          source_format: string
+        }
+        Update: {
+          company_id?: string
+          confirmed_at?: string | null
+          created_at?: string
+          created_by?: string
+          file_name?: string
+          has_hours?: boolean
+          id?: string
+          job_id?: string
+          source_format?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_imports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_imports_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_lines: {
+        Row: {
+          booking_id: string | null
+          cash: number
+          code: string | null
+          credit: number
+          debit: number
+          id: string
+          ignored: boolean
+          import_id: string
+          label: string
+          matched_by: string | null
+          other: number
+          pix: number
+          position: number
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          cash?: number
+          code?: string | null
+          credit?: number
+          debit?: number
+          id?: string
+          ignored?: boolean
+          import_id: string
+          label: string
+          matched_by?: string | null
+          other?: number
+          pix?: number
+          position: number
+          total: number
+        }
+        Update: {
+          booking_id?: string | null
+          cash?: number
+          code?: string | null
+          credit?: number
+          debit?: number
+          id?: string
+          ignored?: boolean
+          import_id?: string
+          label?: string
+          matched_by?: string | null
+          other?: number
+          pix?: number
+          position?: number
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_lines_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_lines_import_id_fkey"
+            columns: ["import_id"]
+            isOneToOne: false
+            referencedRelation: "sales_imports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_qr_tokens: {
         Row: {
           booking_id: string
@@ -1884,6 +2116,7 @@ export type Database = {
       }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
+      confirm_sales_import: { Args: { _import: string }; Returns: undefined }
       contractor_events_report: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1911,6 +2144,16 @@ export type Database = {
           _until?: string
           _weekdays: number[]
           _weeks?: number
+        }
+        Returns: string
+      }
+      create_sales_import: {
+        Args: {
+          _file_name: string
+          _format: string
+          _hours?: Json
+          _job: string
+          _lines: Json
         }
         Returns: string
       }
@@ -2067,6 +2310,15 @@ export type Database = {
           venue_name: string
         }[]
       }
+      link_sales_line: {
+        Args: {
+          _booking?: string
+          _ignore?: boolean
+          _line: string
+          _remember?: boolean
+        }
+        Returns: undefined
+      }
       manual_check_in: {
         Args: { _booking: string; _document_type: string; _reason: string }
         Returns: string
@@ -2099,6 +2351,7 @@ export type Database = {
       my_earnings: {
         Args: { _month: string }
         Returns: {
+          bonus: number
           booking_id: string
           company_name: string
           ends_at: string
@@ -2195,6 +2448,27 @@ export type Database = {
         Args: { _entry: string; _starts: string }
         Returns: string
       }
+      sales_code_key: { Args: { _text: string }; Returns: string }
+      sales_team_analysis: {
+        Args: { _job: string }
+        Returns: {
+          bonus_amount: number
+          bonus_pct: number
+          booking_id: string
+          cash: number
+          credit: number
+          debit: number
+          name: string
+          other: number
+          pix: number
+          prev_events: number
+          prev_per_hour: number
+          professional_id: string
+          role_label: string
+          total: number
+          worked_hours: number
+        }[]
+      }
       save_push_subscription: {
         Args: {
           _auth: string
@@ -2209,6 +2483,15 @@ export type Database = {
         Args: {
           _app: string
           _status: Database["public"]["Enums"]["application_status"]
+        }
+        Returns: undefined
+      }
+      set_booking_bonus: {
+        Args: {
+          _amount: number
+          _booking: string
+          _note?: string
+          _pct?: number
         }
         Returns: undefined
       }
