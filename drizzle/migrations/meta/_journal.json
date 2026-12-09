@@ -302,6 +302,13 @@
       "when": 1796784670943,
       "tag": "0042_company_members_and_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796819457661,
+      "tag": "0043_apply_pending_0041_0042",
+      "breakpoints": true
     }
   ]
 }
