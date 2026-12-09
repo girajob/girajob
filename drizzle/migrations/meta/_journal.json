@@ -400,6 +400,13 @@
       "when": 1796836189944,
       "tag": "0056_seller_area",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796837480161,
+      "tag": "0057_apply_pending_0056",
+      "breakpoints": true
     }
   ]
 }

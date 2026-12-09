@@ -443,7 +443,7 @@ export type Database = {
           id: string
           logo_url: string | null
           name: string
-          owner_id: string
+          owner_id: string | null
           phone: string | null
           postal_code: string | null
           publish_trusted: boolean
@@ -471,7 +471,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name: string
-          owner_id: string
+          owner_id?: string | null
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
@@ -498,7 +498,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name?: string
-          owner_id?: string
+          owner_id?: string | null
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
@@ -615,6 +615,51 @@ export type Database = {
             foreignKeyName: "company_members_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_owner_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          owner_contact: string | null
+          owner_name: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          owner_contact?: string | null
+          owner_name?: string | null
+          token: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          owner_contact?: string | null
+          owner_name?: string | null
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_owner_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
@@ -2343,6 +2388,7 @@ export type Database = {
     }
     Functions: {
       accept_company_invite: { Args: { _token: string }; Returns: string }
+      accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_waitlist_call: { Args: { _waitlist: string }; Returns: string }
       add_event_revenue: {
         Args: { _amount: number; _description: string; _job: string }
@@ -3138,6 +3184,7 @@ export type Database = {
           teams: Json
         }[]
       }
+      new_invite_token: { Args: Record<PropertyKey, never>; Returns: string }
       notify: {
         Args: {
           _body: string
@@ -3154,6 +3201,7 @@ export type Database = {
         Args: { _booking: string; _kind: string; _report: string }
         Returns: string
       }
+      owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_for_booking: { Args: { _booking: string }; Returns: string }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
@@ -3315,6 +3363,29 @@ export type Database = {
         }
         Returns: undefined
       }
+      seller_companies: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          blocked: boolean
+          city: string
+          claimed: boolean
+          company_id: string
+          created_at: string
+          document: string
+          hires_30d: number
+          invite_valid: boolean
+          invited_contact: string
+          invited_name: string
+          jobs_30d: number
+          jobs_total: number
+          last_event: string
+          name: string
+          owner_name: string
+          state: string
+        }[]
+      }
+      seller_create_company: { Args: { _data: Json }; Returns: Json }
+      seller_renew_owner_invite: { Args: { _company: string }; Returns: string }
       service_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       set_application_status: {
         Args: {
