@@ -2233,6 +2233,69 @@ export type Database = {
         Returns: undefined
       }
       admin_mark_payout_done: { Args: { _payment: string }; Returns: undefined }
+      admin_market_by_city: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          applicants_per_job: number
+          city: string
+          filled_pct: number
+          hours_to_fill: number
+          jobs: number
+          state: string
+        }[]
+      }
+      admin_market_by_role: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          applicants_per_job: number
+          category_id: string
+          filled_pct: number
+          jobs: number
+          mid_pay: number
+          name: string
+          no_show_pct: number
+          positions: number
+        }[]
+      }
+      admin_market_by_state: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          jobs: number
+          state: string
+        }[]
+      }
+      admin_market_campaigns: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          applicants_per_job: number
+          city: string
+          growth_pct: number
+          jobs: number
+          kind: string
+          professionals: number
+          state: string
+        }[]
+      }
+      admin_market_kpis: {
+        Args: { _from: string; _to: string }
+        Returns: Json
+      }
+      admin_market_monthly: {
+        Args: { _months?: number }
+        Returns: {
+          filled: number
+          month: string
+          published: number
+        }[]
+      }
+      admin_market_top_cities: {
+        Args: { _from: string; _to: string; _limit?: number }
+        Returns: {
+          city: string
+          jobs: number
+          state: string
+        }[]
+      }
       admin_new_registrations: {
         Args: { _days?: number }
         Returns: {
@@ -2562,6 +2625,17 @@ export type Database = {
           _payments: string[]
         }
         Returns: number
+      }
+      market_pay: {
+        Args: { _city: string; _state: string }
+        Returns: {
+          category_id: string
+          high: number
+          low: number
+          mid: number
+          sample: number
+          scope: string
+        }[]
       }
       my_booking_payments: {
         Args: Record<PropertyKey, never>

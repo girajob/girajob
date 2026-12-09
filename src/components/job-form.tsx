@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, JobCard } from "@/components/gj";
 import { FunctionPicker } from "@/components/function-picker";
+import { marketPayQuery, PayHint } from "@/components/pay-hint";
 import { categoriesQuery } from "@/lib/pro-queries";
 import { buildShift, validateJob, type JobFormInput } from "@/lib/jobs";
 import { brl, errMsg, toDateInput, toTimeInput } from "@/lib/format";
@@ -56,6 +57,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [f, setF] = useState<JobFormInput>(job ? fromJob(job) : copyFrom ? duplicateForm(fromJob(copyFrom)) : fromJob(null));
+  const market = useQuery(marketPayQuery(f.city, f.state));
   const [payer, setPayer] = useState<"company" | "girajob">(source?.payer === "girajob" ? "girajob" : "company");
   const [banner, setBanner] = useState<string | null>(job?.banner_url ?? null);
   const [roles, setRoles] = useState<RoleInput[]>([]);
@@ -409,6 +411,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             </div>
             {roles.map((r, i) => {
               const c = roleColor(i);
+              const fnName = cats.data?.find((x) => x.id === r.category_id)?.name ?? r.label.trim();
               const name = r.label.trim() || `cargo ${i + 1}`;
               return (
                 <div key={i} className="overflow-hidden rounded-2xl border bg-card" style={{ borderLeft: `6px solid ${c.main}` }}>
@@ -434,6 +437,8 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
                     <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} /></Field>
                     <Field label="Entrada"><Input aria-label={`Entrada de ${name}`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
                   </div>
+                  <PayHint name={fnName || "esta função"} pay={r.pay_amount || 0} ready={!!r.category_id && !!market.data}
+                    market={market.data?.find((m) => m.category_id === r.category_id)} onUse={(v) => updRole(i, { pay_amount: v })} />
                   <div className="flex justify-between border-t px-4 py-2 text-sm">
                     <span className="text-muted-foreground">{r.positions || 0} × {brl(r.pay_amount || 0)}</span>
                     <strong style={{ color: c.ink }}>{brl((r.positions || 0) * (r.pay_amount || 0))}</strong>
