@@ -1,0 +1,1 @@
+GRANT ALL ON public.seller_settings, public.seller_payouts, public.seller_commissions, public.seller_invites TO service_role;
