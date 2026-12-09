@@ -533,6 +533,13 @@
       "when": 1796850199274,
       "tag": "0075_apply_pending_0074",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796850200274,
+      "tag": "0076_close_bookings_after_event",
+      "breakpoints": true
     }
   ]
 }

@@ -86,7 +86,8 @@ function Agenda() {
                         {presenceState(b) === "awaiting" && b.confirm_deadline ? (
                           <Link to="/profissional/confirmar/$id" params={{ id: b.id }} className="rounded-full bg-cta px-3 py-1.5 text-xs font-extrabold tracking-wide text-cta-foreground shadow-cta">{confirmBadge(b.confirm_deadline)}</Link>
                         ) : (
-                          <StatusPill status={b.status} label={b.status === "confirmed" ? (b.confirmed_at ? "Presença confirmada" : "Contratado") : undefined} />
+                          b.no_show_at ? <StatusPill status="blocked" label="Falta" />
+                            : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at && new Date(b.ends_at) <= now ? "Trabalhou" : b.confirmed_at ? "Presença confirmada" : "Contratado") : undefined} />
                         )}
                         {b.status === "confirmed" && new Date(b.ends_at) > now && (
                           <Button size="sm" variant="outline" onClick={() => showQr(b.id)}><QrCode /> QR Code</Button>
