@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -42,7 +43,7 @@ export function ProOpenFees({ className }: { className?: string }) {
               : `${f.count === 1 ? "1 taxa de uso em aberto" : `${f.count} taxas de uso em aberto`} · ${brl(f.amount)}`}
           </div>
           <p className="text-sm">
-            Nos eventos em que a empresa pagou você direto, a taxa de uso da GiraJob fica com você. Pague {brl(f.amount)} pelo Pix abaixo e mande o comprovante ao suporte.
+            Nos eventos em que a empresa pagou você direto, a taxa de uso da GiraJob fica com você. Pague {brl(f.amount)} pelo Pix abaixo e mande o comprovante em <Link to="/profissional/ajuda" className="font-semibold underline">Fale com a GiraJob</Link>.
             {!f.blocked && f.limit > 0 ? ` Com ${f.limit} em aberto, as candidaturas ficam bloqueadas.` : ""}
           </p>
           {f.pix_key && (

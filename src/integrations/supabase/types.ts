@@ -3303,6 +3303,10 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      admin_pro_open_fee_rows: {
+        Args: { _pro: string }
+        Returns: { company: string; fee: number; gross: number; job_id: string; paid_at: string | null; paid_method: string | null; payment_id: string; starts_at: string; title: string }[]
+      }
       admin_billing: {
         Args: { _status?: string }
         Returns: {

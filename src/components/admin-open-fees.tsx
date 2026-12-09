@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Receipt } from "lucide-react";
@@ -9,9 +9,39 @@ import { EmptyState, Field, Spinner } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 
 /** Financeiro → professionals with GiraJob usage fees still open (company paid them directly). */
+const METHOD: Record<string, string> = { pix: "Pix", dinheiro: "dinheiro", outro: "outro meio" };
+
+/** The events behind one worker's open fees. */
+function FeeEvents({ pro }: { pro: string }) {
+  const q = useQuery({
+    queryKey: ["admin-pro-open-fee-rows", pro],
+    queryFn: async () => { const { data, error } = await supabase.rpc("admin_pro_open_fee_rows", { _pro: pro }); if (error) throw error; return data ?? []; },
+  });
+  if (q.isLoading) return <p className="text-sm text-muted-foreground">Carregando eventos…</p>;
+  if (q.isError || !q.data?.length) return <p className="text-sm text-muted-foreground">Nenhum evento encontrado.</p>;
+  return (
+    <table className="w-full text-sm">
+      <thead className="text-left text-xs uppercase text-muted-foreground"><tr><th className="py-1 pr-3">Evento</th><th className="py-1 pr-3">Empresa</th><th className="py-1 pr-3">Data</th><th className="py-1 pr-3">Diária</th><th className="py-1 pr-3">Taxa</th><th className="py-1">Empresa pagou</th></tr></thead>
+      <tbody>
+        {q.data.map((e) => (
+          <tr key={e.payment_id} className="border-t">
+            <td className="py-1.5 pr-3 font-semibold">{e.title}</td>
+            <td className="py-1.5 pr-3">{e.company}</td>
+            <td className="py-1.5 pr-3">{fmtDate(e.starts_at)}</td>
+            <td className="py-1.5 pr-3">{brl(e.gross)}</td>
+            <td className="py-1.5 pr-3 font-semibold">{brl(e.fee)}</td>
+            <td className="py-1.5">{e.paid_at ? `${fmtDate(e.paid_at)} · ${METHOD[e.paid_method ?? ""] ?? e.paid_method}` : "—"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function AdminOpenFees() {
   const qc = useQueryClient();
   const [limit, setLimit] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const list = useQuery({
     queryKey: ["admin-open-pro-fees"],
@@ -74,14 +104,20 @@ export function AdminOpenFees() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.professional_id} className="border-t">
+                <Fragment key={r.professional_id}>
+                <tr className="border-t">
                   <td className="p-3"><strong>{r.name}</strong>{r.city ? <span className="text-muted-foreground"> · {r.city}</span> : null}
                     {r.blocked && <span className="ml-2 rounded-md bg-destructive-soft px-2 py-0.5 text-[11px] font-extrabold text-destructive">BLOQUEADO</span>}</td>
                   <td className="p-3">{r.open_count}</td>
                   <td className="p-3 font-semibold">{brl(r.open_amount)}</td>
                   <td className="p-3">{r.oldest_paid_at ? fmtDate(r.oldest_paid_at) : "—"}</td>
-                  <td className="p-3 text-right"><Button size="sm" variant="outline" disabled={busy === r.professional_id} onClick={() => void settle(r.professional_id, r.name)}>Recebi o pagamento</Button></td>
+                  <td className="p-3 text-right whitespace-nowrap">
+                    <Button size="sm" variant="ghost" aria-expanded={openId === r.professional_id} onClick={() => setOpenId(openId === r.professional_id ? null : r.professional_id)}>{openId === r.professional_id ? "Esconder eventos" : "Ver eventos"}</Button>
+                    <Button size="sm" variant="outline" disabled={busy === r.professional_id} onClick={() => void settle(r.professional_id, r.name)}>Recebi o pagamento</Button>
+                  </td>
                 </tr>
+                {openId === r.professional_id && <tr className="bg-muted/40"><td colSpan={5} className="p-3"><FeeEvents pro={r.professional_id} /></td></tr>}
+                </Fragment>
               ))}
             </tbody>
           </table>
