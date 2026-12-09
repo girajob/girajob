@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, ClipboardList, DoorOpen, QrCode, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, ClipboardList, DoorOpen, QrCode, Search, ShieldAlert, Users } from "lucide-react";
 import { IncidentDialog } from "@/components/incidents";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +33,9 @@ const TONE: Record<BoardStatus, string> = {
 };
 const chip = (on: boolean) => cn("rounded-full px-3 py-1.5 text-sm font-semibold", on ? "bg-primary text-primary-foreground" : "border bg-card");
 
+/** Lower case without accents, for the name search. */
+const plain = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
 function CheckinBoard() {
   const { id } = Route.useParams();
   const job = useQuery(jobQuery(id));
@@ -43,8 +46,12 @@ function CheckinBoard() {
   const rows = board.data ?? [];
   // One tab per role; older hires without a role share one tab.
   const roles = [...new Map(rows.map((r) => [r.job_role_id ?? "legacy", r.role_label ?? "Sem cargo"])).entries()];
-  const shown = role === "all" ? rows : rows.filter((r) => (r.job_role_id ?? "legacy") === role);
-  const counts = boardCounts(shown);
+  const [search, setSearch] = useState("");
+  const [only, setOnly] = useState<BoardStatus | null>(null);
+  const byRole = role === "all" ? rows : rows.filter((r) => (r.job_role_id ?? "legacy") === role);
+  const counts = boardCounts(byRole);
+  const needle = plain(search);
+  const shown = byRole.filter((r) => (!only || r.status === only) && (!needle || plain(r.professional_name ?? "").includes(needle)));
 
   return (
     <div className="space-y-5">
@@ -73,20 +80,30 @@ function CheckinBoard() {
               </TabsList>
             </div>
           </Tabs>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label="Filtrar por situação">
             {BOARD_ORDER.map((s) => (
-              <div key={s} className={cn("rounded-2xl p-4", TONE[s])}>
-                <dt className="text-sm font-semibold">{BOARD_COUNT_LABEL[s]}</dt>
-                <dd className="text-3xl font-extrabold" data-testid={`count-${s}`}>{counts[s]}</dd>
-              </div>
+              <button type="button" key={s} aria-pressed={only === s} onClick={() => setOnly(only === s ? null : s)}
+                className={cn("rounded-2xl p-4 text-left transition", TONE[s], only === s ? "ring-2 ring-foreground" : only ? "opacity-50" : "")}>
+                <span className="block text-sm font-semibold">{BOARD_COUNT_LABEL[s]}</span>
+                <span className="block text-3xl font-extrabold" data-testid={`count-${s}`}>{counts[s]}</span>
+              </button>
             ))}
-          </dl>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-56 flex-1">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar pelo nome" aria-label="Buscar pelo nome" className="pl-9" />
+            </div>
+            {(search || only) && <Button variant="ghost" size="sm" onClick={() => { setSearch(""); setOnly(null); }}>Limpar filtros</Button>}
+            <span className="text-sm text-muted-foreground">{shown.length} de {byRole.length}</span>
+          </div>
           <div className="overflow-x-auto rounded-2xl border bg-card shadow-card">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b text-xs uppercase tracking-wide text-muted-foreground">
                 <tr><th className="p-3">Nome</th><th className="p-3">Cargo</th><th className="p-3">Situação</th><th className="p-3">Hora</th><th className="p-3">Onde</th><th className="p-3"><span className="sr-only">Portaria</span></th></tr>
               </thead>
               <tbody>
+                {!shown.length && <tr><td colSpan={6} className="p-4 text-center text-muted-foreground">Ninguém encontrado com esse filtro.</td></tr>}
                 {shown.map((r) => {
                   const status = r.status as BoardStatus;
                   return (

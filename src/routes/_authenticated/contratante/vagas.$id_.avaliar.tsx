@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Ban, MessageSquareWarning, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, Ban, MessageSquareWarning, Search, Sparkles, Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { IncidentDialog } from "@/components/incidents";
 import { BlockProfessionalDialog } from "@/components/block-professional";
 import { useCan } from "@/lib/session";
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/contratante/vagas/$id_/ava
   component: ReviewTeam,
 });
 
+const plain = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
 function ReviewTeam() {
   const { id } = Route.useParams();
   const qc = useQueryClient();
@@ -29,6 +32,7 @@ function ReviewTeam() {
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<{ booking: string; name: string } | null>(null);
+  const [search, setSearch] = useState("");
   const [blocking, setBlocking] = useState<{ pro: string; name: string } | null>(null);
   const canOcc = useCan("ocorrencias"), canVagas = useCan("vagas");
 
@@ -77,8 +81,14 @@ function ReviewTeam() {
               <Sparkles /> Dar 5 estrelas para todos
             </Button>
           )}
+          {rows.length > 6 && (
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar pelo nome" aria-label="Buscar pelo nome" className="pl-9" />
+            </div>
+          )}
           <ul className="space-y-3">
-            {rows.map((r) => (
+            {rows.filter((r) => !search.trim() || plain(r.full_name ?? "").includes(plain(search))).map((r) => (
               <li key={r.booking_id} className="rounded-2xl border bg-card p-4 shadow-card">
                 <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
                   <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft font-display text-lg font-extrabold text-primary">{initials(r.full_name)}</div>
