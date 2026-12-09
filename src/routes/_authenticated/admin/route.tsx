@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
+import { Bell, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
 });
 
-type Counts = { live: number; incidents: number; professionals: number; fee_people: number; jobs_review?: number; jobs_review_late?: number };
+type Counts = { live: number; incidents: number; professionals: number; fee_people: number; jobs_review?: number; jobs_review_late?: number; companies_review?: number };
 
 function AdminLayout() {
   // Pending numbers beside the menu items; a failure only hides them.
@@ -34,6 +34,7 @@ function AdminLayout() {
     { group: "Visualização", to: "/admin/ao-vivo", label: "Eventos ao vivo", icon: Radio, count: c?.live, mobile: true },
     { group: "Visualização", to: "/admin/mercado", label: "Mercado", icon: MapIcon },
     { group: "Visualização", to: "/admin/relatorios", label: "Relatórios", icon: ChartColumn },
+    { group: "Contratação", to: "/admin/empresas", label: "Empresas para aprovar", icon: Building, count: c?.companies_review },
     { group: "Contratação", to: "/admin/vagas", label: "Vagas para aprovar", icon: ClipboardCheck, count: c?.jobs_review, alert: (c?.jobs_review_late ?? 0) > 0, mobile: true },
     { group: "Contratação", to: "/admin/cadastros", label: "Cadastros", icon: UserPlus, count: c?.professionals, mobile: true },
     { group: "Contratação", to: "/admin/usuarios", label: "Usuários", icon: Users },

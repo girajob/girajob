@@ -1,5 +1,5 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { KeyRound, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet } from "lucide-react";
+import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
+import { Clock, KeyRound, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { CompanyLogo } from "@/components/gj";
 import { meQuery, useMe } from "@/lib/session";
@@ -51,6 +51,21 @@ function ContractorShell() {
       ) : undefined}
       nav={nav}
     >
+      {company && company.approval === "pendente" && (
+        <div role="status" className="mb-4 flex items-start gap-3 rounded-2xl border border-cta/40 bg-cta-soft p-4 text-sm text-cta-ink">
+          <Clock className="mt-0.5 size-5 shrink-0" />
+          <div><strong>Cadastro em análise.</strong> A GiraJob está conferindo os dados da empresa. Enquanto isso, você pode completar o cadastro e montar vagas em rascunho; a publicação libera assim que for aprovado.</div>
+        </div>
+      )}
+      {company && company.approval === "recusada" && (
+        <div role="alert" className="mb-4 flex items-start gap-3 rounded-2xl border border-destructive bg-destructive-soft p-4 text-sm text-destructive">
+          <ShieldAlert className="mt-0.5 size-5 shrink-0" />
+          <div>
+            <strong>Cadastro não aprovado.</strong> {company.approval_note ?? ""}{" "}
+            {owner ? <>Corrija em <Link to="/contratante/empresa" className="font-bold underline">Empresa</Link> e salve: o cadastro volta para análise.</> : "Fale com o responsável pela empresa."}
+          </div>
+        </div>
+      )}
       {blocked && (
         <div className="mb-4 flex items-start gap-3 rounded-2xl border border-destructive bg-destructive-soft p-4 text-sm text-destructive">
           <ShieldAlert className="mt-0.5 size-5 shrink-0" />

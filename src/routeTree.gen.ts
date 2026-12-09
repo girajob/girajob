@@ -27,6 +27,7 @@ import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminAvisosRouteImport } from './routes/_authenticated/admin/avisos'
 import { Route as AuthenticatedAdminCadastrosRouteImport } from './routes/_authenticated/admin/cadastros'
 import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin/categorias'
+import { Route as AuthenticatedAdminEmpresasRouteImport } from './routes/_authenticated/admin/empresas'
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin/financeiro'
 import { Route as AuthenticatedAdminMercadoRouteImport } from './routes/_authenticated/admin/mercado'
 import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_authenticated/admin/ocorrencias'
@@ -168,6 +169,12 @@ const AuthenticatedAdminCategoriasRoute =
   AuthenticatedAdminCategoriasRouteImport.update({
     id: '/categorias',
     path: '/categorias',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminEmpresasRoute =
+  AuthenticatedAdminEmpresasRouteImport.update({
+    id: '/empresas',
+    path: '/empresas',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminFinanceiroRoute =
@@ -444,6 +451,7 @@ export interface FileRoutesByFullPath {
   '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
@@ -502,6 +510,7 @@ export interface FileRoutesByTo {
   '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
@@ -566,6 +575,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/_authenticated/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/_authenticated/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/_authenticated/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/_authenticated/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
@@ -630,6 +640,7 @@ export interface FileRouteTypes {
     | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
+    | '/admin/empresas'
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
@@ -688,6 +699,7 @@ export interface FileRouteTypes {
     | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
+    | '/admin/empresas'
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
@@ -751,6 +763,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/avisos'
     | '/_authenticated/admin/cadastros'
     | '/_authenticated/admin/categorias'
+    | '/_authenticated/admin/empresas'
     | '/_authenticated/admin/financeiro'
     | '/_authenticated/admin/mercado'
     | '/_authenticated/admin/ocorrencias'
@@ -934,6 +947,13 @@ declare module '@tanstack/react-router' {
       path: '/categorias'
       fullPath: '/admin/categorias'
       preLoaderRoute: typeof AuthenticatedAdminCategoriasRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/empresas': {
+      id: '/_authenticated/admin/empresas'
+      path: '/empresas'
+      fullPath: '/admin/empresas'
+      preLoaderRoute: typeof AuthenticatedAdminEmpresasRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/financeiro': {
@@ -1247,6 +1267,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAvisosRoute: typeof AuthenticatedAdminAvisosRoute
   AuthenticatedAdminCadastrosRoute: typeof AuthenticatedAdminCadastrosRoute
   AuthenticatedAdminCategoriasRoute: typeof AuthenticatedAdminCategoriasRoute
+  AuthenticatedAdminEmpresasRoute: typeof AuthenticatedAdminEmpresasRoute
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
   AuthenticatedAdminMercadoRoute: typeof AuthenticatedAdminMercadoRoute
   AuthenticatedAdminOcorrenciasRoute: typeof AuthenticatedAdminOcorrenciasRoute
@@ -1264,6 +1285,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAvisosRoute: AuthenticatedAdminAvisosRoute,
     AuthenticatedAdminCadastrosRoute: AuthenticatedAdminCadastrosRoute,
     AuthenticatedAdminCategoriasRoute: AuthenticatedAdminCategoriasRoute,
+    AuthenticatedAdminEmpresasRoute: AuthenticatedAdminEmpresasRoute,
     AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
     AuthenticatedAdminMercadoRoute: AuthenticatedAdminMercadoRoute,
     AuthenticatedAdminOcorrenciasRoute: AuthenticatedAdminOcorrenciasRoute,

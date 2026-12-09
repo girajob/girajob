@@ -515,6 +515,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
           {!editingLive && <Button variant="secondary" disabled={busy} onClick={() => save(false)}>Salvar rascunho</Button>}
           {editingLive
             ? <Button variant="cta" disabled={busy} onClick={() => save(false)}>Salvar alterações</Button>
+            : me?.company && me.company.approval !== "aprovada" ? <span className="max-w-56 text-xs text-sidebar-foreground/80">Publicação liberada depois que a GiraJob aprovar o cadastro da empresa.</span>
             : <Button variant="cta" disabled={busy} onClick={() => save(true)}>{me?.company?.publish_trusted ? "Publicar vaga" : job?.approval === "pendente" && job.submitted_at ? "Salvar e manter em análise" : "Enviar para análise"}</Button>}
         </div>
       </div>

@@ -379,6 +379,13 @@
       "when": 1796835642001,
       "tag": "0053_apply_pending_0051_0052",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796835643001,
+      "tag": "0054_company_approval",
+      "breakpoints": true
     }
   ]
 }
