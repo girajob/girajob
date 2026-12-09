@@ -32,6 +32,7 @@ import { Route as AuthenticatedAdminMercadoRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_authenticated/admin/ocorrencias'
 import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin/relatorios'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin/usuarios'
+import { Route as AuthenticatedAdminVagasRouteImport } from './routes/_authenticated/admin/vagas'
 import { Route as AuthenticatedContratanteIndexRouteImport } from './routes/_authenticated/contratante/index'
 import { Route as AuthenticatedContratanteAcessosRouteImport } from './routes/_authenticated/contratante/acessos'
 import { Route as AuthenticatedContratanteEmpresaRouteImport } from './routes/_authenticated/contratante/empresa'
@@ -199,6 +200,11 @@ const AuthenticatedAdminUsuariosRoute =
     path: '/usuarios',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminVagasRoute = AuthenticatedAdminVagasRouteImport.update({
+  id: '/vagas',
+  path: '/vagas',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedContratanteIndexRoute =
   AuthenticatedContratanteIndexRouteImport.update({
     id: '/',
@@ -443,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/admin/vagas': typeof AuthenticatedAdminVagasRoute
   '/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
@@ -500,6 +507,7 @@ export interface FileRoutesByTo {
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/admin/vagas': typeof AuthenticatedAdminVagasRoute
   '/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
@@ -563,6 +571,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/_authenticated/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/_authenticated/admin/vagas': typeof AuthenticatedAdminVagasRoute
   '/_authenticated/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/_authenticated/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/_authenticated/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
@@ -626,6 +635,7 @@ export interface FileRouteTypes {
     | '/admin/ocorrencias'
     | '/admin/relatorios'
     | '/admin/usuarios'
+    | '/admin/vagas'
     | '/contratante/acessos'
     | '/contratante/empresa'
     | '/contratante/equipe'
@@ -683,6 +693,7 @@ export interface FileRouteTypes {
     | '/admin/ocorrencias'
     | '/admin/relatorios'
     | '/admin/usuarios'
+    | '/admin/vagas'
     | '/contratante/acessos'
     | '/contratante/empresa'
     | '/contratante/equipe'
@@ -745,6 +756,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/ocorrencias'
     | '/_authenticated/admin/relatorios'
     | '/_authenticated/admin/usuarios'
+    | '/_authenticated/admin/vagas'
     | '/_authenticated/contratante/acessos'
     | '/_authenticated/contratante/empresa'
     | '/_authenticated/contratante/equipe'
@@ -957,6 +969,13 @@ declare module '@tanstack/react-router' {
       path: '/usuarios'
       fullPath: '/admin/usuarios'
       preLoaderRoute: typeof AuthenticatedAdminUsuariosRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/vagas': {
+      id: '/_authenticated/admin/vagas'
+      path: '/vagas'
+      fullPath: '/admin/vagas'
+      preLoaderRoute: typeof AuthenticatedAdminVagasRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/contratante/': {
@@ -1233,6 +1252,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminOcorrenciasRoute: typeof AuthenticatedAdminOcorrenciasRoute
   AuthenticatedAdminRelatoriosRoute: typeof AuthenticatedAdminRelatoriosRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
+  AuthenticatedAdminVagasRoute: typeof AuthenticatedAdminVagasRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
@@ -1249,6 +1269,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminOcorrenciasRoute: AuthenticatedAdminOcorrenciasRoute,
     AuthenticatedAdminRelatoriosRoute: AuthenticatedAdminRelatoriosRoute,
     AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
+    AuthenticatedAdminVagasRoute: AuthenticatedAdminVagasRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
 

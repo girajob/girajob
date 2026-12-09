@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useCan } from "@/lib/session";
+import { useCan, useMe } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -11,6 +11,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
+import { inReview, jobPill, rejected } from "@/lib/job-approval";
 import { applicantsQuery, type RoleApplicant } from "@/lib/contractor-queries";
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/_authenticated/contratante/vagas/$id")({
 type JobStatus = Database["public"]["Enums"]["job_status"];
 
 function ManageJob() {
+  const { data: me } = useMe();
   const canVagas = useCan("vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas");
   const { id } = Route.useParams();
   const qc = useQueryClient();
@@ -51,9 +53,15 @@ function ManageJob() {
   const refresh = () => { qc.invalidateQueries(); };
 
   async function setStatus(status: JobStatus) {
-    const { error } = await supabase.from("jobs").update({ status }).eq("id", id);
+    const { data, error } = await supabase.from("jobs").update({ status }).eq("id", id).select("status, approval").single();
     if (error) { toast.error(errMsg(error)); return; }
-    toast.success("Vaga atualizada"); refresh();
+    if (status === "published" && data.approval !== "aprovada") toast.success("Vaga enviada para análise", { description: "A GiraJob confere em até 12 horas." });
+    else if (status === "published") {
+      const { data: a } = await supabase.rpc("announce_job", { _job: id });
+      const n = (a as { notified?: number } | null)?.notified ?? 0;
+      toast.success(n ? `Vaga no ar. ${n} ${n === 1 ? "profissional foi avisado" : "profissionais foram avisados"}.` : "Vaga atualizada");
+    } else toast.success("Vaga atualizada");
+    refresh();
   }
   async function runAction(appId: string, action: Action) {
     if (action === "hire") {
@@ -126,7 +134,20 @@ function ManageJob() {
   return (
     <div className="space-y-6">
       <PageHeader title={j.title} subtitle={`${fmtShift(j.starts_at, j.ends_at)} · ${j.city}/${j.state} · ${brl(j.pay_amount)}`}
-        action={<StatusPill status={j.status} />} />
+        action={<StatusPill {...jobPill(j)} />} />
+      {inReview(j) && (
+        <div role="status" className="rounded-2xl border border-cta/40 bg-cta-soft p-4 text-sm text-cta-ink">
+          <p className="font-extrabold">Vaga em análise pela GiraJob</p>
+          <p>Conferimos em até 12 horas. Assim que for aprovada, ela entra no ar e os profissionais da região recebem o aviso.</p>
+        </div>
+      )}
+      {rejected(j) && (
+        <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+          <p className="font-extrabold">Vaga não aprovada</p>
+          {j.approval_note && <p>Motivo: {j.approval_note}</p>}
+          <p className="mt-1 text-foreground">Ajuste o que for preciso em Editar e envie de novo.</p>
+        </div>
+      )}
       {j.series_id && <JobSeriesBar seriesId={j.series_id} />}
       <div className="flex flex-wrap gap-2">
         {canVagas && j.status !== "closed" && (
@@ -142,7 +163,7 @@ function ManageJob() {
         {canMoney && j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
         {canVagas && reviewWindow(j.ends_at) !== "early" && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
         {canMoney && <Button asChild variant="outline"><Link to="/contratante/pagamentos"><CircleDollarSign /> Pagamentos</Link></Button>}
-        {j.status === "draft" && <Button variant="cta" onClick={() => setStatus("published")}>Publicar</Button>}
+        {canVagas && j.status === "draft" && !inReview(j) && <Button variant="cta" onClick={() => setStatus("published")}>{me?.company?.publish_trusted ? "Publicar" : "Enviar para análise"}</Button>}
         {j.status === "published" && <Button variant="secondary" onClick={() => setStatus("paused")}>Pausar</Button>}
         {j.status === "paused" && <Button variant="cta" onClick={() => setStatus("published")}>Reabrir</Button>}
         {j.status !== "closed" && j.status !== "draft" && (

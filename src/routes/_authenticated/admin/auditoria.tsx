@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 
@@ -48,6 +49,24 @@ function Auditoria() {
       return data as Client[];
     },
   });
+
+  const trusted = useQuery({
+    queryKey: ["admin-trusted-companies"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("companies").select("id").eq("publish_trusted", true);
+      if (error) throw error;
+      return new Set(data.map((c) => c.id));
+    },
+  });
+
+  async function setTrusted(companyId: string, value: boolean) {
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_company_trusted", { _company: companyId, _trusted: value });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(value ? "Agora publica vagas sem análise" : "Vagas voltam a passar por análise");
+    qc.invalidateQueries({ queryKey: ["admin-trusted-companies"] });
+  }
 
   async function setBlocked(companyId: string, blocked: boolean) {
     setBusy(true);
@@ -137,7 +156,12 @@ function Auditoria() {
                       <Button variant="ghost" size="sm" onClick={() => { setBlockingId(null); setReason(""); }}>Cancelar</Button>
                     </div>
                   ) : (
-                    <div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                        <Switch checked={trusted.data?.has(c.company_id) ?? false} disabled={busy || !trusted.data}
+                          onCheckedChange={(v) => setTrusted(c.company_id, v)} />
+                        Publica vagas sem análise
+                      </label>
                       {c.blocked ? (
                         <Button variant="outline" size="sm" disabled={busy} onClick={() => setBlocked(c.company_id, false)}>
                           <CircleCheck className="size-4" /> Desbloquear cliente

@@ -4,6 +4,7 @@ import { Briefcase, CalendarDays, CheckCircle2, Eye, MousePointerClick, Target, 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
+import { jobPill } from "@/lib/job-approval";
 import { EnableNoticesCard } from "@/components/notices";
 import { useMe, useCan } from "@/lib/session";
 import { companyEventsQuery, companyJobsQuery } from "@/lib/contractor-queries";
@@ -66,7 +67,7 @@ function Dashboard() {
                       <div className="font-bold">{j.title}</div>
                       <div className="text-sm text-muted-foreground">{fmtShift(j.starts_at, j.ends_at)} · {j.city}</div>
                     </div>
-                    <StatusPill status={j.status} />
+                    <StatusPill {...jobPill(j)} />
                   </div>
                   <div className="mt-3 flex items-center gap-3 text-xs font-semibold">
                     <Progress value={fillRate(h, j.positions)} className="h-2" />
