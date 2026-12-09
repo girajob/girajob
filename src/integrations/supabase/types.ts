@@ -448,6 +448,11 @@ export type Database = {
           seller_id: string | null
           state: string | null
           updated_at: string
+          approval: string
+          approval_note: string | null
+          submitted_at: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -471,6 +476,11 @@ export type Database = {
           seller_id?: string | null
           state?: string | null
           updated_at?: string
+          approval?: string
+          approval_note?: string | null
+          submitted_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
         }
         Update: {
           address_complement?: string | null
@@ -493,6 +503,11 @@ export type Database = {
           seller_id?: string | null
           state?: string | null
           updated_at?: string
+          approval?: string
+          approval_note?: string | null
+          submitted_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
         }
         Relationships: [
           {
@@ -2701,6 +2716,29 @@ export type Database = {
       company_knows_professional: {
         Args: { _company: string; _pro: string }
         Returns: boolean
+      }
+      admin_companies_for_review: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string | null
+          city: string | null
+          company_id: string
+          created_at: string
+          description: string | null
+          document: string | null
+          drafts: number
+          name: string
+          owner_email: string | null
+          owner_name: string | null
+          owner_phone: string | null
+          phone: string | null
+          state: string | null
+          submitted_at: string
+        }[]
+      }
+      admin_review_company: {
+        Args: { _approve: boolean; _company: string; _reason?: string }
+        Returns: undefined
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
       company_members_list: {
