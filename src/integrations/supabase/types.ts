@@ -1597,6 +1597,33 @@ export type Database = {
           },
         ]
       }
+      notification_delivery_credentials: {
+        Row: {
+          expires_at: string
+          notification_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at?: string
+          notification_id: string
+          token?: string
+        }
+        Update: {
+          expires_at?: string
+          notification_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_delivery_credentials_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           kind: string
@@ -4649,6 +4676,10 @@ export type Database = {
       update_company_member: {
         Args: { _member: string; _name?: string; _perms: string[] }
         Returns: undefined
+      }
+      verify_notification_delivery: {
+        Args: { _id: string; _token: string }
+        Returns: boolean
       }
       verify_qr_token: {
         Args: { _token: string }

@@ -1,4 +1,5 @@
 import { whatsappNumber, whatsappTemplateFor } from "./kinds";
+import { notificationLink } from "./delivery-request";
 
 export type Notice = {
   id: string; user_id: string; title: string; body: string | null; link: string | null;
@@ -30,7 +31,7 @@ async function push(n: Notice, deps: DispatchDeps): Promise<Delivery | null> {
   const base = { notification_id: n.id, channel: "push" as const };
   const subs = await deps.subscriptions(n.user_id);
   if (!subs.length) return { ...base, status: "sem_inscricao" };
-  const payload: PushPayload = { id: n.id, title: n.title, body: n.body ?? "", link: n.link ?? "/inicio", urgent: n.urgent };
+  const payload: PushPayload = { id: n.id, title: n.title, body: n.body ?? "", link: notificationLink(n.link, deps.appUrl), urgent: n.urgent };
   let sent = 0;
   const errors: string[] = [];
   // Server runtime allows 6 outbound requests at a time.
@@ -58,7 +59,7 @@ async function whatsapp(n: Notice, deps: DispatchDeps): Promise<Delivery | null>
   if (!deps.whatsapp) return { ...base, status: "sem_inscricao", error: "WhatsApp ainda não conectado" };
   const to = whatsappNumber(who.phone);
   if (!to) return { ...base, status: "sem_inscricao", error: "Sem número de WhatsApp válido" };
-  const link = new URL(n.link ?? "/inicio", deps.appUrl).href;
+  const link = notificationLink(n.link, deps.appUrl);
   const params = [
     str(who.name?.split(" ")[0], "Olá"), str(n.data["cargo"], n.title), str(n.data["evento"], n.body ?? n.title),
     str(n.data["data"], "-"), link,

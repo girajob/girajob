@@ -1,4 +1,7 @@
 # Correções de segurança selecionadas
+- [x] Proteger alterações de dono da empresa e campos internos de cobrança das vagas.
+- [x] Autenticar chamadas de envio e fixar o domínio dos links dos avisos.
+- [x] Verificar as cinco ocorrências: quatro corrigidas e quantidade da compra confirmada como comportamento legítimo; 32 testes passaram e compra conferida na tela.
 - [x] Restringir configurações, empresas e avaliações, preservando dados de exibição das vagas.
 - [x] Vincular leitura de imagens ao dono ou às relações autorizadas com eventos e equipes.
 - [x] Verificar os cinco alertas e testar permissões e consultas da vitrine (6 testes e conferência com vaga e imagem temporárias).

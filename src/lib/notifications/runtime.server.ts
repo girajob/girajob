@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { dispatchNotice, type DispatchDeps, type Notice } from "./dispatch";
 import { sendWebPush, vapidKeys } from "./webpush.server";
+import { NOTIFICATION_APP_URL } from "./delivery-request";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/whatsapp";
 // Account events after which Meta no longer lets this connection send.
@@ -84,12 +85,17 @@ async function claimAndSend(id: string, deps: DispatchDeps) {
   return true;
 }
 
-export async function sendNotification(id: string, appUrl: string) {
-  const deps = await buildDeps(appUrl);
-  await claimAndSend(id, deps);
+export async function sendNotification(id: string, token: string): Promise<boolean> {
+  const { data: authorized, error } = await supabaseAdmin.rpc("verify_notification_delivery", { _id: id, _token: token });
+  if (error) throw new Error("Notification authorization failed");
+  if (!authorized) return false;
+  const deps = await buildDeps(NOTIFICATION_APP_URL);
+  // Replays never send again or drain the pending queue.
+  if (!await claimAndSend(id, deps)) return true;
   // Catch up on notices whose call never arrived (app was being updated, network failure).
   const { data: late } = await supabaseAdmin.from("notifications").select("id").is("dispatched_at", null)
     .lt("created_at", new Date(Date.now() - 60_000).toISOString()).gt("created_at", new Date(Date.now() - 6 * 3600_000).toISOString())
     .order("created_at").limit(3);
   for (const row of late ?? []) await claimAndSend(row.id, deps).catch((e) => console.error("late notice failed", e));
+  return true;
 }
