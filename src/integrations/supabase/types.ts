@@ -443,7 +443,7 @@ export type Database = {
           id: string
           logo_url: string | null
           name: string
-          owner_id: string | null
+          owner_id: string
           phone: string | null
           postal_code: string | null
           publish_trusted: boolean
@@ -471,7 +471,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name: string
-          owner_id?: string | null
+          owner_id: string
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
@@ -498,7 +498,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name?: string
-          owner_id?: string | null
+          owner_id?: string
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
@@ -2741,31 +2741,6 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
-      accept_owner_invite: { Args: { _token: string }; Returns: string }
-      owner_invite_info: { Args: { _token: string }; Returns: Json }
-      seller_companies: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          city: string | null
-          claimed: boolean
-          company_id: string
-          created_at: string
-          document: string | null
-          hires_30d: number
-          invite_valid: boolean
-          invited_contact: string | null
-          invited_name: string | null
-          jobs_30d: number
-          jobs_total: number
-          last_event: string | null
-          blocked: boolean
-          name: string
-          owner_name: string | null
-          state: string | null
-        }[]
-      }
-      seller_create_company: { Args: { _data: Json }; Returns: Json }
-      seller_renew_owner_invite: { Args: { _company: string }; Returns: string }
       company_members_list: {
         Args: Record<PropertyKey, never>
         Returns: {
