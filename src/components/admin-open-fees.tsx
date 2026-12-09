@@ -1,0 +1,92 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Receipt } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { EmptyState, Field, Spinner } from "@/components/gj";
+import { brl, errMsg, fmtDate } from "@/lib/format";
+
+/** Financeiro → professionals with GiraJob usage fees still open (company paid them directly). */
+export function AdminOpenFees() {
+  const qc = useQueryClient();
+  const [limit, setLimit] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const list = useQuery({
+    queryKey: ["admin-open-pro-fees"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_open_pro_fees");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const current = useQuery({
+    queryKey: ["pro-unpaid-fee-limit"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("pro_unpaid_fee_limit");
+      if (error) throw error;
+      return data;
+    },
+  });
+  async function saveLimit() {
+    const n = Number(limit);
+    if (!Number.isInteger(n) || n < 0 || n > 50) { toast.error("Use um número de 0 a 50 (0 desliga o bloqueio)"); return; }
+    const { error } = await supabase.rpc("set_platform_setting", { _key: "pro_unpaid_fee_limit", _value: n });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(n === 0 ? "Bloqueio por taxa desligado" : `Bloqueia com ${n} taxa(s) em aberto`);
+    setLimit("");
+    qc.invalidateQueries({ queryKey: ["pro-unpaid-fee-limit"] });
+    qc.invalidateQueries({ queryKey: ["admin-open-pro-fees"] });
+  }
+  async function settle(id: string, name: string) {
+    if (!window.confirm(`Confirmar que ${name} pagou todas as taxas em aberto?`)) return;
+    setBusy(id);
+    const { data, error } = await supabase.rpc("admin_settle_pro_fees", { _professional: id });
+    setBusy(null);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(`${data} taxa(s) quitada(s). ${name} já pode se candidatar.`);
+    qc.invalidateQueries({ queryKey: ["admin-open-pro-fees"] });
+  }
+  const rows = list.data ?? [];
+  const total = rows.reduce((s, r) => s + Number(r.open_amount), 0);
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-extrabold">Profissionais com taxa em aberto</h2>
+          <p className="text-sm text-muted-foreground">Quando a empresa paga direto, a taxa de uso fica com o profissional. {rows.length ? `${rows.length} pessoa(s) · ${brl(total)} a receber.` : ""}</p>
+        </div>
+        <form onSubmit={(e) => { e.preventDefault(); void saveLimit(); }} className="flex items-end gap-2">
+          <Field label="Bloquear candidaturas com" hint={`Atual: ${current.data ?? 2} taxa(s) em aberto · 0 desliga`}>
+            <Input value={limit} onChange={(e) => setLimit(e.target.value)} placeholder={String(current.data ?? 2)} className="w-24" inputMode="numeric" />
+          </Field>
+          <Button variant="cta" disabled={!limit.trim()}>Salvar</Button>
+        </form>
+      </div>
+      {list.isLoading ? <Spinner /> : list.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar.</p> : !rows.length ? (
+        <EmptyState icon={Receipt} title="Nenhuma taxa em aberto" text="Tudo em dia com os profissionais." />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border bg-card shadow-card">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="bg-muted text-left text-xs uppercase text-muted-foreground">
+              <tr><th className="p-3">Profissional</th><th className="p-3">Taxas</th><th className="p-3">Valor</th><th className="p-3">Mais antiga</th><th className="p-3"><span className="sr-only">Ações</span></th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.professional_id} className="border-t">
+                  <td className="p-3"><strong>{r.name}</strong>{r.city ? <span className="text-muted-foreground"> · {r.city}</span> : null}
+                    {r.blocked && <span className="ml-2 rounded-md bg-destructive-soft px-2 py-0.5 text-[11px] font-extrabold text-destructive">BLOQUEADO</span>}</td>
+                  <td className="p-3">{r.open_count}</td>
+                  <td className="p-3 font-semibold">{brl(r.open_amount)}</td>
+                  <td className="p-3">{r.oldest_paid_at ? fmtDate(r.oldest_paid_at) : "—"}</td>
+                  <td className="p-3 text-right"><Button size="sm" variant="outline" disabled={busy === r.professional_id} onClick={() => void settle(r.professional_id, r.name)}>Recebi o pagamento</Button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

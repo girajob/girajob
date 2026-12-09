@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, ClipboardList, DoorOpen, QrCode, Users } from "lucide-react";
+import { ArrowLeft, ClipboardList, DoorOpen, QrCode, ShieldAlert, Users } from "lucide-react";
+import { IncidentDialog } from "@/components/incidents";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ function CheckinBoard() {
   const board = useQuery(checkinBoardQuery(id));
   const [role, setRole] = useState("all");
   const [gate, setGate] = useState<Row | null>(null);
+  const [report, setReport] = useState<Row | null>(null);
   const rows = board.data ?? [];
   // One tab per role; older hires without a role share one tab.
   const roles = [...new Map(rows.map((r) => [r.job_role_id ?? "legacy", r.role_label ?? "Sem cargo"])).entries()];
@@ -94,8 +96,9 @@ function CheckinBoard() {
                         {r.checked_in_at ? <>Entrou {fmtTime(r.checked_in_at)}{r.checked_out_at && <> · saiu {fmtTime(r.checked_out_at)}</>}</> : <span className="text-muted-foreground">Previsto {fmtTime(r.starts_at)}</span>}
                       </td>
                       <td className="p-3 whitespace-nowrap">{whereLabel(r)}</td>
-                      <td className="p-3 text-right">
+                      <td className="p-3 text-right whitespace-nowrap">
                         {!r.checked_out_at && <Button size="sm" variant="outline" onClick={() => setGate(r)}><DoorOpen /> {r.checked_in_at ? "Saída pela portaria" : "Marcar pela portaria"}</Button>}
+                        <Button size="sm" variant="ghost" className="ml-1" onClick={() => setReport(r)} aria-label={`Ocorrência ou elogio: ${r.professional_name}`}><ShieldAlert /> Ocorrência</Button>
                       </td>
                     </tr>
                   );
@@ -106,6 +109,7 @@ function CheckinBoard() {
         </>
       )}
       {gate && <GateDialog row={gate} jobId={id} onClose={() => setGate(null)} />}
+      {report && <IncidentDialog bookingId={report.booking_id} about={report.professional_name ?? "a pessoa"} onClose={() => setReport(null)} />}
     </div>
   );
 }

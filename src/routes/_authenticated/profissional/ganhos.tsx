@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner } from "@/components/gj";
+import { ProOpenFees } from "@/components/pro-open-fees";
 import { brl, fmtDate, fmtTime } from "@/lib/format";
 import { proPayLabel, workedHours } from "@/lib/payments";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ function Earnings() {
   return (
     <div className="max-w-2xl space-y-5">
       <PageHeader title="Meus ganhos" subtitle="Quanto você trabalhou e recebeu no mês." />
+      <ProOpenFees className="mb-4" />
       <div className="flex items-center justify-between rounded-2xl border bg-card p-2 shadow-card">
         <Button variant="ghost" size="icon" aria-label="Mês anterior" onClick={() => shift(-1)}><ChevronLeft /></Button>
         <span className="font-bold capitalize">{MONTHS[ym.m]} de {ym.y}</span>
