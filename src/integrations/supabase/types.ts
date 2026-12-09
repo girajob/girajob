@@ -3329,32 +3329,6 @@ export type Database = {
         Returns: undefined
       }
       admin_save_plan: { Args: { _data: Json; _id?: string }; Returns: string }
-      admin_seller_withdrawals: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          amount: number
-          decided_at: string
-          document: string
-          id: string
-          invoice_number: string
-          invoice_path: string
-          phone: string
-          pix_key: string
-          reason: string
-          requested_at: string
-          seller: string
-          seller_id: string
-          status: string
-        }[]
-      }
-      admin_pay_withdrawal: { Args: { _id: string; _note?: string }; Returns: number }
-      admin_reject_withdrawal: { Args: { _id: string; _reason: string }; Returns: undefined }
-      cancel_seller_withdrawal: { Args: { _id: string }; Returns: undefined }
-      my_seller_profile: { Args: Record<PropertyKey, never>; Returns: Json }
-      request_seller_withdrawal: { Args: { _invoice_path?: string; _invoice_number?: string }; Returns: number }
-      seller_invoice_required: { Args: Record<PropertyKey, never>; Returns: boolean }
-      set_my_seller_profile: { Args: { _data: Json }; Returns: undefined }
-      is_valid_cpf: { Args: { _v: string }; Returns: boolean }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3372,10 +3346,6 @@ export type Database = {
           unpaid: number
           workers: number
           workers_worked: number
-          document: string
-          phone: string
-          profile_done: boolean
-          requested: number
         }[]
       }
       admin_set_company_plan: {
