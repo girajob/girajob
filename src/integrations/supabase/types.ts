@@ -2698,6 +2698,7 @@ export type Database = {
           total: number
         }[]
       }
+      company_finance: { Args: { _company: string; _month: string }; Returns: Json }
       company_member_any: { Args: { _company: string }; Returns: boolean }
       company_members_list: {
         Args: Record<PropertyKey, never>
