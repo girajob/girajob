@@ -114,7 +114,7 @@ function CheckinBoard() {
                       <td className="p-3">{r.role_label ?? "—"}</td>
                       <td className="p-3"><span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", TONE[status])}>{BOARD_STATUS_LABEL[status] ?? r.status}</span>{late !== null && <span className={cn("ml-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", TONE.atrasado)}>{late} min atrasado</span>}</td>
                       <td className="p-3 whitespace-nowrap">
-                        {r.checked_in_at ? <>Entrou {fmtTime(r.checked_in_at)}{r.checked_out_at && <> · saiu {fmtTime(r.checked_out_at)}</>}</> : <span className="text-muted-foreground">Previsto {fmtTime(r.starts_at)}</span>}
+                        {r.checked_in_at ? <>Entrou {fmtTime(r.checked_in_at)}{r.checked_out_at && <> · saiu {fmtTime(r.checked_out_at)}{r.out_method === "automatica" && <span className="text-muted-foreground"> (automática)</span>}</>}</> : <span className="text-muted-foreground">Previsto {fmtTime(r.starts_at)}</span>}
                       </td>
                       <td className="p-3 whitespace-nowrap">{whereLabel(r)}</td>
                       <td className="p-3 text-right whitespace-nowrap">
