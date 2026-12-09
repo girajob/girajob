@@ -188,9 +188,6 @@ export type Database = {
       }
       bookings: {
         Row: {
-          auto_checkout: boolean
-          closed_at: string | null
-          no_show_at: string | null
           application_id: string
           cancel_reason: string | null
           cancelled_at: string | null
@@ -218,9 +215,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          auto_checkout?: boolean
-          closed_at?: string | null
-          no_show_at?: string | null
           application_id: string
           cancel_reason?: string | null
           cancelled_at?: string | null
@@ -247,9 +241,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          auto_checkout?: boolean
-          closed_at?: string | null
-          no_show_at?: string | null
           application_id?: string
           cancel_reason?: string | null
           cancelled_at?: string | null
