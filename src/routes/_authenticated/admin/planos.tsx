@@ -14,7 +14,14 @@ import { errMsg } from "@/lib/format";
 import { planSummary } from "@/lib/billing";
 
 export const Route = createFileRoute("/_authenticated/admin/planos")({
-  head: () => ({ meta: [{ title: "Planos — GiraJob" }] }),
+  head: () => ({ meta: [
+    { title: "Planos — GiraJob" },
+    { name: "description", content: "Administre os planos e condições de publicação de eventos na GiraJob." },
+    { property: "og:title", content: "Planos — GiraJob" },
+    { property: "og:description", content: "Administre os planos e condições de publicação de eventos na GiraJob." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Plans,
 });
 
@@ -37,7 +44,7 @@ function Plans() {
   async function save() {
     if (!form) return;
     setBusy(true);
-    const { error } = await supabase.rpc("admin_save_plan", { _id: form.id, _data: {
+    const { error } = await supabase.rpc("admin_save_plan", { ...(form.id ? { _id: form.id } : {}), _data: {
       name: form.name.trim(), kind: form.kind, price: num(form.price), events_per_month: form.kind === "mensal" ? Number(form.events) : null,
       extra_event_price: form.kind === "mensal" ? num(form.extra) : null, min_months: Number(form.min_months) || 0, public: form.public, active: form.active, description: form.description.trim(),
     } });

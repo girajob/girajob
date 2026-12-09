@@ -491,6 +491,20 @@
       "when": 1796842881291,
       "tag": "0069_admin_open_fee_events",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1796847076553,
+      "tag": "0070_fix_admin_save_plan_signature",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796847126502,
+      "tag": "0071_allow_new_plan_without_id",
+      "breakpoints": true
     }
   ]
 }

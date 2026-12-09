@@ -1,4 +1,7 @@
 # Quadro de funcionários
+## Correção do salvamento de planos
+- [x] Aplicar as dependências pendentes e disponibilizar admin_save_plan(jsonb, uuid), com acesso exclusivo de admin e recarga do catálogo.
+- [x] Testar criação, edição e recusa para não administradores e remover os dados temporários.
 ## Atualização 0054
 - [x] Aplicar aprovação do cadastro da empresa sem reescrever o código.
 - [x] Conferir /contratante e /admin/empresas com dados temporários.

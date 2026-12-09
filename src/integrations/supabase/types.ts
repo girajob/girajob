@@ -526,6 +526,67 @@ export type Database = {
           },
         ]
       }
+      company_billing: {
+        Row: {
+          billing_blocked: boolean
+          company_id: string
+          credits: number
+          custom_events: number | null
+          custom_extra: number | null
+          custom_price: number | null
+          due_day: number
+          locked_until: string | null
+          plan_id: string
+          started_at: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          billing_blocked?: boolean
+          company_id: string
+          credits?: number
+          custom_events?: number | null
+          custom_extra?: number | null
+          custom_price?: number | null
+          due_day?: number
+          locked_until?: string | null
+          plan_id: string
+          started_at?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          billing_blocked?: boolean
+          company_id?: string
+          credits?: number
+          custom_events?: number | null
+          custom_extra?: number | null
+          custom_price?: number | null
+          due_day?: number
+          locked_until?: string | null
+          plan_id?: string
+          started_at?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_billing_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_billing_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_blocked_professionals: {
         Row: {
           company_id: string
@@ -1241,6 +1302,8 @@ export type Database = {
           approx_lng: number | null
           banner_url: string | null
           benefits: string | null
+          billing_counted_at: string | null
+          billing_source: string | null
           category_id: string | null
           checkin_methods: string[]
           checkin_radius_m: number
@@ -1279,6 +1342,8 @@ export type Database = {
           approx_lng?: number | null
           banner_url?: string | null
           benefits?: string | null
+          billing_counted_at?: string | null
+          billing_source?: string | null
           category_id?: string | null
           checkin_methods?: string[]
           checkin_radius_m?: number
@@ -1316,6 +1381,8 @@ export type Database = {
           approx_lng?: number | null
           banner_url?: string | null
           benefits?: string | null
+          billing_counted_at?: string | null
+          billing_source?: string | null
           category_id?: string | null
           checkin_methods?: string[]
           checkin_radius_m?: number
@@ -1539,11 +1606,14 @@ export type Database = {
           company_id: string
           contractor_fee_amount: number
           created_at: string
+          description: string | null
           dispute_status: string | null
+          due_date: string | null
           fee_amount: number
           gross_amount: number
           id: string
           idempotency_key: string | null
+          job_id: string | null
           kind: string
           method: string | null
           net_amount: number
@@ -1555,12 +1625,16 @@ export type Database = {
           paid_method: string | null
           paid_note: string | null
           paid_pix_key: string | null
+          period_start: string | null
           pro_fee_amount: number
           pro_fee_settled_at: string | null
           pro_fee_settled_by: string | null
           provider: string | null
           provider_ref: string | null
+          quantity: number | null
           reconciled_at: string | null
+          reminded_at: string | null
+          reported_at: string | null
           status: string
           subscription_id: string | null
           total_charge: number
@@ -1572,11 +1646,14 @@ export type Database = {
           company_id: string
           contractor_fee_amount?: number
           created_at?: string
+          description?: string | null
           dispute_status?: string | null
+          due_date?: string | null
           fee_amount?: number
           gross_amount?: number
           id?: string
           idempotency_key?: string | null
+          job_id?: string | null
           kind: string
           method?: string | null
           net_amount?: number
@@ -1588,12 +1665,16 @@ export type Database = {
           paid_method?: string | null
           paid_note?: string | null
           paid_pix_key?: string | null
+          period_start?: string | null
           pro_fee_amount?: number
           pro_fee_settled_at?: string | null
           pro_fee_settled_by?: string | null
           provider?: string | null
           provider_ref?: string | null
+          quantity?: number | null
           reconciled_at?: string | null
+          reminded_at?: string | null
+          reported_at?: string | null
           status?: string
           subscription_id?: string | null
           total_charge?: number
@@ -1604,11 +1685,14 @@ export type Database = {
           company_id?: string
           contractor_fee_amount?: number
           created_at?: string
+          description?: string | null
           dispute_status?: string | null
+          due_date?: string | null
           fee_amount?: number
           gross_amount?: number
           id?: string
           idempotency_key?: string | null
+          job_id?: string | null
           kind?: string
           method?: string | null
           net_amount?: number
@@ -1620,12 +1704,16 @@ export type Database = {
           paid_method?: string | null
           paid_note?: string | null
           paid_pix_key?: string | null
+          period_start?: string | null
           pro_fee_amount?: number
           pro_fee_settled_at?: string | null
           pro_fee_settled_by?: string | null
           provider?: string | null
           provider_ref?: string | null
+          quantity?: number | null
           reconciled_at?: string | null
+          reminded_at?: string | null
+          reported_at?: string | null
           status?: string
           subscription_id?: string | null
           total_charge?: number
@@ -1647,6 +1735,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "payments_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "payments_subscription_id_fkey"
             columns: ["subscription_id"]
             isOneToOne: false
@@ -1654,6 +1749,49 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      plans: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          events_per_month: number | null
+          extra_event_price: number | null
+          id: string
+          kind: string
+          min_months: number
+          name: string
+          price: number
+          public: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          events_per_month?: number | null
+          extra_event_price?: number | null
+          id?: string
+          kind: string
+          min_months?: number
+          name: string
+          price?: number
+          public?: boolean
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          events_per_month?: number | null
+          extra_event_price?: number | null
+          id?: string
+          kind?: string
+          min_months?: number
+          name?: string
+          price?: number
+          public?: boolean
+        }
+        Relationships: []
       }
       platform_settings: {
         Row: {
@@ -2763,6 +2901,25 @@ export type Database = {
         Returns: string
       }
       add_to_waitlist: { Args: { _application: string }; Returns: string }
+      admin_billing: {
+        Args: { _status?: string }
+        Returns: {
+          amount: number
+          company: string
+          company_id: string
+          description: string
+          due_date: string
+          id: string
+          kind: string
+          overdue: boolean
+          paid_at: string
+          plan_name: string
+          reference: string
+          reported_at: string
+          status: string
+        }[]
+      }
+      admin_cancel_billing: { Args: { _payment: string }; Returns: undefined }
       admin_category_requests: {
         Args: { _status?: string }
         Returns: {
@@ -2814,6 +2971,22 @@ export type Database = {
           phone: string
           state: string
           submitted_at: string
+        }[]
+      }
+      admin_company_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_id: string
+          credits: number
+          custom: boolean
+          due_day: number
+          events: number
+          extra_price: number
+          kind: string
+          locked_until: string
+          plan_id: string
+          plan_name: string
+          price: number
         }[]
       }
       admin_create_seller_invite: {
@@ -2936,6 +3109,10 @@ export type Database = {
           starts_at: string
           title: string
         }[]
+      }
+      admin_mark_billing_paid: {
+        Args: { _note?: string; _payment: string }
+        Returns: undefined
       }
       admin_mark_deposit_received: {
         Args: { _payment: string }
@@ -3066,6 +3243,36 @@ export type Database = {
           submitted_at: string
         }[]
       }
+      admin_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          companies: number
+          description: string
+          events_per_month: number
+          extra_event_price: number
+          id: string
+          kind: string
+          min_months: number
+          name: string
+          price: number
+          public: boolean
+        }[]
+      }
+      admin_pro_open_fee_rows: {
+        Args: { _pro: string }
+        Returns: {
+          company: string
+          fee: number
+          gross: number
+          job_id: string
+          paid_at: string
+          paid_method: string
+          payment_id: string
+          starts_at: string
+          title: string
+        }[]
+      }
       admin_pro_ranking: {
         Args: { _city?: string; _days?: number }
         Returns: {
@@ -3121,6 +3328,7 @@ export type Database = {
         Args: { _approve: boolean; _pro: string; _reason?: string }
         Returns: undefined
       }
+      admin_save_plan: { Args: { _data: Json; _id?: string }; Returns: string }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3139,6 +3347,19 @@ export type Database = {
           workers: number
           workers_worked: number
         }[]
+      }
+      admin_set_company_plan: {
+        Args: {
+          _charge_now?: boolean
+          _company: string
+          _custom_events?: number
+          _custom_extra?: number
+          _custom_price?: number
+          _due_day?: number
+          _min_months?: number
+          _plan: string
+        }
+        Returns: undefined
       }
       admin_set_company_trusted: {
         Args: { _company: string; _trusted: boolean }
@@ -3225,16 +3446,43 @@ export type Database = {
           role_label: string
         }[]
       }
+      billing_ensure_monthly: { Args: { _company: string }; Returns: string }
+      billing_ref: { Args: { _id: string }; Returns: string }
+      billing_terms: {
+        Args: { _company: string }
+        Returns: {
+          avulsa_price: number
+          billing_blocked: boolean
+          credits: number
+          due_day: number
+          events: number
+          extra_price: number
+          has_plan: boolean
+          kind: string
+          locked_until: string
+          period_end: string
+          period_start: string
+          plan_id: string
+          plan_name: string
+          price: number
+          used: number
+        }[]
+      }
       block_professional: {
         Args: { _company: string; _pro: string; _reason?: string }
         Returns: Json
       }
       blocked_by_company: { Args: { _company: string }; Returns: boolean }
+      buy_single_events: {
+        Args: { _company: string; _qty?: number }
+        Returns: string
+      }
       call_from_waitlist: { Args: { _job_role: string }; Returns: number }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
       }
+      cancel_single_events: { Args: { _payment: string }; Returns: undefined }
       category_key: { Args: { _text: string }; Returns: string }
       category_slug: { Args: { _text: string }; Returns: string }
       check_in_booking: {
@@ -3263,6 +3511,10 @@ export type Database = {
       }
       choose_account_type: {
         Args: { _type: Database["public"]["Enums"]["app_role"] }
+        Returns: undefined
+      }
+      choose_plan: {
+        Args: { _company: string; _plan: string }
         Returns: undefined
       }
       close_support: { Args: { _request: string }; Returns: undefined }
@@ -3318,6 +3570,7 @@ export type Database = {
           status: string
         }[]
       }
+      company_plan_status: { Args: { _company: string }; Returns: Json }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
       confirm_sales_import: { Args: { _import: string }; Returns: undefined }
@@ -3827,6 +4080,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      process_billing: { Args: Record<PropertyKey, never>; Returns: Json }
       process_job_series: {
         Args: { _series?: string; _today?: string }
         Returns: Json
@@ -3872,6 +4126,7 @@ export type Database = {
         Args: { _body?: string; _file?: string; _request: string }
         Returns: undefined
       }
+      report_billing_paid: { Args: { _payment: string }; Returns: undefined }
       report_payment_not_received: {
         Args: { _file?: string; _note?: string; _payment: string }
         Returns: undefined
