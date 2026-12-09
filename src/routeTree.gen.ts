@@ -68,6 +68,7 @@ import { Route as AuthenticatedProfissionalOcorrenciasRouteImport } from './rout
 import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_authenticated/profissional/perfil'
 import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_authenticated/profissional/termos'
 import { Route as AuthenticatedVendedorIndexRouteImport } from './routes/_authenticated/vendedor/index'
+import { Route as AuthenticatedVendedorDadosRouteImport } from './routes/_authenticated/vendedor/dados'
 import { Route as AuthenticatedVendedorGanhosRouteImport } from './routes/_authenticated/vendedor/ganhos'
 import { Route as AuthenticatedVendedorNovaRouteImport } from './routes/_authenticated/vendedor/nova'
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
@@ -427,6 +428,12 @@ const AuthenticatedVendedorIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedVendedorRouteRoute,
   } as any)
+const AuthenticatedVendedorDadosRoute =
+  AuthenticatedVendedorDadosRouteImport.update({
+    id: '/dados',
+    path: '/dados',
+    getParentRoute: () => AuthenticatedVendedorRouteRoute,
+  } as any)
 const AuthenticatedVendedorGanhosRoute =
   AuthenticatedVendedorGanhosRouteImport.update({
     id: '/ganhos',
@@ -583,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -655,6 +663,7 @@ export interface FileRoutesByTo {
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -734,6 +743,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/_authenticated/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/_authenticated/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/_authenticated/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/_authenticated/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -813,6 +823,7 @@ export interface FileRouteTypes {
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
     | '/profissional/termos'
+    | '/vendedor/dados'
     | '/vendedor/ganhos'
     | '/vendedor/nova'
     | '/admin/'
@@ -885,6 +896,7 @@ export interface FileRouteTypes {
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
     | '/profissional/termos'
+    | '/vendedor/dados'
     | '/vendedor/ganhos'
     | '/vendedor/nova'
     | '/admin'
@@ -963,6 +975,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/ocorrencias'
     | '/_authenticated/profissional/perfil'
     | '/_authenticated/profissional/termos'
+    | '/_authenticated/vendedor/dados'
     | '/_authenticated/vendedor/ganhos'
     | '/_authenticated/vendedor/nova'
     | '/_authenticated/admin/'
@@ -1416,6 +1429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVendedorIndexRouteImport
       parentRoute: typeof AuthenticatedVendedorRouteRoute
     }
+    '/_authenticated/vendedor/dados': {
+      id: '/_authenticated/vendedor/dados'
+      path: '/dados'
+      fullPath: '/vendedor/dados'
+      preLoaderRoute: typeof AuthenticatedVendedorDadosRouteImport
+      parentRoute: typeof AuthenticatedVendedorRouteRoute
+    }
     '/_authenticated/vendedor/ganhos': {
       id: '/_authenticated/vendedor/ganhos'
       path: '/ganhos'
@@ -1716,6 +1736,7 @@ const AuthenticatedProfissionalRouteRouteWithChildren =
   )
 
 interface AuthenticatedVendedorRouteRouteChildren {
+  AuthenticatedVendedorDadosRoute: typeof AuthenticatedVendedorDadosRoute
   AuthenticatedVendedorGanhosRoute: typeof AuthenticatedVendedorGanhosRoute
   AuthenticatedVendedorNovaRoute: typeof AuthenticatedVendedorNovaRoute
   AuthenticatedVendedorIndexRoute: typeof AuthenticatedVendedorIndexRoute
@@ -1723,6 +1744,7 @@ interface AuthenticatedVendedorRouteRouteChildren {
 
 const AuthenticatedVendedorRouteRouteChildren: AuthenticatedVendedorRouteRouteChildren =
   {
+    AuthenticatedVendedorDadosRoute: AuthenticatedVendedorDadosRoute,
     AuthenticatedVendedorGanhosRoute: AuthenticatedVendedorGanhosRoute,
     AuthenticatedVendedorNovaRoute: AuthenticatedVendedorNovaRoute,
     AuthenticatedVendedorIndexRoute: AuthenticatedVendedorIndexRoute,

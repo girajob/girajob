@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
 });
 
-type Counts = { live: number; incidents: number; professionals: number; fee_people: number; jobs_review?: number; jobs_review_late?: number; companies_review?: number; support_open?: number };
+type Counts = { live: number; incidents: number; professionals: number; fee_people: number; jobs_review?: number; jobs_review_late?: number; companies_review?: number; support_open?: number; seller_withdrawals?: number };
 
 function AdminLayout() {
   // Pending numbers beside the menu items; a failure only hides them.
@@ -45,7 +45,7 @@ function AdminLayout() {
     { group: "Financeiro", to: "/admin/financeiro", label: "Cobranças, repasses e taxas", icon: CircleDollarSign, count: c?.fee_people, alert: true, mobile: true },
     { group: "Financeiro", to: "/admin/cobrancas", label: "Cobranças das empresas", icon: ReceiptText },
     { group: "Financeiro", to: "/admin/planos", label: "Planos", icon: Tag },
-    { group: "Financeiro", to: "/admin/vendedores", label: "Vendedores e comissões", icon: BadgePercent },
+    { group: "Financeiro", to: "/admin/vendedores", label: "Vendedores e comissões", icon: BadgePercent, count: c?.seller_withdrawals },
     { group: "Contratação", to: "/admin/atendimento", label: "Atendimento", icon: Inbox, count: c?.support_open, alert: (c?.support_open ?? 0) > 0 },
     { group: "Divulgação", to: "/admin/avisos", label: "Avisos", icon: Bell },
     { group: "Sistema", to: "/admin/aparencia", label: "Aparência", icon: Palette },
