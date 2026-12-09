@@ -17,6 +17,7 @@ import {
   type PayBoard, type PayFilter, type PayMethod, type PayRow,
 } from "@/lib/payments";
 import { cn } from "@/lib/utils";
+import { PaymentThreadDialog } from "@/components/payment-thread";
 
 export const Route = createFileRoute("/_authenticated/contratante/pagamentos")({
   head: () => ({ meta: [{ title: "Pagamentos — GiraJob" }] }),
@@ -95,10 +96,23 @@ function Payments() {
     },
   });
 
+  // "Não recebi" conversations: state per payment line.
+  const paymentIds = (board.data?.rows ?? []).map((r) => r.payment_id).filter(Boolean) as string[];
+  const disputes = useQuery({
+    queryKey: ["payment-disputes", jobId, paymentIds.join(",")],
+    enabled: paymentIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("payments").select("id, dispute_status").in("id", paymentIds);
+      if (error) return new Map<string, string | null>();
+      return new Map(data.map((p) => [p.id, p.dispute_status]));
+    },
+  });
+  const [thread, setThread] = useState<string | null>(null);
+
   const data = board.data;
   const rows: BonusRow[] = (data?.rows ?? []).map((r) => {
     const bonus = bonuses.data?.get(r.booking_id) ?? 0;
-    return { ...r, daily: Number(r.gross), bonus, gross: Number(r.gross) + bonus };
+    return { ...r, daily: Number(r.gross), bonus, gross: Number(r.gross) + bonus, dispute: r.payment_id ? disputes.data?.get(r.payment_id) ?? null : null };
   });
   const direct = data?.payer !== "girajob";
   const totals = payTotals(rows);
@@ -170,10 +184,11 @@ function Payments() {
                   {shown.map((r) => (
                     <PersonRow key={r.booking_id} row={r} direct={direct}
                       picked={picked.includes(r.booking_id)} onToggle={() => toggle(r.booking_id)}
-                      onMark={() => setMarking([r])} onUndo={() => setUndoing(r)} />
+                      onMark={() => setMarking([r])} onUndo={() => setUndoing(r)} onThread={() => r.payment_id && setThread(r.payment_id)} />
                   ))}
                 </ul>
               )}
+              {thread && <PaymentThreadDialog paymentId={thread} onClose={() => setThread(null)} />}
 
               {direct && (
                 <p className="text-xs text-muted-foreground">
@@ -243,10 +258,10 @@ function ChargeCard({ charge, people, gross }: { charge: Charge; people: number;
   );
 }
 
-type BonusRow = PayRow & { daily: number; bonus: number };
+type BonusRow = PayRow & { daily: number; bonus: number; dispute: string | null };
 
-function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo }: {
-  row: BonusRow; direct: boolean; picked: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void;
+function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread }: {
+  row: BonusRow; direct: boolean; picked: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void; onThread: () => void;
 }) {
   const paid = isPaid(r);
   const hours = workedHours(r.entry_at, r.exit_at);
@@ -307,10 +322,16 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo }: {
         {direct && !paid && <Button size="sm" variant="secondary" className="ml-auto" onClick={onMark}>Marcar como pago</Button>}
         {direct && paid && r.can_undo && <Button size="sm" variant="ghost" className="ml-auto" onClick={onUndo}>Desfazer</Button>}
       </div>
-      {r.not_received_at && (
-        <p className="mt-3 rounded-lg bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive">
-          {r.name.split(" ")[0]} avisou que não recebeu{r.not_received_note ? `: “${r.not_received_note}”` : "."}
-        </p>
+      {(r.dispute || r.not_received_at) && (
+        <div className={cn("mt-3 flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold", r.dispute === "resolvida" ? "bg-success-soft text-success" : "bg-destructive-soft text-destructive")}>
+          <span className="min-w-0 flex-1">
+            {r.dispute === "resolvida" ? "Conversa sobre o pagamento encerrada"
+              : r.dispute === "respondida" ? `Você respondeu. Aguardando ${r.name.split(" ")[0]} confirmar.`
+              : r.dispute === "com_girajob" ? "A GiraJob está analisando o pagamento"
+              : `${r.name.split(" ")[0]} avisou que não recebeu${r.not_received_note ? `: “${r.not_received_note}”` : "."}`}
+          </span>
+          {r.payment_id && <Button size="sm" variant={r.dispute === "aberta" ? "cta" : "outline"} onClick={onThread}>{r.dispute === "aberta" ? "Responder com comprovante" : "Ver conversa"}</Button>}
+        </div>
       )}
     </li>
   );
