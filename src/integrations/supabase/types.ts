@@ -617,6 +617,102 @@ export type Database = {
           },
         ]
       }
+      incidents: {
+        Row: {
+          against: string
+          booking_id: string
+          company_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string | null
+          decision_note: string | null
+          id: string
+          job_id: string
+          kind: string
+          opened_by: string
+          professional_id: string
+          replied_at: string | null
+          reply: string | null
+          reply_deadline: string | null
+          report: string
+          status: string
+          suspend_days: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          against: string
+          booking_id: string
+          company_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_note?: string | null
+          id?: string
+          job_id: string
+          kind: string
+          opened_by: string
+          professional_id: string
+          replied_at?: string | null
+          reply?: string | null
+          reply_deadline?: string | null
+          report: string
+          status?: string
+          suspend_days?: number | null
+        }
+        Update: {
+          against?: string
+          booking_id?: string
+          company_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string | null
+          decision_note?: string | null
+          id?: string
+          job_id?: string
+          kind?: string
+          opened_by?: string
+          professional_id?: string
+          replied_at?: string | null
+          reply?: string | null
+          reply_deadline?: string | null
+          report?: string
+          status?: string
+          suspend_days?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incidents_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_analytics_events: {
         Row: {
           actor_id: string
@@ -1161,6 +1257,8 @@ export type Database = {
           paid_method: string | null
           paid_note: string | null
           pro_fee_amount: number
+          pro_fee_settled_at: string | null
+          pro_fee_settled_by: string | null
           provider: string | null
           provider_ref: string | null
           reconciled_at: string | null
@@ -1190,6 +1288,8 @@ export type Database = {
           paid_method?: string | null
           paid_note?: string | null
           pro_fee_amount?: number
+          pro_fee_settled_at?: string | null
+          pro_fee_settled_by?: string | null
           provider?: string | null
           provider_ref?: string | null
           reconciled_at?: string | null
@@ -1218,6 +1318,8 @@ export type Database = {
           paid_method?: string | null
           paid_note?: string | null
           pro_fee_amount?: number
+          pro_fee_settled_at?: string | null
+          pro_fee_settled_by?: string | null
           provider?: string | null
           provider_ref?: string | null
           reconciled_at?: string | null
@@ -1372,6 +1474,52 @@ export type Database = {
           },
           {
             foreignKeyName: "professional_categories_map_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professional_suspensions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          incident_id: string | null
+          professional_id: string
+          reason: string | null
+          until: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          incident_id?: string | null
+          professional_id: string
+          reason?: string | null
+          until: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          incident_id?: string | null
+          professional_id?: string
+          reason?: string | null
+          until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_suspensions_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "incidents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_suspensions_professional_id_fkey"
             columns: ["professional_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -2004,6 +2152,41 @@ export type Database = {
       }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_incidents: {
+        Args: { _status?: string }
+        Returns: {
+          against: string
+          checked_in_at: string
+          checked_out_at: string
+          company_id: string
+          company_incidents: number
+          company_name: string
+          created_at: string
+          decided_at: string
+          decision: string
+          decision_note: string
+          entry_method: string
+          entry_reason: string
+          id: string
+          job_id: string
+          job_title: string
+          kind: string
+          pro_compliments: number
+          pro_incidents: number
+          pro_jobs: number
+          pro_status: string
+          professional_id: string
+          professional_name: string
+          replied_at: string
+          reply: string
+          reply_deadline: string
+          report: string
+          starts_at: string
+          status: string
+          suspend_days: number
+          suspended_until: string
+        }[]
+      }
       admin_list_users: {
         Args: { _search?: string }
         Returns: {
@@ -2015,6 +2198,34 @@ export type Database = {
           is_admin: boolean
           state: string
           status: Database["public"]["Enums"]["profile_status"]
+        }[]
+      }
+      admin_live_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          at: string
+          detail: string
+          job_id: string
+          job_title: string
+          kind: string
+          person: string
+        }[]
+      }
+      admin_live_events: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          checked_in: number
+          checked_out: number
+          city: string
+          company_name: string
+          ends_at: string
+          gate_entries: number
+          hired: number
+          job_id: string
+          late: number
+          open_incidents: number
+          starts_at: string
+          title: string
         }[]
       }
       admin_mark_deposit_received: {
@@ -2035,6 +2246,18 @@ export type Database = {
         }[]
       }
       admin_notification_stats: { Args: { _days?: number }; Returns: Json }
+      admin_open_pro_fees: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          blocked: boolean
+          city: string
+          name: string
+          oldest_paid_at: string
+          open_amount: number
+          open_count: number
+          professional_id: string
+        }[]
+      }
       admin_revenue_report: {
         Args: { _from?: string; _to?: string }
         Returns: Json
@@ -2045,6 +2268,10 @@ export type Database = {
           _user: string
         }
         Returns: undefined
+      }
+      admin_settle_pro_fees: {
+        Args: { _note?: string; _professional: string }
+        Returns: number
       }
       admin_stats: {
         Args: { _city?: string; _from?: string; _state?: string; _to?: string }
@@ -2372,6 +2599,28 @@ export type Database = {
           status: string
         }[]
       }
+      my_incidents: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          against: string
+          can_reply: boolean
+          created_at: string
+          decision: string
+          decision_note: string
+          id: string
+          job_id: string
+          job_title: string
+          kind: string
+          mine: boolean
+          other_name: string
+          reply: string
+          reply_deadline: string
+          report: string
+          starts_at: string
+          status: string
+          suspend_days: number
+        }[]
+      }
       my_invites: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2386,6 +2635,10 @@ export type Database = {
           role_label: string
           starts_at: string
         }[]
+      }
+      my_open_fees: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       my_team: {
         Args: { _company: string; _date?: string }
@@ -2414,9 +2667,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      open_incident: {
+        Args: { _booking: string; _kind: string; _report: string }
+        Returns: string
+      }
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_for_booking: { Args: { _booking: string }; Returns: string }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
+      pro_unpaid_fee_limit: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       process_job_series: {
         Args: { _series?: string; _today?: string }
         Returns: Json
@@ -2439,11 +2700,19 @@ export type Database = {
         Returns: undefined
       }
       remove_from_waitlist: { Args: { _waitlist: string }; Returns: undefined }
+      reply_incident: {
+        Args: { _incident: string; _reply: string }
+        Returns: undefined
+      }
       report_payment_not_received: {
         Args: { _note?: string; _payment: string }
         Returns: undefined
       }
       request_payout: { Args: { _job: string }; Returns: string }
+      resolve_incident: {
+        Args: { _days?: number; _decision: string; _incident: string; _note?: string }
+        Returns: undefined
+      }
       role_starts_at: {
         Args: { _entry: string; _starts: string }
         Returns: string

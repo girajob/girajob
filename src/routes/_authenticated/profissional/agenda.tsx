@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { BellRing, CalendarDays, MapPin, QrCode } from "lucide-react";
+import { BellRing, CalendarDays, MapPin, QrCode, ShieldAlert } from "lucide-react";
+import { IncidentDialog } from "@/components/incidents";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/profissional/agenda")({
 function Agenda() {
   const q = useQuery(myBookingsQuery);
   const [qr, setQr] = useState<string | null>(null);
+  const [report, setReport] = useState<{ id: string; about: string } | null>(null);
   const pays = useQuery({
     queryKey: ["my-booking-payments"],
     queryFn: async () => {
@@ -90,6 +92,11 @@ function Agenda() {
                       </div>
                     </div>
                     <ProCheckin booking={b} />
+                    {["confirmed", "completed"].includes(b.status) && new Date(b.starts_at) <= now && (
+                      <button type="button" onClick={() => setReport({ id: b.id, about: "a empresa" })} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-muted-foreground underline-offset-2 hover:underline">
+                        <ShieldAlert className="size-4" /> Relatar problema ou elogiar a empresa
+                      </button>
+                    )}
                     {(() => { const pay = payOf(b); return pay ? <ProPay pay={pay} jobTitle={b.jobs?.title ?? "evento"} /> : null; })()}
                     {(() => {
                       if (!reviews.data || !["confirmed", "completed"].includes(b.status)) return null;
@@ -103,6 +110,7 @@ function Agenda() {
           ) : null)}
         </div>
       )}
+      {report && <IncidentDialog bookingId={report.id} about={report.about} onClose={() => setReport(null)} />}
       <Dialog open={!!qr} onOpenChange={(o) => !o && setQr(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>Sua identificação</DialogTitle></DialogHeader>

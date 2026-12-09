@@ -33,6 +33,7 @@ function ContractorShell() {
         { to: "/contratante/equipe", label: "Minha equipe", icon: UsersRound },
         { to: "/contratante/qr", label: "QR Code", icon: QrCode },
         { to: "/contratante/pagamentos", label: "Pagamentos", icon: Wallet },
+        { to: "/contratante/ocorrencias", label: "Ocorrências", icon: ShieldAlert },
         { to: "/contratante/financeiro", label: "Financeiro", icon: CircleDollarSign },
         { to: "/contratante/precos", label: "Meus preços", icon: Tags },
         { to: "/contratante/relatorios", label: "Relatórios", icon: ChartColumn },

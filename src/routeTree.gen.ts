@@ -19,18 +19,21 @@ import { Route as AuthenticatedEscolherPerfilRouteImport } from './routes/_authe
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedProfissionalRouteRouteImport } from './routes/_authenticated/profissional/route'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminAoVivoRouteImport } from './routes/_authenticated/admin/ao-vivo'
 import { Route as AuthenticatedAdminAparenciaRouteImport } from './routes/_authenticated/admin/aparencia'
 import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin/auditoria'
 import { Route as AuthenticatedAdminAvisosRouteImport } from './routes/_authenticated/admin/avisos'
 import { Route as AuthenticatedAdminCadastrosRouteImport } from './routes/_authenticated/admin/cadastros'
 import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin/categorias'
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin/financeiro'
+import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_authenticated/admin/ocorrencias'
 import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin/relatorios'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin/usuarios'
 import { Route as AuthenticatedContratanteIndexRouteImport } from './routes/_authenticated/contratante/index'
 import { Route as AuthenticatedContratanteEmpresaRouteImport } from './routes/_authenticated/contratante/empresa'
 import { Route as AuthenticatedContratanteEquipeRouteImport } from './routes/_authenticated/contratante/equipe'
 import { Route as AuthenticatedContratanteFinanceiroRouteImport } from './routes/_authenticated/contratante/financeiro'
+import { Route as AuthenticatedContratanteOcorrenciasRouteImport } from './routes/_authenticated/contratante/ocorrencias'
 import { Route as AuthenticatedContratantePagamentosRouteImport } from './routes/_authenticated/contratante/pagamentos'
 import { Route as AuthenticatedContratantePrecosRouteImport } from './routes/_authenticated/contratante/precos'
 import { Route as AuthenticatedContratanteQrRouteImport } from './routes/_authenticated/contratante/qr'
@@ -42,6 +45,7 @@ import { Route as AuthenticatedProfissionalCandidaturasRouteImport } from './rou
 import { Route as AuthenticatedProfissionalDisponibilidadeRouteImport } from './routes/_authenticated/profissional/disponibilidade'
 import { Route as AuthenticatedProfissionalExplorarRouteImport } from './routes/_authenticated/profissional/explorar'
 import { Route as AuthenticatedProfissionalGanhosRouteImport } from './routes/_authenticated/profissional/ganhos'
+import { Route as AuthenticatedProfissionalOcorrenciasRouteImport } from './routes/_authenticated/profissional/ocorrencias'
 import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_authenticated/profissional/perfil'
 import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_authenticated/profissional/termos'
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
@@ -111,6 +115,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminAoVivoRoute =
+  AuthenticatedAdminAoVivoRouteImport.update({
+    id: '/ao-vivo',
+    path: '/ao-vivo',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminAparenciaRoute =
   AuthenticatedAdminAparenciaRouteImport.update({
     id: '/aparencia',
@@ -147,6 +157,12 @@ const AuthenticatedAdminFinanceiroRoute =
     path: '/financeiro',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminOcorrenciasRoute =
+  AuthenticatedAdminOcorrenciasRouteImport.update({
+    id: '/ocorrencias',
+    path: '/ocorrencias',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminRelatoriosRoute =
   AuthenticatedAdminRelatoriosRouteImport.update({
     id: '/relatorios',
@@ -181,6 +197,12 @@ const AuthenticatedContratanteFinanceiroRoute =
   AuthenticatedContratanteFinanceiroRouteImport.update({
     id: '/financeiro',
     path: '/financeiro',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
+const AuthenticatedContratanteOcorrenciasRoute =
+  AuthenticatedContratanteOcorrenciasRouteImport.update({
+    id: '/ocorrencias',
+    path: '/ocorrencias',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
 const AuthenticatedContratantePagamentosRoute =
@@ -247,6 +269,12 @@ const AuthenticatedProfissionalGanhosRoute =
   AuthenticatedProfissionalGanhosRouteImport.update({
     id: '/ganhos',
     path: '/ganhos',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
+const AuthenticatedProfissionalOcorrenciasRoute =
+  AuthenticatedProfissionalOcorrenciasRouteImport.update({
+    id: '/ocorrencias',
+    path: '/ocorrencias',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
 const AuthenticatedProfissionalPerfilRoute =
@@ -354,17 +382,20 @@ export interface FileRoutesByFullPath {
   '/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
+  '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
+  '/contratante/ocorrencias': typeof AuthenticatedContratanteOcorrenciasRoute
   '/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
@@ -375,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
+  '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -401,17 +433,20 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
+  '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
+  '/contratante/ocorrencias': typeof AuthenticatedContratanteOcorrenciasRoute
   '/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
@@ -422,6 +457,7 @@ export interface FileRoutesByTo {
   '/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
+  '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -453,17 +489,20 @@ export interface FileRoutesById {
   '/_authenticated/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
   '/_authenticated/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
+  '/_authenticated/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/_authenticated/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/_authenticated/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/_authenticated/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
+  '/_authenticated/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/_authenticated/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/_authenticated/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/_authenticated/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/_authenticated/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
+  '/_authenticated/contratante/ocorrencias': typeof AuthenticatedContratanteOcorrenciasRoute
   '/_authenticated/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
   '/_authenticated/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/_authenticated/contratante/qr': typeof AuthenticatedContratanteQrRoute
@@ -474,6 +513,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/_authenticated/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
   '/_authenticated/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
+  '/_authenticated/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/_authenticated/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -505,17 +545,20 @@ export interface FileRouteTypes {
     | '/profissional'
     | '/escolher-perfil'
     | '/inicio'
+    | '/admin/ao-vivo'
     | '/admin/aparencia'
     | '/admin/auditoria'
     | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
     | '/admin/financeiro'
+    | '/admin/ocorrencias'
     | '/admin/relatorios'
     | '/admin/usuarios'
     | '/contratante/empresa'
     | '/contratante/equipe'
     | '/contratante/financeiro'
+    | '/contratante/ocorrencias'
     | '/contratante/pagamentos'
     | '/contratante/precos'
     | '/contratante/qr'
@@ -526,6 +569,7 @@ export interface FileRouteTypes {
     | '/profissional/disponibilidade'
     | '/profissional/explorar'
     | '/profissional/ganhos'
+    | '/profissional/ocorrencias'
     | '/profissional/perfil'
     | '/profissional/termos'
     | '/admin/'
@@ -552,17 +596,20 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/escolher-perfil'
     | '/inicio'
+    | '/admin/ao-vivo'
     | '/admin/aparencia'
     | '/admin/auditoria'
     | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
     | '/admin/financeiro'
+    | '/admin/ocorrencias'
     | '/admin/relatorios'
     | '/admin/usuarios'
     | '/contratante/empresa'
     | '/contratante/equipe'
     | '/contratante/financeiro'
+    | '/contratante/ocorrencias'
     | '/contratante/pagamentos'
     | '/contratante/precos'
     | '/contratante/qr'
@@ -573,6 +620,7 @@ export interface FileRouteTypes {
     | '/profissional/disponibilidade'
     | '/profissional/explorar'
     | '/profissional/ganhos'
+    | '/profissional/ocorrencias'
     | '/profissional/perfil'
     | '/profissional/termos'
     | '/admin'
@@ -603,17 +651,20 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional'
     | '/_authenticated/escolher-perfil'
     | '/_authenticated/inicio'
+    | '/_authenticated/admin/ao-vivo'
     | '/_authenticated/admin/aparencia'
     | '/_authenticated/admin/auditoria'
     | '/_authenticated/admin/avisos'
     | '/_authenticated/admin/cadastros'
     | '/_authenticated/admin/categorias'
     | '/_authenticated/admin/financeiro'
+    | '/_authenticated/admin/ocorrencias'
     | '/_authenticated/admin/relatorios'
     | '/_authenticated/admin/usuarios'
     | '/_authenticated/contratante/empresa'
     | '/_authenticated/contratante/equipe'
     | '/_authenticated/contratante/financeiro'
+    | '/_authenticated/contratante/ocorrencias'
     | '/_authenticated/contratante/pagamentos'
     | '/_authenticated/contratante/precos'
     | '/_authenticated/contratante/qr'
@@ -624,6 +675,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/disponibilidade'
     | '/_authenticated/profissional/explorar'
     | '/_authenticated/profissional/ganhos'
+    | '/_authenticated/profissional/ocorrencias'
     | '/_authenticated/profissional/perfil'
     | '/_authenticated/profissional/termos'
     | '/_authenticated/admin/'
@@ -727,6 +779,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/ao-vivo': {
+      id: '/_authenticated/admin/ao-vivo'
+      path: '/ao-vivo'
+      fullPath: '/admin/ao-vivo'
+      preLoaderRoute: typeof AuthenticatedAdminAoVivoRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/aparencia': {
       id: '/_authenticated/admin/aparencia'
       path: '/aparencia'
@@ -769,6 +828,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFinanceiroRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/ocorrencias': {
+      id: '/_authenticated/admin/ocorrencias'
+      path: '/ocorrencias'
+      fullPath: '/admin/ocorrencias'
+      preLoaderRoute: typeof AuthenticatedAdminOcorrenciasRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/relatorios': {
       id: '/_authenticated/admin/relatorios'
       path: '/relatorios'
@@ -809,6 +875,13 @@ declare module '@tanstack/react-router' {
       path: '/financeiro'
       fullPath: '/contratante/financeiro'
       preLoaderRoute: typeof AuthenticatedContratanteFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
+    '/_authenticated/contratante/ocorrencias': {
+      id: '/_authenticated/contratante/ocorrencias'
+      path: '/ocorrencias'
+      fullPath: '/contratante/ocorrencias'
+      preLoaderRoute: typeof AuthenticatedContratanteOcorrenciasRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
     '/_authenticated/contratante/pagamentos': {
@@ -886,6 +959,13 @@ declare module '@tanstack/react-router' {
       path: '/ganhos'
       fullPath: '/profissional/ganhos'
       preLoaderRoute: typeof AuthenticatedProfissionalGanhosRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
+    '/_authenticated/profissional/ocorrencias': {
+      id: '/_authenticated/profissional/ocorrencias'
+      path: '/ocorrencias'
+      fullPath: '/profissional/ocorrencias'
+      preLoaderRoute: typeof AuthenticatedProfissionalOcorrenciasRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
     '/_authenticated/profissional/perfil': {
@@ -1004,12 +1084,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAoVivoRoute: typeof AuthenticatedAdminAoVivoRoute
   AuthenticatedAdminAparenciaRoute: typeof AuthenticatedAdminAparenciaRoute
   AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
   AuthenticatedAdminAvisosRoute: typeof AuthenticatedAdminAvisosRoute
   AuthenticatedAdminCadastrosRoute: typeof AuthenticatedAdminCadastrosRoute
   AuthenticatedAdminCategoriasRoute: typeof AuthenticatedAdminCategoriasRoute
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
+  AuthenticatedAdminOcorrenciasRoute: typeof AuthenticatedAdminOcorrenciasRoute
   AuthenticatedAdminRelatoriosRoute: typeof AuthenticatedAdminRelatoriosRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -1017,12 +1099,14 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminAoVivoRoute: AuthenticatedAdminAoVivoRoute,
     AuthenticatedAdminAparenciaRoute: AuthenticatedAdminAparenciaRoute,
     AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
     AuthenticatedAdminAvisosRoute: AuthenticatedAdminAvisosRoute,
     AuthenticatedAdminCadastrosRoute: AuthenticatedAdminCadastrosRoute,
     AuthenticatedAdminCategoriasRoute: AuthenticatedAdminCategoriasRoute,
     AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
+    AuthenticatedAdminOcorrenciasRoute: AuthenticatedAdminOcorrenciasRoute,
     AuthenticatedAdminRelatoriosRoute: AuthenticatedAdminRelatoriosRoute,
     AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
@@ -1037,6 +1121,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratanteEmpresaRoute: typeof AuthenticatedContratanteEmpresaRoute
   AuthenticatedContratanteEquipeRoute: typeof AuthenticatedContratanteEquipeRoute
   AuthenticatedContratanteFinanceiroRoute: typeof AuthenticatedContratanteFinanceiroRoute
+  AuthenticatedContratanteOcorrenciasRoute: typeof AuthenticatedContratanteOcorrenciasRoute
   AuthenticatedContratantePagamentosRoute: typeof AuthenticatedContratantePagamentosRoute
   AuthenticatedContratantePrecosRoute: typeof AuthenticatedContratantePrecosRoute
   AuthenticatedContratanteQrRoute: typeof AuthenticatedContratanteQrRoute
@@ -1058,6 +1143,8 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
     AuthenticatedContratanteEquipeRoute: AuthenticatedContratanteEquipeRoute,
     AuthenticatedContratanteFinanceiroRoute:
       AuthenticatedContratanteFinanceiroRoute,
+    AuthenticatedContratanteOcorrenciasRoute:
+      AuthenticatedContratanteOcorrenciasRoute,
     AuthenticatedContratantePagamentosRoute:
       AuthenticatedContratantePagamentosRoute,
     AuthenticatedContratantePrecosRoute: AuthenticatedContratantePrecosRoute,
@@ -1094,6 +1181,7 @@ interface AuthenticatedProfissionalRouteRouteChildren {
   AuthenticatedProfissionalDisponibilidadeRoute: typeof AuthenticatedProfissionalDisponibilidadeRoute
   AuthenticatedProfissionalExplorarRoute: typeof AuthenticatedProfissionalExplorarRoute
   AuthenticatedProfissionalGanhosRoute: typeof AuthenticatedProfissionalGanhosRoute
+  AuthenticatedProfissionalOcorrenciasRoute: typeof AuthenticatedProfissionalOcorrenciasRoute
   AuthenticatedProfissionalPerfilRoute: typeof AuthenticatedProfissionalPerfilRoute
   AuthenticatedProfissionalTermosRoute: typeof AuthenticatedProfissionalTermosRoute
   AuthenticatedProfissionalIndexRoute: typeof AuthenticatedProfissionalIndexRoute
@@ -1114,6 +1202,8 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
     AuthenticatedProfissionalExplorarRoute:
       AuthenticatedProfissionalExplorarRoute,
     AuthenticatedProfissionalGanhosRoute: AuthenticatedProfissionalGanhosRoute,
+    AuthenticatedProfissionalOcorrenciasRoute:
+      AuthenticatedProfissionalOcorrenciasRoute,
     AuthenticatedProfissionalPerfilRoute: AuthenticatedProfissionalPerfilRoute,
     AuthenticatedProfissionalTermosRoute: AuthenticatedProfissionalTermosRoute,
     AuthenticatedProfissionalIndexRoute: AuthenticatedProfissionalIndexRoute,

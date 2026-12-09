@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet } from "lucide-react";
+import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { NoticeSettings } from "@/components/notices";
@@ -41,6 +41,7 @@ function Profile() {
         {[
           { to: "/profissional/ganhos", icon: Wallet, label: "Meus ganhos", hint: "Horas, valores e pagamentos do mês" },
           { to: "/profissional/disponibilidade", icon: CalendarCheck, label: "Minha disponibilidade", hint: "Dias livres e até onde você vai" },
+          { to: "/profissional/ocorrencias", icon: ShieldAlert, label: "Ocorrências e elogios", hint: "O que foi registrado nos seus eventos" },
           { to: "/profissional/termos", icon: ShieldCheck, label: "Termos e privacidade", hint: "O que você aceitou" },
         ].map((l) => (
           <Link key={l.to} to={l.to as never} className="flex items-center gap-3 p-4 hover:bg-muted/50">
