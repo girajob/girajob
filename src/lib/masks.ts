@@ -25,3 +25,14 @@ export function maskPhone(v: string) {
 }
 
 export const onlyDigits = (v: string) => v.replace(/\D/g, "");
+
+export type DocKind = "cnpj" | "cpf";
+/** CPF for a person without company (11 digits), CNPJ otherwise. */
+export const docKindOf = (v: string | null | undefined): DocKind => (onlyDigits(v ?? "").length === 11 ? "cpf" : "cnpj");
+export function maskCpf(v: string) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join(".") + (d.length > 9 ? `-${d.slice(9)}` : "");
+}
+export const maskDocument = (v: string, kind: DocKind) => (kind === "cpf" ? maskCpf(v) : maskCnpj(v));
+/** "CPF 123.456.789-09" or "CNPJ 12.345.678/0001-90" for lists. */
+export const docLabel = (v: string | null | undefined) => (!v ? "Documento não informado" : `${docKindOf(v) === "cpf" ? "CPF" : "CNPJ"} ${v}`);

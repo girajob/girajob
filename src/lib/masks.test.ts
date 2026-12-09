@@ -23,3 +23,15 @@ describe("masks", () => {
     expect(maskPhone("+55 (11) 98877-1234")).toBe("(11) 98877-1234");
   });
 });
+
+import { docKindOf, docLabel, maskDocument } from "./masks";
+describe("CPF or CNPJ", () => {
+  it("masks and labels by kind", () => {
+    expect(maskDocument("12345678909", "cpf")).toBe("123.456.789-09");
+    expect(maskDocument("12345678000190", "cnpj")).toBe("12.345.678/0001-90");
+    expect(docKindOf("123.456.789-09")).toBe("cpf");
+    expect(docKindOf("12.345.678/0001-90")).toBe("cnpj");
+    expect(docLabel("123.456.789-09")).toBe("CPF 123.456.789-09");
+    expect(docLabel(null)).toBe("Documento não informado");
+  });
+});

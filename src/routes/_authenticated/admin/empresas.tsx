@@ -9,13 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, PageHeader, Spinner } from "@/components/gj";
 import { errMsg, fmtDate } from "@/lib/format";
 import { reviewFlags } from "@/lib/job-approval";
+import { docKindOf, docLabel } from "@/lib/masks";
 
 export const Route = createFileRoute("/_authenticated/admin/empresas")({
   head: () => ({ meta: [{ title: "Empresas para aprovar — GiraJob" }] }),
   component: CompanyReview,
 });
 
-const REASONS = ["CNPJ não confere com a razão social.", "Faltam dados: endereço completo e telefone.", "Não conseguimos confirmar a empresa. Fale com a GiraJob."];
+const REASONS = ["CNPJ ou CPF não confere com o nome informado.", "Faltam dados: endereço completo e telefone.", "Não conseguimos confirmar a empresa. Fale com a GiraJob."];
 
 function CompanyReview() {
   const qc = useQueryClient();
@@ -58,7 +59,7 @@ function CompanyReview() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-lg font-extrabold">{c.name}</p>
-                    <p className="text-sm">CNPJ: <strong>{c.document || "não informado"}</strong></p>
+                    <p className="text-sm"><strong>{docLabel(c.document)}</strong>{docKindOf(c.document) === "cpf" && c.document ? " · pessoa física" : ""}</p>
                   </div>
                   <span className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground"><Clock className="size-3.5" /> Enviado {waited}</span>
                 </div>

@@ -3084,6 +3084,27 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      admin_pending_professionals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string | null
+          bio: string | null
+          birth_date: string | null
+          city: string | null
+          cpf_end: string | null
+          created_at: string
+          email: string | null
+          experience_years: number | null
+          full_name: string | null
+          functions: string[]
+          phone: string | null
+          professional_id: string
+          referred_by_name: string | null
+          state: string | null
+          submitted_at: string
+        }[]
+      }
+      admin_review_professional: { Args: { _approve: boolean; _pro: string; _reason?: string }; Returns: undefined }
       admin_give_reward: {
         Args: { _amount?: number; _kind: string; _note?: string; _pro: string; _title: string }
         Returns: string
