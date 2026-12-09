@@ -2197,6 +2197,189 @@ export type Database = {
           },
         ]
       }
+      seller_commissions: {
+        Row: {
+          amount: number
+          base_amount: number
+          company_id: string | null
+          created_at: string
+          earned_at: string
+          id: string
+          kind: string
+          payment_id: string
+          payout_id: string | null
+          pct: number
+          professional_id: string | null
+          seller_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          base_amount: number
+          company_id?: string | null
+          created_at?: string
+          earned_at: string
+          id?: string
+          kind: string
+          payment_id: string
+          payout_id?: string | null
+          pct: number
+          professional_id?: string | null
+          seller_id: string
+        }
+        Update: {
+          amount?: number
+          base_amount?: number
+          company_id?: string | null
+          created_at?: string
+          earned_at?: string
+          id?: string
+          kind?: string
+          payment_id?: string
+          payout_id?: string | null
+          pct?: number
+          professional_id?: string | null
+          seller_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_commissions_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_commissions_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "seller_payouts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_commissions_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seller_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          company_pct: number | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          months: number | null
+          name: string | null
+          pro_fee_pct: number | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          company_pct?: number | null
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          months?: number | null
+          name?: string | null
+          pro_fee_pct?: number | null
+          token: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          company_pct?: number | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          months?: number | null
+          name?: string | null
+          pro_fee_pct?: number | null
+          token?: string
+        }
+        Relationships: []
+      }
+      seller_payouts: {
+        Row: {
+          amount: number
+          id: string
+          note: string | null
+          paid_at: string
+          paid_by: string
+          seller_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          id?: string
+          note?: string | null
+          paid_at?: string
+          paid_by: string
+          seller_id: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          note?: string | null
+          paid_at?: string
+          paid_by?: string
+          seller_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_payouts_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seller_settings: {
+        Row: {
+          active: boolean
+          company_pct: number
+          months: number | null
+          pix_key: string | null
+          pro_fee_pct: number
+          seller_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          company_pct?: number
+          months?: number | null
+          pix_key?: string | null
+          pro_fee_pct?: number
+          seller_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          company_pct?: number
+          months?: number | null
+          pix_key?: string | null
+          pro_fee_pct?: number
+          seller_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_settings_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_qr_tokens: {
         Row: {
           booking_id: string
@@ -2446,6 +2629,7 @@ export type Database = {
     Functions: {
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
+      accept_seller_invite: { Args: { _token: string }; Returns: undefined }
       accept_waitlist_call: { Args: { _waitlist: string }; Returns: string }
       add_event_revenue: {
         Args: { _amount: number; _description: string; _job: string }
@@ -2504,6 +2688,15 @@ export type Database = {
           state: string
           submitted_at: string
         }[]
+      }
+      admin_create_seller_invite: {
+        Args: {
+          _company_pct?: number
+          _months?: number
+          _name: string
+          _pro_fee_pct?: number
+        }
+        Returns: string
       }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -2698,6 +2891,10 @@ export type Database = {
           professional_id: string
         }[]
       }
+      admin_pay_seller: {
+        Args: { _note?: string; _seller: string }
+        Returns: number
+      }
       admin_payment_disputes: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2728,6 +2925,25 @@ export type Database = {
         Args: { _approve: boolean; _job: string; _reason?: string }
         Returns: Json
       }
+      admin_sellers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          companies: number
+          company_pct: number
+          earned_total: number
+          email: string
+          full_name: string
+          last_payout: string
+          months: number
+          pix_key: string
+          pro_fee_pct: number
+          seller_id: string
+          unpaid: number
+          workers: number
+          workers_worked: number
+        }[]
+      }
       admin_set_company_trusted: {
         Args: { _company: string; _trusted: boolean }
         Returns: undefined
@@ -2736,6 +2952,16 @@ export type Database = {
         Args: {
           _status: Database["public"]["Enums"]["profile_status"]
           _user: string
+        }
+        Returns: undefined
+      }
+      admin_set_seller_terms: {
+        Args: {
+          _active: boolean
+          _company_pct: number
+          _months: number
+          _pro_fee_pct: number
+          _seller: string
         }
         Returns: undefined
       }
@@ -3374,6 +3600,10 @@ export type Database = {
       }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
       public_job: { Args: { _job: string }; Returns: Json }
+      refresh_seller_commissions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       release_booking_internal: {
         Args: { _booking: string; _now: string; _reason: string }
         Returns: undefined
@@ -3467,7 +3697,9 @@ export type Database = {
         }[]
       }
       seller_create_company: { Args: { _data: Json }; Returns: Json }
+      seller_invite_info: { Args: { _token: string }; Returns: Json }
       seller_renew_owner_invite: { Args: { _company: string }; Returns: string }
+      seller_statement: { Args: Record<PropertyKey, never>; Returns: Json }
       service_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       set_application_status: {
         Args: {
@@ -3493,6 +3725,7 @@ export type Database = {
         Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined
       }
+      set_my_seller_pix: { Args: { _pix: string }; Returns: undefined }
       set_platform_setting: {
         Args: { _key: string; _value: Json }
         Returns: undefined
