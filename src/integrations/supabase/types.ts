@@ -202,6 +202,7 @@ export type Database = {
           created_at: string
           ends_at: string
           entry_code: string | null
+          fee_warned_at: string | null
           id: string
           job_id: string
           job_role_id: string | null
@@ -232,6 +233,7 @@ export type Database = {
           created_at?: string
           ends_at: string
           entry_code?: string | null
+          fee_warned_at?: string | null
           id?: string
           job_id: string
           job_role_id?: string | null
@@ -261,6 +263,7 @@ export type Database = {
           created_at?: string
           ends_at?: string
           entry_code?: string | null
+          fee_warned_at?: string | null
           id?: string
           job_id?: string
           job_role_id?: string | null
@@ -4212,6 +4215,10 @@ export type Database = {
           verified: boolean
         }[]
       }
+      pro_fee_blocks_checkin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       pro_fee_for: { Args: { _gross: number }; Returns: number }
       pro_open_fee_rows: {
         Args: { _user: string }
@@ -4230,6 +4237,10 @@ export type Database = {
       }
       process_billing: { Args: Record<PropertyKey, never>; Returns: Json }
       process_booking_closure: {
+        Args: { _job?: string; _now?: string }
+        Returns: number
+      }
+      process_fee_warnings: {
         Args: { _job?: string; _now?: string }
         Returns: number
       }
