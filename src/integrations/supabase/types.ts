@@ -2623,7 +2623,6 @@ export type Database = {
         Returns: boolean
       }
       company_can_publish: { Args: { _company: string }; Returns: boolean }
-      company_member_any: { Args: { _company: string }; Returns: boolean }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
         Returns: boolean
