@@ -31,3 +31,21 @@ export function sellerStatus(c: SellerCompany, now = new Date()): { label: strin
   if (idleDays > 30) return { label: `Parada há ${idleDays} dias`, tone: "bad" };
   return { label: "Usando", tone: "ok" };
 }
+
+const SELLER_KEY = "gj_seller_invite";
+export function saveSellerInvite(token: string) { try { localStorage.setItem(SELLER_KEY, token); } catch { /* private mode */ } }
+export function pendingSellerInvite(): string | null { try { return localStorage.getItem(SELLER_KEY); } catch { return null; } }
+export function clearSellerInvite() { try { localStorage.removeItem(SELLER_KEY); } catch { /* ignore */ } }
+export const sellerInviteUrl = (origin: string, token: string) => `${origin}/convite-vendedor/${token}`;
+
+/** "25% da taxa por 12 meses" — how the seller's terms read. */
+export function termsText(pct: number, months: number | null, base: string) {
+  return `${Number(pct).toLocaleString("pt-BR")}% ${base} ${months ? `por ${months} ${months === 1 ? "mês" : "meses"} a partir do cadastro` : "sem prazo"}`;
+}
+
+export type SellerStatement = {
+  terms: { pro_fee_pct: number; company_pct: number; months: number | null; active: boolean; pix_key: string | null };
+  workers: number; workers_worked: number; companies: number; earned_month: number; unpaid: number; paid: number;
+  recent: { at: string; kind: string; who: string; base: number; pct: number; amount: number; paid: boolean }[];
+  payouts: { at: string; amount: number; note: string | null }[];
+};

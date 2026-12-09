@@ -21,3 +21,12 @@ describe("seller area", () => {
     expect(sellerStatus(co({ blocked: true }), now).label).toBe("Bloqueada");
   });
 });
+
+import { termsText } from "./seller";
+describe("seller terms", () => {
+  it("reads the terms", () => {
+    expect(termsText(25, 12, "da taxa dos trabalhadores")).toBe("25% da taxa dos trabalhadores por 12 meses a partir do cadastro");
+    expect(termsText(12.5, null, "da mensalidade")).toBe("12,5% da mensalidade sem prazo");
+    expect(termsText(10, 1, "da taxa")).toBe("10% da taxa por 1 mês a partir do cadastro");
+  });
+});
