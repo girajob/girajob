@@ -1,4 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { clearPendingJob, pendingJob } from "@/lib/share";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, Compass, Hourglass } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,12 @@ export const Route = createFileRoute("/_authenticated/profissional/")({
 
 function ProHome() {
   const { data: me } = useMe();
+  const navigate = useNavigate();
+  // Came from a shared job link before having an account: open that job now.
+  useEffect(() => {
+    const id = pendingJob();
+    if (id && me?.profile?.status !== "incomplete") { clearPendingJob(); navigate({ to: "/profissional/vagas/$id", params: { id } }); }
+  }, [me?.profile?.status, navigate]);
   const jobs = useQuery(openJobsQuery);
   const bookings = useQuery(myBookingsQuery);
   const p = me?.profile;

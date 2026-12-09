@@ -3,6 +3,7 @@ import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Walle
 import { Button } from "@/components/ui/button";
 import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { NoticeSettings } from "@/components/notices";
+import { InviteFriends } from "@/components/invite-friends";
 import { CpfCard } from "@/components/cpf-card";
 import { useSignOut } from "@/components/shell";
 import { useMe } from "@/lib/session";
@@ -52,6 +53,7 @@ function Profile() {
           </Link>
         ))}
       </nav>
+      <div className="mt-4"><InviteFriends /></div>
       <div className="mt-4"><CpfCard /></div>
       <div className="mt-4"><NoticeSettings audience="pro" /></div>
       <div className="mt-4 flex gap-3">

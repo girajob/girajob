@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { clearRef, pendingRef, readRef, saveRef } from "@/lib/share";
 import { Toaster } from "@/components/ui/sonner";
 import { applyTheme, fetchTheme } from "@/lib/theme";
 import { registerNoticesWorker } from "@/lib/push";
@@ -133,6 +134,18 @@ function RootComponent() {
   useEffect(() => {
     void fetchTheme().then(applyTheme).catch(() => {});
     void registerNoticesWorker().catch(() => {});
+  }, []);
+  // Referral code from any link (?ref=ABC234), used once after sign-in.
+  useEffect(() => {
+    const r = readRef(window.location.search);
+    if (r) saveRef(r);
+    const useRef = () => {
+      const code = pendingRef();
+      if (code) void supabase.rpc("set_referrer", { _code: code }).then(({ error }) => { if (!error) clearRef(); });
+    };
+    void supabase.auth.getSession().then(({ data }) => { if (data.session) useRef(); });
+    const { data } = supabase.auth.onAuthStateChange((event) => { if (event === "SIGNED_IN") useRef(); });
+    return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {

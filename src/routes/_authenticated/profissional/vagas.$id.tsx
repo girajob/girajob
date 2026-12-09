@@ -2,9 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Tag, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Tag, Wallet , Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { jobShareText, jobShareUrl, shareLink } from "@/lib/share";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CompanyLogo, EmptyState, Spinner, StatusPill } from "@/components/gj";
@@ -165,7 +166,15 @@ function JobDetail() {
           </div>
           {j.status !== "published" && <div className="ml-auto"><StatusPill status={j.status} /></div>}
         </div>
-        <h1 className="text-3xl font-extrabold leading-tight">{j.title}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-3xl font-extrabold leading-tight">{j.title}</h1>
+          {(j.status === "published" || j.status === "filled") && (
+            <Button variant="outline" size="sm" className="shrink-0" onClick={async () => {
+              const code = await supabase.rpc("my_referral_code").then((r) => (r.error ? null : (r.data as string)));
+              void shareLink(jobShareText(j.title, j.city, fmtDate(j.starts_at), payText), jobShareUrl(window.location.origin, j.id, code), j.title);
+            }}><Share2 /> Compartilhar</Button>
+          )}
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-4 rounded-2xl border bg-card p-4 shadow-card">
         <Info icon={CalendarDays} label="Quando" value={fmtDate(j.starts_at)} />
