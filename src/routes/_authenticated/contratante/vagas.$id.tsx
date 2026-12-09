@@ -21,6 +21,7 @@ import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-querie
 import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
 import { HiringPipeline } from "@/components/hiring-pipeline";
+import { PublishPlanNote } from "@/components/company-plan";
 import { jobWaitlistQuery } from "@/lib/presence-queries";
 import { ExpandRoleDialog } from "@/components/expand-role";
 import { canExpand } from "@/lib/expand";
@@ -142,6 +143,7 @@ function ManageJob() {
           <p>Conferimos em até 12 horas. Assim que for aprovada, ela entra no ar e os profissionais da região recebem o aviso.</p>
         </div>
       )}
+      {j.status === "draft" && !inReview(j) && canVagas && <PublishPlanNote companyId={j.company_id} />}
       {rejected(j) && (
         <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           <p className="font-extrabold">Vaga não aprovada</p>

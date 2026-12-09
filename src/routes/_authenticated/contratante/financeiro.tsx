@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
 import { PayInstructionsButton } from "@/components/pay-instructions";
+import { CompanyPlanCard } from "@/components/company-plan";
 import { useMe } from "@/lib/session";
 import { brl, fmtDate } from "@/lib/format";
 import { chargeLabel, eventSituation, monthName, monthParam, monthSummary, type Finance } from "@/lib/finance";
@@ -51,6 +52,8 @@ function Financeiro() {
         <Button variant="outline" size="icon" aria-label="Próximo mês" disabled={isCurrent} onClick={() => shift(1)}><ChevronRight /></Button>
       </div>
 
+      {companyId && <CompanyPlanCard companyId={companyId} />}
+
       {q.isLoading || !f || !s ? (q.isError ? <p role="alert" className="text-destructive">Não foi possível carregar o financeiro.</p> : <Spinner />) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -62,7 +65,7 @@ function Financeiro() {
 
           <section>
             <h2 className="mb-1 text-lg font-extrabold">Com a GiraJob</h2>
-            <p className="mb-3 text-sm text-muted-foreground">Depósitos dos eventos em que a GiraJob paga a equipe, taxas e o seu plano.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Mensalidade, vagas avulsas e depósitos dos eventos em que a GiraJob paga a equipe.</p>
             {!openCharges.length && !paidCharges.length ? (
               <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Nada a pagar para a GiraJob neste mês.</p>
             ) : (
@@ -85,22 +88,6 @@ function Financeiro() {
                 ))}
               </ul>
             )}
-            <div className="mt-3 rounded-2xl border bg-card p-4 shadow-card">
-              <h3 className="font-bold">Seu plano</h3>
-              {!f.plans.length ? (
-                <p className="text-sm text-muted-foreground">O plano é combinado com o comercial da GiraJob e aparece aqui quando for ativado.</p>
-              ) : (
-                <ul className="mt-1 space-y-1 text-sm">
-                  {f.plans.map((p) => (
-                    <li key={p.id} className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{p.plan}</span> · {brl(p.amount)}
-                      <StatusPill status={p.status === "active" ? "published" : p.status === "past_due" ? "paused" : "draft"} label={SUB_LABEL[p.status] ?? p.status} />
-                      {p.current_period_end && <span className="text-muted-foreground">vigência até {fmtDate(p.current_period_end)}</span>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
           </section>
 
           <section>

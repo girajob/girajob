@@ -33,7 +33,8 @@ export function eventSituation(e: FinanceEvent): { label: string; tone: "ok" | "
   return open <= 0.005 ? { label: "Equipe paga", tone: "ok" } : { label: "Falta pagar", tone: "wait" };
 }
 
-export const chargeLabel = (c: FinanceCharge) => (c.kind === "deposito" ? "Depósito para a GiraJob pagar a equipe" : "Taxa GiraJob");
+const KIND_LABEL: Record<string, string> = { deposito: "Depósito para a GiraJob pagar a equipe", taxa: "Taxa GiraJob", plano_mensal: "Mensalidade", vaga_avulsa: "Vagas avulsas", excedente: "Evento além do plano" };
+export const chargeLabel = (c: FinanceCharge) => KIND_LABEL[c.kind] ?? "Cobrança GiraJob";
 
 export function monthParam(y: number, m: number) {
   return `${y}-${String(m + 1).padStart(2, "0")}-01`;

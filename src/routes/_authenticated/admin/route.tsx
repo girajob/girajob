@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
+import { BadgePercent, Bell, ReceiptText, Tag, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
@@ -43,6 +43,8 @@ function AdminLayout() {
     { group: "Contratação", to: "/admin/ocorrencias", label: "Ocorrências", icon: ShieldAlert, count: c?.incidents, alert: true },
     { group: "Contratação", to: "/admin/categorias", label: "Funções", icon: Tags },
     { group: "Financeiro", to: "/admin/financeiro", label: "Cobranças, repasses e taxas", icon: CircleDollarSign, count: c?.fee_people, alert: true, mobile: true },
+    { group: "Financeiro", to: "/admin/cobrancas", label: "Cobranças das empresas", icon: ReceiptText },
+    { group: "Financeiro", to: "/admin/planos", label: "Planos", icon: Tag },
     { group: "Financeiro", to: "/admin/vendedores", label: "Vendedores e comissões", icon: BadgePercent },
     { group: "Contratação", to: "/admin/atendimento", label: "Atendimento", icon: Inbox, count: c?.support_open, alert: (c?.support_open ?? 0) > 0 },
     { group: "Divulgação", to: "/admin/avisos", label: "Avisos", icon: Bell },

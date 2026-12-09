@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { CompanyPlanDialog, useCompanyPlans } from "@/components/admin-company-plan";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 
@@ -50,6 +51,8 @@ function Auditoria() {
     },
   });
 
+  const companyPlans = useCompanyPlans();
+  const [planFor, setPlanFor] = useState<{ id: string; name: string } | null>(null);
   const trusted = useQuery({
     queryKey: ["admin-trusted-companies"],
     queryFn: async () => {
@@ -157,6 +160,9 @@ function Auditoria() {
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-3">
+                      <Button variant="outline" size="sm" onClick={() => setPlanFor({ id: c.company_id, name: c.company_name })}>
+                        Plano: {companyPlans.data?.get(c.company_id)?.plan_name ?? "sem plano"}
+                      </Button>
                       <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
                         <Switch checked={trusted.data?.has(c.company_id) ?? false} disabled={busy || !trusted.data}
                           onCheckedChange={(v) => setTrusted(c.company_id, v)} />
@@ -180,6 +186,7 @@ function Auditoria() {
         </>
       )}
 
+      {planFor && <CompanyPlanDialog companyId={planFor.id} companyName={planFor.name} onClose={() => setPlanFor(null)} />}
     </div>
   );
 }

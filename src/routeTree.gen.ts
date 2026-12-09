@@ -32,10 +32,12 @@ import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminAvisosRouteImport } from './routes/_authenticated/admin/avisos'
 import { Route as AuthenticatedAdminCadastrosRouteImport } from './routes/_authenticated/admin/cadastros'
 import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin/categorias'
+import { Route as AuthenticatedAdminCobrancasRouteImport } from './routes/_authenticated/admin/cobrancas'
 import { Route as AuthenticatedAdminEmpresasRouteImport } from './routes/_authenticated/admin/empresas'
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin/financeiro'
 import { Route as AuthenticatedAdminMercadoRouteImport } from './routes/_authenticated/admin/mercado'
 import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_authenticated/admin/ocorrencias'
+import { Route as AuthenticatedAdminPlanosRouteImport } from './routes/_authenticated/admin/planos'
 import { Route as AuthenticatedAdminRankingRouteImport } from './routes/_authenticated/admin/ranking'
 import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin/relatorios'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin/usuarios'
@@ -210,6 +212,12 @@ const AuthenticatedAdminCategoriasRoute =
     path: '/categorias',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminCobrancasRoute =
+  AuthenticatedAdminCobrancasRouteImport.update({
+    id: '/cobrancas',
+    path: '/cobrancas',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminEmpresasRoute =
   AuthenticatedAdminEmpresasRouteImport.update({
     id: '/empresas',
@@ -232,6 +240,12 @@ const AuthenticatedAdminOcorrenciasRoute =
   AuthenticatedAdminOcorrenciasRouteImport.update({
     id: '/ocorrencias',
     path: '/ocorrencias',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminPlanosRoute =
+  AuthenticatedAdminPlanosRouteImport.update({
+    id: '/planos',
+    path: '/planos',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminRankingRoute =
@@ -537,10 +551,12 @@ export interface FileRoutesByFullPath {
   '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/cobrancas': typeof AuthenticatedAdminCobrancasRoute
   '/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
+  '/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/admin/ranking': typeof AuthenticatedAdminRankingRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -607,10 +623,12 @@ export interface FileRoutesByTo {
   '/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/cobrancas': typeof AuthenticatedAdminCobrancasRoute
   '/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
+  '/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/admin/ranking': typeof AuthenticatedAdminRankingRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -684,10 +702,12 @@ export interface FileRoutesById {
   '/_authenticated/admin/avisos': typeof AuthenticatedAdminAvisosRoute
   '/_authenticated/admin/cadastros': typeof AuthenticatedAdminCadastrosRoute
   '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/_authenticated/admin/cobrancas': typeof AuthenticatedAdminCobrancasRoute
   '/_authenticated/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/_authenticated/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/_authenticated/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
+  '/_authenticated/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/_authenticated/admin/ranking': typeof AuthenticatedAdminRankingRoute
   '/_authenticated/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -761,10 +781,12 @@ export interface FileRouteTypes {
     | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
+    | '/admin/cobrancas'
     | '/admin/empresas'
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
+    | '/admin/planos'
     | '/admin/ranking'
     | '/admin/relatorios'
     | '/admin/usuarios'
@@ -831,10 +853,12 @@ export interface FileRouteTypes {
     | '/admin/avisos'
     | '/admin/cadastros'
     | '/admin/categorias'
+    | '/admin/cobrancas'
     | '/admin/empresas'
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
+    | '/admin/planos'
     | '/admin/ranking'
     | '/admin/relatorios'
     | '/admin/usuarios'
@@ -907,10 +931,12 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/avisos'
     | '/_authenticated/admin/cadastros'
     | '/_authenticated/admin/categorias'
+    | '/_authenticated/admin/cobrancas'
     | '/_authenticated/admin/empresas'
     | '/_authenticated/admin/financeiro'
     | '/_authenticated/admin/mercado'
     | '/_authenticated/admin/ocorrencias'
+    | '/_authenticated/admin/planos'
     | '/_authenticated/admin/ranking'
     | '/_authenticated/admin/relatorios'
     | '/_authenticated/admin/usuarios'
@@ -1138,6 +1164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCategoriasRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/cobrancas': {
+      id: '/_authenticated/admin/cobrancas'
+      path: '/cobrancas'
+      fullPath: '/admin/cobrancas'
+      preLoaderRoute: typeof AuthenticatedAdminCobrancasRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/empresas': {
       id: '/_authenticated/admin/empresas'
       path: '/empresas'
@@ -1164,6 +1197,13 @@ declare module '@tanstack/react-router' {
       path: '/ocorrencias'
       fullPath: '/admin/ocorrencias'
       preLoaderRoute: typeof AuthenticatedAdminOcorrenciasRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/planos': {
+      id: '/_authenticated/admin/planos'
+      path: '/planos'
+      fullPath: '/admin/planos'
+      preLoaderRoute: typeof AuthenticatedAdminPlanosRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/ranking': {
@@ -1506,10 +1546,12 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAvisosRoute: typeof AuthenticatedAdminAvisosRoute
   AuthenticatedAdminCadastrosRoute: typeof AuthenticatedAdminCadastrosRoute
   AuthenticatedAdminCategoriasRoute: typeof AuthenticatedAdminCategoriasRoute
+  AuthenticatedAdminCobrancasRoute: typeof AuthenticatedAdminCobrancasRoute
   AuthenticatedAdminEmpresasRoute: typeof AuthenticatedAdminEmpresasRoute
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
   AuthenticatedAdminMercadoRoute: typeof AuthenticatedAdminMercadoRoute
   AuthenticatedAdminOcorrenciasRoute: typeof AuthenticatedAdminOcorrenciasRoute
+  AuthenticatedAdminPlanosRoute: typeof AuthenticatedAdminPlanosRoute
   AuthenticatedAdminRankingRoute: typeof AuthenticatedAdminRankingRoute
   AuthenticatedAdminRelatoriosRoute: typeof AuthenticatedAdminRelatoriosRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
@@ -1527,10 +1569,12 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAvisosRoute: AuthenticatedAdminAvisosRoute,
     AuthenticatedAdminCadastrosRoute: AuthenticatedAdminCadastrosRoute,
     AuthenticatedAdminCategoriasRoute: AuthenticatedAdminCategoriasRoute,
+    AuthenticatedAdminCobrancasRoute: AuthenticatedAdminCobrancasRoute,
     AuthenticatedAdminEmpresasRoute: AuthenticatedAdminEmpresasRoute,
     AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
     AuthenticatedAdminMercadoRoute: AuthenticatedAdminMercadoRoute,
     AuthenticatedAdminOcorrenciasRoute: AuthenticatedAdminOcorrenciasRoute,
+    AuthenticatedAdminPlanosRoute: AuthenticatedAdminPlanosRoute,
     AuthenticatedAdminRankingRoute: AuthenticatedAdminRankingRoute,
     AuthenticatedAdminRelatoriosRoute: AuthenticatedAdminRelatoriosRoute,
     AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
