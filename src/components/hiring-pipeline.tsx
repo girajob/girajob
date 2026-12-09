@@ -1,0 +1,108 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BellRing, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { errMsg } from "@/lib/format";
+import { canRemind, FILTERS, filterCount, filterRows, funnelCounts, pendency, remindResult, type PipelineRow, type Tone } from "@/lib/pipeline";
+
+const TONE: Record<Tone, string> = {
+  ok: "bg-primary-soft text-primary",
+  wait: "bg-cta-soft text-cta-ink",
+  alert: "bg-destructive/10 text-destructive",
+  off: "bg-muted text-muted-foreground",
+};
+
+const initials = (name: string | null) => (name ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+
+/** Where each person of the job is (applied → hired → confirmed → entered → left → paid) and what is missing. */
+export function HiringPipeline({ jobId, canAct }: { jobId: string; canAct: boolean }) {
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState("todos");
+  const q = useQuery({
+    queryKey: ["job-pipeline", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_pipeline", { _job: jobId });
+      if (error) throw error;
+      return (data ?? []) as PipelineRow[];
+    },
+    refetchInterval: 60_000,
+  });
+  const remind = useMutation({
+    mutationFn: async (bookings: string[] | null) => {
+      const { data, error } = await supabase.rpc("remind_presence", { _job: jobId, ...(bookings ? { _bookings: bookings } : {}) });
+      if (error) throw error;
+      return data as { sent: number; recent: number };
+    },
+    onSuccess: (r) => { toast.success(remindResult(r.sent, r.recent)); void qc.invalidateQueries({ queryKey: ["job-pipeline", jobId] }); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+
+  if (q.isLoading || q.isError || !q.data?.length) return null;
+  const rows = q.data;
+  const funnel = funnelCounts(rows);
+  const shown = filterRows(rows, filter);
+  const remindable = rows.filter((r) => canRemind(r));
+  const waiting = filterCount(rows, "sem_confirmar");
+
+  return (
+    <section aria-labelledby="etapas-titulo" className="rounded-2xl border bg-card p-4 shadow-card">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 id="etapas-titulo" className="text-lg font-extrabold">Etapas da contratação</h2>
+          <p className="text-sm text-muted-foreground">Em que fase cada pessoa está e o que ainda falta.</p>
+        </div>
+        {canAct && waiting > 0 && (
+          <Button variant="cta" size="sm" disabled={!remindable.length || remind.isPending} onClick={() => remind.mutate(null)}
+            title={remindable.length ? undefined : "Todos já receberam um lembrete nas últimas 2 horas"}>
+            <BellRing /> Pedir confirmação{remindable.length ? ` (${remindable.length})` : ""}
+          </Button>
+        )}
+      </div>
+
+      <ol className="mb-4 grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label="Funil">
+        {funnel.map((f, i) => (
+          <li key={f.id} className="relative rounded-xl bg-muted/60 px-2 py-2 text-center">
+            <span className="block text-xl font-extrabold tabular-nums">{f.count}</span>
+            <span className="block text-[11px] font-semibold leading-tight text-muted-foreground">{f.label}</span>
+            {i < funnel.length - 1 && <ChevronRight aria-hidden className="absolute -right-2.5 top-1/2 z-10 hidden size-4 -translate-y-1/2 text-muted-foreground sm:block" />}
+          </li>
+        ))}
+      </ol>
+
+      <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Filtrar por etapa">
+        {FILTERS.map((f) => {
+          const n = filterCount(rows, f.id);
+          if (f.id !== "todos" && !n) return null;
+          const on = filter === f.id;
+          return (
+            <button key={f.id} role="tab" aria-selected={on} onClick={() => setFilter(f.id)}
+              className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-background text-foreground"}`}>
+              {f.label} <span className="opacity-70">{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <ul className="divide-y">
+        {shown.map((r) => {
+          const p = pendency(r);
+          return (
+            <li key={r.application_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
+              <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-extrabold text-primary">{initials(r.full_name)}</span>
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
+                <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
+              </span>
+              {canAct && canRemind(r) && r.booking_id
+                ? <Button size="sm" variant="ghost" disabled={remind.isPending} onClick={() => remind.mutate([r.booking_id!])}>Lembrar</Button>
+                : <span />}
+            </li>
+          );
+        })}
+        {!shown.length && <li className="py-3 text-sm text-muted-foreground">Ninguém nesta etapa.</li>}
+      </ul>
+    </section>
+  );
+}
