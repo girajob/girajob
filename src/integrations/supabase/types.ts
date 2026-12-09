@@ -3465,7 +3465,6 @@ export type Database = {
           status: string
         }[]
       }
-      pro_fee_blocks_checkin: { Args: Record<PropertyKey, never>; Returns: boolean }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {
