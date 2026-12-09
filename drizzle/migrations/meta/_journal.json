@@ -449,6 +449,13 @@
       "when": 1796840509015,
       "tag": "0063_worker_fee_only",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796840510015,
+      "tag": "0064_pro_ranking_rewards",
+      "breakpoints": true
     }
   ]
 }
