@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, Ban, MessageSquareWarning, Sparkles, Users } from "lucide-react";
+import { IncidentDialog } from "@/components/incidents";
+import { BlockProfessionalDialog } from "@/components/block-professional";
+import { useCan } from "@/lib/session";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -25,6 +28,9 @@ function ReviewTeam() {
   const board = useQuery(reviewBoardQuery(id));
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState<{ booking: string; name: string } | null>(null);
+  const [blocking, setBlocking] = useState<{ pro: string; name: string } | null>(null);
+  const canOcc = useCan("ocorrencias"), canVagas = useCan("vagas");
 
   if (job.isLoading || board.isLoading) return <Spinner />;
   const j = job.data;
@@ -90,9 +96,15 @@ function ReviewTeam() {
                     + Minha equipe
                   </label>
                 </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {canOcc && <Button size="sm" variant="ghost" onClick={() => setReport({ booking: r.booking_id, name: r.full_name ?? "a pessoa" })}><MessageSquareWarning /> Ocorrência ou elogio</Button>}
+                  {canVagas && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setBlocking({ pro: r.professional_id, name: r.full_name ?? "Profissional" })}><Ban /> Não trabalhar mais</Button>}
+                </div>
               </li>
             ))}
           </ul>
+          {report && <IncidentDialog bookingId={report.booking} about={report.name} onClose={() => setReport(null)} />}
+          {blocking && <BlockProfessionalDialog companyId={j.company_id} professionalId={blocking.pro} name={blocking.name} onClose={() => setBlocking(null)} />}
           {state === "open" && pending.length > 0 && (
             <Button variant="cta" size="lg" className="w-full sm:w-auto" disabled={busy || !chosen.length} onClick={send}>
               {chosen.length ? `Enviar ${chosen.length} ${chosen.length === 1 ? "avaliação" : "avaliações"}` : "Enviar avaliações"}

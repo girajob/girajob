@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, ChevronRight } from "lucide-react";
+import { Ban, BellRing, ChevronRight } from "lucide-react";
+import { BlockProfessionalDialog } from "@/components/block-professional";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,9 +18,10 @@ const TONE: Record<Tone, string> = {
 const initials = (name: string | null) => (name ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
 /** Where each person of the job is (applied → hired → confirmed → entered → left → paid) and what is missing. */
-export function HiringPipeline({ jobId, canAct }: { jobId: string; canAct: boolean }) {
+export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; companyId: string; canAct: boolean }) {
   const qc = useQueryClient();
   const [filter, setFilter] = useState("todos");
+  const [blocking, setBlocking] = useState<{ pro: string; name: string } | null>(null);
   const q = useQuery({
     queryKey: ["job-pipeline", jobId],
     queryFn: async () => {
@@ -95,14 +97,17 @@ export function HiringPipeline({ jobId, canAct }: { jobId: string; canAct: boole
                 <span className="block truncate font-semibold">{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
                 <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
               </span>
-              {canAct && canRemind(r) && r.booking_id
-                ? <Button size="sm" variant="ghost" disabled={remind.isPending} onClick={() => remind.mutate([r.booking_id!])}>Lembrar</Button>
-                : <span />}
+              <span className="flex items-center gap-1">
+                {canAct && canRemind(r) && r.booking_id && <Button size="sm" variant="ghost" disabled={remind.isPending} onClick={() => remind.mutate([r.booking_id!])}>Lembrar</Button>}
+                {canAct && <Button size="icon" variant="ghost" className="size-8 text-muted-foreground hover:text-destructive" aria-label={`Não trabalhar mais com ${r.full_name ?? "esta pessoa"}`} title="Não trabalhar mais com esta pessoa"
+                  onClick={() => setBlocking({ pro: r.professional_id, name: r.full_name ?? "Profissional" })}><Ban className="size-4" /></Button>}
+              </span>
             </li>
           );
         })}
         {!shown.length && <li className="py-3 text-sm text-muted-foreground">Ninguém nesta etapa.</li>}
       </ul>
+      {blocking && <BlockProfessionalDialog companyId={companyId} professionalId={blocking.pro} name={blocking.name} onClose={() => setBlocking(null)} />}
     </section>
   );
 }

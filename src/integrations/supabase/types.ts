@@ -2796,6 +2796,13 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      block_professional: { Args: { _company: string; _pro: string; _reason?: string }; Returns: Json }
+      blocked_by_company: { Args: { _company: string }; Returns: boolean }
+      company_blocked_list: {
+        Args: { _company: string }
+        Returns: { created_at: string; full_name: string | null; professional_id: string; reason: string | null }[]
+      }
+      unblock_professional: { Args: { _company: string; _pro: string }; Returns: undefined }
       my_referral_code: { Args: Record<PropertyKey, never>; Returns: string }
       my_referrals: {
         Args: Record<PropertyKey, never>
