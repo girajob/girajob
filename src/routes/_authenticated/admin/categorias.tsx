@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader, Spinner } from "@/components/gj";
 import { categoriesQuery } from "@/lib/pro-queries";
+import { AdminCategoryRequests } from "@/components/admin-category-requests";
 import { errMsg } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/categorias")({
-  head: () => ({ meta: [{ title: "Categorias — GiraJob" }] }),
+  head: () => ({ meta: [{ title: "Funções — GiraJob" }] }),
   component: Cats,
 });
 
@@ -37,7 +38,8 @@ function Cats() {
   }
   return (
     <div className="max-w-xl">
-      <PageHeader title="Categorias profissionais" />
+      <PageHeader title="Funções" subtitle="As funções que as empresas escolhem nos cargos e os profissionais marcam no perfil." />
+      <AdminCategoryRequests />
       <form onSubmit={add} className="mb-4 flex gap-2">
         <Input placeholder="Nova categoria" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
         <Button variant="cta">Adicionar</Button>
