@@ -2626,11 +2626,20 @@ export type Database = {
         Returns: boolean
       }
       company_can_publish: { Args: { _company: string }; Returns: boolean }
+      company_has_in_team: {
+        Args: { _company: string; _pro: string }
+        Returns: boolean
+      }
+      company_knows_professional: {
+        Args: { _company: string; _pro: string }
+        Returns: boolean
+      }
       company_member_any: { Args: { _company: string }; Returns: boolean }
       job_pipeline: {
         Args: { _job: string }
         Returns: {
           application_id: string
+          applied_at: string
           avatar_url: string | null
           booking_id: string | null
           cancel_reason: string | null
@@ -2644,21 +2653,12 @@ export type Database = {
           reminded_at: string | null
           role_label: string | null
           stage: string
-          applied_at: string
           starts_at: string
         }[]
       }
       remind_presence: {
         Args: { _bookings?: string[]; _job: string }
         Returns: Json
-      }
-      company_has_in_team: {
-        Args: { _company: string; _pro: string }
-        Returns: boolean
-      }
-      company_knows_professional: {
-        Args: { _company: string; _pro: string }
-        Returns: boolean
       }
       company_members_list: {
         Args: Record<PropertyKey, never>
