@@ -1372,7 +1372,6 @@ export type Database = {
           booking_id: string | null
           company_id: string
           contractor_fee_amount: number
-          dispute_status: string | null
           created_at: string
           fee_amount: number
           gross_amount: number
@@ -1386,7 +1385,6 @@ export type Database = {
           paid_at: string | null
           paid_by: string | null
           paid_marked_at: string | null
-          paid_pix_key: string | null
           paid_method: string | null
           paid_note: string | null
           pro_fee_amount: number
@@ -1405,7 +1403,6 @@ export type Database = {
           booking_id?: string | null
           company_id: string
           contractor_fee_amount?: number
-          dispute_status?: string | null
           created_at?: string
           fee_amount?: number
           gross_amount?: number
@@ -1419,7 +1416,6 @@ export type Database = {
           paid_at?: string | null
           paid_by?: string | null
           paid_marked_at?: string | null
-          paid_pix_key?: string | null
           paid_method?: string | null
           paid_note?: string | null
           pro_fee_amount?: number
@@ -1437,7 +1433,6 @@ export type Database = {
           booking_id?: string | null
           company_id?: string
           contractor_fee_amount?: number
-          dispute_status?: string | null
           created_at?: string
           fee_amount?: number
           gross_amount?: number
@@ -1451,7 +1446,6 @@ export type Database = {
           paid_at?: string | null
           paid_by?: string | null
           paid_marked_at?: string | null
-          paid_pix_key?: string | null
           paid_method?: string | null
           paid_note?: string | null
           pro_fee_amount?: number
@@ -2472,24 +2466,6 @@ export type Database = {
           professional_id: string
         }[]
       }
-      admin_payment_disputes: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          amount: number
-          company: string
-          job: string
-          last_at: string
-          messages: number
-          opened_at: string
-          payment_id: string
-          status: string
-          worker: string
-        }[]
-      }
-      admin_resolve_payment_dispute: {
-        Args: { _paid: boolean; _payment: string; _text: string }
-        Returns: undefined
-      }
       admin_revenue_report: {
         Args: { _from?: string; _to?: string }
         Returns: Json
@@ -2508,10 +2484,6 @@ export type Database = {
       admin_stats: {
         Args: { _city?: string; _from?: string; _state?: string; _to?: string }
         Returns: Json
-      }
-      answer_payment_dispute: {
-        Args: { _file?: string; _payment: string; _received: boolean; _text?: string }
-        Returns: undefined
       }
       application_day_conflict: {
         Args: { _exclude?: string; _job: string; _pro: string }
@@ -2863,7 +2835,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           booking_id: string
-          dispute_status: string
           not_received_at: string
           paid_at: string
           paid_method: string
@@ -2978,14 +2949,6 @@ export type Database = {
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_for_booking: { Args: { _booking: string }; Returns: string }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
-      payment_party: {
-        Args: { _payment: string }
-        Returns: string
-      }
-      payment_thread: {
-        Args: { _payment: string }
-        Returns: Json
-      }
       portaria_board: {
         Args: { _job: string }
         Returns: {
@@ -3082,12 +3045,8 @@ export type Database = {
         Args: { _incident: string; _reply: string }
         Returns: undefined
       }
-      reply_payment_dispute: {
-        Args: { _file?: string; _payment: string; _text: string }
-        Returns: undefined
-      }
       report_payment_not_received: {
-        Args: { _file?: string; _note?: string; _payment: string }
+        Args: { _note?: string; _payment: string }
         Returns: undefined
       }
       request_category: {
