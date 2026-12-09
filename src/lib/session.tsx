@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { pendingInvite } from "@/lib/team-access";
-import { pendingOwnerInvite } from "@/lib/seller";
+import { pendingOwnerInvite, pendingSellerInvite } from "@/lib/seller";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type AppRole = Database["public"]["Enums"]["app_role"];
@@ -61,6 +61,8 @@ export function homeFor(me: { profile: Profile | null; roles: AppRole[]; company
   // Someone who opened a team invite before signing in goes back to it.
   const invite = pendingInvite();
   if (invite) return `/convite/${invite}`;
+  const sellerInvite = pendingSellerInvite();
+  if (sellerInvite && !me.roles.includes("seller")) return `/convite-vendedor/${sellerInvite}`;
   const ownerInvite = pendingOwnerInvite();
   if (ownerInvite && !me.company) return `/ativar-empresa/${ownerInvite}`;
   if (me.roles.includes("admin")) return "/admin";
