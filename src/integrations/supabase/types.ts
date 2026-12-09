@@ -3003,6 +3003,10 @@ export type Database = {
         }[]
       }
       admin_cancel_billing: { Args: { _payment: string }; Returns: undefined }
+      admin_cancel_seller_invite: {
+        Args: { _token: string }
+        Returns: undefined
+      }
       admin_category_requests: {
         Args: { _status?: string }
         Returns: {
@@ -3399,6 +3403,7 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
+      admin_renew_seller_invite: { Args: { _token: string }; Returns: string }
       admin_resolve_payment_dispute: {
         Args: { _paid: boolean; _payment: string; _text: string }
         Returns: undefined
@@ -3420,6 +3425,19 @@ export type Database = {
         Returns: undefined
       }
       admin_save_plan: { Args: { _data: Json; _id?: string }; Returns: string }
+      admin_seller_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_pct: number
+          created_at: string
+          expired: boolean
+          expires_at: string
+          months: number
+          name: string
+          pro_fee_pct: number
+          token: string
+        }[]
+      }
       admin_seller_withdrawals: {
         Args: Record<PropertyKey, never>
         Returns: {
