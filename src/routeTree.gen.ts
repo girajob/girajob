@@ -19,6 +19,8 @@ import { Route as AuthenticatedEscolherPerfilRouteImport } from './routes/_authe
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedPortariaRouteRouteImport } from './routes/_authenticated/portaria/route'
 import { Route as AuthenticatedProfissionalRouteRouteImport } from './routes/_authenticated/profissional/route'
+import { Route as AuthenticatedVendedorRouteRouteImport } from './routes/_authenticated/vendedor/route'
+import { Route as AtivarEmpresaTokenRouteImport } from './routes/ativar-empresa.$token'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAoVivoRouteImport } from './routes/_authenticated/admin/ao-vivo'
@@ -56,6 +58,8 @@ import { Route as AuthenticatedProfissionalGanhosRouteImport } from './routes/_a
 import { Route as AuthenticatedProfissionalOcorrenciasRouteImport } from './routes/_authenticated/profissional/ocorrencias'
 import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_authenticated/profissional/perfil'
 import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_authenticated/profissional/termos'
+import { Route as AuthenticatedVendedorIndexRouteImport } from './routes/_authenticated/vendedor/index'
+import { Route as AuthenticatedVendedorNovaRouteImport } from './routes/_authenticated/vendedor/nova'
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
 import { Route as AuthenticatedContratanteVagasIdRouteImport } from './routes/_authenticated/contratante/vagas.$id'
 import { Route as AuthenticatedContratanteVagasNovaRouteImport } from './routes/_authenticated/contratante/vagas.nova'
@@ -125,6 +129,17 @@ const AuthenticatedProfissionalRouteRoute =
     path: '/profissional',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedVendedorRouteRoute =
+  AuthenticatedVendedorRouteRouteImport.update({
+    id: '/vendedor',
+    path: '/vendedor',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AtivarEmpresaTokenRoute = AtivarEmpresaTokenRouteImport.update({
+  id: '/ativar-empresa/$token',
+  path: '/ativar-empresa/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConviteTokenRoute = ConviteTokenRouteImport.update({
   id: '/convite/$token',
   path: '/convite/$token',
@@ -344,6 +359,18 @@ const AuthenticatedProfissionalTermosRoute =
     path: '/termos',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const AuthenticatedVendedorIndexRoute =
+  AuthenticatedVendedorIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedVendedorRouteRoute,
+  } as any)
+const AuthenticatedVendedorNovaRoute =
+  AuthenticatedVendedorNovaRouteImport.update({
+    id: '/nova',
+    path: '/nova',
+    getParentRoute: () => AuthenticatedVendedorRouteRoute,
+  } as any)
 const AuthenticatedContratanteVagasIndexRoute =
   AuthenticatedContratanteVagasIndexRouteImport.update({
     id: '/vagas/',
@@ -442,8 +469,10 @@ export interface FileRoutesByFullPath {
   '/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
   '/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
   '/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
+  '/vendedor': typeof AuthenticatedVendedorRouteRouteWithChildren
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
@@ -477,10 +506,12 @@ export interface FileRoutesByFullPath {
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/profissional/': typeof AuthenticatedProfissionalIndexRoute
+  '/vendedor/': typeof AuthenticatedVendedorIndexRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
@@ -503,6 +534,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
@@ -536,10 +568,12 @@ export interface FileRoutesByTo {
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/contratante': typeof AuthenticatedContratanteIndexRoute
   '/portaria': typeof AuthenticatedPortariaIndexRoute
   '/profissional': typeof AuthenticatedProfissionalIndexRoute
+  '/vendedor': typeof AuthenticatedVendedorIndexRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
@@ -566,8 +600,10 @@ export interface FileRoutesById {
   '/_authenticated/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
   '/_authenticated/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
   '/_authenticated/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
+  '/_authenticated/vendedor': typeof AuthenticatedVendedorRouteRouteWithChildren
   '/_authenticated/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
+  '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/_authenticated/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/_authenticated/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
@@ -601,10 +637,12 @@ export interface FileRoutesById {
   '/_authenticated/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/_authenticated/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/_authenticated/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/_authenticated/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/_authenticated/profissional/': typeof AuthenticatedProfissionalIndexRoute
+  '/_authenticated/vendedor/': typeof AuthenticatedVendedorIndexRoute
   '/_authenticated/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/_authenticated/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/_authenticated/portaria/$job_/lista': typeof AuthenticatedPortariaJobListaRoute
@@ -631,8 +669,10 @@ export interface FileRouteTypes {
     | '/contratante'
     | '/portaria'
     | '/profissional'
+    | '/vendedor'
     | '/escolher-perfil'
     | '/inicio'
+    | '/ativar-empresa/$token'
     | '/convite/$token'
     | '/admin/ao-vivo'
     | '/admin/aparencia'
@@ -666,10 +706,12 @@ export interface FileRouteTypes {
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
     | '/profissional/termos'
+    | '/vendedor/nova'
     | '/admin/'
     | '/contratante/'
     | '/portaria/'
     | '/profissional/'
+    | '/vendedor/'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
     | '/portaria/$job/lista'
@@ -692,6 +734,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/escolher-perfil'
     | '/inicio'
+    | '/ativar-empresa/$token'
     | '/convite/$token'
     | '/admin/ao-vivo'
     | '/admin/aparencia'
@@ -725,10 +768,12 @@ export interface FileRouteTypes {
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
     | '/profissional/termos'
+    | '/vendedor/nova'
     | '/admin'
     | '/contratante'
     | '/portaria'
     | '/profissional'
+    | '/vendedor'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
     | '/portaria/$job/lista'
@@ -754,8 +799,10 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante'
     | '/_authenticated/portaria'
     | '/_authenticated/profissional'
+    | '/_authenticated/vendedor'
     | '/_authenticated/escolher-perfil'
     | '/_authenticated/inicio'
+    | '/ativar-empresa/$token'
     | '/convite/$token'
     | '/_authenticated/admin/ao-vivo'
     | '/_authenticated/admin/aparencia'
@@ -789,10 +836,12 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/ocorrencias'
     | '/_authenticated/profissional/perfil'
     | '/_authenticated/profissional/termos'
+    | '/_authenticated/vendedor/nova'
     | '/_authenticated/admin/'
     | '/_authenticated/contratante/'
     | '/_authenticated/portaria/'
     | '/_authenticated/profissional/'
+    | '/_authenticated/vendedor/'
     | '/_authenticated/contratante/vagas/$id'
     | '/_authenticated/contratante/vagas/nova'
     | '/_authenticated/portaria/$job_/lista'
@@ -815,6 +864,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  AtivarEmpresaTokenRoute: typeof AtivarEmpresaTokenRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
   ApiPublicNotificationsSendRoute: typeof ApiPublicNotificationsSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
@@ -892,6 +942,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/profissional'
       preLoaderRoute: typeof AuthenticatedProfissionalRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vendedor': {
+      id: '/_authenticated/vendedor'
+      path: '/vendedor'
+      fullPath: '/vendedor'
+      preLoaderRoute: typeof AuthenticatedVendedorRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/ativar-empresa/$token': {
+      id: '/ativar-empresa/$token'
+      path: '/ativar-empresa/$token'
+      fullPath: '/ativar-empresa/$token'
+      preLoaderRoute: typeof AtivarEmpresaTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/convite/$token': {
       id: '/convite/$token'
@@ -1151,6 +1215,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/profissional/termos'
       preLoaderRoute: typeof AuthenticatedProfissionalTermosRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
+    '/_authenticated/vendedor/': {
+      id: '/_authenticated/vendedor/'
+      path: '/'
+      fullPath: '/vendedor/'
+      preLoaderRoute: typeof AuthenticatedVendedorIndexRouteImport
+      parentRoute: typeof AuthenticatedVendedorRouteRoute
+    }
+    '/_authenticated/vendedor/nova': {
+      id: '/_authenticated/vendedor/nova'
+      path: '/nova'
+      fullPath: '/vendedor/nova'
+      preLoaderRoute: typeof AuthenticatedVendedorNovaRouteImport
+      parentRoute: typeof AuthenticatedVendedorRouteRoute
     }
     '/_authenticated/contratante/vagas/': {
       id: '/_authenticated/contratante/vagas/'
@@ -1423,11 +1501,28 @@ const AuthenticatedProfissionalRouteRouteWithChildren =
     AuthenticatedProfissionalRouteRouteChildren,
   )
 
+interface AuthenticatedVendedorRouteRouteChildren {
+  AuthenticatedVendedorNovaRoute: typeof AuthenticatedVendedorNovaRoute
+  AuthenticatedVendedorIndexRoute: typeof AuthenticatedVendedorIndexRoute
+}
+
+const AuthenticatedVendedorRouteRouteChildren: AuthenticatedVendedorRouteRouteChildren =
+  {
+    AuthenticatedVendedorNovaRoute: AuthenticatedVendedorNovaRoute,
+    AuthenticatedVendedorIndexRoute: AuthenticatedVendedorIndexRoute,
+  }
+
+const AuthenticatedVendedorRouteRouteWithChildren =
+  AuthenticatedVendedorRouteRoute._addFileChildren(
+    AuthenticatedVendedorRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedContratanteRouteRoute: typeof AuthenticatedContratanteRouteRouteWithChildren
   AuthenticatedPortariaRouteRoute: typeof AuthenticatedPortariaRouteRouteWithChildren
   AuthenticatedProfissionalRouteRoute: typeof AuthenticatedProfissionalRouteRouteWithChildren
+  AuthenticatedVendedorRouteRoute: typeof AuthenticatedVendedorRouteRouteWithChildren
   AuthenticatedEscolherPerfilRoute: typeof AuthenticatedEscolherPerfilRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
 }
@@ -1439,6 +1534,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortariaRouteRoute: AuthenticatedPortariaRouteRouteWithChildren,
   AuthenticatedProfissionalRouteRoute:
     AuthenticatedProfissionalRouteRouteWithChildren,
+  AuthenticatedVendedorRouteRoute: AuthenticatedVendedorRouteRouteWithChildren,
   AuthenticatedEscolherPerfilRoute: AuthenticatedEscolherPerfilRoute,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
 }
@@ -1451,6 +1547,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  AtivarEmpresaTokenRoute: AtivarEmpresaTokenRoute,
   ConviteTokenRoute: ConviteTokenRoute,
   ApiPublicNotificationsSendRoute: ApiPublicNotificationsSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
