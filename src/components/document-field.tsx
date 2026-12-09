@@ -1,34 +1,32 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { isValidCpf } from "@/lib/cpf";
-import { docKindOf, maskDocument, onlyDigits, type DocKind } from "@/lib/masks";
+import { maskCpfOrCnpj, onlyDigits } from "@/lib/masks";
 
-/** CNPJ or, for someone without a company, CPF. Looks the CNPJ up as soon as the 14 digits are typed. */
+/** One field for CNPJ or CPF: the mask follows what is typed. Looks the CNPJ up as soon as the 14 digits are in. */
 export function DocumentField({ value, onChange, onCnpjComplete }: { value: string; onChange: (v: string) => void; onCnpjComplete?: (v: string) => void }) {
-  const [kind, setKind] = useState<DocKind>(() => (value ? docKindOf(value) : "cnpj"));
+  const [touched, setTouched] = useState(false);
   const digits = onlyDigits(value);
-  const cpfWrong = kind === "cpf" && digits.length === 11 && !isValidCpf(digits);
+  const isCpf = digits.length === 11;
+  const cpfWrong = touched && isCpf && !isValidCpf(digits);
+  const incomplete = touched && digits.length > 0 && digits.length !== 11 && digits.length !== 14;
+  const hint = cpfWrong ? "CPF inválido: confira os números."
+    : incomplete ? "Faltam números: o CPF tem 11 e o CNPJ tem 14."
+    : digits.length === 14 ? "CNPJ: nome, endereço e telefone são preenchidos sozinhos."
+    : isCpf ? "CPF: para quem trabalha sem empresa aberta (produtor, pessoa física)."
+    : "Digite o CNPJ da empresa ou, se não tiver, o CPF do responsável.";
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold">{kind === "cnpj" ? "CNPJ" : "CPF do responsável"}</span>
-        <div className="inline-flex rounded-lg border p-0.5 text-xs" role="radiogroup" aria-label="Tipo de documento">
-          {([["cnpj", "Tem CNPJ"], ["cpf", "Sem CNPJ (CPF)"]] as const).map(([k, l]) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => { setKind(k); onChange(""); }}
-              className={`rounded-md px-2 py-1 font-bold ${kind === k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l}</button>
-          ))}
-        </div>
-      </div>
-      <Input aria-label={kind === "cnpj" ? "CNPJ" : "CPF"} value={value} inputMode="numeric" maxLength={kind === "cnpj" ? 18 : 14}
-        placeholder={kind === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00"} aria-invalid={cpfWrong || undefined}
+      <label htmlFor="doc-field" className="text-sm font-semibold">CNPJ ou CPF</label>
+      <Input id="doc-field" value={value} inputMode="numeric" maxLength={18} placeholder="00.000.000/0000-00 ou 000.000.000-00"
+        aria-invalid={cpfWrong || incomplete || undefined}
+        onBlur={() => setTouched(true)}
         onChange={(e) => {
-          const v = maskDocument(e.target.value, kind);
+          const v = maskCpfOrCnpj(e.target.value);
           onChange(v);
-          if (kind === "cnpj" && onlyDigits(v).length === 14 && onlyDigits(v) !== digits) onCnpjComplete?.(v);
+          if (onlyDigits(v).length === 14 && onlyDigits(v) !== digits) onCnpjComplete?.(v);
         }} />
-      <p className={`text-xs ${cpfWrong ? "font-semibold text-destructive" : "text-muted-foreground"}`}>
-        {cpfWrong ? "CPF inválido: confira os números." : kind === "cnpj" ? "Preenche nome, endereço e telefone sozinho." : "Para quem trabalha sem empresa aberta (produtor, pessoa física)."}
-      </p>
+      <p className={`text-xs ${cpfWrong || incomplete ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{hint}</p>
     </div>
   );
 }
