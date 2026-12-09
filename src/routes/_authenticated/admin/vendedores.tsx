@@ -13,6 +13,7 @@ import { brl, errMsg, fmtDate } from "@/lib/format";
 import { sellerInviteUrl, termsText } from "@/lib/seller";
 import { whatsappShare } from "@/lib/share";
 import { SellerWithdrawals } from "@/components/admin-seller-withdrawals";
+import { PendingSellerInvites } from "@/components/admin-seller-invites";
 
 export const Route = createFileRoute("/_authenticated/admin/vendedores")({
   head: () => ({ meta: [{ title: "Vendedores — GiraJob" }] }),
@@ -65,6 +66,7 @@ function Sellers() {
     setBusy(false);
     if (error) { toast.error(errMsg(error)); return; }
     setLink({ url: sellerInviteUrl(window.location.origin, data as string), name: invite.name });
+    void qc.invalidateQueries({ queryKey: ["admin-seller-invites"] });
   }
   async function saveTerms() {
     if (!editing) return;
@@ -109,6 +111,7 @@ function Sellers() {
           </div>
         )}
       </section>
+      <PendingSellerInvites />
 
       {q.isLoading ? <Spinner /> : q.isError ? <p role="alert" className="text-destructive">Não foi possível carregar os vendedores.</p> : !rows.length ? (
         <EmptyState icon={Briefcase} title="Nenhum vendedor ainda" text="Gere um convite acima ou use Tornar vendedor em Novos cadastros." />

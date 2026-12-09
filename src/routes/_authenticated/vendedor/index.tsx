@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Building2, Copy, MessageCircle, RefreshCcw } from "lucide-react";
+import { BadgeDollarSign, Building2, Copy, MessageCircle, RefreshCcw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
 import { errMsg, fmtDate } from "@/lib/format";
 import { ownerInviteUrl, ownerInviteWhatsapp, sellerStatus, type SellerCompany } from "@/lib/seller";
+import { planSummary } from "@/lib/billing";
+import { CompanyPlanDialog, useCompanyPlans } from "@/components/admin-company-plan";
 
 export const Route = createFileRoute("/_authenticated/vendedor/")({
   head: () => ({ meta: [{ title: "Minhas empresas — GiraJob" }] }),
@@ -19,6 +21,8 @@ const TONE = { ok: "published", wait: "paused", bad: "blocked", off: "draft" } a
 function SellerHome() {
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
+  const [planFor, setPlanFor] = useState<SellerCompany | null>(null);
+  const plans = useCompanyPlans();
   const q = useQuery({
     queryKey: ["seller-companies"],
     queryFn: async () => {
@@ -61,6 +65,7 @@ function SellerHome() {
           <ul className="space-y-3">
             {rows.map((c) => {
               const st = sellerStatus(c);
+              const plan = plans.data?.get(c.company_id);
               return (
                 <li key={c.company_id} className="space-y-2 rounded-2xl border bg-card p-4 shadow-card">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -71,6 +76,13 @@ function SellerHome() {
                       </p>
                     </div>
                     <StatusPill status={TONE[st.tone]} label={st.label} />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2 text-sm">
+                    <span>
+                      <strong>Plano:</strong>{" "}
+                      {plan ? `${plan.plan_name} · ${planSummary({ kind: plan.kind, price: plan.price, events: plan.events, extra_price: plan.extra_price })}${plan.custom ? " (negociado)" : ""}${plan.due_day && plan.kind === "mensal" ? ` · vence dia ${plan.due_day}` : ""}` : "sem plano: o cliente não consegue publicar"}
+                    </span>
+                    <Button size="sm" variant="outline" onClick={() => setPlanFor(c)}><BadgeDollarSign /> {plan ? "Trocar plano" : "Definir plano"}</Button>
                   </div>
                   {c.claimed ? (
                     <p className="text-sm">
@@ -89,6 +101,7 @@ function SellerHome() {
           </ul>
         </>
       )}
+      {planFor && <CompanyPlanDialog seller companyId={planFor.company_id} companyName={planFor.name} onClose={() => setPlanFor(null)} />}
     </div>
   );
 }
