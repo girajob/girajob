@@ -189,10 +189,12 @@ export type Database = {
       bookings: {
         Row: {
           application_id: string
+          auto_checkout: boolean
           cancel_reason: string | null
           cancelled_at: string | null
           checked_in_at: string | null
           checked_out_at: string | null
+          closed_at: string | null
           company_id: string
           confirm_deadline: string | null
           confirm_reminded_at: string | null
@@ -205,6 +207,7 @@ export type Database = {
           job_role_id: string | null
           late_cancellation: boolean
           late_notified_at: string | null
+          no_show_at: string | null
           pay_amount: number | null
           professional_id: string
           review_notified_at: string | null
@@ -216,10 +219,12 @@ export type Database = {
         ComputedFields: never
         Insert: {
           application_id: string
+          auto_checkout?: boolean
           cancel_reason?: string | null
           cancelled_at?: string | null
           checked_in_at?: string | null
           checked_out_at?: string | null
+          closed_at?: string | null
           company_id: string
           confirm_deadline?: string | null
           confirm_reminded_at?: string | null
@@ -232,6 +237,7 @@ export type Database = {
           job_role_id?: string | null
           late_cancellation?: boolean
           late_notified_at?: string | null
+          no_show_at?: string | null
           pay_amount?: number | null
           professional_id: string
           review_notified_at?: string | null
@@ -242,10 +248,12 @@ export type Database = {
         }
         Update: {
           application_id?: string
+          auto_checkout?: boolean
           cancel_reason?: string | null
           cancelled_at?: string | null
           checked_in_at?: string | null
           checked_out_at?: string | null
+          closed_at?: string | null
           company_id?: string
           confirm_deadline?: string | null
           confirm_reminded_at?: string | null
@@ -258,6 +266,7 @@ export type Database = {
           job_role_id?: string | null
           late_cancellation?: boolean
           late_notified_at?: string | null
+          no_show_at?: string | null
           pay_amount?: number | null
           professional_id?: string
           review_notified_at?: string | null
@@ -4215,6 +4224,10 @@ export type Database = {
         Returns: number
       }
       process_billing: { Args: Record<PropertyKey, never>; Returns: Json }
+      process_booking_closure: {
+        Args: { _job?: string; _now?: string }
+        Returns: number
+      }
       process_job_series: {
         Args: { _series?: string; _today?: string }
         Returns: Json
