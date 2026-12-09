@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ImagePlus, MapPin, Moon, Plus, Repeat, Tags, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { RoleIcon } from "@/components/role-icon";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -390,16 +391,17 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             {catalog.isLoading ? <p className="text-sm text-muted-foreground">Carregando seus preços…</p>
               : catalog.isError ? <p className="text-sm text-destructive">Não foi possível carregar seus preços.</p>
               : !activeItems.length ? <div className="flex flex-wrap items-center gap-3"><p className="text-sm text-muted-foreground">Você ainda não cadastrou cargos e valores.</p><Button type="button" variant="outline" size="sm" onClick={() => navigate({ to: "/contratante/precos" })}>Cadastrar em Meus preços</Button></div>
-              : <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {activeItems.map((item, i) => {
                     const q = catalogQty(item.name);
                     const c = roleColor(i);
                     return (
-                      <div key={item.id} className="flex items-center gap-3 rounded-xl border-2 bg-card p-3" style={{ borderColor: q > 0 ? c.main : "transparent" }}>
-                        <span className="grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold text-white" style={{ background: c.main }} aria-hidden="true">{item.name.trim()[0]?.toUpperCase()}</span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-semibold">{item.name}</p>
-                          <p className="text-xs text-muted-foreground">{brl(item.amount)} a diária</p>
+                      <div key={item.id} className="relative flex flex-col items-center gap-2 rounded-2xl border-2 bg-card p-3 text-center transition" style={{ borderColor: q > 0 ? c.main : "transparent", background: q > 0 ? c.soft : undefined }}>
+                        {q > 0 && <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-xs font-extrabold text-white" style={{ background: c.main }}>{q}</span>}
+                        <span className="grid size-12 place-items-center rounded-2xl text-white" style={{ background: c.main }}><RoleIcon name={item.name} className="size-6" /></span>
+                        <div className="w-full min-w-0">
+                          <p className="line-clamp-2 text-sm font-bold leading-tight">{item.name}</p>
+                          <p className="text-xs text-muted-foreground">{brl(item.amount)} / diária</p>
                         </div>
                         <Stepper label={item.name} value={q} min={0} onChange={(v) => setCatalogQty(item, v)} />
                       </div>
@@ -424,7 +426,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
               return (
                 <div key={i} className="overflow-hidden rounded-2xl border bg-card" style={{ borderLeft: `6px solid ${c.main}` }}>
                   <div className="flex items-center gap-3 px-4 pt-3" style={{ background: `linear-gradient(90deg, ${c.soft}, transparent 70%)` }}>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold text-white" style={{ background: c.main }} aria-hidden="true">{(r.label.trim()[0] ?? String(i + 1)).toUpperCase()}</span>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl text-white" style={{ background: c.main }}><RoleIcon name={cats.data?.find((x) => x.id === r.category_id)?.name || r.label} className="size-5" /></span>
                     <Input aria-label={`Nome do cargo ${i + 1}`} value={r.label} onChange={(e) => updRole(i, { label: e.target.value })} maxLength={80} placeholder="Escolha a função abaixo" className="h-10 border-0 bg-transparent px-0 text-base font-bold shadow-none focus-visible:ring-0" />
                     <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${name}`} onClick={() => setRoles(roles.filter((_, j) => j !== i))}>
                       <Trash2 className="size-4 text-destructive" />
