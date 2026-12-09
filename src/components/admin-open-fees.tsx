@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Receipt } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { EmptyState, Field, Spinner } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
@@ -59,6 +60,20 @@ export function AdminOpenFees() {
       return data;
     },
   });
+  const blocksCheckin = useQuery({
+    queryKey: ["pro-fee-blocks-checkin"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("pro_fee_blocks_checkin");
+      if (error) throw error;
+      return !!data;
+    },
+  });
+  async function setBlocksCheckin(v: boolean) {
+    const { error } = await supabase.rpc("set_platform_setting", { _key: "pro_fee_blocks_checkin", _value: v });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(v ? "Com taxa em atraso, a entrada no trabalho fica bloqueada" : "Taxa em atraso não bloqueia mais a entrada");
+    qc.invalidateQueries({ queryKey: ["pro-fee-blocks-checkin"] });
+  }
   async function saveLimit() {
     const n = Number(limit);
     if (!Number.isInteger(n) || n < 0 || n > 50) { toast.error("Use um número de 0 a 50 (0 desliga o bloqueio)"); return; }
@@ -93,6 +108,10 @@ export function AdminOpenFees() {
           </Field>
           <Button variant="cta" disabled={!limit.trim()}>Salvar</Button>
         </form>
+        <label className="flex max-w-xs items-start gap-2 text-sm">
+          <Switch checked={!!blocksCheckin.data} disabled={blocksCheckin.isLoading} onCheckedChange={(v) => void setBlocksCheckin(v)} className="mt-0.5" />
+          <span><strong>Bloquear a entrada no trabalho</strong> de quem tem taxa em atraso. A empresa ainda pode liberar pela portaria conferindo o documento.</span>
+        </label>
       </div>
       {list.isLoading ? <Spinner /> : list.isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar.</p> : !rows.length ? (
         <EmptyState icon={Receipt} title="Nenhuma taxa em aberto" text="Tudo em dia com os profissionais." />

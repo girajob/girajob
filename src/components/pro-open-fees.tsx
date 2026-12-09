@@ -39,7 +39,7 @@ export function ProOpenFees({ className }: { className?: string }) {
         <p className="min-w-0 flex-1 text-sm">
           <strong>Você tem {f.count} {f.count === 1 ? "taxa" : "taxas"} de uso em atraso</strong> · {brl(f.amount)}
           <span className="block text-muted-foreground">
-            {f.blocked ? "Pague para voltar a se candidatar às vagas." : f.limit > 0 ? `Com ${f.limit} em atraso, as candidaturas ficam bloqueadas.` : "Pague pelo Pix da GiraJob."}
+            {f.blocked ? "Pague para voltar a se candidatar e para a sua entrada ser liberada nos próximos trabalhos." : f.limit > 0 ? `Com ${f.limit} em atraso, as candidaturas ficam bloqueadas.` : "Pague pelo Pix da GiraJob. Com taxa em atraso, a entrada nos trabalhos não é liberada."}
           </span>
         </p>
         <Button size="sm" variant={f.blocked ? "cta" : "outline"} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Fechar" : "Como pagar"}</Button>
