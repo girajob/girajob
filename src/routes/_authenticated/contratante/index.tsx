@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
 import { jobPill } from "@/lib/job-approval";
 import { EnableNoticesCard } from "@/components/notices";
+import { CompanyAttention } from "@/components/company-attention";
 import { useMe, useCan } from "@/lib/session";
 import { companyEventsQuery, companyJobsQuery } from "@/lib/contractor-queries";
 import { fillRate } from "@/lib/jobs";
@@ -40,6 +41,7 @@ function Dashboard() {
       <PageHeader title={me?.company?.name ?? "Painel"} subtitle="Resumo das suas vagas"
         action={canVagas ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
       <EnableNoticesCard />
+      {cid && <CompanyAttention companyId={cid} />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Publicadas" value={published.length} icon={Briefcase} />
         <StatCard label="Abertas" value={open.length} icon={CheckCircle2} />
