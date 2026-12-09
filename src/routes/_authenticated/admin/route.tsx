@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
+import { BadgePercent, Bell, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
 });
 
-type Counts = { live: number; incidents: number; professionals: number; fee_people: number; jobs_review?: number; jobs_review_late?: number; companies_review?: number };
+type Counts = { live: number; incidents: number; professionals: number; fee_people: number; jobs_review?: number; jobs_review_late?: number; companies_review?: number; support_open?: number };
 
 function AdminLayout() {
   // Pending numbers beside the menu items; a failure only hides them.
@@ -44,6 +44,7 @@ function AdminLayout() {
     { group: "Contratação", to: "/admin/categorias", label: "Funções", icon: Tags },
     { group: "Financeiro", to: "/admin/financeiro", label: "Cobranças, repasses e taxas", icon: CircleDollarSign, count: c?.fee_people, alert: true, mobile: true },
     { group: "Financeiro", to: "/admin/vendedores", label: "Vendedores e comissões", icon: BadgePercent },
+    { group: "Contratação", to: "/admin/atendimento", label: "Atendimento", icon: Inbox, count: c?.support_open, alert: (c?.support_open ?? 0) > 0 },
     { group: "Divulgação", to: "/admin/avisos", label: "Avisos", icon: Bell },
     { group: "Sistema", to: "/admin/aparencia", label: "Aparência", icon: Palette },
   ];

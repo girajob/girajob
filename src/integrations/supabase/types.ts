@@ -3084,6 +3084,35 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      admin_support_requests: {
+        Args: { _status?: string }
+        Returns: {
+          account_type: string | null
+          company: string | null
+          created_at: string
+          id: string
+          last_body: string | null
+          last_from_girajob: boolean | null
+          messages: number
+          phone: string | null
+          status: string
+          topic: string
+          updated_at: string
+          user_id: string
+          who: string | null
+        }[]
+      }
+      close_support: { Args: { _request: string }; Returns: undefined }
+      my_support_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: { created_at: string; id: string; last_body: string | null; last_from_girajob: boolean | null; status: string; topic: string; updated_at: string }[]
+      }
+      open_support_request: { Args: { _company?: string; _message: string; _topic: string }; Returns: string }
+      reply_support: { Args: { _body?: string; _file?: string; _request: string }; Returns: undefined }
+      support_thread: {
+        Args: { _request: string }
+        Returns: { author_name: string | null; body: string | null; created_at: string; file_path: string | null; from_girajob: boolean; id: string }[]
+      }
       admin_pending_professionals: {
         Args: Record<PropertyKey, never>
         Returns: {

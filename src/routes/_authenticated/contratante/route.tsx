@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { Clock, KeyRound, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet } from "lucide-react";
+import { Clock, KeyRound, LifeBuoy, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { CompanyLogo } from "@/components/gj";
 import { meQuery, useMe } from "@/lib/session";
@@ -36,6 +36,7 @@ function ContractorShell() {
     { to: "/contratante/precos", label: "Meus preços", icon: Tags, need: ["vagas"] },
     { to: "/contratante/relatorios", label: "Relatórios", icon: ChartColumn, need: ["financeiro"] },
     { to: "/contratante/empresa", label: "Empresa", icon: Building2, need: ["dono"] },
+    { to: "/contratante/ajuda", label: "Fale com a GiraJob", icon: LifeBuoy },
   ];
   const nav: NavItem[] = items
     .filter((i) => !i.need || i.need.some((n) => (n === "dono" ? owner : perms.includes(n))))
