@@ -12,6 +12,7 @@ import { EmptyState, Field, PageHeader, Spinner, StatusPill } from "@/components
 import { brl, errMsg, fmtDate } from "@/lib/format";
 import { sellerInviteUrl, termsText } from "@/lib/seller";
 import { whatsappShare } from "@/lib/share";
+import { SellerWithdrawals } from "@/components/admin-seller-withdrawals";
 
 export const Route = createFileRoute("/_authenticated/admin/vendedores")({
   head: () => ({ meta: [{ title: "Vendedores — GiraJob" }] }),
@@ -22,6 +23,7 @@ type Terms = { pro: string; company: string; months: string; active: boolean };
 type Seller = {
   seller_id: string; full_name: string | null; email: string | null; pro_fee_pct: number; company_pct: number; months: number | null;
   active: boolean; pix_key: string | null; workers: number; workers_worked: number; companies: number; earned_total: number; unpaid: number; last_payout: string | null;
+  document: string | null; phone: string | null; profile_done: boolean; requested: number | null;
 };
 const MONTHS = [{ v: "6", l: "6 meses" }, { v: "12", l: "12 meses" }, { v: "24", l: "24 meses" }, { v: "", l: "Sem prazo" }];
 const num = (v: string) => Number(v.replace(",", "."));
@@ -83,12 +85,14 @@ function Sellers() {
     if (error) { toast.error(errMsg(error)); return; }
     toast.success("Pagamento registrado. O vendedor foi avisado.");
     void qc.invalidateQueries({ queryKey: ["admin-sellers"] });
+    void qc.invalidateQueries({ queryKey: ["admin-seller-withdrawals"] });
   }
 
   const rows = q.data ?? [];
   return (
     <div className="space-y-6">
       <PageHeader title="Vendedores" subtitle="Quem traz empresas e trabalhadores para a GiraJob, as condições de cada um e as comissões." />
+      <SellerWithdrawals />
       <section className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
         <h2 className="flex items-center gap-2 font-extrabold"><UserPlus className="size-5 text-primary" /> Convidar vendedor</h2>
         <Field label="Nome"><Input value={invite.name} onChange={(e) => setInvite({ ...invite, name: e.target.value })} placeholder="Nome do vendedor" /></Field>
@@ -114,19 +118,20 @@ function Sellers() {
             <li key={s.seller_id} className="space-y-2 rounded-2xl border bg-card p-4 shadow-card">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="flex items-center gap-2 font-extrabold">{s.full_name ?? "Vendedor"} {!s.active && <StatusPill status="blocked" label="Pausado" />}</p>
-                  <p className="text-sm text-muted-foreground">{s.email}{s.pix_key ? ` · Pix: ${s.pix_key}` : " · sem chave Pix"}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-extrabold">{s.full_name ?? "Vendedor"} {!s.active && <StatusPill status="blocked" label="Pausado" />}{!s.profile_done && <StatusPill status="paused" label="Dados incompletos" />}</p>
+                  <p className="text-sm text-muted-foreground">{s.email}{s.phone ? ` · ${s.phone}` : ""}{s.document ? ` · ${s.document}` : ""}</p>
+                  <p className="text-sm text-muted-foreground">{s.pix_key ? `Pix: ${s.pix_key}` : "Sem chave Pix"}</p>
                   <p className="text-sm">{termsText(s.pro_fee_pct, s.months, "da taxa dos trabalhadores")} · {Number(s.company_pct).toLocaleString("pt-BR")}% da mensalidade</p>
                 </div>
                 <div className="text-right">
                   <p className="text-xl font-extrabold">{brl(s.unpaid)}</p>
-                  <p className="text-xs text-muted-foreground">a pagar · {brl(s.earned_total)} no total{s.last_payout ? ` · último pago em ${fmtDate(s.last_payout)}` : ""}</p>
+                  <p className="text-xs text-muted-foreground">a pagar{s.requested ? ` (${brl(s.requested)} em saque pedido)` : ""} · {brl(s.earned_total)} no total{s.last_payout ? ` · último pago em ${fmtDate(s.last_payout)}` : ""}</p>
                 </div>
               </div>
               <p className="text-sm">{s.companies} {Number(s.companies) === 1 ? "empresa" : "empresas"} · {s.workers} {Number(s.workers) === 1 ? "trabalhador" : "trabalhadores"} ({s.workers_worked} já trabalharam)</p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => setEditing({ ...s, t: { pro: String(s.pro_fee_pct), company: String(s.company_pct), months: s.months ? String(s.months) : "", active: s.active } })}><Pencil /> Condições</Button>
-                <Button size="sm" variant="cta" disabled={Number(s.unpaid) <= 0} onClick={() => void pay(s)}><Wallet /> Marcar como pago</Button>
+                <Button size="sm" variant="cta" disabled={Number(s.unpaid) <= 0} onClick={() => void pay(s)}><Wallet /> Pagar tudo agora</Button>
               </div>
             </li>
           ))}

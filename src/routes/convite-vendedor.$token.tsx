@@ -39,8 +39,8 @@ function SellerInvite() {
     clearSellerInvite();
     if (error) { toast.error(errMsg(error)); return; }
     await qc.invalidateQueries({ queryKey: ["me"] });
-    toast.success("Pronto! Você já é vendedor GiraJob.");
-    navigate({ to: "/vendedor" });
+    toast.success("Pronto! Agora complete os seus dados.");
+    navigate({ to: "/vendedor/dados" });
   }
 
   if (info.isLoading || user.isLoading) return <div className="grid min-h-dvh place-items-center"><Spinner /></div>;

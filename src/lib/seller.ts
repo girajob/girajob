@@ -43,9 +43,46 @@ export function termsText(pct: number, months: number | null, base: string) {
   return `${Number(pct).toLocaleString("pt-BR")}% ${base} ${months ? `por ${months} ${months === 1 ? "mês" : "meses"} a partir do cadastro` : "sem prazo"}`;
 }
 
+export type SellerWithdrawal = {
+  id: string; at: string; amount: number; status: WithdrawalStatus; reason: string | null;
+  invoice: boolean; invoice_number: string | null; decided_at: string | null;
+};
+export type WithdrawalStatus = "pedido" | "pago" | "recusado" | "cancelado";
+
 export type SellerStatement = {
   terms: { pro_fee_pct: number; company_pct: number; months: number | null; active: boolean; pix_key: string | null };
-  workers: number; workers_worked: number; companies: number; earned_month: number; unpaid: number; paid: number;
-  recent: { at: string; kind: string; who: string; base: number; pct: number; amount: number; paid: boolean }[];
+  profile_done: boolean; invoice_required: boolean;
+  workers: number; workers_worked: number; companies: number; earned_month: number; unpaid: number; available: number; paid: number;
+  recent: { at: string; kind: string; who: string; base: number; pct: number; amount: number; paid: boolean; requested?: boolean }[];
   payouts: { at: string; amount: number; note: string | null }[];
+  withdrawals: SellerWithdrawal[];
 };
+
+export type SellerProfile = { full_name: string | null; document: string | null; phone: string | null; pix_key: string | null; done: boolean };
+
+/** How a withdrawal request reads for the seller and the admin. */
+export const WITHDRAWAL_LABEL: Record<WithdrawalStatus, { label: string; tone: "published" | "paused" | "blocked" | "draft" }> = {
+  pedido: { label: "Aguardando pagamento", tone: "paused" },
+  pago: { label: "Pago", tone: "published" },
+  recusado: { label: "Não aprovado", tone: "blocked" },
+  cancelado: { label: "Cancelado", tone: "draft" },
+};
+
+/** First problem in the seller's data form, or null (mirrors set_my_seller_profile). */
+export function sellerProfileProblem(p: { full_name: string; document: string; phone: string; pix_key: string }, validCpf: (d: string) => boolean): string | null {
+  const name = p.full_name.trim();
+  if (name.length < 5 || !/\s/.test(name)) return "Informe o seu nome completo";
+  const d = p.document.replace(/\D/g, "");
+  if (d.length !== 11 && d.length !== 14) return "Informe o seu CPF ou o CNPJ";
+  if (d.length === 11 && !validCpf(d)) return "CPF inválido";
+  const ph = p.phone.replace(/\D/g, "");
+  if (ph.length !== 10 && ph.length !== 11) return "Informe o seu telefone com DDD";
+  if (p.pix_key.trim().length < 3) return "Informe a sua chave Pix";
+  return null;
+}
+
+/** Where an invoice goes in the private 'documents' bucket (the database only accepts this folder). */
+export function invoicePath(userId: string, name: string, now = Date.now()): string {
+  const ext = (name.split(".").pop() ?? "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
+  return `${userId}/notas/${now}.${ext}`;
+}
