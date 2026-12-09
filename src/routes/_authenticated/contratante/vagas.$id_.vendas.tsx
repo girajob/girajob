@@ -341,7 +341,6 @@ function Analysis({ jobId, companyId, importInfo, team, payer, onReplace }: {
     }
     return null;
   })();
-  const dailyOf = (b: string) => Number(team.find((t) => t.booking_id === b)?.gross ?? 0);
   const bonusSum = rows.reduce((s, r) => s + Number(r.bonus_amount ?? 0), 0);
 
   async function saveBonus(r: AnalysisRow, amount: number, pct: number | null) {
@@ -454,17 +453,18 @@ function Analysis({ jobId, companyId, importInfo, team, payer, onReplace }: {
                   {editing === r.booking_id ? (
                     <>
                       <Input type="number" min={0} aria-label="Bônus" value={draft} onChange={(e) => setDraft(e.target.value)} className="h-8 w-20" />
-                      <Button size="sm" variant={unit === "brl" ? "secondary" : "outline"} onClick={() => setUnit("brl")}>R$</Button>
-                      <Button size="sm" variant={unit === "pct" ? "secondary" : "outline"} onClick={() => setUnit("pct")}>% da diária</Button>
+                      <Button size="sm" variant={unit === "brl" ? "secondary" : "outline"} onClick={() => { setUnit("brl"); setDraft("100"); }}>R$</Button>
+                      <Button size="sm" variant={unit === "pct" ? "secondary" : "outline"} onClick={() => { setUnit("pct"); setDraft("2"); }}>% das vendas</Button>
+                      {unit === "pct" && <span className="text-xs text-muted-foreground">= {brl(Math.round(Number(r.total) * (Number(draft) || 0)) / 100)}</span>}
                       <Button size="sm" variant="cta" onClick={() => {
                         const v = Number(draft) || 0;
-                        void saveBonus(r, unit === "pct" ? Math.round(dailyOf(r.booking_id) * v) / 100 : v, unit === "pct" ? v : null);
+                        void saveBonus(r, unit === "pct" ? Math.round(Number(r.total) * v) / 100 : v, unit === "pct" ? v : null);
                       }}>Salvar</Button>
                       <Button size="icon" variant="ghost" aria-label="Cancelar" onClick={() => setEditing(null)}><X className="size-4" /></Button>
                     </>
                   ) : r.bonus_amount ? (
                     <>
-                      <span className="rounded-md bg-success-soft px-2 py-0.5 text-xs font-bold text-success">BÔNUS {r.bonus_pct ? `+${r.bonus_pct}% · ` : "+"}{brl(r.bonus_amount)}</span>
+                      <span className="rounded-md bg-success-soft px-2 py-0.5 text-xs font-bold text-success">BÔNUS {r.bonus_pct ? `${r.bonus_pct}% das vendas · ` : "+"}{brl(r.bonus_amount)}</span>
                       <Button size="sm" variant="ghost" onClick={() => void saveBonus(r, 0, null)}>Tirar</Button>
                     </>
                   ) : payer === "company" ? (
@@ -485,7 +485,7 @@ function Analysis({ jobId, companyId, importInfo, team, payer, onReplace }: {
           <div className="font-bold">{rows.filter((r) => r.bonus_amount).length} com bônus · {brl(bonusSum)} a mais</div>
           <p className="text-sm text-muted-foreground">
             {payer === "company"
-              ? "O bônus é decisão sua. Ele aparece na linha da pessoa em Pagamentos (diária + bônus) e no histórico dela. A pessoa recebe um aviso."
+              ? "O bônus é decisão sua: um valor fixo ou um percentual sobre o que a pessoa vendeu. Ele aparece na linha da pessoa em Pagamentos (diária + bônus) e no histórico dela. A pessoa recebe um aviso."
               : "Esta vaga é paga pela GiraJob: para dar bônus, fale com o suporte."}
           </p>
         </div>
