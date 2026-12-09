@@ -33,33 +33,31 @@ export function ProOpenFees({ className }: { className?: string }) {
     try { await navigator.clipboard.writeText(f.pix_key); toast.success("Chave Pix copiada"); } catch { toast.error("Não foi possível copiar"); }
   };
   return (
-    <section className={cn("rounded-2xl border-2 p-4", f.blocked ? "border-destructive bg-destructive-soft" : "border-warning bg-warning-soft", className)} aria-live="polite">
-      <div className="flex flex-wrap items-start gap-3">
-        <Receipt className={cn("mt-0.5 size-5 shrink-0", f.blocked ? "text-destructive" : "text-cta-ink")} />
-        <div className="min-w-0 flex-1">
-          <div className="font-bold">
-            {f.blocked
-              ? `Você tem ${f.count} ${f.count === 1 ? "taxa" : "taxas"} de uso em aberto. Regularize para voltar a se candidatar.`
-              : `${f.count === 1 ? "1 taxa de uso em aberto" : `${f.count} taxas de uso em aberto`} · ${brl(f.amount)}`}
-          </div>
-          <p className="text-sm">
-            Nos eventos em que a empresa pagou você direto, a taxa de uso da GiraJob fica com você. Pague {brl(f.amount)} pelo Pix abaixo e mande o comprovante em <Link to="/profissional/ajuda" className="font-semibold underline">Fale com a GiraJob</Link>.
-            {!f.blocked && f.limit > 0 ? ` Com ${f.limit} em aberto, as candidaturas ficam bloqueadas.` : ""}
-          </p>
+    <section className={cn("rounded-2xl border border-l-4 bg-card p-3 shadow-card", f.blocked ? "border-l-destructive" : "border-l-warning", className)} aria-live="polite">
+      <div className="flex flex-wrap items-center gap-3">
+        <Receipt className={cn("size-5 shrink-0", f.blocked ? "text-destructive" : "text-cta-ink")} aria-hidden />
+        <p className="min-w-0 flex-1 text-sm">
+          <strong>Você tem {f.count} {f.count === 1 ? "taxa" : "taxas"} de uso em atraso</strong> · {brl(f.amount)}
+          <span className="block text-muted-foreground">
+            {f.blocked ? "Pague para voltar a se candidatar às vagas." : f.limit > 0 ? `Com ${f.limit} em atraso, as candidaturas ficam bloqueadas.` : "Pague pelo Pix da GiraJob."}
+          </span>
+        </p>
+        <Button size="sm" variant={f.blocked ? "cta" : "outline"} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Fechar" : "Como pagar"}</Button>
+      </div>
+      {open && (
+        <div className="mt-3 space-y-2 border-t pt-3 text-sm">
+          <p>Nos eventos em que a empresa pagou você direto, a taxa de uso da GiraJob fica com você. Pague {brl(f.amount)} pelo Pix e mande o comprovante em <Link to="/profissional/ajuda" className="font-semibold underline">Fale com a GiraJob</Link>.</p>
           {f.pix_key && (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <code className="rounded-lg bg-card px-2 py-1 text-sm">{f.pix_key}</code>
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="rounded-lg bg-muted px-2 py-1">{f.pix_key}</code>
               <Button size="sm" variant="outline" onClick={() => void copy()}><Copy /> Copiar chave Pix</Button>
-              <Button size="sm" variant="ghost" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Esconder eventos" : "Ver eventos"}</Button>
             </div>
           )}
-          {open && (
-            <ul className="mt-2 space-y-1 text-sm">
-              {f.items.map((i) => <li key={i.payment_id} className="flex justify-between gap-3"><span>{i.title} · {fmtDate(i.starts_at)}</span><strong>{brl(i.amount)}</strong></li>)}
-            </ul>
-          )}
+          <ul className="space-y-1">
+            {f.items.map((i) => <li key={i.payment_id} className="flex justify-between gap-3"><span>{i.title} · {fmtDate(i.starts_at)}</span><strong>{brl(i.amount)}</strong></li>)}
+          </ul>
         </div>
-      </div>
+      )}
     </section>
   );
 }
