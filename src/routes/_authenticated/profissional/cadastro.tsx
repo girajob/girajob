@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { maskCep, maskPhone } from "@/lib/masks";
 import { cpfDigits, formatCpf, isValidCpf } from "@/lib/cpf";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -107,8 +108,8 @@ function Wizard() {
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   }
 
-  async function lookupCep() {
-    const digits = f.postal_code.replace(/\D/g, "");
+  async function lookupCep(value = f.postal_code) {
+    const digits = value.replace(/\D/g, "");
     if (digits.length !== 8) return;
     const info = await fetchCep(digits);
     if (!info) { toast.error("CEP não encontrado"); return; }
@@ -151,7 +152,7 @@ function Wizard() {
       <div className="mt-6 space-y-4 rounded-2xl border bg-card p-5 shadow-card">
         {step === 1 && <>
           <Field label="Nome completo"><Input value={f.full_name} onChange={set("full_name")} maxLength={120} /></Field>
-          <Field label="Celular"><Input value={f.phone} onChange={set("phone")} placeholder="(11) 99999-9999" maxLength={20} /></Field>
+          <Field label="Celular"><Input value={f.phone} onChange={(e) => setF((p) => ({ ...p, phone: maskPhone(e.target.value) }))} inputMode="tel" placeholder="(11) 99999-9999" maxLength={15} /></Field>
           <Field label="Data de nascimento"><Input type="date" value={f.birth_date} onChange={set("birth_date")} /></Field>
           <Field label="CPF" hint="Usado só na lista de presença dos eventos em que você for contratado. Não aparece no seu perfil.">
             <Input value={f.cpf} onChange={(e) => setF({ ...f, cpf: formatCpf(e.target.value) })} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" maxLength={14} />
@@ -176,7 +177,7 @@ function Wizard() {
         {step === 2 && <>
           <Field label="Endereço" hint="Nunca é mostrado aos contratantes."><Input value={f.address_line} onChange={set("address_line")} maxLength={200} /></Field>
           <div className="grid gap-4 sm:grid-cols-[1fr_1fr_90px]">
-            <Field label="CEP" hint="Preenche rua, bairro e cidade sozinho."><Input value={f.postal_code} onChange={set("postal_code")} onBlur={lookupCep} maxLength={9} inputMode="numeric" placeholder="00000-000" /></Field>
+            <Field label="CEP" hint="Preenche rua, bairro e cidade sozinho."><Input value={f.postal_code} onChange={(e) => { const v = maskCep(e.target.value); setF((p) => ({ ...p, postal_code: v })); if (v.replace(/\D/g, "").length === 8 && v.replace(/\D/g, "") !== f.postal_code.replace(/\D/g, "")) void lookupCep(v); }} maxLength={9} inputMode="numeric" placeholder="00000-000" /></Field>
             <Field label="Cidade"><Input value={f.city} onChange={set("city")} maxLength={80} /></Field>
             <Field label="UF"><Input value={f.state} onChange={set("state")} maxLength={2} /></Field>
           </div>

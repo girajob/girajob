@@ -11,6 +11,7 @@ import { uploadMedia } from "@/lib/media";
 import { NoticeSettings } from "@/components/notices";
 import { useMe } from "@/lib/session";
 import { fetchCep, fetchCnpj } from "@/lib/br-lookup";
+import { maskCep, maskCnpj, maskPhone, onlyDigits } from "@/lib/masks";
 import { errMsg } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/contratante/empresa")({
@@ -38,8 +39,8 @@ function Company() {
   if (isLoading || !me) return <Spinner />;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
-  async function lookupCnpj() {
-    const digits = f.document.replace(/\D/g, "");
+  async function lookupCnpj(value = f.document) {
+    const digits = value.replace(/\D/g, "");
     if (digits.length !== 14) return;
     setLooking(true);
     const info = await fetchCnpj(digits);
@@ -48,8 +49,11 @@ function Company() {
     setF((p) => ({
       ...p,
       name: p.name.trim() || info.nome_fantasia || info.razao_social,
-      postal_code: p.postal_code || info.cep,
+      phone: p.phone || maskPhone(info.telefone),
+      postal_code: p.postal_code || maskCep(info.cep),
       address_line: p.address_line || info.logradouro,
+      address_number: p.address_number || info.numero,
+      address_complement: p.address_complement || info.complemento,
       address_district: p.address_district || info.bairro,
       city: p.city || info.municipio,
       state: p.state || info.uf,
@@ -57,8 +61,8 @@ function Company() {
     toast.success("Dados da empresa preenchidos pelo CNPJ");
   }
 
-  async function lookupCep() {
-    const digits = f.postal_code.replace(/\D/g, "");
+  async function lookupCep(value = f.postal_code) {
+    const digits = value.replace(/\D/g, "");
     if (digits.length !== 8) return;
     setLooking(true);
     const info = await fetchCep(digits);
@@ -95,13 +99,13 @@ function Company() {
       {me.company && <LogoBlock company={me.company} userId={me.user.id} />}
       <form onSubmit={save} className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
         <Field label="CNPJ" hint="Digite os 14 números e saia do campo: a razão social e o endereço são preenchidos automaticamente.">
-          <Input value={f.document} onChange={set("document")} onBlur={lookupCnpj} maxLength={20} inputMode="numeric" placeholder="00.000.000/0000-00" />
+          <Input value={f.document} onChange={(e) => { const v = maskCnpj(e.target.value); setF((p) => ({ ...p, document: v })); if (onlyDigits(v).length === 14 && onlyDigits(v) !== onlyDigits(f.document)) void lookupCnpj(v); }} maxLength={18} inputMode="numeric" placeholder="00.000.000/0000-00" />
         </Field>
         <Field label="Nome da empresa *"><Input value={f.name} onChange={set("name")} maxLength={120} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Telefone"><Input value={f.phone} onChange={set("phone")} maxLength={20} /></Field>
+          <Field label="Telefone"><Input value={f.phone} onChange={(e) => setF((p) => ({ ...p, phone: maskPhone(e.target.value) }))} inputMode="tel" placeholder="(11) 99999-9999" maxLength={15} /></Field>
           <Field label="CEP" hint="Preenche rua, bairro e cidade sozinho.">
-            <Input value={f.postal_code} onChange={set("postal_code")} onBlur={lookupCep} maxLength={9} inputMode="numeric" placeholder="00000-000" />
+            <Input value={f.postal_code} onChange={(e) => { const v = maskCep(e.target.value); setF((p) => ({ ...p, postal_code: v })); if (onlyDigits(v).length === 8 && onlyDigits(v) !== onlyDigits(f.postal_code)) void lookupCep(v); }} maxLength={9} inputMode="numeric" placeholder="00000-000" />
           </Field>
           <Field label="Rua"><Input value={f.address_line} onChange={set("address_line")} maxLength={120} /></Field>
           <Field label="Bairro"><Input value={f.address_district} onChange={set("address_district")} maxLength={80} /></Field>

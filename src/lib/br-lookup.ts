@@ -16,7 +16,7 @@ export async function fetchCep(cep: string): Promise<CepInfo | null> {
   }
 }
 
-export type CnpjInfo = { razao_social: string; nome_fantasia: string; logradouro: string; bairro: string; municipio: string; uf: string; cep: string };
+export type CnpjInfo = { razao_social: string; nome_fantasia: string; logradouro: string; numero: string; complemento: string; bairro: string; municipio: string; uf: string; cep: string; telefone: string };
 
 export async function fetchCnpj(cnpj: string): Promise<CnpjInfo | null> {
   const digits = cnpj.replace(/\D/g, "");
@@ -29,11 +29,14 @@ export async function fetchCnpj(cnpj: string): Promise<CnpjInfo | null> {
     return {
       razao_social: d.razao_social ?? "",
       nome_fantasia: d.nome_fantasia ?? "",
-      logradouro: d.logradouro ?? "",
+      logradouro: [d.descricao_tipo_de_logradouro, d.logradouro].filter(Boolean).join(" ") || "",
+      numero: d.numero ?? "",
+      complemento: d.complemento ?? "",
       bairro: d.bairro ?? "",
       municipio: d.municipio ?? "",
       uf: d.uf ?? "",
       cep: d.cep ?? "",
+      telefone: d.ddd_telefone_1 ?? "",
     };
   } catch {
     return null;
