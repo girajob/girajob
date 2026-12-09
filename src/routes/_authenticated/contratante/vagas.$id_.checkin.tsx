@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState, PageHeader, Spinner } from "@/components/gj";
+import { CheckinMethods } from "@/components/checkin-methods";
 import { checkinBoardQuery } from "@/lib/checkin-queries";
 import { jobQuery } from "@/lib/pro-queries";
 import { BOARD_COUNT_LABEL, BOARD_ORDER, BOARD_STATUS_LABEL, boardCounts, GATE_DOCUMENTS, GATE_REASONS, whereLabel, type BoardStatus, type GateDocument } from "@/lib/checkin";
@@ -52,9 +53,10 @@ function CheckinBoard() {
         action={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>
-            <Button asChild variant="outline"><Link to="/contratante/qr"><QrCode /> Ler QR Code</Link></Button>
+            <Button asChild variant="cta"><Link to="/portaria/$job" params={{ job: id }}><QrCode /> Abrir portaria</Link></Button>
           </div>
         } />
+      {job.data && <CheckinMethods jobId={id} methods={(job.data as { checkin_methods?: string[] }).checkin_methods ?? ["qr", "codigo"]} />}
       {board.isLoading ? <Spinner /> : board.isError ? (
         <p role="alert" className="text-destructive">Não foi possível carregar o check-in. <Button variant="ghost" onClick={() => void board.refetch()}>Tentar novamente</Button></p>
       ) : !rows.length ? (

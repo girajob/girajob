@@ -17,7 +17,9 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedContratanteRouteRouteImport } from './routes/_authenticated/contratante/route'
 import { Route as AuthenticatedEscolherPerfilRouteImport } from './routes/_authenticated/escolher-perfil'
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
+import { Route as AuthenticatedPortariaRouteRouteImport } from './routes/_authenticated/portaria/route'
 import { Route as AuthenticatedProfissionalRouteRouteImport } from './routes/_authenticated/profissional/route'
+import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAoVivoRouteImport } from './routes/_authenticated/admin/ao-vivo'
 import { Route as AuthenticatedAdminAparenciaRouteImport } from './routes/_authenticated/admin/aparencia'
@@ -31,6 +33,7 @@ import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin/relatorios'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin/usuarios'
 import { Route as AuthenticatedContratanteIndexRouteImport } from './routes/_authenticated/contratante/index'
+import { Route as AuthenticatedContratanteAcessosRouteImport } from './routes/_authenticated/contratante/acessos'
 import { Route as AuthenticatedContratanteEmpresaRouteImport } from './routes/_authenticated/contratante/empresa'
 import { Route as AuthenticatedContratanteEquipeRouteImport } from './routes/_authenticated/contratante/equipe'
 import { Route as AuthenticatedContratanteFinanceiroRouteImport } from './routes/_authenticated/contratante/financeiro'
@@ -39,6 +42,8 @@ import { Route as AuthenticatedContratantePagamentosRouteImport } from './routes
 import { Route as AuthenticatedContratantePrecosRouteImport } from './routes/_authenticated/contratante/precos'
 import { Route as AuthenticatedContratanteQrRouteImport } from './routes/_authenticated/contratante/qr'
 import { Route as AuthenticatedContratanteRelatoriosRouteImport } from './routes/_authenticated/contratante/relatorios'
+import { Route as AuthenticatedPortariaIndexRouteImport } from './routes/_authenticated/portaria/index'
+import { Route as AuthenticatedPortariaJobRouteImport } from './routes/_authenticated/portaria/$job'
 import { Route as AuthenticatedProfissionalIndexRouteImport } from './routes/_authenticated/profissional/index'
 import { Route as AuthenticatedProfissionalAgendaRouteImport } from './routes/_authenticated/profissional/agenda'
 import { Route as AuthenticatedProfissionalCadastroRouteImport } from './routes/_authenticated/profissional/cadastro'
@@ -52,6 +57,7 @@ import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_a
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
 import { Route as AuthenticatedContratanteVagasIdRouteImport } from './routes/_authenticated/contratante/vagas.$id'
 import { Route as AuthenticatedContratanteVagasNovaRouteImport } from './routes/_authenticated/contratante/vagas.nova'
+import { Route as AuthenticatedPortariaJobListaRouteImport } from './routes/_authenticated/portaria/$job_.lista'
 import { Route as AuthenticatedProfissionalConfirmarIdRouteImport } from './routes/_authenticated/profissional/confirmar.$id'
 import { Route as AuthenticatedProfissionalReservaIdRouteImport } from './routes/_authenticated/profissional/reserva.$id'
 import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_authenticated/profissional/vagas.$id'
@@ -105,12 +111,23 @@ const AuthenticatedInicioRoute = AuthenticatedInicioRouteImport.update({
   path: '/inicio',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPortariaRouteRoute =
+  AuthenticatedPortariaRouteRouteImport.update({
+    id: '/portaria',
+    path: '/portaria',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProfissionalRouteRoute =
   AuthenticatedProfissionalRouteRouteImport.update({
     id: '/profissional',
     path: '/profissional',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ConviteTokenRoute = ConviteTokenRouteImport.update({
+  id: '/convite/$token',
+  path: '/convite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -188,6 +205,12 @@ const AuthenticatedContratanteIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedContratanteAcessosRoute =
+  AuthenticatedContratanteAcessosRouteImport.update({
+    id: '/acessos',
+    path: '/acessos',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const AuthenticatedContratanteEmpresaRoute =
   AuthenticatedContratanteEmpresaRouteImport.update({
     id: '/empresa',
@@ -235,6 +258,18 @@ const AuthenticatedContratanteRelatoriosRoute =
     id: '/relatorios',
     path: '/relatorios',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
+const AuthenticatedPortariaIndexRoute =
+  AuthenticatedPortariaIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPortariaRouteRoute,
+  } as any)
+const AuthenticatedPortariaJobRoute =
+  AuthenticatedPortariaJobRouteImport.update({
+    id: '/$job',
+    path: '/$job',
+    getParentRoute: () => AuthenticatedPortariaRouteRoute,
   } as any)
 const AuthenticatedProfissionalIndexRoute =
   AuthenticatedProfissionalIndexRouteImport.update({
@@ -314,6 +349,12 @@ const AuthenticatedContratanteVagasNovaRoute =
     path: '/vagas/nova',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedPortariaJobListaRoute =
+  AuthenticatedPortariaJobListaRouteImport.update({
+    id: '/$job_/lista',
+    path: '/$job/lista',
+    getParentRoute: () => AuthenticatedPortariaRouteRoute,
+  } as any)
 const AuthenticatedProfissionalConfirmarIdRoute =
   AuthenticatedProfissionalConfirmarIdRouteImport.update({
     id: '/confirmar/$id',
@@ -386,9 +427,11 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
+  '/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
   '/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/convite/$token': typeof ConviteTokenRoute
   '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
@@ -400,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
@@ -408,6 +452,7 @@ export interface FileRoutesByFullPath {
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
+  '/portaria/$job': typeof AuthenticatedPortariaJobRoute
   '/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
@@ -419,9 +464,11 @@ export interface FileRoutesByFullPath {
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/contratante/': typeof AuthenticatedContratanteIndexRoute
+  '/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/profissional/': typeof AuthenticatedProfissionalIndexRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
+  '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
   '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
   '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
@@ -441,6 +488,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/convite/$token': typeof ConviteTokenRoute
   '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
@@ -452,6 +500,7 @@ export interface FileRoutesByTo {
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
@@ -460,6 +509,7 @@ export interface FileRoutesByTo {
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
+  '/portaria/$job': typeof AuthenticatedPortariaJobRoute
   '/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
@@ -471,9 +521,11 @@ export interface FileRoutesByTo {
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/contratante': typeof AuthenticatedContratanteIndexRoute
+  '/portaria': typeof AuthenticatedPortariaIndexRoute
   '/profissional': typeof AuthenticatedProfissionalIndexRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
+  '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
   '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
   '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
@@ -495,9 +547,11 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
+  '/_authenticated/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
   '/_authenticated/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
   '/_authenticated/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
+  '/convite/$token': typeof ConviteTokenRoute
   '/_authenticated/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/_authenticated/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
@@ -509,6 +563,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
   '/_authenticated/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
+  '/_authenticated/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/_authenticated/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/_authenticated/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/_authenticated/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
@@ -517,6 +572,7 @@ export interface FileRoutesById {
   '/_authenticated/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/_authenticated/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/_authenticated/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
+  '/_authenticated/portaria/$job': typeof AuthenticatedPortariaJobRoute
   '/_authenticated/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/_authenticated/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/_authenticated/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
@@ -528,9 +584,11 @@ export interface FileRoutesById {
   '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/contratante/': typeof AuthenticatedContratanteIndexRoute
+  '/_authenticated/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/_authenticated/profissional/': typeof AuthenticatedProfissionalIndexRoute
   '/_authenticated/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/_authenticated/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
+  '/_authenticated/portaria/$job_/lista': typeof AuthenticatedPortariaJobListaRoute
   '/_authenticated/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
   '/_authenticated/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/_authenticated/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
@@ -552,9 +610,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/admin'
     | '/contratante'
+    | '/portaria'
     | '/profissional'
     | '/escolher-perfil'
     | '/inicio'
+    | '/convite/$token'
     | '/admin/ao-vivo'
     | '/admin/aparencia'
     | '/admin/auditoria'
@@ -566,6 +626,7 @@ export interface FileRouteTypes {
     | '/admin/ocorrencias'
     | '/admin/relatorios'
     | '/admin/usuarios'
+    | '/contratante/acessos'
     | '/contratante/empresa'
     | '/contratante/equipe'
     | '/contratante/financeiro'
@@ -574,6 +635,7 @@ export interface FileRouteTypes {
     | '/contratante/precos'
     | '/contratante/qr'
     | '/contratante/relatorios'
+    | '/portaria/$job'
     | '/profissional/agenda'
     | '/profissional/cadastro'
     | '/profissional/candidaturas'
@@ -585,9 +647,11 @@ export interface FileRouteTypes {
     | '/profissional/termos'
     | '/admin/'
     | '/contratante/'
+    | '/portaria/'
     | '/profissional/'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
+    | '/portaria/$job/lista'
     | '/profissional/confirmar/$id'
     | '/profissional/reserva/$id'
     | '/profissional/vagas/$id'
@@ -607,6 +671,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/escolher-perfil'
     | '/inicio'
+    | '/convite/$token'
     | '/admin/ao-vivo'
     | '/admin/aparencia'
     | '/admin/auditoria'
@@ -618,6 +683,7 @@ export interface FileRouteTypes {
     | '/admin/ocorrencias'
     | '/admin/relatorios'
     | '/admin/usuarios'
+    | '/contratante/acessos'
     | '/contratante/empresa'
     | '/contratante/equipe'
     | '/contratante/financeiro'
@@ -626,6 +692,7 @@ export interface FileRouteTypes {
     | '/contratante/precos'
     | '/contratante/qr'
     | '/contratante/relatorios'
+    | '/portaria/$job'
     | '/profissional/agenda'
     | '/profissional/cadastro'
     | '/profissional/candidaturas'
@@ -637,9 +704,11 @@ export interface FileRouteTypes {
     | '/profissional/termos'
     | '/admin'
     | '/contratante'
+    | '/portaria'
     | '/profissional'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
+    | '/portaria/$job/lista'
     | '/profissional/confirmar/$id'
     | '/profissional/reserva/$id'
     | '/profissional/vagas/$id'
@@ -660,9 +729,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/admin'
     | '/_authenticated/contratante'
+    | '/_authenticated/portaria'
     | '/_authenticated/profissional'
     | '/_authenticated/escolher-perfil'
     | '/_authenticated/inicio'
+    | '/convite/$token'
     | '/_authenticated/admin/ao-vivo'
     | '/_authenticated/admin/aparencia'
     | '/_authenticated/admin/auditoria'
@@ -674,6 +745,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/ocorrencias'
     | '/_authenticated/admin/relatorios'
     | '/_authenticated/admin/usuarios'
+    | '/_authenticated/contratante/acessos'
     | '/_authenticated/contratante/empresa'
     | '/_authenticated/contratante/equipe'
     | '/_authenticated/contratante/financeiro'
@@ -682,6 +754,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante/precos'
     | '/_authenticated/contratante/qr'
     | '/_authenticated/contratante/relatorios'
+    | '/_authenticated/portaria/$job'
     | '/_authenticated/profissional/agenda'
     | '/_authenticated/profissional/cadastro'
     | '/_authenticated/profissional/candidaturas'
@@ -693,9 +766,11 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/termos'
     | '/_authenticated/admin/'
     | '/_authenticated/contratante/'
+    | '/_authenticated/portaria/'
     | '/_authenticated/profissional/'
     | '/_authenticated/contratante/vagas/$id'
     | '/_authenticated/contratante/vagas/nova'
+    | '/_authenticated/portaria/$job_/lista'
     | '/_authenticated/profissional/confirmar/$id'
     | '/_authenticated/profissional/reserva/$id'
     | '/_authenticated/profissional/vagas/$id'
@@ -715,6 +790,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ConviteTokenRoute: typeof ConviteTokenRoute
   ApiPublicNotificationsSendRoute: typeof ApiPublicNotificationsSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   ApiTilesZXYRoute: typeof ApiTilesZXYRoute
@@ -778,12 +854,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInicioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portaria': {
+      id: '/_authenticated/portaria'
+      path: '/portaria'
+      fullPath: '/portaria'
+      preLoaderRoute: typeof AuthenticatedPortariaRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profissional': {
       id: '/_authenticated/profissional'
       path: '/profissional'
       fullPath: '/profissional'
       preLoaderRoute: typeof AuthenticatedProfissionalRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/convite/$token': {
+      id: '/convite/$token'
+      path: '/convite/$token'
+      fullPath: '/convite/$token'
+      preLoaderRoute: typeof ConviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -876,6 +966,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratanteIndexRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/_authenticated/contratante/acessos': {
+      id: '/_authenticated/contratante/acessos'
+      path: '/acessos'
+      fullPath: '/contratante/acessos'
+      preLoaderRoute: typeof AuthenticatedContratanteAcessosRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/_authenticated/contratante/empresa': {
       id: '/_authenticated/contratante/empresa'
       path: '/empresa'
@@ -931,6 +1028,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/contratante/relatorios'
       preLoaderRoute: typeof AuthenticatedContratanteRelatoriosRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
+    '/_authenticated/portaria/': {
+      id: '/_authenticated/portaria/'
+      path: '/'
+      fullPath: '/portaria/'
+      preLoaderRoute: typeof AuthenticatedPortariaIndexRouteImport
+      parentRoute: typeof AuthenticatedPortariaRouteRoute
+    }
+    '/_authenticated/portaria/$job': {
+      id: '/_authenticated/portaria/$job'
+      path: '/$job'
+      fullPath: '/portaria/$job'
+      preLoaderRoute: typeof AuthenticatedPortariaJobRouteImport
+      parentRoute: typeof AuthenticatedPortariaRouteRoute
     }
     '/_authenticated/profissional/': {
       id: '/_authenticated/profissional/'
@@ -1022,6 +1133,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/contratante/vagas/nova'
       preLoaderRoute: typeof AuthenticatedContratanteVagasNovaRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
+    '/_authenticated/portaria/$job_/lista': {
+      id: '/_authenticated/portaria/$job_/lista'
+      path: '/$job/lista'
+      fullPath: '/portaria/$job/lista'
+      preLoaderRoute: typeof AuthenticatedPortariaJobListaRouteImport
+      parentRoute: typeof AuthenticatedPortariaRouteRoute
     }
     '/_authenticated/profissional/confirmar/$id': {
       id: '/_authenticated/profissional/confirmar/$id'
@@ -1140,6 +1258,7 @@ const AuthenticatedAdminRouteRouteWithChildren =
   )
 
 interface AuthenticatedContratanteRouteRouteChildren {
+  AuthenticatedContratanteAcessosRoute: typeof AuthenticatedContratanteAcessosRoute
   AuthenticatedContratanteEmpresaRoute: typeof AuthenticatedContratanteEmpresaRoute
   AuthenticatedContratanteEquipeRoute: typeof AuthenticatedContratanteEquipeRoute
   AuthenticatedContratanteFinanceiroRoute: typeof AuthenticatedContratanteFinanceiroRoute
@@ -1161,6 +1280,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
 
 const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteRouteChildren =
   {
+    AuthenticatedContratanteAcessosRoute: AuthenticatedContratanteAcessosRoute,
     AuthenticatedContratanteEmpresaRoute: AuthenticatedContratanteEmpresaRoute,
     AuthenticatedContratanteEquipeRoute: AuthenticatedContratanteEquipeRoute,
     AuthenticatedContratanteFinanceiroRoute:
@@ -1194,6 +1314,24 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
 const AuthenticatedContratanteRouteRouteWithChildren =
   AuthenticatedContratanteRouteRoute._addFileChildren(
     AuthenticatedContratanteRouteRouteChildren,
+  )
+
+interface AuthenticatedPortariaRouteRouteChildren {
+  AuthenticatedPortariaJobRoute: typeof AuthenticatedPortariaJobRoute
+  AuthenticatedPortariaIndexRoute: typeof AuthenticatedPortariaIndexRoute
+  AuthenticatedPortariaJobListaRoute: typeof AuthenticatedPortariaJobListaRoute
+}
+
+const AuthenticatedPortariaRouteRouteChildren: AuthenticatedPortariaRouteRouteChildren =
+  {
+    AuthenticatedPortariaJobRoute: AuthenticatedPortariaJobRoute,
+    AuthenticatedPortariaIndexRoute: AuthenticatedPortariaIndexRoute,
+    AuthenticatedPortariaJobListaRoute: AuthenticatedPortariaJobListaRoute,
+  }
+
+const AuthenticatedPortariaRouteRouteWithChildren =
+  AuthenticatedPortariaRouteRoute._addFileChildren(
+    AuthenticatedPortariaRouteRouteChildren,
   )
 
 interface AuthenticatedProfissionalRouteRouteChildren {
@@ -1245,6 +1383,7 @@ const AuthenticatedProfissionalRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedContratanteRouteRoute: typeof AuthenticatedContratanteRouteRouteWithChildren
+  AuthenticatedPortariaRouteRoute: typeof AuthenticatedPortariaRouteRouteWithChildren
   AuthenticatedProfissionalRouteRoute: typeof AuthenticatedProfissionalRouteRouteWithChildren
   AuthenticatedEscolherPerfilRoute: typeof AuthenticatedEscolherPerfilRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
@@ -1254,6 +1393,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedContratanteRouteRoute:
     AuthenticatedContratanteRouteRouteWithChildren,
+  AuthenticatedPortariaRouteRoute: AuthenticatedPortariaRouteRouteWithChildren,
   AuthenticatedProfissionalRouteRoute:
     AuthenticatedProfissionalRouteRouteWithChildren,
   AuthenticatedEscolherPerfilRoute: AuthenticatedEscolherPerfilRoute,
@@ -1268,6 +1408,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ConviteTokenRoute: ConviteTokenRoute,
   ApiPublicNotificationsSendRoute: ApiPublicNotificationsSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   ApiTilesZXYRoute: ApiTilesZXYRoute,

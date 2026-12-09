@@ -28,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/profissional/agenda")({
 function Agenda() {
   const q = useQuery(myBookingsQuery);
   const [qr, setQr] = useState<string | null>(null);
+  const [entryCode, setEntryCode] = useState<string | null>(null);
   const [report, setReport] = useState<{ id: string; about: string } | null>(null);
   const pays = useQuery({
     queryKey: ["my-booking-payments"],
@@ -49,6 +50,7 @@ function Agenda() {
     const { data, error } = await supabase.rpc("get_booking_qr", { _booking: id });
     if (error || !data) { toast.error(error ? errMsg(error) : "QR Code indisponível"); return; }
     setQr(data);
+    setEntryCode(q.data?.find((b) => b.id === id)?.entry_code ?? null);
   }
   const now = new Date();
   const upcoming = q.data?.filter((b) => new Date(b.ends_at) > now) ?? [];
@@ -117,8 +119,13 @@ function Agenda() {
           {qr && (
             <div className="flex flex-col items-center gap-3">
               <div className="rounded-2xl bg-card p-3"><QRCodeSVG value={qr} size={220} /></div>
-              <code className="break-all text-center text-xs">{qr}</code>
-              <p className="text-center text-xs text-muted-foreground">Mostre ao contratante na chegada. O código não contém seus dados pessoais.</p>
+              {entryCode && (
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground">Sem QR? Diga este código na portaria</p>
+                  <p className="font-mono text-3xl font-extrabold tracking-[0.3em]">{entryCode}</p>
+                </div>
+              )}
+              <p className="text-center text-xs text-muted-foreground">Mostre na portaria ao chegar. Quem confere vê sua foto do cadastro para confirmar que é você.</p>
             </div>
           )}
         </DialogContent>
