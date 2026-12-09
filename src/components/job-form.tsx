@@ -447,7 +447,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
                         }} />
                     </Field>
                     <Field label="Pessoas"><Stepper label={name} value={r.positions} min={1} onChange={(v) => updRole(i, { positions: v })} /></Field>
-                    <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" min={0} step="0.01" value={r.pay_amount} onChange={(e) => updRole(i, { pay_amount: Number(e.target.value) })} /></Field>
+                    <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" inputMode="decimal" min={0} step="0.01" placeholder="0,00" value={r.pay_amount || ""} onChange={(e) => updRole(i, { pay_amount: e.target.value === "" ? 0 : Number(e.target.value) })} /></Field>
                     <Field label="Entrada"><Input aria-label={`Entrada de ${name}`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
                   </div>
                   <PayHint name={fnName || "esta função"} pay={r.pay_amount || 0} ready={!!r.category_id && !!market.data}
