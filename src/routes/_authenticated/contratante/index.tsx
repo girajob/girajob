@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
 import { EnableNoticesCard } from "@/components/notices";
-import { useMe } from "@/lib/session";
+import { useMe, useCan } from "@/lib/session";
 import { companyEventsQuery, companyJobsQuery } from "@/lib/contractor-queries";
 import { fillRate } from "@/lib/jobs";
 import { fmtShift } from "@/lib/format";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/contratante/")({
 function Dashboard() {
   const { data: me } = useMe();
   const cid = me?.company?.id ?? "";
+  const canVagas = useCan("vagas");
   const jobs = useQuery({ ...companyJobsQuery(cid), enabled: !!cid });
   const events = useQuery({ ...companyEventsQuery(cid), enabled: !!cid });
   if (jobs.isLoading || !jobs.data) return <Spinner />;
@@ -36,7 +37,7 @@ function Dashboard() {
   return (
     <div className="space-y-8">
       <PageHeader title={me?.company?.name ?? "Painel"} subtitle="Resumo das suas vagas"
-        action={<Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button>} />
+        action={canVagas ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
       <EnableNoticesCard />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Publicadas" value={published.length} icon={Briefcase} />
@@ -52,7 +53,7 @@ function Dashboard() {
         <h2 className="mb-3 text-xl font-extrabold">Próximos eventos</h2>
         {!upcoming.length ? (
           <EmptyState icon={CalendarDays} title="Nenhum evento futuro" text="Publique uma vaga para começar a receber candidatos."
-            action={<Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button>} />
+            action={canVagas ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
         ) : (
           <div className="space-y-3">
             {upcoming.map((j) => {

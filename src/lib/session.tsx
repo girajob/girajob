@@ -11,19 +11,30 @@ export const meQuery = queryOptions({
   queryFn: async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return null;
-    const [{ data: profile }, { data: roles }, { data: company }, { data: memberships }] = await Promise.all([
+    const [{ data: profile }, { data: roles }, { data: owned }, { data: memberships }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", u.user.id),
       supabase.from("companies").select("*").eq("owner_id", u.user.id).maybeSingle(),
       // Companies this person works for with their own login (team access). A failure only hides it.
       supabase.rpc("my_memberships"),
     ]);
+    const list = (memberships ?? []) as Membership[];
+    // Owner of a company, or a team member who works in the company portal (any permission beyond the gate).
+    const portal = owned ? null : list.find((m) => m.perms.some((p) => PORTAL_PERMS.includes(p)));
+    let company = owned;
+    if (portal) {
+      const { data } = await supabase.from("companies").select("*").eq("id", portal.company_id).maybeSingle();
+      company = data;
+    }
     return {
       user: u.user,
       profile: profile as Profile | null,
       roles: (roles ?? []).map((r) => r.role as AppRole),
       company,
-      memberships: (memberships ?? []) as { member_id: string; company_id: string; company: string; logo_url: string | null; perms: string[] }[],
+      /** True for the company's owner; team members see only what their permissions allow. */
+      isOwner: !!owned,
+      perms: owned ? ALL_PERMS : (portal?.perms ?? []),
+      memberships: list,
     };
   },
 });
@@ -32,14 +43,29 @@ export function useMe() {
   return useQuery(meQuery);
 }
 
-export function homeFor(me: { profile: Profile | null; roles: AppRole[]; company: unknown; memberships?: unknown[] } | null) {
+type Membership = { member_id: string; company_id: string; company: string; logo_url: string | null; perms: string[] };
+const ALL_PERMS = ["portaria", "listas", "vagas", "financeiro", "ocorrencias"];
+/** Permissions that open the company portal; 'portaria' alone uses /portaria. */
+export const PORTAL_PERMS = ["vagas", "financeiro", "ocorrencias", "listas"];
+
+/** What the signed-in person may do in the company portal. The database checks it again on every call. */
+export function useCan(perm: "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "dono") {
+  const { data: me } = useMe();
+  if (!me) return false;
+  return perm === "dono" ? me.isOwner : me.perms.includes(perm);
+}
+
+export function homeFor(me: { profile: Profile | null; roles: AppRole[]; company: unknown; isOwner?: boolean; memberships?: { perms: string[] }[] } | null) {
   if (!me) return "/auth";
   // Someone who opened a team invite before signing in goes back to it.
   const invite = pendingInvite();
   if (invite) return `/convite/${invite}`;
   if (me.roles.includes("admin")) return "/admin";
   // Team members (e.g. the gate person) with no account of their own go straight to the gate.
-  if (!me.profile?.account_type) return me.memberships?.length ? "/portaria" : "/escolher-perfil";
+  if (!me.profile?.account_type) {
+    if (me.company && !me.isOwner) return "/contratante";
+    return me.memberships?.length ? "/portaria" : "/escolher-perfil";
+  }
   if (me.profile.account_type === "contractor") return me.company ? "/contratante" : "/contratante/empresa";
   return me.profile.status === "incomplete" ? "/profissional/cadastro" : "/profissional";
 }

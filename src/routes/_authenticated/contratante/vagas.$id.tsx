@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCan } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/contratante/vagas/$id")({
 type JobStatus = Database["public"]["Enums"]["job_status"];
 
 function ManageJob() {
+  const canVagas = useCan("vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas");
   const { id } = Route.useParams();
   const qc = useQueryClient();
   const job = useQuery(jobQuery(id));
@@ -126,19 +128,19 @@ function ManageJob() {
         action={<StatusPill status={j.status} />} />
       {j.series_id && <JobSeriesBar seriesId={j.series_id} />}
       <div className="flex flex-wrap gap-2">
-        {j.status !== "closed" && (
+        {canVagas && j.status !== "closed" && (
           <Button asChild variant="outline"><Link to="/contratante/vagas/$id/editar" params={{ id }}><Pencil /> Editar</Link></Button>
         )}
-        {canExpand(j) && !!roles.data?.length && (
+        {canVagas && canExpand(j) && !!roles.data?.length && (
           <ExpandRoleDialog roles={roles.data} defaultRoleId={selectedRole?.id} onDone={refresh}
             filled={Object.fromEntries((availability.data ?? []).map((item) => [item.job_role_id, Number(item.filled)]))} />
         )}
-        <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>
-        {j.status !== "draft" && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
-        {j.status !== "draft" && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
-        {j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
-        {reviewWindow(j.ends_at) !== "early" && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
-        <Button asChild variant="outline"><Link to="/contratante/pagamentos"><CircleDollarSign /> Pagamentos</Link></Button>
+        {canVagas && <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>}
+        {j.status !== "draft" && (canVagas || canGate) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
+        {j.status !== "draft" && (canGate || canLists) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
+        {canMoney && j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
+        {canVagas && reviewWindow(j.ends_at) !== "early" && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
+        {canMoney && <Button asChild variant="outline"><Link to="/contratante/pagamentos"><CircleDollarSign /> Pagamentos</Link></Button>}
         {j.status === "draft" && <Button variant="cta" onClick={() => setStatus("published")}>Publicar</Button>}
         {j.status === "published" && <Button variant="secondary" onClick={() => setStatus("paused")}>Pausar</Button>}
         {j.status === "paused" && <Button variant="cta" onClick={() => setStatus("published")}>Reabrir</Button>}
