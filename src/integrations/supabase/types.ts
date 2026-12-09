@@ -1719,6 +1719,48 @@ export type Database = {
           },
         ]
       }
+      pro_rewards: {
+        Row: {
+          amount: number | null
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          note: string | null
+          professional_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          note?: string | null
+          professional_id: string
+          title: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          professional_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pro_rewards_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professional_categories: {
         Row: {
           active: boolean
@@ -2498,6 +2540,91 @@ export type Database = {
           },
         ]
       }
+      support_messages: {
+        Row: {
+          author_id: string
+          body: string | null
+          created_at: string
+          file_path: string | null
+          from_girajob: boolean
+          id: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body?: string | null
+          created_at?: string
+          file_path?: string | null
+          from_girajob?: boolean
+          id?: string
+          request_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string | null
+          created_at?: string
+          file_path?: string | null
+          from_girajob?: boolean
+          id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "support_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_requests: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          id: string
+          status: string
+          topic: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          topic: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          status?: string
+          topic?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2700,6 +2827,16 @@ export type Database = {
       }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_give_reward: {
+        Args: {
+          _amount?: number
+          _kind: string
+          _note?: string
+          _pro: string
+          _title: string
+        }
+        Returns: string
+      }
       admin_home: { Args: { _from: string; _to: string }; Returns: Json }
       admin_incidents: {
         Args: { _status?: string }
@@ -2909,6 +3046,61 @@ export type Database = {
           worker: string
         }[]
       }
+      admin_pending_professionals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          bio: string
+          birth_date: string
+          city: string
+          cpf_end: string
+          created_at: string
+          email: string
+          experience_years: number
+          full_name: string
+          functions: string[]
+          phone: string
+          professional_id: string
+          referred_by_name: string
+          state: string
+          submitted_at: string
+        }[]
+      }
+      admin_pro_ranking: {
+        Args: { _city?: string; _days?: number }
+        Returns: {
+          avatar_url: string
+          city: string
+          compliments: number
+          events: number
+          full_name: string
+          incidents: number
+          last_event: string
+          last_reward: string
+          member_since: string
+          no_shows: number
+          professional_id: string
+          rating: number
+          ratings: number
+          referrals: number
+          referrals_worked: number
+          rewards: number
+          state: string
+          teams: number
+        }[]
+      }
+      admin_pro_rewards: {
+        Args: { _pro: string }
+        Returns: {
+          amount: number
+          created_at: string
+          given_by: string
+          id: string
+          kind: string
+          note: string
+          title: string
+        }[]
+      }
       admin_resolve_payment_dispute: {
         Args: { _paid: boolean; _payment: string; _text: string }
         Returns: undefined
@@ -2924,6 +3116,10 @@ export type Database = {
       admin_review_job: {
         Args: { _approve: boolean; _job: string; _reason?: string }
         Returns: Json
+      }
+      admin_review_professional: {
+        Args: { _approve: boolean; _pro: string; _reason?: string }
+        Returns: undefined
       }
       admin_sellers: {
         Args: Record<PropertyKey, never>
@@ -2972,6 +3168,24 @@ export type Database = {
       admin_stats: {
         Args: { _city?: string; _from?: string; _state?: string; _to?: string }
         Returns: Json
+      }
+      admin_support_requests: {
+        Args: { _status?: string }
+        Returns: {
+          account_type: string
+          company: string
+          created_at: string
+          id: string
+          last_body: string
+          last_from_girajob: boolean
+          messages: number
+          phone: string
+          status: string
+          topic: string
+          updated_at: string
+          user_id: string
+          who: string
+        }[]
       }
       announce_job: { Args: { _job: string }; Returns: Json }
       announce_job_internal: { Args: { _job: string }; Returns: number }
@@ -3043,10 +3257,15 @@ export type Database = {
         Returns: Json
       }
       check_payment_file: { Args: { _file: string }; Returns: string }
+      check_support_file: {
+        Args: { _file: string; _request: string }
+        Returns: undefined
+      }
       choose_account_type: {
         Args: { _type: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
+      close_support: { Args: { _request: string }; Returns: undefined }
       company_attention: {
         Args: { _company: string }
         Returns: {
@@ -3476,6 +3695,27 @@ export type Database = {
           worked: boolean
         }[]
       }
+      my_rewards: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          created_at: string
+          kind: string
+          title: string
+        }[]
+      }
+      my_support_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          last_body: string
+          last_from_girajob: boolean
+          status: string
+          topic: string
+          updated_at: string
+        }[]
+      }
       my_team: {
         Args: { _company: string; _date?: string }
         Returns: {
@@ -3506,6 +3746,10 @@ export type Database = {
       }
       open_incident: {
         Args: { _booking: string; _kind: string; _report: string }
+        Returns: string
+      }
+      open_support_request: {
+        Args: { _company?: string; _message: string; _topic: string }
         Returns: string
       }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
@@ -3567,6 +3811,7 @@ export type Database = {
           verified: boolean
         }[]
       }
+      pro_fee_for: { Args: { _gross: number }; Returns: number }
       pro_open_fee_rows: {
         Args: { _user: string }
         Returns: {
@@ -3621,6 +3866,10 @@ export type Database = {
       }
       reply_payment_dispute: {
         Args: { _file?: string; _payment: string; _text: string }
+        Returns: undefined
+      }
+      reply_support: {
+        Args: { _body?: string; _file?: string; _request: string }
         Returns: undefined
       }
       report_payment_not_received: {
@@ -3747,6 +3996,17 @@ export type Database = {
           _tags?: string[]
         }
         Returns: string
+      }
+      support_thread: {
+        Args: { _request: string }
+        Returns: {
+          author_name: string
+          body: string
+          created_at: string
+          file_path: string
+          from_girajob: boolean
+          id: string
+        }[]
       }
       switch_application: {
         Args: {
