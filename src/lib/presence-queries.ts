@@ -5,13 +5,13 @@ export const bookingDetailQuery = (id: string) => queryOptions({
   queryKey: ["booking", id],
   queryFn: async () => {
     const { data, error } = await supabase.from("bookings")
-      .select("*, jobs(title, venue_name, address, city, state, companies(name))").eq("id", id).maybeSingle();
+      .select("*, jobs(title, venue_name, address, city, state, companies:company_display_info(name))").eq("id", id).maybeSingle();
     if (error) throw error;
     return data;
   },
 });
 
-const CALL_SELECT = "*, jobs(title, venue_name, city, state, starts_at, ends_at, pay_amount, companies(name)), job_roles(label, pay_amount, entry_time)";
+const CALL_SELECT = "*, jobs(title, venue_name, city, state, starts_at, ends_at, pay_amount, companies:company_display_info(name)), job_roles(label, pay_amount, entry_time)";
 
 export const waitlistCallQuery = (id: string) => queryOptions({
   queryKey: ["waitlist-call", id],

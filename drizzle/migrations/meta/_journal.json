@@ -575,6 +575,20 @@
       "when": 1796853469594,
       "tag": "0081_apply_pending_0080",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796854548568,
+      "tag": "0082_restrict_selected_security_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796854722512,
+      "tag": "0083_allow_storage_policy_column_checks",
+      "breakpoints": true
     }
   ]
 }

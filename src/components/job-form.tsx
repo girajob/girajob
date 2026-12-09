@@ -32,7 +32,7 @@ import { teamsQuery } from "@/lib/team-queries";
 import { jobSeriesQuery } from "@/components/job-series";
 import type { Database } from "@/integrations/supabase/types";
 
-type Job = Database["public"]["Tables"]["jobs"]["Row"];
+type Job = Omit<Database["public"]["Tables"]["jobs"]["Row"], Database["public"]["Tables"]["jobs"]["ComputedFields"]>;
 type RoleInput = StaffRole & { id?: string };
 const sel = "h-10 w-full rounded-xl border border-input bg-card px-3 text-sm";
 

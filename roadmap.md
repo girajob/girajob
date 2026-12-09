@@ -1,3 +1,8 @@
+# Correções de segurança selecionadas
+- [x] Restringir configurações, empresas e avaliações, preservando dados de exibição das vagas.
+- [x] Vincular leitura de imagens ao dono ou às relações autorizadas com eventos e equipes.
+- [x] Verificar os cinco alertas e testar permissões e consultas da vitrine (6 testes e conferência com vaga e imagem temporárias).
+
 # Quadro de funcionários
 ## Correção do salvamento de planos
 - [x] Aplicar as dependências pendentes e disponibilizar admin_save_plan(jsonb, uuid), com acesso exclusivo de admin e recarga do catálogo.

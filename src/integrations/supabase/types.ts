@@ -184,6 +184,13 @@ export type Database = {
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "booking_bonuses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
         ]
       }
       bookings: {
@@ -294,6 +301,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "bookings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "bookings_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: false
@@ -373,6 +387,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -591,6 +612,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "company_billing_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "company_billing_plan_id_fkey"
             columns: ["plan_id"]
             isOneToOne: false
@@ -631,6 +659,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "company_blocked_professionals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "company_blocked_professionals_professional_id_fkey"
             columns: ["professional_id"]
             isOneToOne: false
@@ -665,6 +700,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_favorites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -731,6 +773,13 @@ export type Database = {
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
         ]
       }
       company_owner_invites: {
@@ -774,6 +823,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: true
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_owner_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
         ]
@@ -841,6 +897,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_teams_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
         ]
@@ -913,6 +976,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_revenues_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -1002,6 +1072,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -1124,6 +1201,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -1251,6 +1335,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "job_series_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "job_series_invite_team_id_fkey"
             columns: ["invite_team_id"]
             isOneToOne: false
@@ -1342,8 +1433,13 @@ export type Database = {
           title: string
           updated_at: string
           venue_name: string
+          company_display_info: {
+            id: string | null
+            logo_url: string | null
+            name: string | null
+          } | null
         }
-        ComputedFields: never
+        ComputedFields: "company_display_info"
         Insert: {
           address?: string | null
           announced_at?: string | null
@@ -1435,6 +1531,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -1747,6 +1850,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "payments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "payments_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: false
@@ -1865,6 +1975,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_catalog_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
         ]
@@ -2235,6 +2352,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "sales_code_links_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "sales_code_links_professional_id_fkey"
             columns: ["professional_id"]
             isOneToOne: false
@@ -2311,6 +2435,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_imports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -2771,6 +2902,13 @@ export type Database = {
             referencedRelation: "companies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "subscriptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
         ]
       }
       support_messages: {
@@ -2847,6 +2985,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
             referencedColumns: ["id"]
           },
           {
@@ -2984,7 +3129,25 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      company_display_info: {
+        Row: {
+          id: string | null
+          logo_url: string | null
+          name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          logo_url?: string | null
+          name?: string | null
+        }
+        Update: {
+          id?: string | null
+          logo_url?: string | null
+          name?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       accept_company_invite: { Args: { _token: string }; Returns: string }
@@ -3625,6 +3788,10 @@ export type Database = {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
       }
+      can_read_linked_media: {
+        Args: { _bucket: string; _path: string }
+        Returns: boolean
+      }
       cancel_seller_withdrawal: { Args: { _id: string }; Returns: undefined }
       cancel_single_events: { Args: { _payment: string }; Returns: undefined }
       category_key: { Args: { _text: string }; Returns: string }
@@ -3686,6 +3853,25 @@ export type Database = {
         Returns: boolean
       }
       company_can_publish: { Args: { _company: string }; Returns: boolean }
+      company_display_info: {
+        Args: {
+          _job: Omit<
+            Database["public"]["Tables"]["jobs"]["Row"],
+            Database["public"]["Tables"]["jobs"]["ComputedFields"]
+          >
+        }
+        Returns: {
+          id: string | null
+          logo_url: string | null
+          name: string | null
+        }
+        SetofOptions: {
+          from: "jobs"
+          to: "company_display_info"
+          isOneToOne: true
+          isSetofReturn: true
+        }
+      }
       company_finance: {
         Args: { _company: string; _month: string }
         Returns: Json

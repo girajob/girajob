@@ -1,7 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const JOB_SELECT = "*, professional_categories(name), companies(name, logo_url)";
+export const JOB_SELECT = "*, professional_categories(name), companies:company_display_info(name, logo_url)";
+
+function displayCompany<T extends { companies: { name: string | null; logo_url: string | null } | null }>(job: T) {
+  return { ...job, companies: job.companies ? { ...job.companies, name: job.companies.name ?? "Empresa" } : null };
+}
 
 export const jobRolesQuery = (id: string) => queryOptions({
   queryKey: ["job-roles", id],
@@ -50,7 +54,7 @@ export const openJobsQuery = queryOptions({
       .eq("status", "published").gt("starts_at", new Date().toISOString())
       .order("starts_at").limit(200);
     if (error) throw error;
-    return data;
+    return data.map(displayCompany);
   },
 });
 
@@ -60,7 +64,7 @@ export const jobQuery = (id: string) =>
     queryFn: async () => {
       const { data, error } = await supabase.from("jobs").select(JOB_SELECT).eq("id", id).maybeSingle();
       if (error) throw error;
-      return data;
+      return data ? displayCompany(data) : null;
     },
   });
 
@@ -72,7 +76,7 @@ export const myApplicationsQuery = queryOptions({
       .from("applications").select(`*, job_roles(label, pay_amount, entry_time), jobs(${JOB_SELECT})`)
       .eq("professional_id", u.user?.id ?? "").order("created_at", { ascending: false });
     if (error) throw error;
-    return data;
+    return data.map((application) => ({ ...application, jobs: displayCompany(application.jobs) }));
   },
 });
 
@@ -84,6 +88,6 @@ export const myBookingsQuery = queryOptions({
       .from("bookings").select(`*, jobs(${JOB_SELECT})`)
       .eq("professional_id", u.user?.id ?? "").order("starts_at");
     if (error) throw error;
-    return data;
+    return data.map((booking) => ({ ...booking, jobs: displayCompany(booking.jobs) }));
   },
 });
