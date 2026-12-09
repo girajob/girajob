@@ -10,8 +10,10 @@ describe("company finance", () => {
   it("sums the month", () => {
     const s = monthSummary({
       events: [ev({ cost: 300, paid: 300 }), ev({ cost: 130, paid: 0, people: 1 })],
-      charges: [{ id: "c", kind: "deposito", job_id: "j", title: "T", date: null, amount: 120, status: "pending", paid_at: null },
-        { id: "d", kind: "deposito", job_id: "k", title: "U", date: null, amount: 80, status: "paid", paid_at: "2026-12-01" }],
+      charges: [{ id: "c", kind: "plano_mensal", job_id: null, title: "T", date: null, amount: 120, status: "pending", paid_at: null },
+        { id: "d", kind: "excedente", job_id: "k", title: "U", date: null, amount: 80, status: "paid", paid_at: "2026-12-01" },
+        { id: "e", kind: "deposito", job_id: "j", title: "V", date: null, amount: 500, status: "pending", paid_at: null },
+        { id: "f", kind: "taxa", job_id: "j", title: "V", date: null, amount: 9, status: "pending", paid_at: null }],
       plans: [],
     });
     expect(s).toEqual({ team: 430, paid: 300, open: 130, people: 3, events: 2, girajobOpen: 120, girajobPaid: 80 });

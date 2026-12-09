@@ -5,11 +5,10 @@ import { ChevronLeft, ChevronRight, CircleDollarSign, Landmark, ReceiptText, Use
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
-import { PayInstructionsButton } from "@/components/pay-instructions";
 import { CompanyPlanCard } from "@/components/company-plan";
 import { useMe } from "@/lib/session";
 import { brl, fmtDate } from "@/lib/format";
-import { chargeLabel, eventSituation, monthName, monthParam, monthSummary, type Finance } from "@/lib/finance";
+import { chargeLabel, eventSituation, girajobCharges, monthName, monthParam, monthSummary, type Finance } from "@/lib/finance";
 
 export const Route = createFileRoute("/_authenticated/contratante/financeiro")({
   head: () => ({ meta: [{ title: "Financeiro — GiraJob" }] }),
@@ -39,8 +38,9 @@ function Financeiro() {
   });
   const f = q.data;
   const s = f ? monthSummary(f) : null;
-  const openCharges = f?.charges.filter((c) => c.status !== "paid") ?? [];
-  const paidCharges = f?.charges.filter((c) => c.status === "paid") ?? [];
+  const own = f ? girajobCharges(f) : [];
+  const openCharges = own.filter((c) => c.status !== "paid");
+  const paidCharges = own.filter((c) => c.status === "paid");
 
   return (
     <div className="space-y-8">
@@ -65,7 +65,7 @@ function Financeiro() {
 
           <section>
             <h2 className="mb-1 text-lg font-extrabold">Com a GiraJob</h2>
-            <p className="mb-3 text-sm text-muted-foreground">Mensalidade, vagas avulsas e depósitos dos eventos em que a GiraJob paga a equipe.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Mensalidade do plano, vagas avulsas e eventos além do plano.</p>
             {!openCharges.length && !paidCharges.length ? (
               <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Nada a pagar para a GiraJob neste mês.</p>
             ) : (
@@ -83,7 +83,7 @@ function Financeiro() {
                     </span>
                     <span className="font-extrabold">{brl(c.amount)}</span>
                     <StatusPill status={c.status === "paid" ? "published" : "paused"} label={c.status === "paid" ? "Pago" : "A pagar"} />
-                    {c.status !== "paid" && c.kind === "deposito" && <PayInstructionsButton paymentId={c.id} />}
+                    
                   </li>
                 ))}
               </ul>

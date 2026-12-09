@@ -12,12 +12,18 @@ export type Finance = { events: FinanceEvent[]; charges: FinanceCharge[]; plans:
 
 const num = (v: unknown) => Number(v ?? 0) || 0;
 
+/** What the company owes GiraJob itself: plan, single events and events over the plan. Team deposits stay in Pagamentos
+ * and old per-person fees are not shown (companies pay no fee per person). */
+export const GIRAJOB_CHARGE_KINDS = ["plano_mensal", "vaga_avulsa", "excedente"];
+export const girajobCharges = (f: Pick<Finance, "charges">) => f.charges.filter((c) => GIRAJOB_CHARGE_KINDS.includes(c.kind));
+
 export function monthSummary(f: Finance) {
   const team = f.events.reduce((s, e) => s + num(e.cost), 0);
   const paid = f.events.reduce((s, e) => s + num(e.paid), 0);
   const people = f.events.reduce((s, e) => s + num(e.people), 0);
-  const girajobOpen = f.charges.filter((c) => c.status !== "paid").reduce((s, c) => s + num(c.amount), 0);
-  const girajobPaid = f.charges.filter((c) => c.status === "paid").reduce((s, c) => s + num(c.amount), 0);
+  const own = girajobCharges(f);
+  const girajobOpen = own.filter((c) => c.status !== "paid").reduce((s, c) => s + num(c.amount), 0);
+  const girajobPaid = own.filter((c) => c.status === "paid").reduce((s, c) => s + num(c.amount), 0);
   return { team, paid, open: Math.max(team - paid, 0), people, events: f.events.length, girajobOpen, girajobPaid };
 }
 
