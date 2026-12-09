@@ -192,7 +192,7 @@ function Payments() {
 
               {direct && (
                 <p className="text-xs text-muted-foreground">
-                  Quem você marca como pago recebe um aviso e pode tocar em Não recebi. A taxa GiraJob desta vaga ({brl(data.fee_total)}) é cobrada à parte em Financeiro.
+                  Quem você marca como pago recebe um aviso e pode tocar em Não recebi. Pague a diária combinada: a empresa não paga taxa por pessoa.
                 </p>
               )}
 
@@ -226,7 +226,7 @@ function ChargeCard({ charge, people, gross }: { charge: Charge; people: number;
         </span>
         <h2 className="mt-2 text-xl font-extrabold">Pague à GiraJob e nós pagamos a equipe</h2>
         <p className="mt-1 text-sm opacity-80">
-          {people} {people === 1 ? "pessoa" : "pessoas"} · {brl(gross)} em diárias + {brl(fee)} de taxa GiraJob
+          {people} {people === 1 ? "pessoa" : "pessoas"} · {brl(gross)} em diárias{fee > 0.005 ? ` + ${brl(fee)} de taxa GiraJob` : ""}
         </p>
         <div className="mt-2 font-display text-4xl font-extrabold text-cta">{brl(charge.amount)}</div>
         <p className="mt-1 text-sm opacity-80">Referência {charge.reference}</p>

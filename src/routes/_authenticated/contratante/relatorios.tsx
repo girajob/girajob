@@ -82,7 +82,7 @@ function Relatorios() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div className="rounded-2xl border bg-card p-4 shadow-card"><div className="text-xs font-semibold uppercase text-muted-foreground">Eventos</div><div className="mt-1 font-display text-2xl font-extrabold">{rows.length}</div><div className="text-xs text-muted-foreground">{done} já realizados</div></div>
             <div className="rounded-2xl border bg-card p-4 shadow-card"><div className="text-xs font-semibold uppercase text-muted-foreground">Equipe</div><div className="mt-1 font-display text-2xl font-extrabold">{tot.hired}</div><div className="text-xs text-muted-foreground">{tot.checkins} entradas validadas</div></div>
-            <div className="rounded-2xl border bg-card p-4 shadow-card"><div className="text-xs font-semibold uppercase text-muted-foreground">Custos</div><div className="mt-1 font-display text-2xl font-extrabold">{brl(tot.cost)}</div><div className="text-xs text-muted-foreground">equipe + taxas</div></div>
+            <div className="rounded-2xl border bg-card p-4 shadow-card"><div className="text-xs font-semibold uppercase text-muted-foreground">Custos</div><div className="mt-1 font-display text-2xl font-extrabold">{brl(tot.cost)}</div><div className="text-xs text-muted-foreground">diárias e bônus da equipe</div></div>
             <div className="rounded-2xl border bg-card p-4 shadow-card"><div className="text-xs font-semibold uppercase text-muted-foreground">Resultado</div><div className={cn("mt-1 font-display text-2xl font-extrabold", tot.bal >= 0 ? "text-success" : "text-destructive")}>{brl(tot.bal)}</div><div className="text-xs text-muted-foreground">receitas {brl(tot.rev)} − custos</div></div>
           </div>
           <div className="space-y-3">
@@ -109,7 +109,7 @@ function Relatorios() {
                   <div className="mt-4 space-y-3 border-t pt-4">
                     <div className="grid gap-2 text-sm sm:grid-cols-3">
                       <div className="rounded-xl bg-muted p-3">Pagamento à equipe: <strong>{brl(r.pro_payout)}</strong></div>
-                      <div className="rounded-xl bg-muted p-3">Taxas da plataforma: <strong>{brl(r.fees)}</strong></div>
+                      {Number(r.fees) > 0.005 && <div className="rounded-xl bg-muted p-3">Taxas da plataforma: <strong>{brl(r.fees)}</strong></div>}
                       <div className="rounded-xl bg-muted p-3">Custo total: <strong>{brl(r.labor_cost)}</strong></div>
                     </div>
                     <h3 className="font-bold">Receitas do evento</h3>

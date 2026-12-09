@@ -31,7 +31,7 @@ const SUB_LABEL: Record<string, string> = { pending: "Pendente", active: "Ativa"
 function Financeiro() {
   const qc = useQueryClient();
   const [fee, setFee] = useState("");
-  const [conFee, setConFee] = useState("");
+  const [mode, setMode] = useState<"percent" | "fixed" | null>(null);
   const [pix, setPix] = useState("");
   const [boleto, setBoleto] = useState("");
   const stats = useQuery({
@@ -70,7 +70,7 @@ function Financeiro() {
   const settings = useQuery({
     queryKey: ["admin-pay-settings"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", ["pix_key", "boleto_instructions"]);
+      const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", ["pix_key", "boleto_instructions", "service_fee_mode", "service_fee_fixed"]);
       if (error) throw error;
       const map: Record<string, string> = {};
       for (const row of data ?? []) map[row.key] = typeof row.value === "string" ? row.value : JSON.stringify(row.value);
@@ -85,14 +85,21 @@ function Financeiro() {
     qc.invalidateQueries({ queryKey: ["admin-pay-settings"] });
   }
 
-  async function saveFee(key: "service_fee_pct" | "contractor_fee_pct", raw: string, clear: () => void) {
-    const pct = Number(raw.replace(",", "."));
-    if (!Number.isFinite(pct) || pct < 0 || pct > 100) { toast.error("Informe um percentual entre 0 e 100"); return; }
-    const { error } = await supabase.rpc("set_platform_setting", { _key: key, _value: pct });
-    if (error) { toast.error(errMsg(error)); return; }
-    toast.success("Taxa atualizada");
-    clear();
+  // Worker fee: a percentage of the daily pay or a fixed amount per worked day. Companies pay no per-person fee.
+  async function saveWorkerFee(m: "percent" | "fixed", raw: string) {
+    const v = Number(raw.replace(",", "."));
+    if (!Number.isFinite(v) || v < 0 || (m === "percent" && v > 100)) { toast.error(m === "percent" ? "Informe um percentual entre 0 e 100" : "Informe um valor em reais"); return; }
+    const calls = [
+      supabase.rpc("set_platform_setting", { _key: "service_fee_mode", _value: m }),
+      supabase.rpc("set_platform_setting", { _key: m === "percent" ? "service_fee_pct" : "service_fee_fixed", _value: v }),
+    ];
+    const results = await Promise.all(calls);
+    const failed = results.find((r) => r.error);
+    if (failed?.error) { toast.error(errMsg(failed.error)); return; }
+    toast.success("Taxa atualizada. Vale para as próximas listas de pagamento.");
+    setFee(""); setMode(null);
     qc.invalidateQueries({ queryKey: ["admin-fin"] });
+    qc.invalidateQueries({ queryKey: ["admin-pay-settings"] });
   }
 
   const s = stats.data;
@@ -107,20 +114,8 @@ function Financeiro() {
             <StatCard label="Taxas recebidas" value={brl(s.fees_paid)} icon={BadgePercent} />
             <StatCard label="Assinaturas ativas" value={s.subscriptions_by_status["active"] ?? 0} icon={RefreshCcw} hint={`${s.subscriptions_by_status["pending"] ?? 0} pendente(s)`} />
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            <form onSubmit={(e) => { e.preventDefault(); saveFee("service_fee_pct", fee, () => setFee("")); }} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-card">
-              <Field label="Taxa sobre o profissional (%)" hint={`Atual: ${s.service_fee_pct}% — descontada do valor que o profissional recebe`}>
-                <Input value={fee} onChange={(e) => setFee(e.target.value)} placeholder={String(s.service_fee_pct)} className="w-32" inputMode="decimal" />
-              </Field>
-              <Button variant="cta" disabled={!fee.trim()}>Salvar</Button>
-            </form>
-            <form onSubmit={(e) => { e.preventDefault(); saveFee("contractor_fee_pct", conFee, () => setConFee("")); }} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-card">
-              <Field label="Taxa sobre o contratante (%)" hint={`Atual: ${s.contractor_fee_pct}% — somada ao valor cobrado da empresa`}>
-                <Input value={conFee} onChange={(e) => setConFee(e.target.value)} placeholder={String(s.contractor_fee_pct)} className="w-32" inputMode="decimal" />
-              </Field>
-              <Button variant="cta" disabled={!conFee.trim()}>Salvar</Button>
-            </form>
-          </div>
+          <WorkerFeeForm current={{ mode: settings.data?.["service_fee_mode"] === "fixed" ? "fixed" : "percent", pct: Number(s.service_fee_pct), fixed: Number(settings.data?.["service_fee_fixed"] ?? 0) }}
+            mode={mode} setMode={setMode} value={fee} setValue={setFee} onSave={saveWorkerFee} />
           <div className="grid gap-3 md:grid-cols-2">
             <form onSubmit={(e) => { e.preventDefault(); saveSetting("pix_key", pix); }} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-card">
               <Field label="Chave Pix da GiraJob" hint={`Atual: ${settings.data?.["pix_key"] || "não configurada"} — exibida ao contratante nas cobranças`}>
@@ -193,5 +188,36 @@ function Financeiro() {
         )}
       </section>
     </div>
+  );
+}
+
+function WorkerFeeForm({ current, mode, setMode, value, setValue, onSave }: {
+  current: { mode: "percent" | "fixed"; pct: number; fixed: number };
+  mode: "percent" | "fixed" | null; setMode: (m: "percent" | "fixed") => void; value: string; setValue: (v: string) => void;
+  onSave: (m: "percent" | "fixed", raw: string) => void;
+}) {
+  const m = mode ?? current.mode;
+  const now = current.mode === "fixed" ? `${brl(current.fixed)} por diária trabalhada` : `${current.pct}% da diária`;
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSave(m, value); }} className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
+      <div>
+        <p className="font-bold">Taxa de uso do trabalhador</p>
+        <p className="text-sm text-muted-foreground">Cobrada só de quem trabalhou. A empresa não paga taxa por pessoa: ela paga o plano ou a vaga avulsa. Atual: <strong className="text-foreground">{now}</strong>.</p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="inline-flex rounded-xl border p-1" role="radiogroup" aria-label="Forma de cobrança">
+          {([["percent", "Percentual"], ["fixed", "Valor fixo"]] as const).map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => { setMode(k); setValue(""); }}
+              className={`rounded-lg px-3 py-1.5 text-sm font-bold ${m === k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l}</button>
+          ))}
+        </div>
+        <Field label={m === "percent" ? "Percentual da diária (%)" : "Valor por diária (R$)"}>
+          <Input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" className="w-36"
+            placeholder={m === "percent" ? String(current.pct) : current.fixed ? String(current.fixed).replace(".", ",") : "0,00"} />
+        </Field>
+        <Button variant="cta" disabled={!value.trim()}>Salvar</Button>
+      </div>
+      <p className="text-xs text-muted-foreground">{m === "percent" ? "Ex.: 10% de uma diária de R$ 150 = R$ 15." : "Ex.: R$ 12,00 em cada diária trabalhada, seja qual for o valor (nunca mais do que a própria diária)."}</p>
+    </form>
   );
 }
