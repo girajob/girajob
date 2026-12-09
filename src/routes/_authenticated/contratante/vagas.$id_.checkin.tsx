@@ -14,7 +14,7 @@ import { EmptyState, PageHeader, Spinner } from "@/components/gj";
 import { CheckinMethods } from "@/components/checkin-methods";
 import { checkinBoardQuery } from "@/lib/checkin-queries";
 import { jobQuery } from "@/lib/pro-queries";
-import { BOARD_COUNT_LABEL, BOARD_ORDER, BOARD_STATUS_LABEL, boardCounts, GATE_DOCUMENTS, GATE_REASONS, whereLabel, type BoardStatus, type GateDocument } from "@/lib/checkin";
+import { arrivedLateBy, BOARD_COUNT_LABEL, BOARD_ORDER, BOARD_STATUS_LABEL, boardCounts, boardHint, boardMatches, GATE_DOCUMENTS, GATE_REASONS, whereLabel, type BoardStatus, type GateDocument } from "@/lib/checkin";
 import { errMsg, fmtShift, fmtTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
@@ -51,7 +51,7 @@ function CheckinBoard() {
   const byRole = role === "all" ? rows : rows.filter((r) => (r.job_role_id ?? "legacy") === role);
   const counts = boardCounts(byRole);
   const needle = plain(search);
-  const shown = byRole.filter((r) => (!only || r.status === only) && (!needle || plain(r.professional_name ?? "").includes(needle)));
+  const shown = byRole.filter((r) => (!only || boardMatches(r, only)) && (!needle || plain(r.professional_name ?? "").includes(needle)));
 
   return (
     <div className="space-y-5">
@@ -86,6 +86,7 @@ function CheckinBoard() {
                 className={cn("rounded-2xl p-4 text-left transition", TONE[s], only === s ? "ring-2 ring-foreground" : only ? "opacity-50" : "")}>
                 <span className="block text-sm font-semibold">{BOARD_COUNT_LABEL[s]}</span>
                 <span className="block text-3xl font-extrabold" data-testid={`count-${s}`}>{counts[s]}</span>
+                {boardHint(s, counts) && <span className="block text-xs font-semibold opacity-80">{boardHint(s, counts)}</span>}
               </button>
             ))}
           </div>
@@ -106,11 +107,12 @@ function CheckinBoard() {
                 {!shown.length && <tr><td colSpan={6} className="p-4 text-center text-muted-foreground">Ninguém encontrado com esse filtro.</td></tr>}
                 {shown.map((r) => {
                   const status = r.status as BoardStatus;
+                  const late = arrivedLateBy(r);
                   return (
                     <tr key={r.booking_id} className="border-b last:border-0">
                       <td className="p-3 font-bold">{r.professional_name}</td>
                       <td className="p-3">{r.role_label ?? "—"}</td>
-                      <td className="p-3"><span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", TONE[status])}>{BOARD_STATUS_LABEL[status] ?? r.status}</span></td>
+                      <td className="p-3"><span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", TONE[status])}>{BOARD_STATUS_LABEL[status] ?? r.status}</span>{late !== null && <span className={cn("ml-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", TONE.atrasado)}>{late} min atrasado</span>}</td>
                       <td className="p-3 whitespace-nowrap">
                         {r.checked_in_at ? <>Entrou {fmtTime(r.checked_in_at)}{r.checked_out_at && <> · saiu {fmtTime(r.checked_out_at)}</>}</> : <span className="text-muted-foreground">Previsto {fmtTime(r.starts_at)}</span>}
                       </td>

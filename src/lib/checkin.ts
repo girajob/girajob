@@ -68,10 +68,43 @@ export const BOARD_STATUS_LABEL: Record<BoardStatus, string> = { chegou: "Chegou
 export const BOARD_COUNT_LABEL: Record<BoardStatus, string> = { chegou: "Chegaram", a_caminho: "A caminho", atrasado: "Atrasados", saiu: "Saíram" };
 export const BOARD_ORDER: BoardStatus[] = ["chegou", "a_caminho", "atrasado", "saiu"];
 
-export function boardCounts(rows: { status: string }[]): Record<BoardStatus, number> {
-  const c: Record<BoardStatus, number> = { chegou: 0, a_caminho: 0, atrasado: 0, saiu: 0 };
-  for (const r of rows) if (r.status in c) c[r.status as BoardStatus] += 1;
+/** Minutes after the start that still count as on time. */
+export const LATE_TOLERANCE_MIN = 15;
+type BoardRow = { status: string; starts_at?: string | null; checked_in_at?: string | null; checked_out_at?: string | null };
+
+/** Minutes late of someone who entered after the tolerance, or null when on time / not in yet. */
+export function arrivedLateBy(r: BoardRow): number | null {
+  if (!r.checked_in_at || !r.starts_at) return null;
+  const min = Math.floor((new Date(r.checked_in_at).getTime() - new Date(r.starts_at).getTime()) / 60_000);
+  return min > LATE_TOLERANCE_MIN ? min : null;
+}
+
+/** The cards are not exclusive: "Chegaram" keeps everyone who entered (also after leaving), so at the end it equals "Saíram";
+ * "Atrasados" holds who is still missing after the tolerance and who entered late. */
+export function boardMatches(r: BoardRow, s: BoardStatus): boolean {
+  if (s === "chegou") return !!r.checked_in_at || r.status === "chegou" || r.status === "saiu";
+  if (s === "saiu") return !!r.checked_out_at || r.status === "saiu";
+  if (s === "atrasado") return r.status === "atrasado" || arrivedLateBy(r) !== null;
+  return r.status === "a_caminho";
+}
+
+export function boardCounts(rows: BoardRow[]): Record<BoardStatus, number> & { inside: number; missingLate: number; arrivedLate: number } {
+  const c = { chegou: 0, a_caminho: 0, atrasado: 0, saiu: 0, inside: 0, missingLate: 0, arrivedLate: 0 };
+  for (const r of rows) {
+    for (const s of BOARD_ORDER) if (boardMatches(r, s)) c[s] += 1;
+    if (r.status === "atrasado") c.missingLate += 1;
+    if (arrivedLateBy(r) !== null) c.arrivedLate += 1;
+  }
+  c.inside = c.chegou - c.saiu;
   return c;
+}
+
+/** Small line under each card. */
+export function boardHint(s: BoardStatus, c: ReturnType<typeof boardCounts>): string | null {
+  if (s === "chegou") return c.chegou ? (c.inside ? `${c.inside} no evento agora` : "todos já saíram") : null;
+  if (s === "atrasado" && c.atrasado) return [c.missingLate ? `${c.missingLate} sem entrada` : null, c.arrivedLate ? `${c.arrivedLate} entraram atrasados` : null].filter(Boolean).join(" · ");
+  if (s === "saiu" && c.chegou) return c.inside ? `faltam ${c.inside} sair` : "todos que entraram saíram";
+  return null;
 }
 
 /** Column "Onde": "Celular · 45 m", "QR" or "Portaria · CNH conferida". */

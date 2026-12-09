@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardCounts, farMessage, fmtMeters, proCheckinState, readCheckinProblem, problemText, whereLabel, workedLabel } from "./checkin";
+import { arrivedLateBy, boardCounts, boardHint, farMessage, fmtMeters, proCheckinState, readCheckinProblem, problemText, whereLabel, workedLabel } from "./checkin";
 
 const start = "2026-12-10T21:00:00.000Z"; // 18:00 in São Paulo
 const booking = { status: "confirmed", starts_at: start, ends_at: "2026-12-11T03:00:00.000Z", checked_in_at: null, checked_out_at: null };
@@ -35,7 +35,24 @@ describe("check-in do profissional", () => {
 
 describe("tela de check-in da empresa", () => {
   it("conta por situação", () => {
-    expect(boardCounts([{ status: "chegou" }, { status: "chegou" }, { status: "atrasado" }, { status: "saiu" }])).toEqual({ chegou: 2, a_caminho: 0, atrasado: 1, saiu: 1 });
+    const s0 = "2026-12-10T21:00:00.000Z";
+    const rows = [
+      { status: "chegou", starts_at: s0, checked_in_at: "2026-12-10T20:55:00.000Z", checked_out_at: null },
+      { status: "chegou", starts_at: s0, checked_in_at: "2026-12-10T21:30:00.000Z", checked_out_at: null },
+      { status: "atrasado", starts_at: s0, checked_in_at: null, checked_out_at: null },
+      { status: "a_caminho", starts_at: s0, checked_in_at: null, checked_out_at: null },
+      { status: "saiu", starts_at: s0, checked_in_at: "2026-12-10T21:10:00.000Z", checked_out_at: "2026-12-11T02:00:00.000Z" },
+    ];
+    const c = boardCounts(rows);
+    expect(c).toMatchObject({ chegou: 3, a_caminho: 1, atrasado: 2, saiu: 1, inside: 2, missingLate: 1, arrivedLate: 1 });
+    expect(boardHint("chegou", c)).toBe("2 no evento agora");
+    expect(boardHint("atrasado", c)).toBe("1 sem entrada · 1 entraram atrasados");
+    expect(boardHint("saiu", c)).toBe("faltam 2 sair");
+    expect(arrivedLateBy(rows[1]!)).toBe(30);
+    expect(arrivedLateBy(rows[4]!)).toBeNull();
+    // at the end everyone who entered has left
+    const end = boardCounts([{ ...rows[4]! }, { ...rows[0]!, status: "saiu", checked_out_at: "2026-12-11T02:00:00.000Z" }]);
+    expect([end.chegou, end.saiu, boardHint("saiu", end)]).toEqual([2, 2, "todos que entraram saíram"]);
   });
   it("coluna Onde", () => {
     expect(whereLabel({ in_method: "celular", in_distance_m: 45, in_document: null })).toBe("Celular · 45 m");
