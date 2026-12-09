@@ -447,6 +447,7 @@ export type Database = {
           seller_id: string | null
           state: string | null
           updated_at: string
+          publish_trusted: boolean
         }
         ComputedFields: never
         Insert: {
@@ -469,6 +470,7 @@ export type Database = {
           seller_id?: string | null
           state?: string | null
           updated_at?: string
+          publish_trusted?: boolean
         }
         Update: {
           address_complement?: string | null
@@ -490,6 +492,7 @@ export type Database = {
           seller_id?: string | null
           state?: string | null
           updated_at?: string
+          publish_trusted?: boolean
         }
         Relationships: [
           {
@@ -1158,6 +1161,12 @@ export type Database = {
           title: string
           updated_at: string
           venue_name: string
+          approval: string
+          approval_note: string | null
+          submitted_at: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          announced_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1190,6 +1199,12 @@ export type Database = {
           title: string
           updated_at?: string
           venue_name?: string
+          approval?: string
+          approval_note?: string | null
+          submitted_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          announced_at?: string | null
         }
         Update: {
           address?: string | null
@@ -1221,6 +1236,12 @@ export type Database = {
           title?: string
           updated_at?: string
           venue_name?: string
+          approval?: string
+          approval_note?: string | null
+          submitted_at?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          announced_at?: string | null
         }
         Relationships: [
           {
@@ -2635,6 +2656,38 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      admin_jobs_for_review: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          banner_url: string | null
+          city: string
+          company_id: string
+          company_jobs: number
+          company_name: string
+          description: string
+          ends_at: string
+          job_id: string
+          pay_amount: number
+          payer: string
+          positions: number
+          requirements: string | null
+          roles: Json
+          starts_at: string
+          state: string
+          submitted_at: string
+          title: string
+          venue_name: string | null
+        }[]
+      }
+      admin_review_job: {
+        Args: { _approve: boolean; _job: string; _reason?: string }
+        Returns: Json
+      }
+      admin_set_company_trusted: {
+        Args: { _company: string; _trusted: boolean }
+        Returns: undefined
+      }
+      announce_job: { Args: { _job: string }; Returns: Json }
       job_pipeline: {
         Args: { _job: string }
         Returns: {

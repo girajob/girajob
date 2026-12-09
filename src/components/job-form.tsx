@@ -242,7 +242,14 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       if (error) toast.error(`A vaga foi salva, mas a repetição não: ${errMsg(error)}`);
       else toast.success("Repetição criada. As vagas dos próximos 14 dias já estão na sua lista.");
     }
-    if (publish && teamId) {
+    // A company that GiraJob has not marked as trusted waits for review: the job stays out of the showcase until approved.
+    let held = false;
+    if (publish) {
+      const { data, error } = await supabase.rpc("announce_job", { _job: jobId });
+      held = !error && (data as { approval?: string } | null)?.approval !== "aprovada";
+    }
+    if (publish && teamId && held) toast.info("Convide a equipe depois que a vaga for aprovada.");
+    if (publish && teamId && !held) {
       const { data, error } = await supabase.rpc("invite_team", { _job: jobId, _team: teamId });
       if (error) toast.error(`A equipe não foi convidada: ${errMsg(error)}`);
       else {
@@ -251,7 +258,8 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       }
     }
     setBusy(false);
-    toast.success(publish ? "Vaga publicada!" : "Alterações salvas");
+    if (held) toast.success("Vaga enviada para análise", { description: "A GiraJob confere em até 12 horas. Quando for aprovada, ela entra no ar e os profissionais recebem o aviso." });
+    else toast.success(publish ? "Vaga publicada!" : "Alterações salvas");
     if (!located) toast.warning(GEOCODE_FAILED_MESSAGE, { duration: 10_000 });
     qc.invalidateQueries();
     navigate({ to: "/contratante/vagas/$id", params: { id: res.data.id } });
@@ -507,7 +515,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
           {!editingLive && <Button variant="secondary" disabled={busy} onClick={() => save(false)}>Salvar rascunho</Button>}
           {editingLive
             ? <Button variant="cta" disabled={busy} onClick={() => save(false)}>Salvar alterações</Button>
-            : <Button variant="cta" disabled={busy} onClick={() => save(true)}>Publicar vaga</Button>}
+            : <Button variant="cta" disabled={busy} onClick={() => save(true)}>{me?.company?.publish_trusted ? "Publicar vaga" : job?.approval === "pendente" && job.submitted_at ? "Salvar e manter em análise" : "Enviar para análise"}</Button>}
         </div>
       </div>
       <Dialog open={preview} onOpenChange={setPreview}>

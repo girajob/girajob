@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SeriesBadge } from "@/components/job-series";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
+import { jobPill } from "@/lib/job-approval";
 import { Progress } from "@/components/ui/progress";
 import { useMe } from "@/lib/session";
 import { companyJobsQuery } from "@/lib/contractor-queries";
@@ -59,7 +60,7 @@ function Jobs() {
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <span className="font-semibold">{j.applications.length} candidatos</span>
-                    <StatusPill status={j.status} />
+                    <StatusPill {...jobPill(j)} />
                   </div>
                 </div>
                 <div className="mt-3 flex items-center gap-3 text-xs font-semibold">
