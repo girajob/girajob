@@ -22,6 +22,7 @@ import { Route as AuthenticatedProfissionalRouteRouteImport } from './routes/_au
 import { Route as AuthenticatedVendedorRouteRouteImport } from './routes/_authenticated/vendedor/route'
 import { Route as AtivarEmpresaTokenRouteImport } from './routes/ativar-empresa.$token'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
+import { Route as VagaIdRouteImport } from './routes/vaga.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAoVivoRouteImport } from './routes/_authenticated/admin/ao-vivo'
 import { Route as AuthenticatedAdminAparenciaRouteImport } from './routes/_authenticated/admin/aparencia'
@@ -143,6 +144,11 @@ const AtivarEmpresaTokenRoute = AtivarEmpresaTokenRouteImport.update({
 const ConviteTokenRoute = ConviteTokenRouteImport.update({
   id: '/convite/$token',
   path: '/convite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VagaIdRoute = VagaIdRouteImport.update({
+  id: '/vaga/$id',
+  path: '/vaga/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -474,6 +480,7 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/vaga/$id': typeof VagaIdRoute
   '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
@@ -536,6 +543,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/vaga/$id': typeof VagaIdRoute
   '/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
@@ -605,6 +613,7 @@ export interface FileRoutesById {
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/vaga/$id': typeof VagaIdRoute
   '/_authenticated/admin/ao-vivo': typeof AuthenticatedAdminAoVivoRoute
   '/_authenticated/admin/aparencia': typeof AuthenticatedAdminAparenciaRoute
   '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
@@ -674,6 +683,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/ativar-empresa/$token'
     | '/convite/$token'
+    | '/vaga/$id'
     | '/admin/ao-vivo'
     | '/admin/aparencia'
     | '/admin/auditoria'
@@ -736,6 +746,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/ativar-empresa/$token'
     | '/convite/$token'
+    | '/vaga/$id'
     | '/admin/ao-vivo'
     | '/admin/aparencia'
     | '/admin/auditoria'
@@ -804,6 +815,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inicio'
     | '/ativar-empresa/$token'
     | '/convite/$token'
+    | '/vaga/$id'
     | '/_authenticated/admin/ao-vivo'
     | '/_authenticated/admin/aparencia'
     | '/_authenticated/admin/auditoria'
@@ -866,6 +878,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   AtivarEmpresaTokenRoute: typeof AtivarEmpresaTokenRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
+  VagaIdRoute: typeof VagaIdRoute
   ApiPublicNotificationsSendRoute: typeof ApiPublicNotificationsSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   ApiTilesZXYRoute: typeof ApiTilesZXYRoute
@@ -962,6 +975,13 @@ declare module '@tanstack/react-router' {
       path: '/convite/$token'
       fullPath: '/convite/$token'
       preLoaderRoute: typeof ConviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vaga/$id': {
+      id: '/vaga/$id'
+      path: '/vaga/$id'
+      fullPath: '/vaga/$id'
+      preLoaderRoute: typeof VagaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -1549,6 +1569,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   AtivarEmpresaTokenRoute: AtivarEmpresaTokenRoute,
   ConviteTokenRoute: ConviteTokenRoute,
+  VagaIdRoute: VagaIdRoute,
   ApiPublicNotificationsSendRoute: ApiPublicNotificationsSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   ApiTilesZXYRoute: ApiTilesZXYRoute,

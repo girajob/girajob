@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users, BarChart3 } from "lucide-react";
+import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users, BarChart3, Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCan, useMe } from "@/lib/session";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { inReview, jobPill, rejected } from "@/lib/job-approval";
+import { jobShareUrl } from "@/lib/share";
 import { applicantsQuery, type RoleApplicant } from "@/lib/contractor-queries";
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -162,6 +163,12 @@ function ManageJob() {
         {j.status !== "draft" && (canGate || canLists) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
         {canMoney && j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
         {canVagas && reviewWindow(j.ends_at) !== "early" && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
+        {(j.status === "published" || j.status === "filled") && j.approval === "aprovada" && (
+          <Button variant="outline" onClick={async () => {
+            const url = jobShareUrl(window.location.origin, id);
+            try { await navigator.clipboard.writeText(url); toast.success("Link da vaga copiado", { description: "Cole no Instagram, WhatsApp ou onde quiser divulgar." }); } catch { toast.info(url); }
+          }}><Share2 /> Divulgar vaga</Button>
+        )}
         {canMoney && <Button asChild variant="outline"><Link to="/contratante/pagamentos"><CircleDollarSign /> Pagamentos</Link></Button>}
         {canVagas && j.status === "draft" && !inReview(j) && me?.company?.approval === "aprovada" && <Button variant="cta" onClick={() => setStatus("published")}>{me?.company?.publish_trusted ? "Publicar" : "Enviar para análise"}</Button>}
         {j.status === "published" && <Button variant="secondary" onClick={() => setStatus("paused")}>Pausar</Button>}
