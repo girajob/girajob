@@ -561,6 +561,13 @@
       "when": 1796852316044,
       "tag": "0079_apply_pending_0078",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796852317044,
+      "tag": "0080_stricter_worker_fee",
+      "breakpoints": true
     }
   ]
 }
