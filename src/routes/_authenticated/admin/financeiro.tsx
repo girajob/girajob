@@ -34,6 +34,7 @@ function Financeiro() {
   const [mode, setMode] = useState<"percent" | "fixed" | null>(null);
   const [pix, setPix] = useState("");
   const [boleto, setBoleto] = useState("");
+  const [wa, setWa] = useState("");
   const stats = useQuery({
     queryKey: ["admin-fin"],
     queryFn: async () => {
@@ -70,7 +71,7 @@ function Financeiro() {
   const settings = useQuery({
     queryKey: ["admin-pay-settings"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", ["pix_key", "boleto_instructions", "service_fee_mode", "service_fee_fixed"]);
+      const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", ["pix_key", "boleto_instructions", "service_fee_mode", "service_fee_fixed", "support_whatsapp"]);
       if (error) throw error;
       const map: Record<string, string> = {};
       for (const row of data ?? []) map[row.key] = typeof row.value === "string" ? row.value : JSON.stringify(row.value);
@@ -78,10 +79,10 @@ function Financeiro() {
     },
   });
 
-  async function saveSetting(key: "pix_key" | "boleto_instructions", value: string) {
+  async function saveSetting(key: "pix_key" | "boleto_instructions" | "support_whatsapp", value: string) {
     const { error } = await supabase.rpc("set_platform_setting", { _key: key, _value: value.trim() });
     if (error) { toast.error(errMsg(error)); return; }
-    toast.success("Instrução de pagamento salva");
+    toast.success(key === "support_whatsapp" ? "WhatsApp de atendimento salvo" : "Instrução de pagamento salva");
     qc.invalidateQueries({ queryKey: ["admin-pay-settings"] });
   }
 
@@ -117,6 +118,12 @@ function Financeiro() {
           <WorkerFeeForm current={{ mode: settings.data?.["service_fee_mode"] === "fixed" ? "fixed" : "percent", pct: Number(s.service_fee_pct), fixed: Number(settings.data?.["service_fee_fixed"] ?? 0) }}
             mode={mode} setMode={setMode} value={fee} setValue={setFee} onSave={saveWorkerFee} />
           <div className="grid gap-3 md:grid-cols-2">
+            <form onSubmit={(e) => { e.preventDefault(); saveSetting("support_whatsapp", wa.replace(/\D/g, "")); setWa(""); }} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-card">
+              <Field label="WhatsApp de atendimento" hint={`Atual: ${settings.data?.["support_whatsapp"] || "não configurado"} — botão "Conversar no WhatsApp" em Fale com a GiraJob`}>
+                <Input value={wa} onChange={(e) => setWa(e.target.value)} placeholder="(31) 99999-9999" className="w-56" inputMode="tel" />
+              </Field>
+              <Button variant="cta" disabled={!wa.trim()}>Salvar</Button>
+            </form>
             <form onSubmit={(e) => { e.preventDefault(); saveSetting("pix_key", pix); }} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-card">
               <Field label="Chave Pix da GiraJob" hint={`Atual: ${settings.data?.["pix_key"] || "não configurada"} — exibida ao contratante nas cobranças`}>
                 <Input value={pix} onChange={(e) => setPix(e.target.value)} placeholder="CNPJ, e-mail ou chave aleatória" className="w-64" />
