@@ -298,6 +298,52 @@ export type Database = {
           },
         ]
       }
+      category_requests: {
+        Row: {
+          category_id: string | null
+          company_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          job_id: string | null
+          name: string
+          name_key: string
+          reason: string | null
+          requested_by: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          company_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          job_id?: string | null
+          name: string
+          name_key: string
+          reason?: string | null
+          requested_by: string
+          status?: string
+        }
+        Update: {
+          category_id?: string | null
+          company_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          job_id?: string | null
+          name?: string
+          name_key?: string
+          reason?: string | null
+          requested_by?: string
+          status?: string
+        }
+        Relationships: []
+      }
       checkins: {
         Row: {
           at: string
@@ -2130,6 +2176,20 @@ export type Database = {
         Returns: string
       }
       add_to_waitlist: { Args: { _application: string }; Returns: string }
+      admin_category_requests: {
+        Args: { _status?: string }
+        Returns: {
+          category_id: string
+          company_name: string
+          created_at: string
+          decided_at: string
+          id: string
+          job_title: string
+          name: string
+          reason: string
+          status: string
+        }[]
+      }
       admin_client_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2371,6 +2431,14 @@ export type Database = {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
       }
+      category_key: {
+        Args: { _text: string }
+        Returns: string
+      }
+      category_slug: {
+        Args: { _text: string }
+        Returns: string
+      }
       check_in_booking: {
         Args: { _token: string }
         Returns: {
@@ -2444,6 +2512,10 @@ export type Database = {
           _job: string
           _lines: Json
         }
+        Returns: string
+      }
+      decide_category_request: {
+        Args: { _approve: boolean; _name?: string; _reason?: string; _request: string }
         Returns: string
       }
       decline_presence: { Args: { _booking: string }; Returns: undefined }
@@ -2802,6 +2874,10 @@ export type Database = {
       report_payment_not_received: {
         Args: { _note?: string; _payment: string }
         Returns: undefined
+      }
+      request_category: {
+        Args: { _job?: string; _name: string }
+        Returns: Json
       }
       request_payout: { Args: { _job: string }; Returns: string }
       resolve_incident: {

@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, JobCard } from "@/components/gj";
-import { FunctionPicker } from "@/components/function-picker";
+import { FunctionPicker, normalizeText } from "@/components/function-picker";
 import { marketPayQuery, PayHint } from "@/components/pay-hint";
 import { categoriesQuery } from "@/lib/pro-queries";
 import { buildShift, validateJob, type JobFormInput } from "@/lib/jobs";
@@ -431,6 +431,11 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
                           // Fill the role name from the function unless the user typed a name of their own.
                           const keepName = r.label.trim() && r.label !== prev?.name;
                           updRole(i, { category_id: next.id, ...(keepName ? {} : { label: next.name }) });
+                        }}
+                        jobId={job?.id}
+                        onRequested={(typed) => {
+                          const outros = cats.data?.find((x) => x.active && normalizeText(x.name) === "outros");
+                          updRole(i, { ...(outros ? { category_id: outros.id } : {}), label: typed });
                         }} />
                     </Field>
                     <Field label="Pessoas"><Stepper label={name} value={r.positions} min={1} onChange={(v) => updRole(i, { positions: v })} /></Field>
