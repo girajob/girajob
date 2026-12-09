@@ -3303,6 +3303,68 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      admin_billing: {
+        Args: { _status?: string }
+        Returns: {
+          amount: number
+          company: string
+          company_id: string
+          description: string | null
+          due_date: string | null
+          id: string
+          kind: string
+          overdue: boolean
+          paid_at: string | null
+          plan_name: string | null
+          reference: string
+          reported_at: string | null
+          status: string
+        }[]
+      }
+      admin_cancel_billing: { Args: { _payment: string }; Returns: undefined }
+      admin_company_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_id: string
+          credits: number
+          custom: boolean
+          due_day: number
+          events: number | null
+          extra_price: number | null
+          kind: string
+          locked_until: string | null
+          plan_id: string
+          plan_name: string
+          price: number
+        }[]
+      }
+      admin_mark_billing_paid: { Args: { _note?: string; _payment: string }; Returns: undefined }
+      admin_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          companies: number
+          description: string | null
+          events_per_month: number | null
+          extra_event_price: number | null
+          id: string
+          kind: string
+          min_months: number
+          name: string
+          price: number
+          public: boolean
+        }[]
+      }
+      admin_save_plan: { Args: { _data: Json; _id: string | null }; Returns: string }
+      admin_set_company_plan: {
+        Args: { _charge_now?: boolean; _company: string; _custom_events?: number; _custom_extra?: number; _custom_price?: number; _due_day?: number; _min_months?: number; _plan: string }
+        Returns: undefined
+      }
+      buy_single_events: { Args: { _company: string; _qty?: number }; Returns: string }
+      cancel_single_events: { Args: { _payment: string }; Returns: undefined }
+      choose_plan: { Args: { _company: string; _plan: string }; Returns: undefined }
+      company_plan_status: { Args: { _company: string }; Returns: Json }
+      report_billing_paid: { Args: { _payment: string }; Returns: undefined }
       company_members_list: {
         Args: Record<PropertyKey, never>
         Returns: {

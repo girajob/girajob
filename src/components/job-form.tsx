@@ -7,6 +7,7 @@ import { ImagePlus, MapPin, Moon, Plus, Repeat, Tags, Trash2 } from "lucide-reac
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { RoleIcon } from "@/components/role-icon";
+import { PublishPlanNote } from "@/components/company-plan";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -507,6 +508,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
         </div>
       </Section>
 
+      {!editingLive && me?.company?.id && <PublishPlanNote companyId={me.company.id} />}
       <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sidebar p-4 text-sidebar-foreground shadow-card md:bottom-4">
         <div className="flex gap-6 text-sm">
           <div><div className="opacity-70">Pessoas</div><div className="font-display text-xl font-extrabold">{totals.positions}</div></div>
