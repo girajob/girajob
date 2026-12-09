@@ -484,6 +484,13 @@
       "when": 1796842880291,
       "tag": "0068_plans_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796842881291,
+      "tag": "0069_admin_open_fee_events",
+      "breakpoints": true
     }
   ]
 }
