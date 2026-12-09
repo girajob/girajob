@@ -2858,38 +2858,6 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
-      accept_seller_invite: { Args: { _token: string }; Returns: undefined }
-      admin_create_seller_invite: {
-        Args: { _company_pct?: number; _months?: number; _name: string; _pro_fee_pct?: number }
-        Returns: string
-      }
-      admin_pay_seller: { Args: { _note?: string; _seller: string }; Returns: number }
-      admin_sellers: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          active: boolean
-          companies: number
-          company_pct: number
-          earned_total: number
-          email: string | null
-          full_name: string | null
-          last_payout: string | null
-          months: number | null
-          pix_key: string | null
-          pro_fee_pct: number
-          seller_id: string
-          unpaid: number
-          workers: number
-          workers_worked: number
-        }[]
-      }
-      admin_set_seller_terms: {
-        Args: { _active: boolean; _company_pct: number; _months: number; _pro_fee_pct: number; _seller: string }
-        Returns: undefined
-      }
-      seller_invite_info: { Args: { _token: string }; Returns: Json }
-      seller_statement: { Args: Record<PropertyKey, never>; Returns: Json }
-      set_my_seller_pix: { Args: { _pix: string }; Returns: undefined }
       company_members_list: {
         Args: Record<PropertyKey, never>
         Returns: {
