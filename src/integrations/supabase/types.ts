@@ -198,6 +198,7 @@ export type Database = {
           confirmed_at: string | null
           created_at: string
           ends_at: string
+          entry_code: string | null
           id: string
           job_id: string
           job_role_id: string | null
@@ -223,6 +224,7 @@ export type Database = {
           confirmed_at?: string | null
           created_at?: string
           ends_at: string
+          entry_code?: string | null
           id?: string
           job_id: string
           job_role_id?: string | null
@@ -247,6 +249,7 @@ export type Database = {
           confirmed_at?: string | null
           created_at?: string
           ends_at?: string
+          entry_code?: string | null
           id?: string
           job_id?: string
           job_role_id?: string | null
@@ -516,6 +519,49 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      company_members: {
+        Row: {
+          accepted_at: string | null
+          company_id: string
+          contact: string | null
+          created_at: string
+          id: string
+          invite_expires_at: string | null
+          name: string
+          perms: string[]
+          removed_at: string | null
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          company_id: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          invite_expires_at?: string | null
+          name: string
+          perms?: string[]
+          removed_at?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          company_id?: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          invite_expires_at?: string | null
+          name?: string
+          perms?: string[]
+          removed_at?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       company_team_members: {
         Row: {
@@ -1051,6 +1097,7 @@ export type Database = {
           banner_url: string | null
           benefits: string | null
           category_id: string | null
+          checkin_methods: string[]
           checkin_radius_m: number
           city: string
           company_id: string
@@ -1082,6 +1129,7 @@ export type Database = {
           banner_url?: string | null
           benefits?: string | null
           category_id?: string | null
+          checkin_methods?: string[]
           checkin_radius_m?: number
           city: string
           company_id: string
@@ -1112,6 +1160,7 @@ export type Database = {
           banner_url?: string | null
           benefits?: string | null
           category_id?: string | null
+          checkin_methods?: string[]
           checkin_radius_m?: number
           city?: string
           company_id?: string
@@ -2170,6 +2219,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_company_invite: {
+        Args: { _token: string }
+        Returns: string
+      }
       accept_waitlist_call: { Args: { _waitlist: string }; Returns: string }
       add_event_revenue: {
         Args: { _amount: number; _description: string; _job: string }
@@ -2462,6 +2515,10 @@ export type Database = {
         Args: { _type: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
+      company_can: {
+        Args: { _company: string; _perm: string }
+        Returns: boolean
+      }
       company_can_publish: { Args: { _company: string }; Returns: boolean }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
@@ -2470,6 +2527,21 @@ export type Database = {
       company_knows_professional: {
         Args: { _company: string; _pro: string }
         Returns: boolean
+      }
+      company_members_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepted_at: string
+          contact: string
+          created_at: string
+          entries: number
+          id: string
+          invite_expires_at: string
+          last_entry_at: string
+          name: string
+          perms: string[]
+          status: string
+        }[]
       }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
@@ -2493,6 +2565,10 @@ export type Database = {
       }
       contractor_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       cpf_is_valid: { Args: { _cpf: string }; Returns: boolean }
+      create_company_member: {
+        Args: { _contact: string; _name: string; _perms: string[] }
+        Returns: Json
+      }
       create_job_series: {
         Args: {
           _auto_publish?: boolean
@@ -2537,6 +2613,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      invite_info: {
+        Args: { _token: string }
+        Returns: Json
       }
       invite_internal: {
         Args: { _pro: string; _role: string }
@@ -2795,6 +2875,16 @@ export type Database = {
           starts_at: string
         }[]
       }
+      my_memberships: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company: string
+          company_id: string
+          logo_url: string
+          member_id: string
+          perms: string[]
+        }[]
+      }
       my_open_fees: { Args: Record<PropertyKey, never>; Returns: Json }
       my_team: {
         Args: { _company: string; _date?: string }
@@ -2830,6 +2920,59 @@ export type Database = {
       owns_company: { Args: { _company: string }; Returns: boolean }
       payment_for_booking: { Args: { _booking: string }; Returns: string }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
+      portaria_board: {
+        Args: { _job: string }
+        Returns: {
+          avatar_url: string
+          booking_id: string
+          checked_in_at: string
+          checked_out_at: string
+          entry_method: string
+          name: string
+          phone: string
+          role_label: string
+          starts_at: string
+          status: string
+          validated_by_name: string
+        }[]
+      }
+      portaria_check_in: {
+        Args: { _booking: string; _method: string; _proof: string }
+        Returns: string
+      }
+      portaria_events: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          can_gate: boolean
+          checked_in: number
+          company: string
+          ends_at: string
+          hired: number
+          job_id: string
+          methods: string[]
+          starts_at: string
+          title: string
+          venue: string
+        }[]
+      }
+      portaria_flag: {
+        Args: { _booking: string; _note?: string }
+        Returns: undefined
+      }
+      portaria_identify: {
+        Args: { _code?: string; _job: string; _qr?: string }
+        Returns: {
+          avatar_url: string
+          booking_id: string
+          checked_in_at: string
+          confirmed: boolean
+          method: string
+          name: string
+          role_label: string
+          starts_at: string
+          verified: boolean
+        }[]
+      }
       pro_open_fee_rows: {
         Args: { _user: string }
         Returns: {
@@ -2866,7 +3009,15 @@ export type Database = {
         Args: { _booking: string; _now: string; _reason: string }
         Returns: undefined
       }
+      remove_company_member: {
+        Args: { _member: string }
+        Returns: undefined
+      }
       remove_from_waitlist: { Args: { _waitlist: string }; Returns: undefined }
+      renew_member_invite: {
+        Args: { _member: string }
+        Returns: string
+      }
       reply_incident: {
         Args: { _incident: string; _reply: string }
         Returns: undefined
@@ -2988,6 +3139,10 @@ export type Database = {
       }
       undo_payment_paid: {
         Args: { _payment: string; _reason: string }
+        Returns: undefined
+      }
+      update_company_member: {
+        Args: { _member: string; _name?: string; _perms: string[] }
         Returns: undefined
       }
       verify_qr_token: {

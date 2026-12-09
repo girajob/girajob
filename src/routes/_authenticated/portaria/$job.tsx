@@ -1,0 +1,309 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Printer, ScanLine, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/gj";
+import { errMsg, fmtTime } from "@/lib/format";
+import { useMediaUrl } from "@/lib/media";
+import { GATE_STATUS, readGateInput } from "@/lib/team-access";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authenticated/portaria/$job")({
+  component: Gate,
+});
+
+type Row = { booking_id: string; name: string; avatar_url: string | null; role_label: string | null; starts_at: string; status: string; checked_in_at: string | null; checked_out_at: string | null; entry_method: string | null; validated_by_name: string | null; phone: string | null };
+type Found = { booking_id: string; name: string; avatar_url: string | null; role_label: string | null; starts_at: string; confirmed: boolean; verified: boolean; checked_in_at: string | null; method: string; proof: string };
+const TONE = { ok: "bg-success-soft text-success", muted: "bg-muted text-muted-foreground", info: "bg-primary-soft text-primary", bad: "bg-destructive-soft text-destructive" } as const;
+
+function Gate() {
+  const { job } = Route.useParams();
+  const qc = useQueryClient();
+  const [tab, setTab] = useState<"todos" | "faltam" | "atrasado" | "dentro">("todos");
+  const [search, setSearch] = useState("");
+  const [scan, setScan] = useState(false);
+  const [code, setCode] = useState("");
+  const [found, setFound] = useState<Found | null>(null);
+  const [ok, setOk] = useState<{ name: string; at: string } | null>(null);
+  const [manual, setManual] = useState<Row | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const events = useQuery({
+    queryKey: ["portaria-events"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("portaria_events");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const board = useQuery({
+    queryKey: ["portaria-board", job],
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("portaria_board", { _job: job });
+      if (error) throw error;
+      return data as Row[];
+    },
+  });
+  const ev = events.data?.find((e) => e.job_id === job);
+  const methods = ev?.methods ?? [];
+  const canGate = ev?.can_gate ?? false;
+  const refresh = () => { void qc.invalidateQueries({ queryKey: ["portaria-board", job] }); void qc.invalidateQueries({ queryKey: ["portaria-events"] }); };
+
+  // The green screen goes away by itself so the next person can come.
+  useEffect(() => {
+    if (!ok) return;
+    const t = setTimeout(() => setOk(null), 3000);
+    return () => clearTimeout(t);
+  }, [ok]);
+
+  async function identify(raw: string) {
+    const input = readGateInput(raw);
+    if (!input.qr && !input.code) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc("portaria_identify", { _job: job, ...(input.qr ? { _qr: input.qr } : { _code: input.code ?? "" }) });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    const r = data?.[0];
+    if (!r) { toast.error("Ninguém encontrado"); return; }
+    setCode("");
+    setFound({ ...r, proof: (input.qr ?? input.code)! });
+  }
+  async function confirmEntry() {
+    if (!found) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc("portaria_check_in", { _booking: found.booking_id, _method: found.method, _proof: found.proof });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    setOk({ name: found.name, at: String(data) });
+    setFound(null);
+    refresh();
+  }
+  async function refuse() {
+    if (!found) return;
+    const { error } = await supabase.rpc("portaria_flag", { _booking: found.booking_id, _note: "Rosto não confere com a foto do cadastro" });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.warning("Entrada não liberada. O dono da empresa foi avisado.");
+    setFound(null);
+  }
+  async function checkOut(r: Row) {
+    const { error } = await supabase.rpc("manual_check_out", { _booking: r.booking_id, _reason: "Saída registrada na portaria" });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(`Saída de ${r.name.split(" ")[0]} registrada`);
+    refresh();
+  }
+
+  if (board.isLoading || events.isLoading) return <Spinner />;
+  if (board.isError) return <p role="alert" className="text-sm text-destructive">Você não tem acesso a este evento.</p>;
+  const rows = board.data ?? [];
+  const inside = rows.filter((r) => r.status === "dentro").length;
+  const missing = rows.filter((r) => r.status === "falta" || r.status === "atrasado").length;
+  const late = rows.filter((r) => r.status === "atrasado").length;
+  const q = search.trim().toLowerCase();
+  const list = rows.filter((r) =>
+    (tab === "todos" || (tab === "faltam" && (r.status === "falta" || r.status === "atrasado")) || r.status === tab) &&
+    (!q || r.name.toLowerCase().includes(q)));
+
+  if (ok) {
+    return (
+      <div role="status" className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-success p-6 text-center text-white">
+        <span className="grid size-28 place-items-center rounded-full bg-white text-success"><Check className="size-16" strokeWidth={3} /></span>
+        <p className="font-display text-5xl font-extrabold">ACESSO OK</p>
+        <p className="text-2xl font-bold">{ok.name}</p>
+        <p className="text-lg opacity-90">Entrada às {fmtTime(ok.at)}</p>
+        <Button size="lg" className="mt-6 h-14 w-full max-w-sm bg-white text-lg font-bold text-success hover:bg-white/90" onClick={() => setOk(null)}>Próxima pessoa</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-start gap-2">
+        <Link to="/portaria" aria-label="Voltar" className="grid size-10 shrink-0 place-items-center rounded-xl hover:bg-muted"><ArrowLeft className="size-5" /></Link>
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-muted-foreground">{ev?.company}</div>
+          <h1 className="truncate font-display text-2xl font-extrabold">{ev?.title ?? "Evento"}</h1>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <Count n={inside} label={`entraram de ${rows.length}`} tone="text-success" />
+        <Count n={missing} label="ainda faltam" tone="text-foreground" />
+        <Count n={late} label="atrasados" tone="text-destructive" />
+      </div>
+
+      {canGate && (
+        <section className="space-y-2 rounded-2xl border bg-card p-3 shadow-card">
+          {methods.includes("qr") && (
+            <Button size="lg" className="h-14 w-full text-base" onClick={() => setScan(true)}><ScanLine /> Ler QR do trabalhador</Button>
+          )}
+          {methods.includes("codigo") && (
+            <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void identify(code); }}>
+              <Input inputMode="numeric" autoComplete="off" aria-label="Código de entrada" placeholder="Código de 6 números" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} className="h-12 text-lg tracking-widest" />
+              <Button type="submit" variant="outline" className="h-12" disabled={busy || code.replace(/\D/g, "").length !== 6}><KeyRound /> Buscar</Button>
+            </form>
+          )}
+          {!methods.includes("qr") && !methods.includes("codigo") && <p className="text-sm text-muted-foreground">Neste evento a entrada é só pela lista: use "Entrada manual" em cada pessoa.</p>}
+        </section>
+      )}
+
+      <div className="space-y-2">
+        <Input type="search" aria-label="Buscar por nome" placeholder="Buscar por nome" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11" />
+        <div role="group" aria-label="Filtro" className="flex flex-wrap gap-1.5">
+          {([["todos", `Todos ${rows.length}`], ["faltam", `Faltam ${missing}`], ["atrasado", `Atrasados ${late}`], ["dentro", `Dentro ${inside}`]] as const).map(([k, l]) => (
+            <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}
+              className={cn("min-h-9 rounded-full border px-3 text-sm font-semibold", tab === k ? "border-foreground bg-foreground text-background" : "bg-card")}>{l}</button>
+          ))}
+        </div>
+      </div>
+
+      <ul className="divide-y rounded-2xl border bg-card">
+        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} />)}
+        {!list.length && <li className="p-4 text-sm text-muted-foreground">Ninguém neste filtro.</li>}
+      </ul>
+
+      <Button asChild variant="outline" className="h-12 w-full"><Link to="/portaria/$job/lista" params={{ job }}><Printer /> Imprimir lista de presença</Link></Button>
+
+      {scan && <Scanner onClose={() => setScan(false)} onRead={(v) => { setScan(false); void identify(v); }} />}
+      {found && <ConfirmPerson found={found} busy={busy} onYes={() => void confirmEntry()} onNo={() => void refuse()} onClose={() => setFound(null)} />}
+      {manual && <ManualEntry row={manual} onClose={() => setManual(null)} onDone={() => { setOk({ name: manual.name, at: new Date().toISOString() }); setManual(null); refresh(); }} />}
+    </div>
+  );
+}
+
+function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
+  return (
+    <div className="rounded-2xl bg-sidebar p-3 text-sidebar-foreground">
+      <div className={cn("font-display text-3xl font-extrabold", tone === "text-foreground" ? "text-white" : tone === "text-success" ? "text-[#2fd07a]" : "text-[#ff8a96]")}>{n}</div>
+      <div className="text-xs opacity-80">{label}</div>
+    </div>
+  );
+}
+
+function PersonRow({ r, canGate, onManual, onOut }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void }) {
+  const photo = useMediaUrl(r.avatar_url);
+  const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
+  return (
+    <li className="flex items-center gap-3 p-3">
+      {photo ? <img src={photo} alt="" className="size-11 shrink-0 rounded-full object-cover" />
+        : <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft font-bold text-primary">{r.name.trim()[0]?.toUpperCase()}</span>}
+      <div className="min-w-0 flex-1">
+        <div className="truncate font-semibold">{r.name}</div>
+        <div className="truncate text-xs text-muted-foreground">
+          {r.role_label ?? "Equipe"}
+          {r.checked_in_at ? ` · entrou ${fmtTime(r.checked_in_at)}${r.validated_by_name ? ` por ${r.validated_by_name.split(" ")[0]}` : ""}` : ` · entrada ${fmtTime(r.starts_at)}`}
+        </div>
+      </div>
+      {r.phone && <a href={`tel:${r.phone}`} aria-label={`Ligar para ${r.name}`} className="grid size-10 place-items-center rounded-xl border"><Phone className="size-4" /></a>}
+      <span className={cn("rounded-lg px-2 py-1 text-xs font-bold", TONE[st.tone])}>{st.label}</span>
+      {canGate && !r.checked_in_at && <Button size="sm" variant="outline" onClick={onManual}>Entrada manual</Button>}
+      {canGate && r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" onClick={onOut} aria-label={`Registrar saída de ${r.name}`}><Exit /> Saída</Button>}
+    </li>
+  );
+}
+
+/** Camera reader. Falls back to the typed code if the browser has no camera or permission is refused. */
+function Scanner({ onRead, onClose }: { onRead: (v: string) => void; onClose: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const read = useRef(onRead);
+  read.current = onRead;
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    let stop = () => {};
+    let done = false;
+    void (async () => {
+      try {
+        const { default: QrScanner } = await import("qr-scanner");
+        if (!video.current) return;
+        const s = new QrScanner(video.current, (res) => {
+          if (done) return;
+          done = true;
+          s.stop();
+          read.current(res.data);
+        }, { preferredCamera: "environment", highlightScanRegion: true, returnDetailedScanResult: true });
+        stop = () => { s.stop(); s.destroy(); };
+        await s.start();
+      } catch {
+        setErr("Não foi possível abrir a câmera. Permita o uso da câmera ou digite o código de 6 números.");
+      }
+    })();
+    return () => stop();
+  }, []);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md p-3">
+        <DialogHeader><DialogTitle>Aponte para o QR do trabalhador</DialogTitle></DialogHeader>
+        {err ? <p role="alert" className="text-sm text-destructive">{err}</p> : <video ref={video} className="aspect-square w-full rounded-xl bg-black object-cover" muted playsInline />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ConfirmPerson({ found, busy, onYes, onNo, onClose }: { found: Found; busy: boolean; onYes: () => void; onNo: () => void; onClose: () => void }) {
+  const photo = useMediaUrl(found.avatar_url);
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-sidebar p-5 text-sidebar-foreground">
+      <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid size-11 place-items-center rounded-xl hover:bg-sidebar-accent"><X className="size-6" /></button>
+      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-4">
+        <div className="mx-auto aspect-[4/5] w-56 overflow-hidden rounded-3xl border-4 border-[#2fd07a] bg-sidebar-accent">
+          {photo ? <img src={photo} alt={`Foto do cadastro de ${found.name}`} className="size-full object-cover" />
+            : <div className="grid size-full place-items-center p-4 text-center text-sm opacity-80">Sem foto no cadastro: peça o documento com foto</div>}
+        </div>
+        <div className="text-center">
+          <p className="font-display text-3xl font-extrabold text-white">{found.name}</p>
+          <p className="opacity-80">{found.role_label ?? "Equipe"} · entrada prevista {fmtTime(found.starts_at)}</p>
+        </div>
+        <ul className="space-y-1.5 rounded-2xl bg-sidebar-accent p-3 text-sm">
+          <li className="flex gap-2"><Check className="size-4 text-[#2fd07a]" />{found.method === "qr" ? "QR válido para este evento" : "Código válido para este evento"}</li>
+          <li className="flex gap-2">{found.confirmed ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.confirmed ? "Confirmou presença" : "Não confirmou presença na véspera"}</li>
+          <li className="flex gap-2">{found.verified ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.verified ? "Documento conferido pela GiraJob" : "Documento ainda não conferido: peça o RG ou a CNH"}</li>
+          {found.checked_in_at && <li className="flex gap-2 font-bold text-[#ff8a96]"><X className="size-4" />Já entrou às {fmtTime(found.checked_in_at)}</li>}
+        </ul>
+        <p className="text-center text-lg font-bold text-white">A pessoa na sua frente é a da foto?</p>
+        <div className="mt-auto grid gap-2 pb-2">
+          <Button size="lg" disabled={busy || !!found.checked_in_at} onClick={onYes} className="h-14 bg-[#2fd07a] text-lg font-extrabold text-[#0b3d25] hover:bg-[#2fd07a]/90">Sim, confirmar entrada</Button>
+          <Button size="lg" variant="outline" disabled={busy} onClick={onNo} className="h-12 border-2 border-[#ff8a96] bg-transparent font-bold text-[#ff8a96] hover:bg-[#ff8a96]/10">Não é a pessoa</Button>
+          <p className="text-center text-xs opacity-70">"Não é a pessoa" não libera a entrada e avisa o dono da empresa.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ManualEntry({ row, onClose, onDone }: { row: Row; onClose: () => void; onDone: () => void }) {
+  const [doc, setDoc] = useState<"RG" | "CNH">("RG");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    const { error } = await supabase.rpc("manual_check_in", { _booking: row.booking_id, _document_type: doc, _reason: reason });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    onDone();
+  }
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Entrada manual de {row.name.split(" ")[0]}</DialogTitle>
+          <DialogDescription>Confira o documento com foto. A entrada fica marcada com o seu nome para o dono da empresa.</DialogDescription>
+        </DialogHeader>
+        <div role="radiogroup" aria-label="Documento conferido" className="grid grid-cols-2 gap-2">
+          {(["RG", "CNH"] as const).map((d) => (
+            <button key={d} type="button" role="radio" aria-checked={doc === d} onClick={() => setDoc(d)}
+              className={cn("min-h-11 rounded-xl border-2 font-semibold", doc === d ? "border-primary bg-primary-soft text-primary" : "border-border")}>{d}</button>
+          ))}
+        </div>
+        <Input aria-label="Motivo" placeholder="Motivo (ex.: celular sem bateria)" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} />
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+          <Button variant="cta" disabled={busy || reason.trim().length < 3} onClick={() => void save()}>Liberar entrada</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
