@@ -1,6 +1,8 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Bell, ChartColumn, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
-import { AppShell } from "@/components/shell";
+import { AppShell, type NavItem } from "@/components/shell";
+import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -9,22 +11,41 @@ export const Route = createFileRoute("/_authenticated/admin")({
     // UI gate only; every admin read/write is re-checked in the database.
     if (!me?.roles.includes("admin")) throw redirect({ to: "/inicio" });
   },
-  component: () => (
-    <AppShell badge="Administrador" nav={[
-      { to: "/admin", label: "Painel", icon: LayoutDashboard, exact: true },
-      { to: "/admin/mercado", label: "Mercado", icon: MapIcon },
-      { to: "/admin/ao-vivo", label: "Ao vivo", icon: Radio },
-      { to: "/admin/ocorrencias", label: "Ocorrências", icon: ShieldAlert },
-      { to: "/admin/cadastros", label: "Cadastros", icon: UserPlus },
-      { to: "/admin/usuarios", label: "Usuários", icon: Users },
-      { to: "/admin/categorias", label: "Categorias", icon: Tags },
-      { to: "/admin/financeiro", label: "Financeiro", icon: CircleDollarSign },
-      { to: "/admin/relatorios", label: "Relatórios", icon: ChartColumn },
-      { to: "/admin/auditoria", label: "Clientes", icon: Building2 },
-      { to: "/admin/avisos", label: "Avisos", icon: Bell },
-      { to: "/admin/aparencia", label: "Aparência", icon: Palette },
-    ]}>
+  component: AdminLayout,
+});
+
+type Counts = { live: number; incidents: number; professionals: number; fee_people: number };
+
+function AdminLayout() {
+  // Pending numbers beside the menu items; a failure only hides them.
+  const counts = useQuery({
+    queryKey: ["admin-nav-counts"],
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_nav_counts");
+      if (error) throw error;
+      return data as unknown as Counts;
+    },
+  });
+  const c = counts.data;
+  const nav: NavItem[] = [
+    { group: "Visualização", to: "/admin", label: "Painel", icon: LayoutDashboard, exact: true, mobile: true },
+    { group: "Visualização", to: "/admin/ao-vivo", label: "Eventos ao vivo", icon: Radio, count: c?.live, mobile: true },
+    { group: "Visualização", to: "/admin/mercado", label: "Mercado", icon: MapIcon },
+    { group: "Visualização", to: "/admin/relatorios", label: "Relatórios", icon: ChartColumn },
+    { group: "Contratação", to: "/admin/cadastros", label: "Cadastros", icon: UserPlus, count: c?.professionals, mobile: true },
+    { group: "Contratação", to: "/admin/usuarios", label: "Usuários", icon: Users },
+    { group: "Contratação", to: "/admin/auditoria", label: "Clientes", icon: Building2 },
+    { group: "Contratação", to: "/admin/ocorrencias", label: "Ocorrências", icon: ShieldAlert, count: c?.incidents, alert: true },
+    { group: "Contratação", to: "/admin/categorias", label: "Funções", icon: Tags },
+    { group: "Financeiro", to: "/admin/financeiro", label: "Cobranças, repasses e taxas", icon: CircleDollarSign, count: c?.fee_people, alert: true, mobile: true },
+    { group: "Divulgação", to: "/admin/avisos", label: "Avisos", icon: Bell },
+    { group: "Sistema", to: "/admin/aparencia", label: "Aparência", icon: Palette },
+  ];
+  return (
+    <AppShell badge="Administrador" nav={nav}>
       <Outlet />
     </AppShell>
-  ),
-});
+  );
+}

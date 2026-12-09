@@ -2152,6 +2152,10 @@ export type Database = {
       }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_home: {
+        Args: { _from: string; _to: string }
+        Returns: Json
+      }
       admin_incidents: {
         Args: { _status?: string }
         Returns: {
@@ -2292,6 +2296,10 @@ export type Database = {
           jobs: number
           state: string
         }[]
+      }
+      admin_nav_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       admin_new_registrations: {
         Args: { _days?: number }
