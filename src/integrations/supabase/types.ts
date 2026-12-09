@@ -3771,6 +3771,10 @@ export type Database = {
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
+      dismiss_booking: {
+        Args: { _booking: string; _reason: string }
+        Returns: undefined
+      }
       distance_m: {
         Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
         Returns: number
@@ -3802,6 +3806,7 @@ export type Database = {
         Args: { _job: string; _team: string }
         Returns: Json
       }
+      is_adult: { Args: { _birth: string }; Returns: boolean }
       is_valid_cpf: { Args: { _v: string }; Returns: boolean }
       job_applicant_track_record: {
         Args: { _job: string }
