@@ -1,4 +1,8 @@
 # Quadro de funcionários
+## Atualizações 0051 e 0052
+- [x] Aplicar a lista de atenção e o Financeiro da empresa no banco, sem reescrever o código.
+- [x] Conferir o portal /contratante com uma empresa de teste e executar os testes existentes.
+
 - [x] Permitir editar cargos e valores em Meus preços.
 - [x] Montar cargos do evento a partir do catálogo, com quantidades e horários próprios.
 - [x] Conferir importação, totais e salvamento com testes e uso real.

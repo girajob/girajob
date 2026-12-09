@@ -2675,11 +2675,25 @@ export type Database = {
         Args: { _type: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
       }
+      company_attention: {
+        Args: { _company: string }
+        Returns: {
+          amount: number
+          job_id: string
+          jobs: number
+          key: string
+          total: number
+        }[]
+      }
       company_can: {
         Args: { _company: string; _perm: string }
         Returns: boolean
       }
       company_can_publish: { Args: { _company: string }; Returns: boolean }
+      company_finance: {
+        Args: { _company: string; _month: string }
+        Returns: Json
+      }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
         Returns: boolean

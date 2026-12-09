@@ -372,6 +372,13 @@
       "when": 1796832173942,
       "tag": "0052_company_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796835642001,
+      "tag": "0053_apply_pending_0051_0052",
+      "breakpoints": true
     }
   ]
 }
