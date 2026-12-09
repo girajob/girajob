@@ -1,0 +1,2 @@
+-- Aplica a migration 0046_team_permissions_portal que já estava pendente na fila.
+-- Nenhuma alteração adicional: este registro apenas conclui a aplicação da fila.
