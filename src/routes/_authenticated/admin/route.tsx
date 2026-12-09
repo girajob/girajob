@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { Bell, ChartColumn, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
+import { Bell, ChartColumn, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { meQuery } from "@/lib/session";
 
@@ -12,6 +12,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: () => (
     <AppShell badge="Administrador" nav={[
       { to: "/admin", label: "Painel", icon: LayoutDashboard, exact: true },
+      { to: "/admin/mercado", label: "Mercado", icon: MapIcon },
       { to: "/admin/ao-vivo", label: "Ao vivo", icon: Radio },
       { to: "/admin/ocorrencias", label: "Ocorrências", icon: ShieldAlert },
       { to: "/admin/cadastros", label: "Cadastros", icon: UserPlus },
