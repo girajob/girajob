@@ -76,7 +76,6 @@ function TeamAccess() {
   }
   const toggle = (p: Perm) => setPerms(perms.includes(p) ? perms.filter((x) => x !== p) : [...perms, p]);
   const preset = presetOf(perms);
-  const soon = perms.some((p) => PERMS.find((x) => x.id === p)?.soon);
 
   return (
     <div className="space-y-5">
@@ -150,13 +149,13 @@ function TeamAccess() {
                 {PERMS.map((p) => (
                   <label key={p.id} className="flex cursor-pointer items-start gap-3 border-b py-2.5 last:border-0">
                     <input type="checkbox" checked={perms.includes(p.id)} onChange={() => toggle(p.id)} className="mt-0.5 size-5 accent-[#5b12e0]" />
-                    <span className="text-sm"><strong className="font-semibold">{p.label}</strong>{p.soon && <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">em breve</span>}<span className="block text-muted-foreground">{p.what}</span></span>
+                    <span className="text-sm"><strong className="font-semibold">{p.label}</strong><span className="block text-muted-foreground">{p.what}</span></span>
                   </label>
                 ))}
               </fieldset>
               <p className="rounded-xl bg-muted p-3 text-xs text-muted-foreground">
                 {perms.includes("financeiro") ? "Com Financeiro, a pessoa vai ver diárias, Pix da equipe e pagamentos. Libere só para quem cuida do dinheiro." : "Esta pessoa não vê diárias, chave Pix nem pagamentos. O CPF completo fica só com você."}
-                {soon ? " Vagas, Financeiro e Ocorrências chegam na próxima atualização: por enquanto a pessoa usa Portaria e Listas." : ""}
+
               </p>
               <div className="flex gap-2">
                 <Button variant="cta" className="flex-1" disabled={busy || name.trim().length < 2 || !perms.length}><UserPlus /> {editing ? "Salvar permissões" : "Criar convite"}</Button>

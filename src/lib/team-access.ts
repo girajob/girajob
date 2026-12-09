@@ -5,9 +5,9 @@ export type Perm = "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias
 export const PERMS: { id: Perm; label: string; what: string; soon?: boolean }[] = [
   { id: "portaria", label: "Check-in e portaria", what: "Ler QR ou código, conferir a foto, entrada e saída, imprimir a lista" },
   { id: "listas", label: "Ver equipe e listas", what: "Contratados de cada evento, funções e telefones" },
-  { id: "vagas", label: "Criar e editar vagas", what: "Publicar, contratar e chamar reserva", soon: true },
-  { id: "financeiro", label: "Financeiro", what: "Diárias, pagamentos, bônus e vendas do evento", soon: true },
-  { id: "ocorrencias", label: "Ocorrências", what: "Registrar e responder ocorrências e elogios", soon: true },
+  { id: "vagas", label: "Criar e editar vagas", what: "Publicar, contratar e chamar reserva" },
+  { id: "financeiro", label: "Financeiro", what: "Diárias, pagamentos, bônus e vendas do evento" },
+  { id: "ocorrencias", label: "Ocorrências", what: "Registrar e responder ocorrências e elogios" },
 ];
 
 export const PRESETS: { id: string; label: string; hint: string; perms: Perm[] }[] = [
