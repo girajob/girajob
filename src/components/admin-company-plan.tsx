@@ -20,8 +20,9 @@ export function useCompanyPlans() {
   });
 }
 
-/** Admin: choose a company's plan with negotiated price, events, extra price, due day and minimum period. */
-export function CompanyPlanDialog({ companyId, companyName, onClose }: { companyId: string; companyName: string; onClose: () => void }) {
+/** Admin, or the company's seller: choose a company's plan with negotiated price, events, extra price, due day and minimum period.
+ * A seller cannot give Cortesia and always charges the month at once (the database enforces the first). */
+export function CompanyPlanDialog({ companyId, companyName, onClose, seller = false }: { companyId: string; companyName: string; onClose: () => void; seller?: boolean }) {
   const qc = useQueryClient();
   const plans = useQuery({ queryKey: ["admin-plans"], queryFn: async () => { const { data, error } = await supabase.rpc("admin_plans"); if (error) throw error; return data ?? []; } });
   const current = useCompanyPlans().data?.get(companyId);
@@ -60,9 +61,10 @@ export function CompanyPlanDialog({ companyId, companyName, onClose }: { company
           <Field label="Plano">
             <select className={sel} value={planId || current?.plan_id || ""} onChange={(e) => setPlanId(e.target.value)}>
               <option value="" disabled>Escolha</option>
-              {plans.data?.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name} · {planSummary({ kind: p.kind, price: p.price, events: p.events_per_month, extra_price: p.extra_event_price })}</option>)}
+              {plans.data?.filter((p) => p.active && !(seller && p.kind === "cortesia")).map((p) => <option key={p.id} value={p.id}>{p.name} · {planSummary({ kind: p.kind, price: p.price, events: p.events_per_month, extra_price: p.extra_event_price })}</option>)}
             </select>
           </Field>
+          {seller && <p className="text-xs text-muted-foreground">O cliente vê o plano e as cobranças em Financeiro. Com fidelidade, ele só pode trocar por um plano maior até o fim do prazo.</p>}
           {chosen && chosen.kind !== "cortesia" && (
             <>
               <p className="text-xs text-muted-foreground">Deixe em branco para usar o valor do plano.</p>
@@ -73,7 +75,7 @@ export function CompanyPlanDialog({ companyId, companyName, onClose }: { company
                 {chosen.kind === "mensal" && <Field label="Dia do vencimento (1 a 28)"><Input value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" placeholder={String(current?.due_day ?? new Date().getDate())} /></Field>}
                 {chosen.kind === "mensal" && <Field label="Fidelidade (meses)"><Input value={months} onChange={(e) => setMonths(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={String(chosen.min_months)} /></Field>}
               </div>
-              {chosen.kind === "mensal" && <label className="flex items-center gap-2 text-sm font-semibold"><Switch checked={charge} onCheckedChange={setCharge} /> Gerar já a mensalidade deste mês</label>}
+              {chosen.kind === "mensal" && !seller && <label className="flex items-center gap-2 text-sm font-semibold"><Switch checked={charge} onCheckedChange={setCharge} /> Gerar já a mensalidade deste mês</label>}
             </>
           )}
         </div>

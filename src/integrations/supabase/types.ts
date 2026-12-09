@@ -3438,6 +3438,21 @@ export type Database = {
           status: string
         }[]
       }
+      admin_seller_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_pct: number
+          created_at: string
+          expired: boolean
+          expires_at: string
+          months: number
+          name: string
+          pro_fee_pct: number
+          token: string
+        }[]
+      }
+      admin_renew_seller_invite: { Args: { _token: string }; Returns: string }
+      admin_cancel_seller_invite: { Args: { _token: string }; Returns: undefined }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {
