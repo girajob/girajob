@@ -195,6 +195,7 @@ export type Database = {
           checked_out_at: string | null
           company_id: string
           confirm_deadline: string | null
+          confirm_reminded_at: string | null
           confirmed_at: string | null
           created_at: string
           ends_at: string
@@ -221,6 +222,7 @@ export type Database = {
           checked_out_at?: string | null
           company_id: string
           confirm_deadline?: string | null
+          confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           ends_at: string
@@ -246,6 +248,7 @@ export type Database = {
           checked_out_at?: string | null
           company_id?: string
           confirm_deadline?: string | null
+          confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           ends_at?: string
@@ -441,6 +444,7 @@ export type Database = {
           owner_id: string
           phone: string | null
           postal_code: string | null
+          publish_trusted: boolean
           seller_id: string | null
           state: string | null
           updated_at: string
@@ -463,6 +467,7 @@ export type Database = {
           owner_id: string
           phone?: string | null
           postal_code?: string | null
+          publish_trusted?: boolean
           seller_id?: string | null
           state?: string | null
           updated_at?: string
@@ -484,6 +489,7 @@ export type Database = {
           owner_id?: string
           phone?: string | null
           postal_code?: string | null
+          publish_trusted?: boolean
           seller_id?: string | null
           state?: string | null
           updated_at?: string
@@ -1127,7 +1133,10 @@ export type Database = {
       jobs: {
         Row: {
           address: string | null
+          announced_at: string | null
           application_deadline: string | null
+          approval: string
+          approval_note: string | null
           approx_lat: number | null
           approx_lng: number | null
           banner_url: string | null
@@ -1148,10 +1157,13 @@ export type Database = {
           positions: number
           published_at: string | null
           requirements: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           series_id: string | null
           starts_at: string
           state: string
           status: Database["public"]["Enums"]["job_status"]
+          submitted_at: string | null
           title: string
           updated_at: string
           venue_name: string
@@ -1159,7 +1171,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string | null
+          announced_at?: string | null
           application_deadline?: string | null
+          approval?: string
+          approval_note?: string | null
           approx_lat?: number | null
           approx_lng?: number | null
           banner_url?: string | null
@@ -1180,17 +1195,23 @@ export type Database = {
           positions?: number
           published_at?: string | null
           requirements?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           series_id?: string | null
           starts_at: string
           state: string
           status?: Database["public"]["Enums"]["job_status"]
+          submitted_at?: string | null
           title: string
           updated_at?: string
           venue_name?: string
         }
         Update: {
           address?: string | null
+          announced_at?: string | null
           application_deadline?: string | null
+          approval?: string
+          approval_note?: string | null
           approx_lat?: number | null
           approx_lng?: number | null
           banner_url?: string | null
@@ -1211,10 +1232,13 @@ export type Database = {
           positions?: number
           published_at?: string | null
           requirements?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           series_id?: string | null
           starts_at?: string
           state?: string
           status?: Database["public"]["Enums"]["job_status"]
+          submitted_at?: string | null
           title?: string
           updated_at?: string
           venue_name?: string
@@ -2382,6 +2406,29 @@ export type Database = {
           suspended_until: string
         }[]
       }
+      admin_jobs_for_review: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          banner_url: string
+          city: string
+          company_id: string
+          company_jobs: number
+          company_name: string
+          description: string
+          ends_at: string
+          job_id: string
+          pay_amount: number
+          payer: string
+          positions: number
+          requirements: string
+          roles: Json
+          starts_at: string
+          state: string
+          submitted_at: string
+          title: string
+          venue_name: string
+        }[]
+      }
       admin_list_users: {
         Args: { _search?: string }
         Returns: {
@@ -2536,6 +2583,14 @@ export type Database = {
         Args: { _from?: string; _to?: string }
         Returns: Json
       }
+      admin_review_job: {
+        Args: { _approve: boolean; _job: string; _reason?: string }
+        Returns: Json
+      }
+      admin_set_company_trusted: {
+        Args: { _company: string; _trusted: boolean }
+        Returns: undefined
+      }
       admin_set_profile_status: {
         Args: {
           _status: Database["public"]["Enums"]["profile_status"]
@@ -2551,6 +2606,8 @@ export type Database = {
         Args: { _city?: string; _from?: string; _state?: string; _to?: string }
         Returns: Json
       }
+      announce_job: { Args: { _job: string }; Returns: Json }
+      announce_job_internal: { Args: { _job: string }; Returns: number }
       answer_payment_dispute: {
         Args: {
           _file?: string
@@ -2813,6 +2870,27 @@ export type Database = {
         }[]
       }
       job_payment_list_with_role: { Args: { _job: string }; Returns: Json[] }
+      job_pipeline: {
+        Args: { _job: string }
+        Returns: {
+          application_id: string
+          applied_at: string
+          avatar_url: string
+          booking_id: string
+          cancel_reason: string
+          checked_in_at: string
+          checked_out_at: string
+          confirm_deadline: string
+          confirmed_at: string
+          full_name: string
+          paid_at: string
+          professional_id: string
+          reminded_at: string
+          role_label: string
+          stage: string
+          starts_at: string
+        }[]
+      }
       job_review_board: {
         Args: { _job: string }
         Returns: {
@@ -3117,6 +3195,10 @@ export type Database = {
       release_booking_internal: {
         Args: { _booking: string; _now: string; _reason: string }
         Returns: undefined
+      }
+      remind_presence: {
+        Args: { _bookings?: string[]; _job: string }
+        Returns: Json
       }
       remove_company_member: { Args: { _member: string }; Returns: undefined }
       remove_from_waitlist: { Args: { _waitlist: string }; Returns: undefined }
