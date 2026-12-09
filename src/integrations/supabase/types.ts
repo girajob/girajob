@@ -2688,6 +2688,16 @@ export type Database = {
         Args: { _company: string; _pro: string }
         Returns: boolean
       }
+      company_attention: {
+        Args: { _company: string }
+        Returns: {
+          amount: number | null
+          job_id: string | null
+          jobs: number
+          key: string
+          total: number
+        }[]
+      }
       company_member_any: { Args: { _company: string }; Returns: boolean }
       company_members_list: {
         Args: Record<PropertyKey, never>
