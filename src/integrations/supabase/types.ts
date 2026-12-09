@@ -3084,6 +3084,41 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      admin_give_reward: {
+        Args: { _amount?: number; _kind: string; _note?: string; _pro: string; _title: string }
+        Returns: string
+      }
+      admin_pro_ranking: {
+        Args: { _city?: string; _days?: number }
+        Returns: {
+          avatar_url: string | null
+          city: string | null
+          compliments: number
+          events: number
+          full_name: string | null
+          incidents: number
+          last_event: string | null
+          last_reward: string | null
+          member_since: string
+          no_shows: number
+          professional_id: string
+          rating: number | null
+          ratings: number
+          referrals: number
+          referrals_worked: number
+          rewards: number
+          state: string | null
+          teams: number
+        }[]
+      }
+      admin_pro_rewards: {
+        Args: { _pro: string }
+        Returns: { amount: number | null; created_at: string; given_by: string | null; id: string; kind: string; note: string | null; title: string }[]
+      }
+      my_rewards: {
+        Args: Record<PropertyKey, never>
+        Returns: { amount: number | null; created_at: string; kind: string; title: string }[]
+      }
       company_members_list: {
         Args: Record<PropertyKey, never>
         Returns: {

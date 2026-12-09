@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
+import { BadgePercent, Bell, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
@@ -32,6 +32,7 @@ function AdminLayout() {
   const nav: NavItem[] = [
     { group: "Visualização", to: "/admin", label: "Painel", icon: LayoutDashboard, exact: true, mobile: true },
     { group: "Visualização", to: "/admin/ao-vivo", label: "Eventos ao vivo", icon: Radio, count: c?.live, mobile: true },
+    { group: "Visualização", to: "/admin/ranking", label: "Ranking de profissionais", icon: Trophy },
     { group: "Visualização", to: "/admin/mercado", label: "Mercado", icon: MapIcon },
     { group: "Visualização", to: "/admin/relatorios", label: "Relatórios", icon: ChartColumn },
     { group: "Contratação", to: "/admin/empresas", label: "Empresas para aprovar", icon: Building, count: c?.companies_review },
