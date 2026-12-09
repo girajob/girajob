@@ -193,7 +193,7 @@ function ManageJob() {
         <div className="mb-2 flex justify-between text-sm font-semibold"><span>Preenchimento</span><span>{hired}/{j.positions}</span></div>
         <Progress value={fillRate(hired, j.positions)} />
       </div>
-      {j.status !== "draft" && <HiringPipeline jobId={id} canAct={canVagas} />}
+      {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>
         {roles.isLoading || apps.isLoading ? <Spinner /> : roles.isError || apps.isError ? <p role="alert" className="text-destructive">Não foi possível carregar os candidatos. <Button variant="ghost" onClick={refresh}>Tentar novamente</Button></p> : <>

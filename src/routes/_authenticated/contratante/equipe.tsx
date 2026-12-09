@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState, Field, PageHeader, Spinner } from "@/components/gj";
+import { BlockedProfessionals } from "@/components/block-professional";
 import { useMe } from "@/lib/session";
 import { myTeamQuery, openJobsForInviteQuery, teamsQuery } from "@/lib/team-queries";
 import { allRoles, dayLabel, eventDay, filterByRole, initials, matchTeamRoles, personRoles, type TeamPerson } from "@/lib/team";
@@ -34,6 +35,7 @@ function MyTeam() {
         <TabsContent value="favoritos"><Favorites companyId={companyId} /></TabsContent>
         <TabsContent value="equipes"><Teams companyId={companyId} /></TabsContent>
       </Tabs>
+      <div className="mt-6"><BlockedProfessionals companyId={companyId} /></div>
     </div>
   );
 }
