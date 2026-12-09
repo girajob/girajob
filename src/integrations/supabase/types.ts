@@ -3465,6 +3465,8 @@ export type Database = {
           status: string
         }[]
       }
+      dismiss_booking: { Args: { _booking: string; _reason: string }; Returns: undefined }
+      is_adult: { Args: { _birth: string }; Returns: boolean }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {

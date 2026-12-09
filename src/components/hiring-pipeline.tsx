@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, BellRing, ChevronRight } from "lucide-react";
+import { Ban, BellRing, ChevronRight, UserMinus } from "lucide-react";
 import { BlockProfessionalDialog } from "@/components/block-professional";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { errMsg } from "@/lib/format";
-import { canRemind, FILTERS, filterCount, filterRows, funnelCounts, pendency, remindResult, type PipelineRow, type Tone } from "@/lib/pipeline";
+import { canDismiss, canRemind, FILTERS, filterCount, filterRows, funnelCounts, pendency, remindResult, type PipelineRow, type Tone } from "@/lib/pipeline";
 
 const TONE: Record<Tone, string> = {
   ok: "bg-primary-soft text-primary",
@@ -22,6 +24,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
   const qc = useQueryClient();
   const [filter, setFilter] = useState("todos");
   const [blocking, setBlocking] = useState<{ pro: string; name: string } | null>(null);
+  const [dismissing, setDismissing] = useState<PipelineRow | null>(null);
   const q = useQuery({
     queryKey: ["job-pipeline", jobId],
     queryFn: async () => {
@@ -99,6 +102,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
               </span>
               <span className="flex items-center gap-1">
                 {canAct && canRemind(r) && r.booking_id && <Button size="sm" variant="ghost" disabled={remind.isPending} onClick={() => remind.mutate([r.booking_id!])}>Lembrar</Button>}
+                {canAct && canDismiss(r) && <Button size="sm" variant="ghost" onClick={() => setDismissing(r)}><UserMinus /> Dispensar</Button>}
                 {canAct && <Button size="icon" variant="ghost" className="size-8 text-muted-foreground hover:text-destructive" aria-label={`Não trabalhar mais com ${r.full_name ?? "esta pessoa"}`} title="Não trabalhar mais com esta pessoa"
                   onClick={() => setBlocking({ pro: r.professional_id, name: r.full_name ?? "Profissional" })}><Ban className="size-4" /></Button>}
               </span>
@@ -107,7 +111,43 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
         })}
         {!shown.length && <li className="py-3 text-sm text-muted-foreground">Ninguém nesta etapa.</li>}
       </ul>
+      {dismissing && <DismissDialog row={dismissing} onClose={() => setDismissing(null)} onDone={() => { void qc.invalidateQueries({ queryKey: ["job-pipeline", jobId] }); void qc.invalidateQueries({ queryKey: ["job", jobId] }); }} />}
       {blocking && <BlockProfessionalDialog companyId={companyId} professionalId={blocking.pro} name={blocking.name} onClose={() => setBlocking(null)} />}
     </section>
+  );
+}
+
+const DISMISS_REASONS = ["O evento diminuiu", "O evento foi cancelado", "Mudamos a equipe", "Contratei por engano"];
+
+/** The company cancels someone it hired, before the person enters. The reserve list is called automatically. */
+function DismissDialog({ row, onClose, onDone }: { row: PipelineRow; onClose: () => void; onDone: () => void }) {
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const soon = new Date(row.starts_at).getTime() - Date.now() < 24 * 3600_000;
+  async function confirm() {
+    setBusy(true);
+    const { error } = await supabase.rpc("dismiss_booking", { _booking: row.booking_id!, _reason: reason });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(`${(row.full_name ?? "A pessoa").split(" ")[0]} foi avisado(a). A vaga voltou a ficar aberta.`);
+    onDone();
+    onClose();
+  }
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Dispensar {row.full_name ?? "esta pessoa"}?</DialogTitle>
+          <DialogDescription>A contratação é cancelada, a pessoa recebe o motivo e a vaga volta a ficar aberta (a lista de reserva é chamada). Não conta como falta para ela.</DialogDescription>
+        </DialogHeader>
+        {soon && <p className="rounded-xl bg-cta-soft p-3 text-sm font-semibold text-cta-ink">Faltam menos de 24 horas para o evento. Avise a pessoa também por telefone, se puder.</p>}
+        <div className="flex flex-wrap gap-1.5">{DISMISS_REASONS.map((r) => <button key={r} type="button" onClick={() => setReason(r)} className="rounded-full border bg-background px-2.5 py-1 text-xs">{r}</button>)}</div>
+        <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} placeholder="Motivo (a pessoa vai ler)" />
+        <DialogFooter>
+          <Button variant="ghost" disabled={busy} onClick={onClose}>Voltar</Button>
+          <Button variant="destructive" disabled={busy || reason.trim().length < 3} onClick={() => void confirm()}>Dispensar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

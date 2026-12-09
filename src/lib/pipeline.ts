@@ -87,7 +87,7 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
     case "faltou": return { text: "Não compareceu", tone: "alert" };
     case "cancelado":
       return {
-        text: r.cancel_reason === "recusou" ? "Recusou a presença" : r.cancel_reason === "sem_resposta" ? "Perdeu a vaga por não confirmar a tempo" : "Contratação cancelada",
+        text: r.cancel_reason === "recusou" ? "Recusou a presença" : r.cancel_reason === "sem_resposta" ? "Perdeu a vaga por não confirmar a tempo" : r.cancel_reason === "dispensado" ? "Dispensado pela empresa" : "Contratação cancelada",
         tone: "off",
       };
     default: return { text: r.stage, tone: "off" };
@@ -100,3 +100,6 @@ export function remindResult(sent: number, recent: number) {
   const b = recent ? ` ${recent} já ${recent === 1 ? "recebeu" : "receberam"} um lembrete há menos de ${REMIND_EVERY_H} horas.` : "";
   return (a + b).trim();
 }
+
+/** Hired people the company can still dismiss: not in the event yet. */
+export const canDismiss = (r: PipelineRow) => !!r.booking_id && (r.stage === "aguardando_confirmacao" || r.stage === "confirmado" || r.stage === "contratado");

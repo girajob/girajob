@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canRemind, filterRows, funnelCounts, pendency, remindResult, type PipelineRow } from "./pipeline";
+import { canDismiss, canRemind, filterRows, funnelCounts, pendency, remindResult, type PipelineRow } from "./pipeline";
 
 const now = new Date("2026-12-20T20:00:00Z");
 const row = (stage: string, extra: Partial<PipelineRow> = {}): PipelineRow => ({
@@ -38,5 +38,12 @@ describe("hiring pipeline", () => {
     expect(remindResult(3, 0)).toBe("Pedido enviado para 3 pessoas.");
     expect(remindResult(1, 2)).toBe("Pedido enviado para 1 pessoa. 2 já receberam um lembrete há menos de 2 horas.");
     expect(remindResult(0, 0)).toBe("Ninguém para lembrar agora.");
+  });
+  it("dismissal: only hired people not in the event yet", () => {
+    expect(canDismiss(row("confirmado"))).toBe(true);
+    expect(canDismiss(row("aguardando_confirmacao"))).toBe(true);
+    expect(canDismiss(row("entrou"))).toBe(false);
+    expect(canDismiss(row("candidatou", { booking_id: null }))).toBe(false);
+    expect(pendency(row("cancelado", { cancel_reason: "dispensado" })).text).toBe("Dispensado pela empresa");
   });
 });
