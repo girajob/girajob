@@ -1,0 +1,33 @@
+/** Seller area helpers: the client's one-time link and how it is shared. */
+const OWNER_KEY = "gj_owner_invite";
+export function saveOwnerInvite(token: string) { try { localStorage.setItem(OWNER_KEY, token); } catch { /* private mode */ } }
+export function pendingOwnerInvite(): string | null { try { return localStorage.getItem(OWNER_KEY); } catch { return null; } }
+export function clearOwnerInvite() { try { localStorage.removeItem(OWNER_KEY); } catch { /* ignore */ } }
+
+export const ownerInviteUrl = (origin: string, token: string) => `${origin}/ativar-empresa/${token}`;
+
+/** WhatsApp link with the activation text; with a Brazilian phone it opens that chat, otherwise the contact picker. */
+export function ownerInviteWhatsapp(url: string, company: string, ownerName: string | null, contact: string | null) {
+  const first = ownerName?.trim().split(/\s+/)[0];
+  const text = `Oi${first ? `, ${first}` : ""}! Deixei a ${company} pronta na GiraJob. Para ativar e começar a publicar vagas, toque no link e entre com o seu e-mail ou Google: ${url}`;
+  const digits = (contact ?? "").replace(/\D/g, "");
+  const phone = digits.length >= 10 && digits.length <= 11 ? `55${digits}` : digits.length >= 12 && digits.startsWith("55") ? digits : "";
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
+export type SellerCompany = {
+  company_id: string; name: string; document: string | null; city: string | null; state: string | null;
+  owner_name: string | null; invited_name: string | null; invited_contact: string | null; claimed: boolean;
+  invite_valid: boolean; blocked: boolean; created_at: string; jobs_30d: number; jobs_total: number;
+  last_event: string | null; hires_30d: number;
+};
+
+/** Where each client stands, for the seller's follow-up. */
+export function sellerStatus(c: SellerCompany, now = new Date()): { label: string; tone: "ok" | "wait" | "bad" | "off" } {
+  if (c.blocked) return { label: "Bloqueada", tone: "bad" };
+  if (!c.claimed) return c.invite_valid ? { label: "Aguardando o cliente ativar", tone: "wait" } : { label: "Link vencido: gere outro", tone: "bad" };
+  if (!Number(c.jobs_total)) return { label: "Ativa, ainda sem eventos", tone: "wait" };
+  const idleDays = c.last_event ? Math.floor((now.getTime() - new Date(c.last_event).getTime()) / 86400_000) : 999;
+  if (idleDays > 30) return { label: `Parada há ${idleDays} dias`, tone: "bad" };
+  return { label: "Usando", tone: "ok" };
+}
