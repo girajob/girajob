@@ -24,7 +24,7 @@ describe("masks", () => {
   });
 });
 
-import { docKindOf, docLabel, maskDocument } from "./masks";
+import { docKindOf, docLabel, maskCpfOrCnpj, maskDocument } from "./masks";
 describe("CPF or CNPJ", () => {
   it("masks and labels by kind", () => {
     expect(maskDocument("12345678909", "cpf")).toBe("123.456.789-09");
@@ -33,5 +33,15 @@ describe("CPF or CNPJ", () => {
     expect(docKindOf("12.345.678/0001-90")).toBe("cnpj");
     expect(docLabel("123.456.789-09")).toBe("CPF 123.456.789-09");
     expect(docLabel(null)).toBe("Documento não informado");
+  });
+});
+
+describe("maskCpfOrCnpj", () => {
+  it("formats as CPF up to 11 digits and as CNPJ past that", () => {
+    expect(maskCpfOrCnpj("1234")).toBe("123.4");
+    expect(maskCpfOrCnpj("12345678909")).toBe("123.456.789-09");
+    expect(maskCpfOrCnpj("123.456.789-091")).toBe("12.345.678/9091");
+    expect(maskCpfOrCnpj("12345678000190")).toBe("12.345.678/0001-90");
+    expect(maskCpfOrCnpj("123456780001909")).toBe("12.345.678/0001-90");
   });
 });

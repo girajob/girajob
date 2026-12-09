@@ -34,5 +34,7 @@ export function maskCpf(v: string) {
   return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join(".") + (d.length > 9 ? `-${d.slice(9)}` : "");
 }
 export const maskDocument = (v: string, kind: DocKind) => (kind === "cpf" ? maskCpf(v) : maskCnpj(v));
+/** One field for both: up to 11 digits it is a CPF, past that a CNPJ. */
+export const maskCpfOrCnpj = (v: string) => (onlyDigits(v).length <= 11 ? maskCpf(v) : maskCnpj(v));
 /** "CPF 123.456.789-09" or "CNPJ 12.345.678/0001-90" for lists. */
 export const docLabel = (v: string | null | undefined) => (!v ? "Documento não informado" : `${docKindOf(v) === "cpf" ? "CPF" : "CNPJ"} ${v}`);
