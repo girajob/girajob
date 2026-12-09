@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { useMediaUrl } from "@/lib/media";
+import { ProDocuments } from "@/components/admin-pro-documents";
 import { errMsg, fmtDate, fmtTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/cadastros")({
@@ -98,6 +99,7 @@ function PendingCard({ p }: { p: Pending }) {
     void qc.invalidateQueries({ queryKey: ["admin-nav-counts"] });
   }
   const years = age(p.birth_date);
+  const underAge = years === null || years < 18;
   return (
     <li className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
       <div className="flex gap-4">
@@ -112,6 +114,11 @@ function PendingCard({ p }: { p: Pending }) {
           {p.bio && <p className="text-muted-foreground">{p.bio}</p>}
         </div>
       </div>
+      <div className="space-y-1">
+        <p className="text-sm font-semibold">Documento com foto</p>
+        <ProDocuments professionalId={p.professional_id} />
+      </div>
+      {underAge && <p role="alert" className="rounded-xl bg-destructive/10 p-2 text-sm font-semibold text-destructive">{years === null ? "Sem data de nascimento: não dá para aprovar." : `Tem ${years} anos: só maiores de 18 podem ser aprovados.`}</p>}
       {refusing ? (
         <div className="space-y-2 rounded-xl bg-muted p-3">
           <p className="text-sm font-semibold">Motivo da recusa (a pessoa vai ler)</p>
@@ -124,7 +131,7 @@ function PendingCard({ p }: { p: Pending }) {
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="cta" disabled={busy} onClick={() => void decide(true)}><CheckCircle2 /> Aprovar</Button>
+          <Button size="sm" variant="cta" disabled={busy || underAge} onClick={() => void decide(true)}><CheckCircle2 /> Aprovar</Button>
           <Button size="sm" variant="outline" disabled={busy} onClick={() => { setRefusing(true); setReason(""); }}><XCircle /> Recusar</Button>
         </div>
       )}
