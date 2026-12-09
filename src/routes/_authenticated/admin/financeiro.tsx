@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, Field, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
 import { AdminOpenFees } from "@/components/admin-open-fees";
+import { AdminPaymentDisputes } from "@/components/admin-payment-disputes";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 import { GirajobPayouts } from "@/components/admin-payouts";
 
@@ -137,6 +138,7 @@ function Financeiro() {
         </>
       )}
       <GirajobPayouts />
+      <AdminPaymentDisputes />
       <AdminOpenFees />
       <section>
         <h2 className="mb-3 text-lg font-extrabold">Pagamentos</h2>
