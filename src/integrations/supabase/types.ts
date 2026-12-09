@@ -195,6 +195,7 @@ export type Database = {
           checked_out_at: string | null
           company_id: string
           confirm_deadline: string | null
+          confirm_reminded_at: string | null
           confirmed_at: string | null
           created_at: string
           ends_at: string
@@ -221,6 +222,7 @@ export type Database = {
           checked_out_at?: string | null
           company_id: string
           confirm_deadline?: string | null
+          confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           ends_at: string
@@ -246,6 +248,7 @@ export type Database = {
           checked_out_at?: string | null
           company_id?: string
           confirm_deadline?: string | null
+          confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           ends_at?: string
@@ -2624,6 +2627,31 @@ export type Database = {
       }
       company_can_publish: { Args: { _company: string }; Returns: boolean }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      job_pipeline: {
+        Args: { _job: string }
+        Returns: {
+          application_id: string
+          avatar_url: string | null
+          booking_id: string | null
+          cancel_reason: string | null
+          checked_in_at: string | null
+          checked_out_at: string | null
+          confirm_deadline: string | null
+          confirmed_at: string | null
+          full_name: string | null
+          paid_at: string | null
+          professional_id: string
+          reminded_at: string | null
+          role_label: string | null
+          stage: string
+          applied_at: string
+          starts_at: string
+        }[]
+      }
+      remind_presence: {
+        Args: { _bookings?: string[]; _job: string }
+        Returns: Json
+      }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
         Returns: boolean

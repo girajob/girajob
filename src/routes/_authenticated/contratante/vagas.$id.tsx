@@ -17,7 +17,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { filterCandidates, hireApplicant, roleIsFull, type CandidateFilter } from "@/lib/role-candidates";
 import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-queries";
 import { StatusHistory } from "@/components/status-history";
-import { ConfirmationsBoard, WaitlistPanel } from "@/components/job-presence";
+import { WaitlistPanel } from "@/components/job-presence";
+import { HiringPipeline } from "@/components/hiring-pipeline";
 import { jobWaitlistQuery } from "@/lib/presence-queries";
 import { ExpandRoleDialog } from "@/components/expand-role";
 import { canExpand } from "@/lib/expand";
@@ -164,7 +165,7 @@ function ManageJob() {
         <div className="mb-2 flex justify-between text-sm font-semibold"><span>Preenchimento</span><span>{hired}/{j.positions}</span></div>
         <Progress value={fillRate(hired, j.positions)} />
       </div>
-      <ConfirmationsBoard jobId={id} />
+      {j.status !== "draft" && <HiringPipeline jobId={id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>
         {roles.isLoading || apps.isLoading ? <Spinner /> : roles.isError || apps.isError ? <p role="alert" className="text-destructive">Não foi possível carregar os candidatos. <Button variant="ghost" onClick={refresh}>Tentar novamente</Button></p> : <>
