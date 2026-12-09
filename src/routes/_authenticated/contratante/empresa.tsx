@@ -11,7 +11,9 @@ import { uploadMedia } from "@/lib/media";
 import { NoticeSettings } from "@/components/notices";
 import { useMe } from "@/lib/session";
 import { fetchCep, fetchCnpj } from "@/lib/br-lookup";
-import { maskCep, maskCnpj, maskPhone, onlyDigits } from "@/lib/masks";
+import { maskCep, maskPhone, onlyDigits } from "@/lib/masks";
+import { isValidCpf } from "@/lib/cpf";
+import { DocumentField } from "@/components/document-field";
 import { errMsg } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/contratante/empresa")({
@@ -75,6 +77,9 @@ function Company() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (f.name.trim().length < 2) { toast.error("Informe o nome da empresa"); return; }
+    const d = f.document.replace(/\D/g, "");
+    if (d && d.length !== 11 && d.length !== 14) { toast.error("Complete o CNPJ ou o CPF"); return; }
+    if (d.length === 11 && !isValidCpf(d)) { toast.error("CPF inválido"); return; }
     if (f.state && !/^[A-Za-z]{2}$/.test(f.state)) { toast.error("Use a sigla do estado (ex.: SP)"); return; }
     setBusy(true);
     const row = {
@@ -98,9 +103,7 @@ function Company() {
       <PageHeader title={me.company ? "Minha empresa" : "Cadastre sua empresa"} subtitle="Essas informações aparecem nas suas vagas." />
       {me.company && <LogoBlock company={me.company} userId={me.user.id} />}
       <form onSubmit={save} className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
-        <Field label="CNPJ" hint="Digite os 14 números e saia do campo: a razão social e o endereço são preenchidos automaticamente.">
-          <Input value={f.document} onChange={(e) => { const v = maskCnpj(e.target.value); setF((p) => ({ ...p, document: v })); if (onlyDigits(v).length === 14 && onlyDigits(v) !== onlyDigits(f.document)) void lookupCnpj(v); }} maxLength={18} inputMode="numeric" placeholder="00.000.000/0000-00" />
-        </Field>
+        <DocumentField value={f.document} onChange={(v) => setF((p) => ({ ...p, document: v }))} onCnpjComplete={(v) => void lookupCnpj(v)} />
         <Field label="Nome da empresa *"><Input value={f.name} onChange={set("name")} maxLength={120} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Telefone"><Input value={f.phone} onChange={(e) => setF((p) => ({ ...p, phone: maskPhone(e.target.value) }))} inputMode="tel" placeholder="(11) 99999-9999" maxLength={15} /></Field>

@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, PageHeader } from "@/components/gj";
 import { fetchCep, fetchCnpj } from "@/lib/br-lookup";
-import { maskCep, maskCnpj, maskPhone, onlyDigits } from "@/lib/masks";
+import { maskCep, maskPhone, onlyDigits } from "@/lib/masks";
+import { isValidCpf } from "@/lib/cpf";
+import { DocumentField } from "@/components/document-field";
 import { errMsg } from "@/lib/format";
 import { ownerInviteUrl, ownerInviteWhatsapp } from "@/lib/seller";
 
@@ -46,6 +48,9 @@ function NewClient() {
 
   async function save() {
     if (f.name.trim().length < 2) { toast.error("Informe o nome da empresa"); return; }
+    const d = f.document.replace(/\D/g, "");
+    if (d && d.length !== 11 && d.length !== 14) { toast.error("Complete o CNPJ ou o CPF"); return; }
+    if (d.length === 11 && !isValidCpf(d)) { toast.error("CPF inválido"); return; }
     setBusy(true);
     const { data, error } = await supabase.rpc("seller_create_company", { _data: f });
     setBusy(false);
@@ -76,8 +81,8 @@ function NewClient() {
       <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
         <h2 className="font-extrabold">Empresa</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="CNPJ" hint="Preenche nome e endereço sozinho"><Input value={f.document} onChange={(e) => { const v = maskCnpj(e.target.value); setF((p) => ({ ...p, document: v })); if (onlyDigits(v).length === 14 && onlyDigits(v) !== onlyDigits(f.document)) void byCnpj(v); }} maxLength={18} inputMode="numeric" placeholder="00.000.000/0000-00" /></Field>
-          <Field label="Nome da empresa"><Input value={f.name} onChange={set("name")} /></Field>
+          <DocumentField value={f.document} onChange={(v) => setF((p) => ({ ...p, document: v }))} onCnpjComplete={(v) => void byCnpj(v)} />
+          <Field label="Nome da empresa ou do responsável"><Input value={f.name} onChange={set("name")} /></Field>
           <Field label="Telefone da empresa"><Input value={f.phone} onChange={(e) => setF((p) => ({ ...p, phone: maskPhone(e.target.value) }))} inputMode="tel" placeholder="(11) 99999-9999" maxLength={15} /></Field>
           <Field label="CEP"><Input value={f.postal_code} onChange={(e) => { const v = maskCep(e.target.value); setF((p) => ({ ...p, postal_code: v })); if (onlyDigits(v).length === 8 && onlyDigits(v) !== onlyDigits(f.postal_code)) void byCep(v); }} maxLength={9} inputMode="numeric" /></Field>
           <Field label="Endereço"><Input value={f.address_line} onChange={set("address_line")} /></Field>

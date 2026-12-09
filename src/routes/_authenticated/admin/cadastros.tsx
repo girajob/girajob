@@ -1,105 +1,133 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Building2, UserRound, UserPlus, UserCheck } from "lucide-react";
+import { Building2, CheckCircle2, ShieldCheck, UserRound, UserPlus, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
+import { useMediaUrl } from "@/lib/media";
 import { errMsg, fmtDate, fmtTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/cadastros")({
-  head: () => ({ meta: [{ title: "Novos cadastros — GiraJob" }] }),
+  head: () => ({ meta: [{ title: "Cadastros — GiraJob" }] }),
   component: Cadastros,
 });
 
-type Reg = {
-  kind: string;
-  id: string;
-  name: string | null;
-  account_type: string | null;
-  city: string | null;
-  state: string | null;
-  created_at: string;
+type Reg = { kind: string; id: string; name: string | null; account_type: string | null; city: string | null; state: string | null; created_at: string };
+type Pending = {
+  professional_id: string; full_name: string | null; avatar_url: string | null; phone: string | null; email: string | null;
+  city: string | null; state: string | null; birth_date: string | null; cpf_end: string | null; bio: string | null;
+  experience_years: number | null; functions: string[]; submitted_at: string; created_at: string; referred_by_name: string | null;
 };
 
-const TYPE_LABEL: Record<string, string> = {
-  professional: "Profissional",
-  contractor: "Contratante",
-  admin: "Administrador",
-  seller: "Vendedor",
-};
+const TYPE_LABEL: Record<string, string> = { professional: "Profissional", contractor: "Contratante", admin: "Administrador", seller: "Vendedor" };
+const REASONS = ["A foto não mostra o rosto com clareza.", "Faltam dados: confira CPF, telefone e endereço.", "Não conseguimos confirmar a sua identidade. Fale com a GiraJob."];
+
+const age = (d: string | null) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / (365.25 * 86400_000)) : null);
 
 function Cadastros() {
-  const qc = useQueryClient();
   const [days, setDays] = useState(7);
-  const [busyId, setBusyId] = useState<string | null>(null);
-
+  const pending = useQuery({
+    queryKey: ["admin-pending-pros"],
+    queryFn: async () => { const { data, error } = await supabase.rpc("admin_pending_professionals"); if (error) throw error; return (data ?? []) as Pending[]; },
+  });
   const regs = useQuery({
     queryKey: ["admin-registrations", days],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_new_registrations", { _days: days });
-      if (error) throw error;
-      return data as Reg[];
-    },
+    queryFn: async () => { const { data, error } = await supabase.rpc("admin_new_registrations", { _days: days }); if (error) throw error; return data as Reg[]; },
   });
 
-  async function makeSeller(id: string) {
-    setBusyId(id);
-    const { error } = await supabase.rpc("set_user_role", { _user: id, _role: "seller" });
-    setBusyId(null);
-    if (error) { toast.error(errMsg(error)); return; }
-    toast.success("Papel de vendedor concedido");
-    qc.invalidateQueries({ queryKey: ["admin-registrations"] });
-  }
-
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Novos cadastros"
-        subtitle="Pessoas e empresas que chegaram recentemente à plataforma."
-        action={
+    <div className="space-y-8">
+      <PageHeader title="Cadastros" subtitle="Profissionais esperando aprovação e quem chegou recentemente." />
+
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-xl font-extrabold"><ShieldCheck className="size-5 text-primary" /> Para aprovar {pending.data?.length ? <span className="rounded-full bg-cta px-2 text-sm text-white">{pending.data.length}</span> : null}</h2>
+        {pending.isLoading ? <Spinner /> : pending.isError ? <p role="alert" className="text-destructive">Não foi possível carregar a fila.</p> : !pending.data?.length ? (
+          <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Ninguém esperando aprovação agora.</p>
+        ) : (
+          <ul className="space-y-3">{pending.data.map((p) => <PendingCard key={p.professional_id} p={p} />)}</ul>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-extrabold">Chegaram recentemente</h2>
           <div className="flex gap-2">
-            {[7, 30].map((d) => (
-              <Button key={d} variant={days === d ? "cta" : "outline"} size="sm" onClick={() => setDays(d)}>
-                Últimos {d} dias
-              </Button>
-            ))}
+            {[7, 30].map((d) => <Button key={d} variant={days === d ? "cta" : "outline"} size="sm" onClick={() => setDays(d)}>Últimos {d} dias</Button>)}
           </div>
-        }
-      />
-      {regs.isLoading ? <Spinner /> : !regs.data?.length ? (
-        <EmptyState icon={UserPlus} title="Nenhum cadastro no período" text="Amplie o período para ver cadastros mais antigos." />
-      ) : (
-        <div className="space-y-2">
-          {regs.data.map((r) => (
-            <div key={`${r.kind}-${r.id}`} className="animate-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-card">
-              <div className="flex items-center gap-3">
-                <div className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
-                  {r.kind === "company" ? <Building2 className="size-5" /> : <UserRound className="size-5" />}
-                </div>
+        </div>
+        <p className="text-sm text-muted-foreground">Para ter um vendedor, use o convite em <Link to="/admin/vendedores" className="font-semibold text-primary underline-offset-2 hover:underline">Vendedores e comissões</Link>.</p>
+        {regs.isLoading ? <Spinner /> : !regs.data?.length ? (
+          <EmptyState icon={UserPlus} title="Nenhum cadastro no período" text="Amplie o período para ver cadastros mais antigos." />
+        ) : (
+          <div className="space-y-2">
+            {regs.data.map((r) => (
+              <div key={`${r.kind}-${r.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
+                <div className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">{r.kind === "company" ? <Building2 className="size-5" /> : <UserRound className="size-5" />}</div>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold">{r.name ?? "Sem nome"}</span>
-                    <StatusPill
-                      status={r.kind === "company" ? "filled" : "applied"}
-                      label={r.kind === "company" ? "Empresa" : TYPE_LABEL[r.account_type ?? ""] ?? "Novo usuário"}
-                    />
+                    <StatusPill status={r.kind === "company" ? "filled" : "applied"} label={r.kind === "company" ? "Empresa" : TYPE_LABEL[r.account_type ?? ""] ?? "Novo usuário"} />
                   </div>
-                  <div className="text-xs text-muted-foreground">
-                    {r.city ? `${r.city}/${r.state}` : "Local não informado"} · {fmtDate(r.created_at)} {fmtTime(r.created_at)}
-                  </div>
+                  <div className="text-xs text-muted-foreground">{r.city ? `${r.city}/${r.state}` : "Local não informado"} · {fmtDate(r.created_at)} {fmtTime(r.created_at)}</div>
                 </div>
               </div>
-              {r.kind === "profile" && (
-                <Button variant="outline" size="sm" disabled={busyId === r.id} onClick={() => makeSeller(r.id)}>
-                  <UserCheck className="size-4" /> {busyId === r.id ? "Concedendo…" : "Tornar vendedor"}
-                </Button>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function PendingCard({ p }: { p: Pending }) {
+  const qc = useQueryClient();
+  const photo = useMediaUrl(p.avatar_url);
+  const [refusing, setRefusing] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function decide(approve: boolean) {
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_review_professional", { _pro: p.professional_id, _approve: approve, ...(approve ? {} : { _reason: reason.trim() }) });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(approve ? `${(p.full_name ?? "Profissional").split(" ")[0]} aprovado(a) e avisado(a)` : "Cadastro recusado. A pessoa recebeu o motivo.");
+    void qc.invalidateQueries({ queryKey: ["admin-pending-pros"] });
+    void qc.invalidateQueries({ queryKey: ["admin-nav-counts"] });
+  }
+  const years = age(p.birth_date);
+  return (
+    <li className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
+      <div className="flex gap-4">
+        <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary-soft font-display text-2xl font-extrabold text-primary">
+          {photo ? <img src={photo} alt={`Foto de ${p.full_name ?? "profissional"}`} className="size-full object-cover" /> : (p.full_name ?? "?").charAt(0)}
+        </div>
+        <div className="min-w-0 space-y-0.5 text-sm">
+          <p className="text-lg font-extrabold">{p.full_name ?? "Sem nome"}{years ? <span className="ml-2 text-sm font-semibold text-muted-foreground">{years} anos</span> : null}</p>
+          <p>{[p.city ? `${p.city}/${p.state}` : null, p.phone, p.email].filter(Boolean).join(" · ")}</p>
+          <p className="text-muted-foreground">CPF {p.cpf_end ?? "não informado"} · enviado em {fmtDate(p.submitted_at)}{p.referred_by_name ? ` · indicado por ${p.referred_by_name}` : ""}</p>
+          {!!p.functions.length && <p><strong>Funções:</strong> {p.functions.join(", ")}{p.experience_years ? ` · ${p.experience_years} anos de experiência` : ""}</p>}
+          {p.bio && <p className="text-muted-foreground">{p.bio}</p>}
+        </div>
+      </div>
+      {refusing ? (
+        <div className="space-y-2 rounded-xl bg-muted p-3">
+          <p className="text-sm font-semibold">Motivo da recusa (a pessoa vai ler)</p>
+          <div className="flex flex-wrap gap-1.5">{REASONS.map((r) => <button key={r} type="button" onClick={() => setReason(r)} className="rounded-full border bg-background px-2.5 py-1 text-xs">{r}</button>)}</div>
+          <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder="Explique o que precisa corrigir" />
+          <div className="flex gap-2">
+            <Button size="sm" variant="destructive" disabled={busy || !reason.trim()} onClick={() => void decide(false)}><XCircle /> Recusar cadastro</Button>
+            <Button size="sm" variant="ghost" onClick={() => setRefusing(false)}>Cancelar</Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="cta" disabled={busy} onClick={() => void decide(true)}><CheckCircle2 /> Aprovar</Button>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => { setRefusing(true); setReason(""); }}><XCircle /> Recusar</Button>
         </div>
       )}
-    </div>
+    </li>
   );
 }

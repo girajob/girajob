@@ -42,6 +42,11 @@ function ProHome() {
             <Hourglass className="size-3.5" /> {PROFILE_STATUS_LABEL[p.status]}
           </p>
         )}
+        {p?.status === "rejected" && (
+          <Link to="/profissional/cadastro" className="mt-3 block rounded-2xl bg-card p-3 text-sm text-card-foreground">
+            <strong>Seu cadastro não foi aprovado.</strong> Veja o motivo no aviso que você recebeu, corrija os dados e envie de novo. <span className="font-bold text-primary">Corrigir cadastro →</span>
+          </Link>
+        )}
         {next && (
           <Link to="/profissional/agenda" className="mt-5 block rounded-2xl bg-card p-4 text-card-foreground">
             <span className="flex items-center gap-2 text-xs font-bold text-cta-ink"><CalendarCheck className="size-4" /> Próximo trabalho</span>
