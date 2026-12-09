@@ -421,6 +421,13 @@
       "when": 1796837482161,
       "tag": "0059_company_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796838646142,
+      "tag": "0060_apply_pending_0058_0059",
+      "breakpoints": true
     }
   ]
 }

@@ -526,6 +526,46 @@ export type Database = {
           },
         ]
       }
+      company_blocked_professionals: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string
+          professional_id: string
+          reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by: string
+          professional_id: string
+          reason?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          professional_id?: string
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_blocked_professionals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_blocked_professionals_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_favorites: {
         Row: {
           company_id: string
@@ -1811,6 +1851,9 @@ export type Database = {
           pix_key: string | null
           pix_key_type: string | null
           postal_code: string | null
+          referral_code: string | null
+          referred_at: string | null
+          referred_by: string | null
           skills: string[]
           state: string | null
           status: Database["public"]["Enums"]["profile_status"]
@@ -1842,6 +1885,9 @@ export type Database = {
           pix_key?: string | null
           pix_key_type?: string | null
           postal_code?: string | null
+          referral_code?: string | null
+          referred_at?: string | null
+          referred_by?: string | null
           skills?: string[]
           state?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
@@ -1872,6 +1918,9 @@ export type Database = {
           pix_key?: string | null
           pix_key_type?: string | null
           postal_code?: string | null
+          referral_code?: string | null
+          referred_at?: string | null
+          referred_by?: string | null
           skills?: string[]
           state?: string | null
           status?: Database["public"]["Enums"]["profile_status"]
@@ -1882,7 +1931,15 @@ export type Database = {
           whatsapp_opt_in?: boolean
           whatsapp_opt_in_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       push_subscriptions: {
         Row: {
@@ -2728,6 +2785,11 @@ export type Database = {
           role_label: string
         }[]
       }
+      block_professional: {
+        Args: { _company: string; _pro: string; _reason?: string }
+        Returns: Json
+      }
+      blocked_by_company: { Args: { _company: string }; Returns: boolean }
       call_from_waitlist: { Args: { _job_role: string }; Returns: number }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
@@ -2767,6 +2829,15 @@ export type Database = {
           jobs: number
           key: string
           total: number
+        }[]
+      }
+      company_blocked_list: {
+        Args: { _company: string }
+        Returns: {
+          created_at: string
+          full_name: string
+          professional_id: string
+          reason: string
         }[]
       }
       company_can: {
@@ -3169,6 +3240,16 @@ export type Database = {
         }[]
       }
       my_open_fees: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_referral_code: { Args: Record<PropertyKey, never>; Returns: string }
+      my_referrals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approved: boolean
+          first_name: string
+          joined_at: string
+          worked: boolean
+        }[]
+      }
       my_team: {
         Args: { _company: string; _date?: string }
         Returns: {
@@ -3292,6 +3373,7 @@ export type Database = {
         Returns: number
       }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
+      public_job: { Args: { _job: string }; Returns: Json }
       release_booking_internal: {
         Args: { _booking: string; _now: string; _reason: string }
         Returns: undefined
@@ -3415,6 +3497,7 @@ export type Database = {
         Args: { _key: string; _value: Json }
         Returns: undefined
       }
+      set_referrer: { Args: { _code: string }; Returns: boolean }
       set_user_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user: string }
         Returns: undefined
@@ -3447,6 +3530,10 @@ export type Database = {
       }
       track_job_event: {
         Args: { _job: string; _type: string }
+        Returns: undefined
+      }
+      unblock_professional: {
+        Args: { _company: string; _pro: string }
         Returns: undefined
       }
       undo_payment_paid: {
