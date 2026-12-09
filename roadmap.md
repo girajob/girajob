@@ -1,4 +1,8 @@
 # Quadro de funcionários
+## Atualização 0054
+- [x] Aplicar aprovação do cadastro da empresa sem reescrever o código.
+- [x] Conferir /contratante e /admin/empresas com dados temporários.
+
 ## Atualizações 0051 e 0052
 - [x] Aplicar a lista de atenção e o Financeiro da empresa no banco, sem reescrever o código.
 - [x] Conferir o portal /contratante com uma empresa de teste e executar os testes existentes.

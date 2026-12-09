@@ -432,6 +432,8 @@ export type Database = {
           address_district: string | null
           address_line: string | null
           address_number: string | null
+          approval: string
+          approval_note: string | null
           blocked: boolean
           blocked_reason: string | null
           city: string | null
@@ -445,8 +447,11 @@ export type Database = {
           phone: string | null
           postal_code: string | null
           publish_trusted: boolean
+          reviewed_at: string | null
+          reviewed_by: string | null
           seller_id: string | null
           state: string | null
+          submitted_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -455,6 +460,8 @@ export type Database = {
           address_district?: string | null
           address_line?: string | null
           address_number?: string | null
+          approval?: string
+          approval_note?: string | null
           blocked?: boolean
           blocked_reason?: string | null
           city?: string | null
@@ -468,8 +475,11 @@ export type Database = {
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           seller_id?: string | null
           state?: string | null
+          submitted_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -477,6 +487,8 @@ export type Database = {
           address_district?: string | null
           address_line?: string | null
           address_number?: string | null
+          approval?: string
+          approval_note?: string | null
           blocked?: boolean
           blocked_reason?: string | null
           city?: string | null
@@ -490,8 +502,11 @@ export type Database = {
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           seller_id?: string | null
           state?: string | null
+          submitted_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2368,6 +2383,25 @@ export type Database = {
           subscription_status: string
         }[]
       }
+      admin_companies_for_review: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string
+          city: string
+          company_id: string
+          created_at: string
+          description: string
+          document: string
+          drafts: number
+          name: string
+          owner_email: string
+          owner_name: string
+          owner_phone: string
+          phone: string
+          state: string
+          submitted_at: string
+        }[]
+      }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_home: { Args: { _from: string; _to: string }; Returns: Json }
@@ -2582,6 +2616,10 @@ export type Database = {
       admin_revenue_report: {
         Args: { _from?: string; _to?: string }
         Returns: Json
+      }
+      admin_review_company: {
+        Args: { _approve: boolean; _company: string; _reason?: string }
+        Returns: undefined
       }
       admin_review_job: {
         Args: { _approve: boolean; _job: string; _reason?: string }
