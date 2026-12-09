@@ -2391,6 +2391,7 @@ export type Database = {
           pct: number
           professional_id: string | null
           seller_id: string
+          withdrawal_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2406,6 +2407,7 @@ export type Database = {
           pct: number
           professional_id?: string | null
           seller_id: string
+          withdrawal_id?: string | null
         }
         Update: {
           amount?: number
@@ -2420,6 +2422,7 @@ export type Database = {
           pct?: number
           professional_id?: string | null
           seller_id?: string
+          withdrawal_id?: string | null
         }
         Relationships: [
           {
@@ -2441,6 +2444,13 @@ export type Database = {
             columns: ["seller_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_commissions_withdrawal_id_fkey"
+            columns: ["withdrawal_id"]
+            isOneToOne: false
+            referencedRelation: "seller_withdrawals"
             referencedColumns: ["id"]
           },
         ]
@@ -2525,9 +2535,13 @@ export type Database = {
         Row: {
           active: boolean
           company_pct: number
+          document: string | null
+          full_name: string | null
           months: number | null
+          phone: string | null
           pix_key: string | null
           pro_fee_pct: number
+          profile_done_at: string | null
           seller_id: string
           updated_at: string
         }
@@ -2535,18 +2549,26 @@ export type Database = {
         Insert: {
           active?: boolean
           company_pct?: number
+          document?: string | null
+          full_name?: string | null
           months?: number | null
+          phone?: string | null
           pix_key?: string | null
           pro_fee_pct?: number
+          profile_done_at?: string | null
           seller_id: string
           updated_at?: string
         }
         Update: {
           active?: boolean
           company_pct?: number
+          document?: string | null
+          full_name?: string | null
           months?: number | null
+          phone?: string | null
           pix_key?: string | null
           pro_fee_pct?: number
+          profile_done_at?: string | null
           seller_id?: string
           updated_at?: string
         }
@@ -2555,6 +2577,67 @@ export type Database = {
             foreignKeyName: "seller_settings_seller_id_fkey"
             columns: ["seller_id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seller_withdrawals: {
+        Row: {
+          amount: number
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          invoice_number: string | null
+          invoice_path: string | null
+          payout_id: string | null
+          pix_key: string
+          reason: string | null
+          requested_at: string
+          seller_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          invoice_number?: string | null
+          invoice_path?: string | null
+          payout_id?: string | null
+          pix_key: string
+          reason?: string | null
+          requested_at?: string
+          seller_id: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          invoice_number?: string | null
+          invoice_path?: string | null
+          payout_id?: string | null
+          pix_key?: string
+          reason?: string | null
+          requested_at?: string
+          seller_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_withdrawals_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "seller_payouts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_withdrawals_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -3209,6 +3292,10 @@ export type Database = {
         Args: { _note?: string; _seller: string }
         Returns: number
       }
+      admin_pay_withdrawal: {
+        Args: { _id: string; _note?: string }
+        Returns: number
+      }
       admin_payment_disputes: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3308,6 +3395,10 @@ export type Database = {
           title: string
         }[]
       }
+      admin_reject_withdrawal: {
+        Args: { _id: string; _reason: string }
+        Returns: undefined
+      }
       admin_resolve_payment_dispute: {
         Args: { _paid: boolean; _payment: string; _text: string }
         Returns: undefined
@@ -3329,19 +3420,41 @@ export type Database = {
         Returns: undefined
       }
       admin_save_plan: { Args: { _data: Json; _id?: string }; Returns: string }
+      admin_seller_withdrawals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          decided_at: string
+          document: string
+          id: string
+          invoice_number: string
+          invoice_path: string
+          phone: string
+          pix_key: string
+          reason: string
+          requested_at: string
+          seller: string
+          seller_id: string
+          status: string
+        }[]
+      }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           companies: number
           company_pct: number
+          document: string
           earned_total: number
           email: string
           full_name: string
           last_payout: string
           months: number
+          phone: string
           pix_key: string
           pro_fee_pct: number
+          profile_done: boolean
+          requested: number
           seller_id: string
           unpaid: number
           workers: number
@@ -3482,6 +3595,7 @@ export type Database = {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
       }
+      cancel_seller_withdrawal: { Args: { _id: string }; Returns: undefined }
       cancel_single_events: { Args: { _payment: string }; Returns: undefined }
       category_key: { Args: { _text: string }; Returns: string }
       category_slug: { Args: { _text: string }; Returns: string }
@@ -3661,6 +3775,7 @@ export type Database = {
         Args: { _job: string; _team: string }
         Returns: Json
       }
+      is_valid_cpf: { Args: { _v: string }; Returns: boolean }
       job_applicant_track_record: {
         Args: { _job: string }
         Returns: {
@@ -3957,6 +4072,7 @@ export type Database = {
           title: string
         }[]
       }
+      my_seller_profile: { Args: Record<PropertyKey, never>; Returns: Json }
       my_support_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4136,6 +4252,10 @@ export type Database = {
         Returns: Json
       }
       request_payout: { Args: { _job: string }; Returns: string }
+      request_seller_withdrawal: {
+        Args: { _invoice_number?: string; _invoice_path?: string }
+        Returns: number
+      }
       resolve_incident: {
         Args: {
           _days?: number
@@ -4202,6 +4322,10 @@ export type Database = {
       }
       seller_create_company: { Args: { _data: Json }; Returns: Json }
       seller_invite_info: { Args: { _token: string }; Returns: Json }
+      seller_invoice_required: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       seller_renew_owner_invite: { Args: { _company: string }; Returns: string }
       seller_statement: { Args: Record<PropertyKey, never>; Returns: Json }
       service_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
@@ -4230,6 +4354,7 @@ export type Database = {
         Returns: undefined
       }
       set_my_seller_pix: { Args: { _pix: string }; Returns: undefined }
+      set_my_seller_profile: { Args: { _data: Json }; Returns: undefined }
       set_platform_setting: {
         Args: { _key: string; _value: Json }
         Returns: undefined
