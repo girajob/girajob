@@ -5,6 +5,7 @@ import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinChe
 import { supabase } from "@/integrations/supabase/client";
 import { useCan, useMe } from "@/lib/session";
 import { Button } from "@/components/ui/button";
+import { TeamMessageButton } from "@/components/team-message";
 import { Progress } from "@/components/ui/progress";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -162,6 +163,7 @@ function ManageJob() {
         )}
         {canVagas && <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>}
         {j.status !== "draft" && (canVagas || canGate) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
+        {j.status !== "draft" && hired > 0 && (canVagas || canGate) && new Date(j.ends_at).getTime() > Date.now() - 24 * 3600_000 && <TeamMessageButton jobId={id} />}
         {j.status !== "draft" && (canGate || canLists) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
         {canMoney && j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
         {canVagas && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
