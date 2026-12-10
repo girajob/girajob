@@ -36,3 +36,12 @@ export function readsAgree(list: number[][], max = 0.45) {
   const avg = averageFace(list);
   return list.every((d) => faceDistance(d, avg) < max);
 }
+
+/** Admin hint from the browser's selfie × ID comparison (distance null = could not compare). */
+export function identityVerdict(distance: number | null | undefined): { tone: "ok" | "warn" | "bad" | "muted"; text: string } {
+  if (distance === undefined) return { tone: "muted", text: "Cadastro antigo: sem comparação automática" };
+  if (distance === null) return { tone: "muted", text: "Não deu para comparar a selfie com o documento: confira a olho" };
+  if (distance < 0.5) return { tone: "ok", text: "Selfie confere com a foto do documento" };
+  if (distance <= SAME_AS_PHOTO) return { tone: "warn", text: "Selfie parecida com o documento: confira com atenção" };
+  return { tone: "bad", text: "Selfie não parece com a foto do documento" };
+}

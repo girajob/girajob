@@ -729,6 +729,13 @@
       "when": 1796909821876,
       "tag": "0103_apply_pending_0102",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1796909822876,
+      "tag": "0104_quick_signup",
+      "breakpoints": true
     }
   ]
 }

@@ -4630,6 +4630,11 @@ export type Database = {
           venue: string
         }[]
       }
+      set_identity_check: { Args: { _distance: number | null }; Returns: undefined }
+      admin_identity_checks: {
+        Args: { _ids: string[] }
+        Returns: { checked_at: string; professional_id: string; selfie_doc_distance: number | null }[]
+      }
       portaria_face_coverage: {
         Args: { _job: string }
         Returns: {

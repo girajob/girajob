@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { cnpjActive, fetchCnpj } from "@/lib/br-lookup";
 import { useState } from "react";
 import { Building2, CheckCircle2, Clock, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -60,6 +61,7 @@ function CompanyReview() {
                   <div>
                     <p className="text-lg font-extrabold">{c.name}</p>
                     <p className="text-sm"><strong>{docLabel(c.document)}</strong>{docKindOf(c.document) === "cpf" && c.document ? " · pessoa física" : ""}</p>
+                    {docKindOf(c.document) === "cnpj" && c.document && <CnpjStatus cnpj={c.document} name={c.name} />}
                   </div>
                   <span className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground"><Clock className="size-3.5" /> Enviado {waited}</span>
                 </div>
@@ -96,6 +98,21 @@ function CompanyReview() {
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Live look at the Receita data (BrasilAPI): situation and legal name, so approving is one click when it matches. */
+function CnpjStatus({ cnpj, name }: { cnpj: string; name: string }) {
+  const q = useQuery({ queryKey: ["cnpj-status", cnpj], staleTime: 3600_000, queryFn: () => fetchCnpj(cnpj) });
+  if (q.isLoading) return <p className="text-xs text-muted-foreground">Consultando a Receita…</p>;
+  const d = q.data;
+  if (!d) return <p className="mt-1 rounded-lg bg-muted px-2 py-1 text-xs font-bold text-muted-foreground">Não foi possível consultar o CNPJ agora: confira no site da Receita</p>;
+  const active = cnpjActive(d.situacao);
+  return (
+    <div className={`mt-1 rounded-lg px-2 py-1 text-xs ${active ? "bg-success-soft text-success" : "bg-destructive/10 text-destructive"}`}>
+      <p className="font-bold">Receita: {d.situacao || "situação não informada"}{d.abertura ? ` · aberta em ${d.abertura.split("-").reverse().join("/")}` : ""}</p>
+      <p className="text-foreground/80">{d.razao_social}{d.nome_fantasia && d.nome_fantasia !== name ? ` · ${d.nome_fantasia}` : ""} · {d.municipio}/{d.uf}</p>
     </div>
   );
 }
