@@ -6,6 +6,7 @@ import { IncidentDialog } from "@/components/incidents";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { TeamMessageButton } from "@/components/team-message";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,7 @@ function CheckinBoard() {
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>
             <Button asChild variant="cta"><Link to="/portaria/$job" params={{ job: id }}><QrCode /> Abrir portaria</Link></Button>
+            <TeamMessageButton jobId={id} />
           </div>
         } />
       {job.data && <CheckinMethods jobId={id} methods={(job.data as { checkin_methods?: string[] }).checkin_methods ?? ["qr", "codigo"]} />}
