@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { arrivalText } from "@/lib/arrival";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -114,7 +115,7 @@ function JobDetail() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg font-bold leading-tight">{r.label}</h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">Chegada às {r.entry_time?.slice(0, 5) ?? fmtTime(j?.starts_at ?? "")} · até {fmtTime(j?.ends_at ?? "")}</p>
+          <p className="mt-0.5 text-sm font-semibold text-foreground/80">{arrivalText(r.entry_time?.slice(0, 5) ?? "", fmtTime(j?.starts_at ?? ""), fmtTime(j?.ends_at ?? ""))}</p>
         </div>
         <div className="text-right">
           <div className="font-display text-2xl font-extrabold leading-none">{brl(r.pay_amount)}</div>
@@ -229,7 +230,7 @@ function JobDetail() {
           <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted p-3 text-sm">
             {chosenRole && <div className="col-span-2"><div className="text-xs font-semibold text-muted-foreground">Cargo</div><div className="font-bold">{chosenRole.label}</div></div>}
             <div><div className="text-xs font-semibold text-muted-foreground">Quando</div><div className="font-bold">{fmtDate(j.starts_at)}</div></div>
-            <div><div className="text-xs font-semibold text-muted-foreground">Chegada</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)} às {fmtTime(j.ends_at)}</div></div>
+            <div><div className="text-xs font-semibold text-muted-foreground">Chegue até</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)}</div><div className="text-xs text-muted-foreground">evento {fmtTime(j.starts_at)}–{fmtTime(j.ends_at)}</div></div>
             <div><div className="text-xs font-semibold text-muted-foreground">Onde</div><div className="font-bold">{j.city}/{j.state}</div></div>
             <div><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{brl(chosenRole?.pay_amount ?? j.pay_amount)}</div></div>
           </div>

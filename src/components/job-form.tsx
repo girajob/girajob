@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LATE_TOLERANCE_MIN, retimeRoles, teamArrival } from "@/lib/arrival";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -63,6 +64,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
   const [payer, setPayer] = useState<"company" | "girajob">(source?.payer === "girajob" ? "girajob" : "company");
   const [banner, setBanner] = useState<string | null>(job?.banner_url ?? null);
   const [roles, setRoles] = useState<RoleInput[]>([]);
+  const [arriveSet, setArriveSet] = useState("");
   // Who pays is locked once someone is hired (the database refuses the change too).
   const hires = useQuery({
     queryKey: ["job-active-hires", job?.id],
@@ -174,7 +176,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       if (n === 0) setRoles(roles.filter((_, j) => j !== at));
       else updRole(at, { positions: n });
     } else if (n > 0) {
-      setRoles([...roles, roleFromCatalog(item, n, f.start_time, cats.data?.filter((c) => c.active) ?? [])]);
+      setRoles([...roles, roleFromCatalog(item, n, arrive, cats.data?.filter((c) => c.active) ?? [])]);
     }
   }
 
@@ -268,7 +270,19 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
   }
 
   const cat = cats.data?.find((c) => c.id === eventForm.category_id);
-  const addRole = () => { setRoles([...roles, { category_id: "", label: "", positions: 1, pay_amount: 0, entry_time: f.start_time }]); setCatalogOpen(false); };
+  const arrive = arriveSet || teamArrival(roles, f.start_time);
+  function changeArrive(v: string) {
+    if (!v) return;
+    setRoles((rs) => retimeRoles(rs, arrive, v));
+    setArriveSet(v);
+  }
+  function changeStart(v: string) {
+    const old = f.start_time;
+    setF((p) => ({ ...p, start_time: v }));
+    // The team that arrived at the start keeps arriving at the (new) start.
+    if (v && !arriveSet && teamArrival(roles, old) === old) setRoles((rs) => retimeRoles(rs, old, v));
+  }
+  const addRole = () => { setRoles([...roles, { category_id: "", label: "", positions: 1, pay_amount: 0, entry_time: arrive }]); setCatalogOpen(false); };
   return (
     <div className="space-y-5 pb-24">
       <Section n={1} title="Sobre o evento" hint="O nome e a descrição aparecem na vitrine.">
@@ -285,8 +299,14 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       <Section n={2} title="Quando">
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Data *" error={errors.date}><Input type="date" value={f.date} onChange={set("date")} /></Field>
-          <Field label="Início *" error={errors.start_time}><Input type="time" value={f.start_time} onChange={set("start_time")} /></Field>
+          <Field label="Início *" error={errors.start_time}><Input type="time" value={f.start_time} onChange={(e) => changeStart(e.target.value)} /></Field>
           <Field label="Término *" error={errors.end_time}><Input type="time" value={f.end_time} onChange={set("end_time")} /></Field>
+        </div>
+        <div className="grid items-end gap-4 sm:grid-cols-3">
+          <Field label="Equipe chega até *" hint={`Depois disso, com ${LATE_TOLERANCE_MIN} min de tolerância, conta como atraso.`}>
+            <Input type="time" aria-label="Equipe chega até" value={arrive} onChange={(e) => changeArrive(e.target.value)} />
+          </Field>
+          <p className="text-sm text-muted-foreground sm:col-span-2">Ex.: evento às 18:00, equipe chega até 17:00 para montar. Cada função pode ter um horário próprio lá embaixo, em "Chega até".</p>
         </div>
         {editingLive && (
           <p className="rounded-xl bg-muted px-3 py-2 text-sm">Mudou o dia ou o horário? Quem já foi contratado passa a ter o novo horário e recebe um aviso; os candidatos também são avisados. Se o dia mudar, os contratados confirmam a presença de novo.</p>
@@ -454,7 +474,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
                     </Field>
                     <Field label="Pessoas"><Stepper label={name} value={r.positions} min={1} onChange={(v) => updRole(i, { positions: v })} /></Field>
                     <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" inputMode="decimal" min={0} step="0.01" placeholder="0,00" value={r.pay_amount || ""} onChange={(e) => updRole(i, { pay_amount: e.target.value === "" ? 0 : Number(e.target.value) })} /></Field>
-                    <Field label="Entrada"><Input aria-label={`Entrada de ${name}`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
+                    <Field label="Chega até"><Input aria-label={`${name} chega até`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
                   </div>
                   <PayHint name={fnName || "esta função"} pay={r.pay_amount || 0} ready={!!r.category_id && !!market.data}
                     market={market.data?.find((m) => m.category_id === r.category_id)} onUse={(v) => updRole(i, { pay_amount: v })} />
