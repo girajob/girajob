@@ -27,6 +27,14 @@ type MyApplication = {
   status: string;
   job_roles: { label: string; entry_time: string | null } | null;
   jobs: { title: string; starts_at: string; ends_at?: string | null; status?: string | null; companies: { name: string } | null } | null;
+  bookings?: { status: string; checked_out_at: string | null } | { status: string; checked_out_at: string | null }[] | null;
+};
+
+/** End that counts: the exit time of someone who already left, else the job end. */
+const endOf = (a: MyApplication) => {
+  const list = Array.isArray(a.bookings) ? a.bookings : a.bookings ? [a.bookings] : [];
+  const left = list.find((b) => b.status === "confirmed" && b.checked_out_at)?.checked_out_at;
+  return new Date(left ?? a.jobs?.ends_at ?? a.jobs?.starts_at ?? 0).getTime();
 };
 
 const roleStart = (a: MyApplication) => {
@@ -40,7 +48,7 @@ export function findDayConflict(apps: MyApplication[], jobStartsAt: string, jobE
   const ne = new Date(jobEndsAt ?? jobStartsAt).getTime();
   const same = apps.filter((a) => {
     if (!a.jobs || !ACTIVE.includes(a.status)) return false;
-    const end = new Date(a.jobs.ends_at ?? a.jobs.starts_at).getTime();
+    const end = endOf(a);
     if (a.status !== "hired" && (a.jobs.status === "closed" || end <= now.getTime())) return false;
     return ns < end + GAP && new Date(roleStart(a)).getTime() < ne + GAP;
   });
