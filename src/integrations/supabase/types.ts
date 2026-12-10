@@ -1395,6 +1395,45 @@ export type Database = {
           },
         ]
       }
+      job_team_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          job_id: string
+          recipients: number
+          sender_id: string
+          target: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          job_id: string
+          recipients?: number
+          sender_id: string
+          target: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          recipients?: number
+          sender_id?: string
+          target?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_team_messages_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           address: string | null
@@ -4144,6 +4183,17 @@ export type Database = {
           job_role_id: string
         }[]
       }
+      job_team_messages_list: {
+        Args: { _job: string }
+        Returns: {
+          body: string
+          created_at: string
+          id: string
+          recipients: number
+          sender: string
+          target: string
+        }[]
+      }
       jobs_in_area: {
         Args: {
           _max_lat: number
@@ -4600,6 +4650,10 @@ export type Database = {
       }
       seller_renew_owner_invite: { Args: { _company: string }; Returns: string }
       seller_statement: { Args: Record<PropertyKey, never>; Returns: Json }
+      send_job_team_message: {
+        Args: { _body: string; _job: string; _target?: string }
+        Returns: number
+      }
       service_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       set_application_status: {
         Args: {
