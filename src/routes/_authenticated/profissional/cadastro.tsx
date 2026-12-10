@@ -27,11 +27,23 @@ import { cn } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/profissional/cadastro")({
-  head: () => ({ meta: [{ title: "Cadastro do profissional — GiraJob" }] }),
+  head: () => ({ meta: [
+    { title: "Cadastro do profissional — GiraJob" },
+    { name: "description", content: "Complete seus dados, funções, identidade e Pix para trabalhar nos eventos da GiraJob." },
+    { property: "og:title", content: "Cadastro do profissional — GiraJob" },
+    { property: "og:description", content: "Complete seu cadastro de profissional para trabalhar nos eventos da GiraJob." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: Wizard,
 });
 
 const STEPS = ["Seus dados", "O que você faz", "Quem é você", "Pix e termos"];
+
+// PostgreSQL accepts null here; generated RPC argument types omit that nullability.
+const identityRpc = supabase.rpc.bind(supabase) as (
+  name: "set_identity_check", args: { _distance: number | null }
+) => ReturnType<typeof supabase.rpc>;
 
 function Wizard() {
   const { data: me, isLoading } = useMe();
@@ -82,6 +94,7 @@ function Wizard() {
   }, [consents.data]);
 
   if (isLoading || !me?.profile) return <Spinner />;
+  const profile = me.profile;
   const uid = me.user.id;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   const editing = me.profile.status !== "incomplete";
@@ -94,7 +107,7 @@ function Wizard() {
     if (err) { toast.error(err); return; }
     setBusy(true);
     try {
-      const patch: Database["public"]["Tables"]["profiles"]["Update"] = { onboarding_step: Math.max(me!.profile!.onboarding_step, [0, 4, 6, 7, 7][step] ?? 7) };
+      const patch: Database["public"]["Tables"]["profiles"]["Update"] = { onboarding_step: Math.max(profile.onboarding_step, [0, 4, 6, 7, 7][step] ?? 7) };
       if (step === 1) Object.assign(patch, { full_name: f.full_name.trim(), phone: f.phone.trim(), birth_date: f.birth_date, cpf: cpfDigits(f.cpf),
         address_line: f.address_line.trim() || null, postal_code: f.postal_code.trim() || null, city: f.city.trim(), state: f.state.toUpperCase(), approx_lat: lat, approx_lng: lng });
       if (step === 2) {
@@ -107,7 +120,7 @@ function Wizard() {
       if (step === 3) await saveIdentity(patch);
       if (step === 4) {
         Object.assign(patch, { pix_key: f.pix_key.trim(), pix_key_type: f.pix_key_type, terms_accepted_at: new Date().toISOString() });
-        if (!editing || me!.profile!.status === "rejected") Object.assign(patch, { status: "pending_verification" });
+        if (!editing || profile.status === "rejected") Object.assign(patch, { status: "pending_verification" });
         await saveConsents();
       }
       const { error } = await supabase.from("profiles").update(patch).eq("id", uid);
@@ -138,9 +151,9 @@ function Wizard() {
       const url = URL.createObjectURL(docFile);
       const fromDoc = await readPhoto(url).catch(() => null);
       URL.revokeObjectURL(url);
-      await supabase.rpc("set_identity_check", { _distance: fromDoc ? faceDistance(fromDoc, selfie.descriptor) : null });
+      await identityRpc("set_identity_check", { _distance: fromDoc ? faceDistance(fromDoc, selfie.descriptor) : null });
     } else if (selfie || docFile) {
-      await supabase.rpc("set_identity_check", { _distance: null });
+      await identityRpc("set_identity_check", { _distance: null });
     }
     if (selfie?.descriptor && useFace) {
       await supabase.rpc("set_my_face", { _descriptor: selfie.descriptor, _consent: true });

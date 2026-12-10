@@ -1077,6 +1077,33 @@ export type Database = {
           },
         ]
       }
+      identity_checks: {
+        Row: {
+          checked_at: string
+          professional_id: string
+          selfie_doc_distance: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          professional_id: string
+          selfie_doc_distance?: number | null
+        }
+        Update: {
+          checked_at?: string
+          professional_id?: string
+          selfie_doc_distance?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "identity_checks_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incidents: {
         Row: {
           against: string
@@ -3467,6 +3494,14 @@ export type Database = {
         Returns: string
       }
       admin_home: { Args: { _from: string; _to: string }; Returns: Json }
+      admin_identity_checks: {
+        Args: { _ids: string[] }
+        Returns: {
+          checked_at: string
+          professional_id: string
+          selfie_doc_distance: number
+        }[]
+      }
       admin_incidents: {
         Args: { _status?: string }
         Returns: {
@@ -4869,6 +4904,7 @@ export type Database = {
         Args: { _blocked: boolean; _company: string; _reason?: string }
         Returns: undefined
       }
+      set_identity_check: { Args: { _distance: number }; Returns: undefined }
       set_job_location: {
         Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined

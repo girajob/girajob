@@ -743,6 +743,13 @@
       "when": 1796909823876,
       "tag": "0105_late_hire_confirmed",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1796917477426,
+      "tag": "0106_apply_pending_0104_0105",
+      "breakpoints": true
     }
   ]
 }
