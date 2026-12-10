@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { CompanyPlanDialog, useCompanyPlans } from "@/components/admin-company-plan";
+import { FeeWaiverButton, useFeeWaivers } from "@/components/admin-fee-waiver";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 
@@ -52,6 +53,7 @@ function Auditoria() {
   });
 
   const companyPlans = useCompanyPlans();
+  const waivers = useFeeWaivers();
   const [planFor, setPlanFor] = useState<{ id: string; name: string } | null>(null);
   const trusted = useQuery({
     queryKey: ["admin-trusted-companies"],
@@ -163,6 +165,7 @@ function Auditoria() {
                       <Button variant="outline" size="sm" onClick={() => setPlanFor({ id: c.company_id, name: c.company_name })}>
                         Plano: {companyPlans.data?.get(c.company_id)?.plan_name ?? "sem plano"}
                       </Button>
+                      <FeeWaiverButton companyId={c.company_id} companyName={c.company_name} waiver={waivers.data?.get(c.company_id)} />
                       <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
                         <Switch checked={trusted.data?.has(c.company_id) ?? false} disabled={busy || !trusted.data}
                           onCheckedChange={(v) => setTrusted(c.company_id, v)} />
