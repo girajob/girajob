@@ -223,8 +223,9 @@ export type Database = {
           starts_at: string
           status: Database["public"]["Enums"]["booking_status"]
           updated_at: string
+          review_opens_at: string | null
         }
-        ComputedFields: never
+        ComputedFields: "review_opens_at"
         Insert: {
           application_id: string
           auto_checkout?: boolean
@@ -4130,6 +4131,7 @@ export type Database = {
           full_name: string
           in_team: boolean
           my_rating: number
+          opens_at: string
           professional_id: string
           role_label: string
         }[]
@@ -4524,6 +4526,15 @@ export type Database = {
           _note?: string
         }
         Returns: undefined
+      }
+      review_opens_at: {
+        Args: {
+          _b: Omit<
+            Database["public"]["Tables"]["bookings"]["Row"],
+            Database["public"]["Tables"]["bookings"]["ComputedFields"]
+          >
+        }
+        Returns: string
       }
       role_starts_at: {
         Args: { _entry: string; _starts: string }
