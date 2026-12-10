@@ -47,8 +47,8 @@ function JobDetail() {
   const accepting = j.status === "published" && new Date(j.starts_at) > new Date()
     && (!j.application_deadline || new Date(j.application_deadline) > new Date());
 
-  // Uma vaga por dia: the active application he already holds on this event's day.
-  const known = findDayConflict(mine.data ?? [], j.starts_at);
+  // Horários que não se cruzam: an active application less than 1 hour away from this job.
+  const known = findDayConflict(mine.data ?? [], j.starts_at, j.ends_at);
   const describe = (c: DayConflict) => conflictSummary(c, fmtTime(c.starts_at));
 
   function showConflict(c: DayConflict) { setOpen(false); setConfirming(false); setConflict(c); }
@@ -146,8 +146,8 @@ function JobDetail() {
         <div role="status" className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-2xl border border-cta/40 bg-cta-soft p-4 text-sm">
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-cta-ink" />
           <div className="min-w-0">
-            <div className="font-bold">Você já tem vaga neste dia</div>
-            <p className="text-muted-foreground">{describe(known)}. Para se candidatar a outra vaga neste dia, cancele essa primeiro.</p>
+            <div className="font-bold">Você já tem vaga neste horário</div>
+            <p className="text-muted-foreground">{describe(known)}. Os horários se cruzam (é preciso pelo menos 1 hora entre o fim de uma e o começo da outra). Para se candidatar a esta, cancele a outra primeiro.</p>
             <Link to="/profissional/vagas/$id" params={{ id: known.job_id }} className="mt-1 inline-block font-semibold text-primary">Ver minha vaga</Link>
           </div>
         </div>
@@ -245,7 +245,7 @@ function JobDetail() {
       <Dialog open={!!conflict} onOpenChange={(o) => { if (!o && !busy) setConflict(null); }}>
         {conflict && (
           <DialogContent>
-            <DialogHeader><DialogTitle>{confirming ? "Trocar de vaga?" : "Você já tem vaga neste dia"}</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>{confirming ? "Trocar de vaga?" : "Você já tem vaga neste horário"}</DialogTitle></DialogHeader>
             {confirming ? (
               <div className="space-y-2 text-sm">
                 <p>Sua {conflict.status === "hired" ? "contratação" : "candidatura"} em <strong>{describe(conflict)}</strong> será cancelada e você se candidata a <strong>{selectedRole ? `${selectedRole.label} no ${j.title}` : j.title}</strong>.</p>
@@ -255,7 +255,7 @@ function JobDetail() {
                   : <p className="text-muted-foreground">Cancelar com menos de 24 horas de antecedência conta como cancelamento tardio.</p>)}
               </div>
             ) : (
-              <p className="text-sm">Você já está em outra vaga neste dia: <strong>{describe(conflict)}</strong>. Para se candidatar a esta, cancele a outra primeiro.</p>
+              <p className="text-sm">Você já está em outra vaga que cruza com este horário: <strong>{describe(conflict)}</strong>. Para se candidatar a esta, cancele a outra primeiro.</p>
             )}
             <DialogFooter className="gap-2">
               {confirming ? <>
