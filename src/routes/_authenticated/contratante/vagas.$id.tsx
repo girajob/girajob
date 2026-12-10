@@ -324,10 +324,16 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
           <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.application_id} /></details>
           {!a.in_team && onAddTeam && <Button size="sm" variant="ghost" className="mt-1 px-0 text-primary" onClick={() => onAddTeam(a.professional_id)}><UserPlus /> Minha equipe</Button>}
           {a.has_conflict && a.status !== "hired" && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-warning"><AlertTriangle className="size-3.5" /> Já tem outro trabalho confirmado nesse horário</p>
+            <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-warning"><AlertTriangle className="size-3.5 shrink-0" /> Horário cruza com outro trabalho{a.conflict_note ? `: ${a.conflict_note}` : ""}. É preciso 1 hora entre um e outro.</p>
           )}
         </div>
       </div>
+      {a.status === "rejected" && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+          <span className="text-sm text-muted-foreground">Você recusou esta pessoa.</span>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => onAction(a.application_id, "in_review")}>Desfazer recusa</Button>
+        </div>
+      )}
       {!locked && (
         <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => onAction(a.application_id, "rejected")}>Recusar</Button>
