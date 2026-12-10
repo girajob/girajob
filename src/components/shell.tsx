@@ -68,7 +68,8 @@ export function AppShell({ nav, children, badge, brand }: { nav: NavItem[]; chil
           <LogOut /> Sair
         </Button>
       </aside>
-      <div className="flex-1">
+      {/* min-w-0: a wide table scrolls inside its box instead of widening the page (phones zoomed out). */}
+      <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:hidden print:hidden">
           {brand ?? <Logo />}
           <Button size="sm" variant="ghost" onClick={signOut} aria-label="Sair"><LogOut /></Button>
