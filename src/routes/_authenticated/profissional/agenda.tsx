@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { myBookingsQuery } from "@/lib/pro-queries";
-import { brl, errMsg, fmtShift, fmtTime } from "@/lib/format";
+import { brl, errMsg, fmtDate, fmtShift, fmtTime } from "@/lib/format";
 import { myWaitlistQuery } from "@/lib/presence-queries";
 import { confirmBadge, presenceState } from "@/lib/presence";
 import { ProCheckin } from "@/components/pro-checkin";
@@ -81,7 +81,7 @@ function Agenda() {
                       <div>
                         <div className="font-bold">{b.jobs?.title}</div>
                         {b.role_label && <div className="font-semibold text-primary">{b.role_label}</div>}
-                        <div className="text-sm text-muted-foreground">{fmtShift(b.starts_at, b.ends_at)} · {brl(b.pay_amount ?? b.jobs?.pay_amount)}</div>
+                        <div className="text-sm text-muted-foreground">{fmtDate(b.starts_at)} · chegue até {fmtTime(b.starts_at)}, fim {fmtTime(b.ends_at)} · {brl(b.pay_amount ?? b.jobs?.pay_amount)}</div>
                         <div className="mt-1 flex items-center gap-1 text-sm"><MapPin className="size-3.5" />{b.jobs?.address ?? b.jobs?.venue_name} · {b.jobs?.city}</div>
                       </div>
                       <div className="flex items-center gap-2">

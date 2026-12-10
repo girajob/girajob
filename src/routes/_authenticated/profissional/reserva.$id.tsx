@@ -71,7 +71,7 @@ function ReserveCall() {
         <div className="grid gap-2 text-sm">
           {w.jobs?.companies?.name && <span className="flex items-center gap-2"><Building2 className="size-4 shrink-0 text-primary" />{w.jobs.companies.name}</span>}
           {start && <span className="flex items-center gap-2"><CalendarDays className="size-4 shrink-0 text-primary" />{fmtDate(start)}</span>}
-          {start && w.jobs && <span className="flex items-center gap-2"><Clock className="size-4 shrink-0 text-primary" />{w.job_roles?.entry_time ? `Chegada às ${w.job_roles.entry_time.slice(0, 5)}` : `${fmtTime(start)} às ${fmtTime(w.jobs.ends_at)}`}</span>}
+          {start && w.jobs && <span className="flex items-center gap-2"><Clock className="size-4 shrink-0 text-primary" />{w.job_roles?.entry_time ? `Chegue até ${w.job_roles.entry_time.slice(0, 5)} · evento ${fmtTime(start)}–${fmtTime(w.jobs.ends_at)}` : `${fmtTime(start)} às ${fmtTime(w.jobs.ends_at)}`}</span>}
           {w.jobs && <span className="flex items-center gap-2"><MapPin className="size-4 shrink-0 text-primary" />{[w.jobs.venue_name, `${w.jobs.city}/${w.jobs.state}`].filter(Boolean).join(" · ")}</span>}
         </div>
       </div>
