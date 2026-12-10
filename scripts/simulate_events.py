@@ -1,4 +1,4 @@
-# Local end-to-end simulation (not part of the app): run as the postgres OS user against a test database built from drizzle/migrations.
+# Local end-to-end simulation (not part of the app): run as the postgres OS user against a test database built from drizzle/migrations. Pass --waiver to test a company without the worker fee.
 """GiraJob end-to-end simulation: 5 events, 20 workers, every step through the same database functions the app calls.
 Run as the postgres OS user against the local test database 'gj'. Prints a JSON log of every step."""
 import json, sys, uuid, random
@@ -223,6 +223,12 @@ for e in EVENTS:
 # ---------- the robot runs after the events end (closure: automatic exit / no-show) ----------
 sql("select public.process_presence_and_waitlist(now() + interval '12 hours')")
 LOG.append({"step": "Sistema fecha os eventos (rodada automática 12 h depois)", "ok": True})
+
+# ---------- fee: fixed R$ 5 per worked day, waived for this launch partner ----------
+sql("insert into public.platform_settings(key, value) values ('service_fee_mode','\"fixed\"'::jsonb),('service_fee_fixed','5'::jsonb) on conflict (key) do update set value = excluded.value")
+if "--waiver" in sys.argv:
+    act(ADMIN, "admin libera a empresa da taxa (lançamento)", "select public.admin_set_fee_waiver(%s, true, null, 'Lançamento')", (COMPANY,))
+out_waived = act(ADMIN, "vaga do evento 1 aparece sem taxa", "select public.job_fee_waived(%s)", (EVENTS[0]["id"],)) if False else None
 
 # ---------- payments ----------
 for e in EVENTS:
