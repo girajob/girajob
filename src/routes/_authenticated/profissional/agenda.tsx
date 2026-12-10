@@ -18,7 +18,7 @@ import { ProPay, type MyPay } from "@/components/pro-pay";
 import { ProReview } from "@/components/pro-review";
 import { ProInvites } from "@/components/pro-invites";
 import { myReviewsQuery } from "@/lib/team-queries";
-import { reviewWindow } from "@/lib/team";
+import { reviewOpensAt, reviewWindow } from "@/lib/team";
 
 export const Route = createFileRoute("/_authenticated/profissional/agenda")({
   head: () => ({ meta: [{ title: "Minha agenda — GiraJob" }] }),
@@ -102,9 +102,9 @@ function Agenda() {
                     )}
                     {(() => { const pay = payOf(b); return pay ? <ProPay pay={pay} jobTitle={b.jobs?.title ?? "evento"} /> : null; })()}
                     {(() => {
-                      if (!reviews.data || !["confirmed", "completed"].includes(b.status)) return null;
+                      if (!reviews.data || !["confirmed", "completed"].includes(b.status) || !b.checked_in_at) return null;
                       const rated = reviews.data.find((r) => r.booking_id === b.id)?.rating ?? null;
-                      return rated || reviewWindow(b.ends_at) === "open" ? <ProReview bookingId={b.id} jobTitle={b.jobs?.title ?? "evento"} rated={rated} /> : null;
+                      return rated || reviewWindow(reviewOpensAt(b)) === "open" ? <ProReview bookingId={b.id} jobTitle={b.jobs?.title ?? "evento"} rated={rated} /> : null;
                     })()}
                   </div>
                 ))}
