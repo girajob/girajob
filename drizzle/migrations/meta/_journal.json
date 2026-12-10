@@ -666,6 +666,20 @@
       "when": 1796871973950,
       "tag": "0094_reapply_0092_applicants_conflict_note",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1796872213799,
+      "tag": "0095_align_role_applicants_time_conflict",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1796872264074,
+      "tag": "0096_align_hiring_and_waitlist_time_checks",
+      "breakpoints": true
     }
   ]
 }

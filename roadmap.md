@@ -1,3 +1,7 @@
+# Botão Contratar e conflito de horários
+- [x] Preservar a regra atual na lista por cargo e na contratação, chamada e aceite da reserva, sem alterar registros existentes.
+- [x] Conferir Contratar habilitado na vaga real sem efetuar contratação; testar leitura das duas listas e a regra de saída/intervalo.
+
 # Correções de segurança selecionadas
 - [x] Proteger alterações de dono da empresa e campos internos de cobrança das vagas.
 - [x] Autenticar chamadas de envio e fixar o domínio dos links dos avisos.
