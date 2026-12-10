@@ -42,7 +42,7 @@ type JobStatus = Database["public"]["Enums"]["job_status"];
 
 function ManageJob() {
   const { data: me } = useMe();
-  const canVagas = useCan("vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas");
+  const canVagas = useCan("vagas"), canEdit = useCan("editar_vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas");
   const { id } = Route.useParams();
   const qc = useQueryClient();
   const job = useQuery(jobQuery(id));
@@ -145,7 +145,7 @@ function ManageJob() {
           <p>Conferimos em até 12 horas. Assim que for aprovada, ela entra no ar e os profissionais da região recebem o aviso.</p>
         </div>
       )}
-      {j.status === "draft" && !inReview(j) && canVagas && <PublishPlanNote companyId={j.company_id} />}
+      {j.status === "draft" && !inReview(j) && canEdit && <PublishPlanNote companyId={j.company_id} />}
       {rejected(j) && (
         <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
           <p className="font-extrabold">Vaga não aprovada</p>
@@ -155,14 +155,14 @@ function ManageJob() {
       )}
       {j.series_id && <JobSeriesBar seriesId={j.series_id} />}
       <div className="flex flex-wrap gap-2">
-        {canVagas && j.status !== "closed" && (
+        {canEdit && j.status !== "closed" && (
           <Button asChild variant="outline"><Link to="/contratante/vagas/$id/editar" params={{ id }}><Pencil /> Editar</Link></Button>
         )}
-        {canVagas && canExpand(j) && !!roles.data?.length && (
+        {canEdit && canExpand(j) && !!roles.data?.length && (
           <ExpandRoleDialog roles={roles.data} defaultRoleId={selectedRole?.id} onDone={refresh}
             filled={Object.fromEntries((availability.data ?? []).map((item) => [item.job_role_id, Number(item.filled)]))} />
         )}
-        {canVagas && <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>}
+        {canEdit && <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>}
         {j.status !== "draft" && (canVagas || canGate) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
         {j.status !== "draft" && hired > 0 && (canVagas || canGate) && new Date(j.ends_at).getTime() > Date.now() - 24 * 3600_000 && <TeamMessageButton jobId={id} />}
         {j.status !== "draft" && (canGate || canLists) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
@@ -175,7 +175,7 @@ function ManageJob() {
           }}><Share2 /> Divulgar vaga</Button>
         )}
         {canMoney && <Button asChild variant="outline"><Link to="/contratante/pagamentos"><CircleDollarSign /> Pagamentos</Link></Button>}
-        {canVagas && j.status === "draft" && !inReview(j) && me?.company?.approval === "aprovada" && <Button variant="cta" onClick={() => setStatus("published")}>{me?.company?.publish_trusted ? "Publicar" : "Enviar para análise"}</Button>}
+        {canEdit && j.status === "draft" && !inReview(j) && me?.company?.approval === "aprovada" && <Button variant="cta" onClick={() => setStatus("published")}>{me?.company?.publish_trusted ? "Publicar" : "Enviar para análise"}</Button>}
         {j.status === "published" && <Button variant="secondary" onClick={() => setStatus("paused")}>Pausar</Button>}
         {j.status === "paused" && <Button variant="cta" onClick={() => setStatus("published")}>Reabrir</Button>}
         {j.status !== "closed" && j.status !== "draft" && (

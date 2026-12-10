@@ -23,6 +23,7 @@ function Dashboard() {
   const { data: me } = useMe();
   const cid = me?.company?.id ?? "";
   const canVagas = useCan("vagas");
+  const canEdit = useCan("editar_vagas");
   const jobs = useQuery({ ...companyJobsQuery(cid), enabled: !!cid });
   const events = useQuery({ ...companyEventsQuery(cid), enabled: !!cid });
   if (jobs.isLoading || !jobs.data) return <Spinner />;
@@ -41,7 +42,7 @@ function Dashboard() {
   return (
     <div className="space-y-8">
       <PageHeader title={me?.company?.name ?? "Painel"} subtitle="Resumo das suas vagas"
-        action={canVagas ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
+        action={canEdit ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
       <EnableNoticesCard />
       <HowItWorksCard audience="company" />
       <InstallAppCard audience="company" />
@@ -60,7 +61,7 @@ function Dashboard() {
         <h2 className="mb-3 text-xl font-extrabold">Próximos eventos</h2>
         {!upcoming.length ? (
           <EmptyState icon={CalendarDays} title="Nenhum evento futuro" text="Publique uma vaga para começar a receber candidatos."
-            action={canVagas ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
+            action={canEdit ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
         ) : (
           <div className="space-y-3">
             {upcoming.map((j) => {

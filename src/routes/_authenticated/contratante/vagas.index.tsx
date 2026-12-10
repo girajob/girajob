@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { jobPill } from "@/lib/job-approval";
 import { Progress } from "@/components/ui/progress";
-import { useMe } from "@/lib/session";
+import { useCan, useMe } from "@/lib/session";
 import { companyJobsQuery } from "@/lib/contractor-queries";
 import { fillRate, JOB_STATUS_LABEL } from "@/lib/jobs";
 import { brl, fmtShift } from "@/lib/format";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/contratante/vagas/")({
 
 function Jobs() {
   const { data: me } = useMe();
+  const canEdit = useCan("editar_vagas");
   const cid = me?.company?.id ?? "";
   const q = useQuery({ ...companyJobsQuery(cid), enabled: !!cid });
   const [tab, setTab] = useState<string>("all");
@@ -37,7 +38,8 @@ function Jobs() {
   const rows = q.data.filter((j) => tab === "all" || j.status === tab);
   return (
     <div>
-      <PageHeader title="Minhas vagas" action={<Button asChild variant="cta"><Link to="/contratante/vagas/nova">Nova vaga</Link></Button>} />
+      <PageHeader title="Minhas vagas" action={canEdit ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Nova vaga</Link></Button> : undefined} />
+      {me?.area && <p className="rounded-2xl bg-primary-soft px-4 py-2.5 text-sm font-semibold text-primary">Sua área: {me.area.join(", ")}. Você contrata e acompanha só as pessoas dessas funções.</p>}
       <div className="mb-4 flex flex-wrap gap-2">
         {["all", "draft", "published", "paused", "filled", "closed"].map((s) => (
           <button key={s} onClick={() => setTab(s)}
@@ -68,7 +70,7 @@ function Jobs() {
                 </div>
               </Link>
               <div className="px-4 pb-3">
-                <Button asChild variant="ghost" size="sm" className="px-0 text-primary"><Link to="/contratante/vagas/nova" search={{ de: j.id }} aria-label={`Duplicar ${j.title}`}><Copy /> Duplicar</Link></Button>
+                {canEdit && <Button asChild variant="ghost" size="sm" className="px-0 text-primary"><Link to="/contratante/vagas/nova" search={{ de: j.id }} aria-label={`Duplicar ${j.title}`}><Copy /> Duplicar</Link></Button>}
               </div>
               </div>
             );
