@@ -9,6 +9,7 @@ import { EnableNoticesCard } from "@/components/notices";
 import { CpfCard } from "@/components/cpf-card";
 import { ProInvites } from "@/components/pro-invites";
 import { ProOpenFees } from "@/components/pro-open-fees";
+import { HowItWorksCard } from "@/components/how-it-works";
 import { useMe } from "@/lib/session";
 import { myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
 import { fmtShift } from "@/lib/format";
@@ -34,6 +35,7 @@ function ProHome() {
   return (
     <div className="space-y-8">
       <ProOpenFees />
+      <HowItWorksCard audience="pro" />
       <section className="animate-rise rounded-3xl bg-hero p-6 text-primary-foreground">
         <p className="text-sm opacity-80">Olá, {p?.full_name?.split(" ")[0] ?? "profissional"} 👋</p>
         <h1 className="mt-1 text-3xl font-extrabold">Bora girar uma renda hoje?</h1>

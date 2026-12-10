@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet, ShieldAlert, ScanLine , LifeBuoy } from "lucide-react";
+import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet, ShieldAlert, ScanLine , LifeBuoy, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { NoticeSettings } from "@/components/notices";
@@ -44,6 +44,7 @@ function Profile() {
           { to: "/profissional/ganhos", icon: Wallet, label: "Meus ganhos", hint: "Horas, valores e pagamentos do mês" },
           { to: "/profissional/disponibilidade", icon: CalendarCheck, label: "Minha disponibilidade", hint: "Dias livres e até onde você vai" },
           { to: "/profissional/ocorrencias", icon: ShieldAlert, label: "Ocorrências e elogios", hint: "O que foi registrado nos seus eventos" },
+          { to: "/profissional/como-funciona", icon: Sparkles, label: "Como funciona", hint: "Da candidatura ao pagamento, passo a passo" },
           { to: "/profissional/ajuda", icon: LifeBuoy, label: "Fale com a GiraJob", hint: "Dúvidas, pagar pendência, ser vendedor" },
           { to: "/profissional/termos", icon: ShieldCheck, label: "Termos e privacidade", hint: "O que você aceitou" },
           ...(me?.memberships?.length ? [{ to: "/portaria", icon: ScanLine, label: "Portaria das empresas", hint: `Você faz parte da equipe de ${me.memberships.map((m) => m.company).join(", ")}` }] : []),
