@@ -722,6 +722,46 @@ export type Database = {
           },
         ]
       }
+      company_fee_waivers: {
+        Row: {
+          company_id: string
+          note: string | null
+          set_at: string
+          set_by: string | null
+          until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          note?: string | null
+          set_at?: string
+          set_by?: string | null
+          until?: string | null
+        }
+        Update: {
+          company_id?: string
+          note?: string | null
+          set_at?: string
+          set_by?: string | null
+          until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_fee_waivers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_fee_waivers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           accepted_at: string | null
@@ -3487,6 +3527,15 @@ export type Database = {
         }
         Returns: string
       }
+      admin_fee_waivers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_id: string
+          note: string
+          set_at: string
+          until: string
+        }[]
+      }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_give_reward: {
@@ -3906,6 +3955,15 @@ export type Database = {
         Args: { _company: string; _trusted: boolean }
         Returns: undefined
       }
+      admin_set_fee_waiver: {
+        Args: {
+          _company: string
+          _note?: string
+          _on: boolean
+          _until?: string
+        }
+        Returns: number
+      }
       admin_set_profile_status: {
         Args: {
           _status: Database["public"]["Enums"]["profile_status"]
@@ -4210,6 +4268,10 @@ export type Database = {
       }
       face_descriptor_ok: { Args: { _d: number[] }; Returns: boolean }
       face_distance: { Args: { a: number[]; b: number[] }; Returns: number }
+      fee_waived: {
+        Args: { _company: string; _event_at: string }
+        Returns: boolean
+      }
       generate_payment_list: { Args: { _job: string }; Returns: number }
       get_booking_qr: { Args: { _booking: string }; Returns: string }
       has_role: {
@@ -4292,6 +4354,7 @@ export type Database = {
           role_label: string
         }[]
       }
+      job_fee_waived: { Args: { _job: string }; Returns: boolean }
       job_payment_board: { Args: { _job: string }; Returns: Json }
       job_payment_list: {
         Args: { _job: string }
@@ -4719,6 +4782,10 @@ export type Database = {
         Returns: boolean
       }
       pro_fee_for: { Args: { _gross: number }; Returns: number }
+      pro_fee_for_company: {
+        Args: { _company: string; _event_at: string; _gross: number }
+        Returns: number
+      }
       pro_open_fee_rows: {
         Args: { _user: string }
         Returns: {
