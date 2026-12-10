@@ -95,7 +95,7 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
 }
 
 export function remindResult(sent: number, recent: number) {
-  if (!sent && !recent) return "Ninguém para lembrar agora.";
+  if (!sent && !recent) return "Ninguém para lembrar: todos já confirmaram. Quem é contratado a menos de 12 h do início já conta como confirmado. Para avisar a equipe, use Mensagem para a equipe.";
   const a = sent ? `Pedido enviado para ${sent} ${sent === 1 ? "pessoa" : "pessoas"}.` : "";
   const b = recent ? ` ${recent} já ${recent === 1 ? "recebeu" : "receberam"} um lembrete há menos de ${REMIND_EVERY_H} horas.` : "";
   return (a + b).trim();
