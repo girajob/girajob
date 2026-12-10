@@ -53,8 +53,10 @@ function Agenda() {
     setEntryCode(q.data?.find((b) => b.id === id)?.entry_code ?? null);
   }
   const now = new Date();
-  const upcoming = q.data?.filter((b) => new Date(b.ends_at) > now) ?? [];
-  const past = (q.data?.filter((b) => new Date(b.ends_at) <= now) ?? []).reverse();
+  // Someone who already left is done with that job, even if the scheduled end is still ahead.
+  const done = (b: { ends_at: string; checked_out_at?: string | null }) => new Date(b.ends_at) <= now || !!b.checked_out_at;
+  const upcoming = q.data?.filter((b) => !done(b)) ?? [];
+  const past = (q.data?.filter(done) ?? []).reverse();
   return (
     <div>
       <PageHeader title="Minha agenda" subtitle="Trabalhos confirmados" />
@@ -87,9 +89,9 @@ function Agenda() {
                           <Link to="/profissional/confirmar/$id" params={{ id: b.id }} className="rounded-full bg-cta px-3 py-1.5 text-xs font-extrabold tracking-wide text-cta-foreground shadow-cta">{confirmBadge(b.confirm_deadline)}</Link>
                         ) : (
                           b.no_show_at ? <StatusPill status="blocked" label="Falta" />
-                            : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at && new Date(b.ends_at) <= now ? "Trabalhou" : b.confirmed_at ? "Presença confirmada" : "Contratado") : undefined} />
+                            : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at ? "Trabalhou" : b.confirmed_at ? "Presença confirmada" : "Contratado") : undefined} />
                         )}
-                        {b.status === "confirmed" && new Date(b.ends_at) > now && (
+                        {b.status === "confirmed" && !done(b) && (
                           <Button size="sm" variant="outline" onClick={() => showQr(b.id)}><QrCode /> QR Code</Button>
                         )}
                       </div>
