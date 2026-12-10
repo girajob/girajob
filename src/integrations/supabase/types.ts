@@ -4130,7 +4130,6 @@ export type Database = {
           full_name: string
           in_team: boolean
           my_rating: number
-          opens_at: string
           professional_id: string
           role_label: string
         }[]
