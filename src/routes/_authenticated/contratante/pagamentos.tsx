@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Copy, Wallet } from "lucide-react";
+import { CheckCircle2, ChevronDown, Copy, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { EmptyState, Field, PageHeader, Spinner } from "@/components/gj";
 import { useMe } from "@/lib/session";
-import { companyJobsQuery } from "@/lib/contractor-queries";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { pixCopyPaste } from "@/lib/pix";
 import {
@@ -18,6 +17,7 @@ import {
 } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 import { PaymentThreadDialog } from "@/components/payment-thread";
+import { firstEvent, groupEvents, payLine, type EventPay, type PayGroup } from "@/lib/payment-overview";
 
 export const Route = createFileRoute("/_authenticated/contratante/pagamentos")({
   head: () => ({ meta: [{ title: "Pagamentos — GiraJob" }] }),
@@ -43,8 +43,18 @@ async function copy(text: string, done: string) {
 function Payments() {
   const { data: me } = useMe();
   const qc = useQueryClient();
-  const jobs = useQuery({ ...companyJobsQuery(me?.company?.id ?? ""), enabled: !!me?.company?.id });
-  const withHires = useMemo(() => jobs.data?.filter((j) => (j.bookings ?? []).some((b) => b.status !== "cancelled")) ?? [], [jobs.data]);
+  const cid = me?.company?.id ?? "";
+  const overview = useQuery({
+    queryKey: ["payment-overview", cid],
+    enabled: !!cid,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("company_payment_overview", { _company: cid });
+      if (error) throw error;
+      return (data ?? []).map((e) => ({ ...e, to_pay_amount: Number(e.to_pay_amount) })) as EventPay[];
+    },
+  });
+  const groups = useMemo(() => groupEvents(overview.data ?? []), [overview.data]);
+  const [showDone, setShowDone] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const [filter, setFilter] = useState<PayFilter>("todos");
   const [picked, setPicked] = useState<string[]>([]);
@@ -52,8 +62,8 @@ function Payments() {
   const [undoing, setUndoing] = useState<PayRow | null>(null);
 
   useEffect(() => {
-    if (!jobId && withHires[0]) setJobId(withHires[0].id);
-  }, [jobId, withHires]);
+    if (!jobId && overview.data) setJobId(firstEvent(groups));
+  }, [jobId, overview.data, groups]);
 
   // Opening a job brings its payment list up to date (and the GiraJob charge, when GiraJob pays): both calls are idempotent.
   const board = useQuery({
@@ -81,6 +91,7 @@ function Payments() {
     setPicked([]);
     qc.invalidateQueries({ queryKey: ["payment-board", jobId] });
     qc.invalidateQueries({ queryKey: ["my-payments"] });
+    qc.invalidateQueries({ queryKey: ["payment-overview", cid] });
   };
   const choose = (id: string) => { setJobId(id); setPicked([]); setFilter("todos"); };
 
@@ -129,20 +140,26 @@ function Payments() {
           : direct ? "Sua empresa paga a equipe direto. Copie a chave de cada pessoa e marque quem já recebeu."
           : "Esta vaga é paga pela GiraJob: você faz um pagamento só e nós pagamos cada pessoa."}
       />
-      {jobs.isLoading ? <Spinner /> : !withHires.length ? (
+      {overview.isLoading ? <Spinner /> : !overview.data?.length ? (
         <EmptyState icon={Wallet} title="Nenhuma contratação ainda" text="Quando você contratar profissionais para uma vaga, ela aparece aqui." />
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
-            {withHires.map((j) => (
-              <button key={j.id} type="button" onClick={() => choose(j.id)} aria-pressed={jobId === j.id}
-                className={cn("rounded-xl border-2 px-4 py-2 text-left text-sm font-bold shadow-card transition", jobId === j.id ? "border-primary bg-primary-soft" : "border-border bg-card")}>
-                {j.title}
-                <span className="block text-xs font-normal text-muted-foreground">
-                  {fmtDate(j.starts_at)}{new Date(j.ends_at) < new Date() ? " · encerrado" : ""}
-                </span>
-              </button>
-            ))}
+          <div className="space-y-3">
+            <EventGroup title="A pagar" tone="pendente" list={groups.pendente} jobId={jobId} onPick={choose}
+              empty="Nada pendente: todo mundo que trabalhou já foi pago." />
+            {!!groups.proximo.length && <EventGroup title="Próximos e em andamento" tone="proximo" list={groups.proximo} jobId={jobId} onPick={choose} />}
+            {!!groups.concluido.length && (
+              <div>
+                <button type="button" onClick={() => setShowDone(!showDone)} aria-expanded={showDone}
+                  className="flex items-center gap-1.5 text-sm font-bold text-success">
+                  <CheckCircle2 className="size-4" /> Concluídos ({groups.concluido.length})
+                  <ChevronDown className={cn("size-4 transition", showDone && "rotate-180")} />
+                </button>
+                {(showDone || groups.concluido.some((e) => e.job_id === jobId)) && (
+                  <div className="mt-2"><EventGroup title="" tone="concluido" list={groups.concluido} jobId={jobId} onPick={choose} /></div>
+                )}
+              </div>
+            )}
           </div>
 
           {board.isLoading || !jobId ? <Spinner /> : board.error || !data ? (
@@ -430,5 +447,27 @@ function UndoDialog({ row, onClose, onDone }: { row: PayRow | null; onClose: () 
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function EventGroup({ title, tone, list, jobId, onPick, empty }: { title: string; tone: PayGroup; list: EventPay[]; jobId: string | null; onPick: (id: string) => void; empty?: string }) {
+  const color = { pendente: "text-cta-ink", proximo: "text-primary", concluido: "text-success" }[tone];
+  return (
+    <section>
+      {title && <h2 className={cn("mb-2 text-sm font-bold", color)}>{title}{list.length ? ` (${list.length})` : ""}</h2>}
+      {!list.length ? (empty ? <p className="rounded-xl bg-success-soft px-4 py-2.5 text-sm font-semibold text-success">{empty}</p> : null) : (
+        <div className="flex flex-wrap gap-2">
+          {list.map((e) => (
+            <button key={e.job_id} type="button" onClick={() => onPick(e.job_id)} aria-pressed={jobId === e.job_id}
+              className={cn("min-w-44 rounded-xl border-2 px-4 py-2 text-left text-sm font-bold shadow-card transition",
+                jobId === e.job_id ? "border-primary bg-primary-soft" : tone === "concluido" ? "border-success/30 bg-success-soft/40" : tone === "pendente" ? "border-cta/40 bg-card" : "border-border bg-card")}>
+              <span className="flex items-center gap-1.5">{tone === "concluido" && <CheckCircle2 className="size-4 shrink-0 text-success" />}{e.title}</span>
+              <span className="block text-xs font-normal text-muted-foreground">{fmtDate(e.starts_at)}</span>
+              <span className={cn("block text-xs font-semibold", color)}>{payLine(e, tone)}{tone === "pendente" && e.to_pay_amount ? ` · ${brl(e.to_pay_amount)}` : ""}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
