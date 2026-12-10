@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Field, Logo } from "@/components/gj";
 import { errMsg } from "@/lib/format";
 import { homeFor, meQuery } from "@/lib/session";
+import { saveIntent } from "@/lib/audience";
 
-const search = z.object({ mode: z.enum(["signin", "signup", "forgot"]).optional() });
+const search = z.object({ mode: z.enum(["signin", "signup", "forgot"]).optional(), para: z.enum(["trabalhar", "contratar"]).optional() });
 
 export const Route = createFileRoute("/auth")({
   validateSearch: search,
@@ -30,7 +31,7 @@ const emailSchema = z.string().trim().email("E-mail inválido").max(255);
 const passSchema = z.string().min(8, "Mínimo de 8 caracteres").max(72);
 
 function AuthPage() {
-  const { mode: initial } = Route.useSearch();
+  const { mode: initial, para } = Route.useSearch();
   const [mode, setMode] = useState(initial ?? "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,6 +46,7 @@ function AuthPage() {
     navigate({ to: homeFor(me), replace: true });
   }
 
+  useEffect(() => { if (para) saveIntent(para); }, [para]);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { if (data.session) goHome(); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,8 +105,11 @@ function AuthPage() {
         <div className="w-full max-w-sm animate-rise">
           <Logo className="md:hidden" />
           <h1 className="mt-4 text-3xl font-extrabold">
-            {mode === "signup" ? "Criar conta" : mode === "forgot" ? "Recuperar senha" : "Bem-vindo de volta"}
+            {mode === "signup" ? (para === "contratar" ? "Criar conta da empresa" : para === "trabalhar" ? "Criar conta para trabalhar" : "Criar conta") : mode === "forgot" ? "Recuperar senha" : "Bem-vindo de volta"}
           </h1>
+          {mode === "signup" && para && (
+            <p className="mt-1 text-sm text-muted-foreground">{para === "contratar" ? "Primeiro o seu acesso. Os dados da empresa vêm no passo seguinte." : "Primeiro o seu acesso. Depois, 4 passos rápidos e você já pode se candidatar."}</p>
+          )}
           {sent ? (
             <div className="mt-6 rounded-2xl bg-success-soft p-4 text-sm font-semibold text-success">{sent}</div>
           ) : (
