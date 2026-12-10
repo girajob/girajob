@@ -40,8 +40,11 @@ function ReviewTeam() {
   const j = job.data;
   if (!j || board.isError) return <EmptyState icon={Users} title="Vaga não encontrada" />;
   const rows = board.data ?? [];
-  const state = reviewWindow(j.ends_at);
-  const pending = rows.filter((r) => r.my_rating == null);
+  // Each person opens when they leave (or at the end) and closes 7 days later; people who never entered are not reviewed.
+  const rowState = (r: (typeof rows)[number]) => (r.checked_in ? reviewWindow(r.opens_at ?? r.ends_at) : "none");
+  const pending = rows.filter((r) => r.my_rating == null && rowState(r) === "open");
+  const state = pending.length || rows.some((r) => rowState(r) === "open") ? "open"
+    : rows.some((r) => rowState(r) === "early") ? "early" : rows.some((r) => r.checked_in) ? "closed" : "none";
   const chosen = pending.filter((r) => (ratings[r.booking_id] ?? 0) > 0);
 
   async function send() {
@@ -72,7 +75,8 @@ function ReviewTeam() {
     <div className="space-y-5">
       <Button asChild variant="ghost" size="sm"><Link to="/contratante/vagas/$id" params={{ id }}><ArrowLeft /> Voltar para a vaga</Link></Button>
       <PageHeader title="Avaliar equipe" subtitle={`${j.title} · ${fmtShift(j.starts_at, j.ends_at)}`} />
-      {state === "early" && <p className="rounded-2xl bg-muted p-4 text-sm font-semibold">A avaliação abre depois do fim do evento.</p>}
+      {state === "early" && <p className="rounded-2xl bg-muted p-4 text-sm font-semibold">A avaliação de cada pessoa abre quando ela sai ou no fim do evento.</p>}
+      {state === "none" && rows.length > 0 && <p className="rounded-2xl bg-muted p-4 text-sm font-semibold">Ninguém registrou entrada neste evento: só quem entrou pode ser avaliado.</p>}
       {state === "closed" && <p className="rounded-2xl bg-muted p-4 text-sm font-semibold">O prazo de 7 dias para avaliar este evento terminou.</p>}
       {!rows.length ? <EmptyState icon={Users} title="Ninguém trabalhou neste evento" /> : (
         <>
@@ -94,12 +98,14 @@ function ReviewTeam() {
                   <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft font-display text-lg font-extrabold text-primary">{initials(r.full_name)}</div>
                   <div className="min-w-0">
                     <div className="truncate font-bold">{r.full_name}</div>
-                    <div className="text-sm text-muted-foreground">{r.role_label ?? "Sem cargo"}{r.checked_in ? "" : " · sem check-in"}</div>
+                    <div className="text-sm text-muted-foreground">{r.role_label ?? "Sem cargo"}{r.checked_in ? "" : " · não entrou"}</div>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-                  {r.my_rating != null ? <Stars value={r.my_rating} label={`Sua nota para ${r.full_name}`} />
-                    : state === "open" ? <Stars value={ratings[r.booking_id] ?? 0} onChange={(v) => setRatings((cur) => ({ ...cur, [r.booking_id]: v }))} label={`Nota para ${r.full_name}`} />
+                  {r.my_rating != null ? <Stars value={r.my_rating} label={`Nota da empresa para ${r.full_name}`} />
+                    : rowState(r) === "early" ? <span className="text-sm text-muted-foreground">Abre quando a pessoa sair</span>
+                    : rowState(r) === "none" ? <span className="text-sm text-muted-foreground">Não entrou: sem avaliação</span>
+                    : rowState(r) === "open" ? <Stars value={ratings[r.booking_id] ?? 0} onChange={(v) => setRatings((cur) => ({ ...cur, [r.booking_id]: v }))} label={`Nota para ${r.full_name}`} />
                     : <span className="text-sm text-muted-foreground">Sem avaliação</span>}
                   <label className="flex items-center gap-2 text-sm font-semibold">
                     <Switch checked={r.in_team} onCheckedChange={(on) => void toggleTeam(r.professional_id, on)} aria-label={`Minha equipe: ${r.full_name}`} />

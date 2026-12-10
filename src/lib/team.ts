@@ -3,7 +3,12 @@ export const REVIEW_TAGS = ["Pagou certo", "Bem organizado", "Equipe respeitosa"
 export const REVIEW_DAYS = 7;
 const DAY = 86_400_000;
 
-/** A job can be reviewed from its end until 7 days later. */
+/** When a hire can be reviewed: the exit time if the person already left, else the scheduled end (database: review_opens_at). */
+export function reviewOpensAt(b: { ends_at: string; checked_out_at?: string | null }): string {
+  return b.checked_out_at && new Date(b.checked_out_at) < new Date(b.ends_at) ? b.checked_out_at : b.ends_at;
+}
+
+/** A job can be reviewed from its end (or the person's exit) until 7 days later. */
 export function reviewWindow(endsAt: string | Date, now: Date = new Date()): "early" | "open" | "closed" {
   const end = new Date(endsAt).getTime();
   if (now.getTime() < end) return "early";

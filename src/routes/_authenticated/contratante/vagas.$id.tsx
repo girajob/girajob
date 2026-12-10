@@ -164,7 +164,7 @@ function ManageJob() {
         {j.status !== "draft" && (canVagas || canGate) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
         {j.status !== "draft" && (canGate || canLists) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
         {canMoney && j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
-        {canVagas && reviewWindow(j.ends_at) !== "early" && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
+        {canVagas && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant={reviewWindow(j.ends_at) === "open" ? "cta" : "outline"}><Link to="/contratante/vagas/$id/avaliar" params={{ id }}><Star /> Avaliar equipe</Link></Button>}
         {(j.status === "published" || j.status === "filled") && j.approval === "aprovada" && (
           <Button variant="outline" onClick={async () => {
             const url = jobShareUrl(window.location.origin, id);

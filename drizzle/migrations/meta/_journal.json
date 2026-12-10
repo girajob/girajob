@@ -617,6 +617,13 @@
       "when": 1796868139663,
       "tag": "0087_apply_pending_0086",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796868140663,
+      "tag": "0088_reviews_after_exit",
+      "breakpoints": true
     }
   ]
 }
