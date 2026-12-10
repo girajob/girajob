@@ -288,6 +288,9 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
           <Field label="Início *" error={errors.start_time}><Input type="time" value={f.start_time} onChange={set("start_time")} /></Field>
           <Field label="Término *" error={errors.end_time}><Input type="time" value={f.end_time} onChange={set("end_time")} /></Field>
         </div>
+        {editingLive && (
+          <p className="rounded-xl bg-muted px-3 py-2 text-sm">Mudou o dia ou o horário? Quem já foi contratado passa a ter o novo horário e recebe um aviso; os candidatos também são avisados. Se o dia mudar, os contratados confirmam a presença de novo.</p>
+        )}
         {shift?.crossesMidnight && (
           <p className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-sm font-semibold text-primary">
             <Moon className="size-4" /> O serviço termina no dia seguinte.
