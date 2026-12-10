@@ -8,6 +8,7 @@ import { jobPill } from "@/lib/job-approval";
 import { EnableNoticesCard } from "@/components/notices";
 import { CompanyAttention } from "@/components/company-attention";
 import { HowItWorksCard } from "@/components/how-it-works";
+import { InstallAppCard } from "@/components/install-app";
 import { useMe, useCan } from "@/lib/session";
 import { companyEventsQuery, companyJobsQuery } from "@/lib/contractor-queries";
 import { fillRate } from "@/lib/jobs";
@@ -43,6 +44,7 @@ function Dashboard() {
         action={canVagas ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
       <EnableNoticesCard />
       <HowItWorksCard audience="company" />
+      <InstallAppCard audience="company" />
       {cid && <CompanyAttention companyId={cid} />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Publicadas" value={published.length} icon={Briefcase} />

@@ -1,7 +1,27 @@
 // GiraJob notices worker: shows push notifications and opens the right screen on tap.
-// It has no fetch handler and caches nothing, so it never serves stale pages.
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// It caches only the offline page: pages always come from the network, and the offline page shows
+// only when a page cannot load at all (no connection). It never serves stale pages.
+const OFFLINE = "gj-offline-v1";
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(OFFLINE).then((c) => c.addAll(["/offline.html", "/icon-192.png"])).catch(() => {}));
+});
+self.addEventListener("activate", (event) => event.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith("gj-offline-") && k !== OFFLINE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  if (req.mode === "navigate") {
+    event.respondWith(fetch(req).catch(async () => (await caches.match("/offline.html")) || Response.error()));
+    return;
+  }
+  if (new URL(req.url).pathname === "/icon-192.png") {
+    event.respondWith(fetch(req).catch(async () => (await caches.match("/icon-192.png")) || Response.error()));
+  }
+});
 
 self.addEventListener("push", (event) => {
   let data = {};
