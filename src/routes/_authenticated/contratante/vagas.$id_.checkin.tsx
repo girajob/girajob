@@ -98,7 +98,37 @@ function CheckinBoard() {
             {(search || only) && <Button variant="ghost" size="sm" onClick={() => { setSearch(""); setOnly(null); }}>Limpar filtros</Button>}
             <span className="text-sm text-muted-foreground">{shown.length} de {byRole.length}</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border bg-card shadow-card">
+          {/* Phones: one card per person. */}
+          <ul className="space-y-2 md:hidden">
+            {!shown.length && <li className="rounded-2xl border bg-card p-4 text-center text-sm text-muted-foreground">Ninguém encontrado com esse filtro.</li>}
+            {shown.map((r) => {
+              const status = r.status as BoardStatus;
+              const late = arrivedLateBy(r);
+              return (
+                <li key={r.booking_id} className="space-y-2 rounded-2xl border bg-card p-3 shadow-card">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-bold">{r.professional_name}</p>
+                      <p className="text-sm text-muted-foreground">{r.role_label ?? "—"}</p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", TONE[status])}>{BOARD_STATUS_LABEL[status] ?? r.status}</span>
+                      {late !== null && <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold", TONE.atrasado)}>{late} min atrasado</span>}
+                    </div>
+                  </div>
+                  <p className="text-sm">
+                    {r.checked_in_at ? <>Entrou {fmtTime(r.checked_in_at)}{r.checked_out_at && <> · saiu {fmtTime(r.checked_out_at)}{r.out_method === "automatica" && <span className="text-muted-foreground"> (automática)</span>}</>}</> : <span className="text-muted-foreground">Previsto {fmtTime(r.starts_at)}</span>}
+                    {r.checked_in_at && <span className="text-muted-foreground"> · {whereLabel(r)}</span>}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {!r.checked_out_at && <Button size="sm" variant="outline" className="flex-1" onClick={() => setGate(r)}><DoorOpen /> {r.checked_in_at ? "Saída pela portaria" : "Marcar pela portaria"}</Button>}
+                    <Button size="sm" variant="ghost" className="flex-1" onClick={() => setReport(r)} aria-label={`Ocorrência ou elogio: ${r.professional_name}`}><ShieldAlert /> Ocorrência</Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-2xl border bg-card shadow-card md:block">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b text-xs uppercase tracking-wide text-muted-foreground">
                 <tr><th className="p-3">Nome</th><th className="p-3">Cargo</th><th className="p-3">Situação</th><th className="p-3">Hora</th><th className="p-3">Onde</th><th className="p-3"><span className="sr-only">Portaria</span></th></tr>
