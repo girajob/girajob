@@ -4736,13 +4736,6 @@ export type Database = {
           venue: string
         }[]
       }
-      my_member_scope: { Args: Record<PropertyKey, never>; Returns: { categories: string[]; company_id: string; names: string[] }[] }
-      set_member_scope: { Args: { _categories: string[]; _member: string }; Returns: undefined }
-      company_member_scopes: { Args: Record<PropertyKey, never>; Returns: { categories: string[] | null; member_id: string }[] }
-      company_payment_overview: {
-        Args: { _company: string }
-        Returns: { deposit_open: boolean; ends_at: string; entered: number; hired: number; job_id: string; open_disputes: number; paid: number; payer: string; starts_at: string; title: string; to_pay: number; to_pay_amount: number }[]
-      }
       portaria_face_coverage: {
         Args: { _job: string }
         Returns: {
