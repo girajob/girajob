@@ -4673,9 +4673,6 @@ export type Database = {
           venue: string
         }[]
       }
-      admin_set_fee_waiver: { Args: { _company: string; _note?: string; _on: boolean; _until?: string }; Returns: number }
-      admin_fee_waivers: { Args: Record<PropertyKey, never>; Returns: { company_id: string; note: string | null; set_at: string; until: string | null }[] }
-      job_fee_waived: { Args: { _job: string }; Returns: boolean }
       portaria_face_coverage: {
         Args: { _job: string }
         Returns: {
