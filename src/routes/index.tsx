@@ -35,8 +35,8 @@ function Landing() {
             Profissionais encontram vagas em festas, bares e restaurantes. Contratantes montam equipes confiáveis em minutos.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild size="lg" variant="cta"><Link to="/auth" search={{ mode: "signup" }}>Quero trabalhar <ArrowRight /></Link></Button>
-            <Button asChild size="lg" variant="outline"><Link to="/auth" search={{ mode: "signup" }}>Quero contratar</Link></Button>
+            <Button asChild size="lg" variant="cta"><Link to="/trabalhar">Quero trabalhar <ArrowRight /></Link></Button>
+            <Button asChild size="lg" variant="outline"><Link to="/contratar">Quero contratar</Link></Button>
           </div>
         </div>
         <div className="relative">

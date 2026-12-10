@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContratarRouteImport } from './routes/contratar'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as TrabalharRouteImport } from './routes/trabalhar'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedContratanteRouteRouteImport } from './routes/_authenticated/contratante/route'
 import { Route as AuthenticatedEscolherPerfilRouteImport } from './routes/_authenticated/escolher-perfil'
@@ -105,6 +107,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContratarRoute = ContratarRouteImport.update({
+  id: '/contratar',
+  path: '/contratar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -113,6 +120,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const TermosRoute = TermosRouteImport.update({
   id: '/termos',
   path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrabalharRoute = TrabalharRouteImport.update({
+  id: '/trabalhar',
+  path: '/trabalhar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -566,8 +578,10 @@ const ApiTilesZXYRoute = ApiTilesZXYRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/contratar': typeof ContratarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
+  '/trabalhar': typeof TrabalharRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
   '/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
@@ -648,8 +662,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/contratar': typeof ContratarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
+  '/trabalhar': typeof TrabalharRoute
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
@@ -727,8 +743,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contratar': typeof ContratarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
+  '/trabalhar': typeof TrabalharRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
   '/_authenticated/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
@@ -811,8 +829,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/contratar'
     | '/reset-password'
     | '/termos'
+    | '/trabalhar'
     | '/admin'
     | '/contratante'
     | '/portaria'
@@ -893,8 +913,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/contratar'
     | '/reset-password'
     | '/termos'
+    | '/trabalhar'
     | '/escolher-perfil'
     | '/inicio'
     | '/ativar-empresa/$token'
@@ -971,8 +993,10 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/contratar'
     | '/reset-password'
     | '/termos'
+    | '/trabalhar'
     | '/_authenticated/admin'
     | '/_authenticated/contratante'
     | '/_authenticated/portaria'
@@ -1055,8 +1079,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ContratarRoute: typeof ContratarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermosRoute: typeof TermosRoute
+  TrabalharRoute: typeof TrabalharRoute
   AtivarEmpresaTokenRoute: typeof AtivarEmpresaTokenRoute
   ConviteVendedorTokenRoute: typeof ConviteVendedorTokenRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
@@ -1089,6 +1115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contratar': {
+      id: '/contratar'
+      path: '/contratar'
+      fullPath: '/contratar'
+      preLoaderRoute: typeof ContratarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -1101,6 +1134,13 @@ declare module '@tanstack/react-router' {
       path: '/termos'
       fullPath: '/termos'
       preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trabalhar': {
+      id: '/trabalhar'
+      path: '/trabalhar'
+      fullPath: '/trabalhar'
+      preLoaderRoute: typeof TrabalharRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -1872,8 +1912,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ContratarRoute: ContratarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermosRoute: TermosRoute,
+  TrabalharRoute: TrabalharRoute,
   AtivarEmpresaTokenRoute: AtivarEmpresaTokenRoute,
   ConviteVendedorTokenRoute: ConviteVendedorTokenRoute,
   ConviteTokenRoute: ConviteTokenRoute,

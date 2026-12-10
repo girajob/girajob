@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Briefcase, Building2 } from "lucide-react";
 import { toast } from "sonner";
@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/gj";
 import { errMsg } from "@/lib/format";
 import { homeFor, meQuery } from "@/lib/session";
+import { accountTypeFor, clearIntent, readIntent } from "@/lib/audience";
 
 export const Route = createFileRoute("/_authenticated/escolher-perfil")({
   head: () => ({ meta: [{ title: "Escolha seu perfil — GiraJob" }] }),
@@ -20,10 +21,18 @@ function Choose() {
   async function pick(t: "professional" | "contractor") {
     setBusy(true);
     const { error } = await supabase.rpc("choose_account_type", { _type: t });
+    clearIntent();
     if (error) { setBusy(false); toast.error(errMsg(error)); return; }
     const me = await qc.fetchQuery({ ...meQuery, staleTime: 0 });
     navigate({ to: homeFor(me), replace: true });
   }
+  // Came from "Quero trabalhar" / "Quero contratar": that choice was already made, do not ask again.
+  const asked = useRef(false);
+  useEffect(() => {
+    const intent = readIntent();
+    if (intent && !asked.current) { asked.current = true; void pick(accountTypeFor(intent)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center p-6">
       <Logo />
