@@ -3659,11 +3659,6 @@ export type Database = {
           status: string
         }[]
       }
-      send_job_team_message: { Args: { _job: string; _body: string; _target?: string }; Returns: number }
-      job_team_messages_list: {
-        Args: { _job: string }
-        Returns: { body: string; created_at: string; id: string; recipients: number; sender: string; target: string }[]
-      }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {
