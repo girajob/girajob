@@ -1,10 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { maskCep, maskPhone } from "@/lib/masks";
 import { cpfDigits, formatCpf, isValidCpf } from "@/lib/cpf";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Crosshair, Upload } from "lucide-react";
+import { Check, ChevronDown, Crosshair, FileCheck2, RefreshCw, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,11 +12,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Field, Spinner } from "@/components/gj";
+import { SelfieCapture, type Selfie } from "@/components/selfie-capture";
 import { useMe } from "@/lib/session";
 import { categoriesQuery } from "@/lib/pro-queries";
 import { uploadMedia, useMediaUrl } from "@/lib/media";
 import { errMsg } from "@/lib/format";
 import { fetchCep } from "@/lib/br-lookup";
+import { readPhoto } from "@/lib/face";
+import { faceDistance } from "@/lib/face-rules";
+import { CONSENT_ITEMS, TERMS_VERSION, latestConsents, myConsentsQuery, type ConsentItem } from "@/lib/consents";
+import { TERMS_SUMMARY } from "@/lib/terms";
+import { STEP_FROM_OLD, signupProblem } from "@/lib/signup";
 import { cn } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -25,22 +31,29 @@ export const Route = createFileRoute("/_authenticated/profissional/cadastro")({
   component: Wizard,
 });
 
-const STEPS = ["Dados pessoais", "Endereço", "Foto", "Categorias", "Experiência", "Documentos", "Termos"];
+const STEPS = ["Seus dados", "O que você faz", "Quem é você", "Pix e termos"];
 
 function Wizard() {
   const { data: me, isLoading } = useMe();
   const cats = useQuery(categoriesQuery);
+  const consents = useQuery(myConsentsQuery);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
   const [f, setF] = useState({ full_name: "", phone: "", birth_date: "", address_line: "", postal_code: "", city: "", state: "", bio: "", skills: "", experience_years: "", pix_key_type: "", pix_key: "", cpf: "" });
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [retake, setRetake] = useState(false);
+  const [selfie, setSelfie] = useState<Selfie | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [useFace, setUseFace] = useState(true);
   const [picked, setPicked] = useState<string[]>([]);
-  const [doc, setDoc] = useState<string | null>(null);
-  const [terms, setTerms] = useState(false);
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [hasDoc, setHasDoc] = useState(false);
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   const avatarUrl = useMediaUrl(avatar);
 
   useEffect(() => {
@@ -52,60 +65,100 @@ function Wizard() {
     setLat(p.approx_lat != null ? Number(p.approx_lat) : null);
     setLng(p.approx_lng != null ? Number(p.approx_lng) : null);
     setAvatar(p.avatar_url);
-    setStep(Math.min(7, Math.max(1, p.onboarding_step)));
+    setStep(p.status === "incomplete" ? STEP_FROM_OLD[Math.min(7, Math.max(1, p.onboarding_step))] ?? 1 : 1);
     supabase.from("professional_categories_map").select("category_id").eq("professional_id", p.id)
       .then(({ data }) => setPicked((data ?? []).map((d) => d.category_id)));
+    supabase.storage.from("documents").list(p.id, { search: "documento-", limit: 1 })
+      .then(({ data }) => setHasDoc(!!data?.some((x) => x.name.startsWith("documento-"))));
   }, [me?.profile]);
+
+  useEffect(() => {
+    if (!consents.data) return;
+    const latest = latestConsents(consents.data);
+    setChecked(Object.fromEntries(CONSENT_ITEMS.map((c) => {
+      const r = latest.get(c.item);
+      return [c.item, !!r?.accepted && (!c.required || r.version === TERMS_VERSION)];
+    })));
+  }, [consents.data]);
 
   if (isLoading || !me?.profile) return <Spinner />;
   const uid = me.user.id;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-
-  function validate(): string | null {
-    if (step === 1) {
-      if (f.full_name.trim().length < 3) return "Informe seu nome completo";
-      if (!/^[\d\s()+-]{10,20}$/.test(f.phone)) return "Telefone inválido";
-      if (!f.birth_date) return "Informe sua data de nascimento";
-      const age = (Date.now() - new Date(f.birth_date).getTime()) / (365.25 * 864e5);
-      if (age < 18) return "É preciso ter 18 anos ou mais";
-      if (!isValidCpf(f.cpf)) return "CPF inválido. Confira os números.";
-      if (f.pix_key.trim() && !f.pix_key_type) return "Escolha o tipo da sua chave Pix";
-    }
-    if (step === 2) {
-      if (!f.city.trim()) return "Informe a cidade";
-      if (!/^[A-Za-z]{2}$/.test(f.state)) return "Use a sigla do estado (ex.: SP)";
-    }
-    if (step === 4 && !picked.length) return "Escolha ao menos uma categoria";
-    if (step === 7 && !terms) return "Aceite os termos para concluir";
-    return null;
-  }
+  const editing = me.profile.status !== "incomplete";
 
   async function next() {
-    const err = validate();
+    const err = signupProblem(step, {
+      ...f, picked: picked.length, hasSelfie: !!selfie || (!!avatar && !retake), hasDoc: hasDoc || !!docFile,
+      requiredOk: CONSENT_ITEMS.filter((c) => c.required).every((c) => checked[c.item]),
+    });
     if (err) { toast.error(err); return; }
     setBusy(true);
     try {
-      const patch: Database["public"]["Tables"]["profiles"]["Update"] = { onboarding_step: Math.min(7, step + 1) };
+      const patch: Database["public"]["Tables"]["profiles"]["Update"] = { onboarding_step: Math.max(me!.profile!.onboarding_step, [0, 4, 6, 7, 7][step] ?? 7) };
       if (step === 1) Object.assign(patch, { full_name: f.full_name.trim(), phone: f.phone.trim(), birth_date: f.birth_date, cpf: cpfDigits(f.cpf),
-        pix_key: f.pix_key.trim() || null, pix_key_type: f.pix_key.trim() ? f.pix_key_type : null });
-      if (step === 2) Object.assign(patch, { address_line: f.address_line.trim() || null, postal_code: f.postal_code.trim() || null, city: f.city.trim(), state: f.state.toUpperCase(), approx_lat: lat, approx_lng: lng });
-      if (step === 3) Object.assign(patch, { avatar_url: avatar });
-      if (step === 4) {
+        address_line: f.address_line.trim() || null, postal_code: f.postal_code.trim() || null, city: f.city.trim(), state: f.state.toUpperCase(), approx_lat: lat, approx_lng: lng });
+      if (step === 2) {
         const { error: d } = await supabase.from("professional_categories_map").delete().eq("professional_id", uid);
         if (d) throw d;
         const { error: i } = await supabase.from("professional_categories_map").insert(picked.map((c) => ({ professional_id: uid, category_id: c })));
         if (i) throw i;
+        Object.assign(patch, { bio: f.bio.trim() || null, skills: f.skills.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20), experience_years: f.experience_years ? Number(f.experience_years) : null });
       }
-      if (step === 5) Object.assign(patch, { bio: f.bio.trim() || null, skills: f.skills.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20), experience_years: f.experience_years ? Number(f.experience_years) : null });
-      if (step === 7) Object.assign(patch, { terms_accepted_at: new Date().toISOString(), status: "pending_verification" });
+      if (step === 3) await saveIdentity(patch);
+      if (step === 4) {
+        Object.assign(patch, { pix_key: f.pix_key.trim(), pix_key_type: f.pix_key_type, terms_accepted_at: new Date().toISOString() });
+        if (!editing || me!.profile!.status === "rejected") Object.assign(patch, { status: "pending_verification" });
+        await saveConsents();
+      }
       const { error } = await supabase.from("profiles").update(patch).eq("id", uid);
       if (error) throw error;
-      if (step === 7) {
+      if (step === 4) {
         await qc.invalidateQueries({ queryKey: ["me"] });
-        toast.success("Cadastro concluído! Você já pode se candidatar.");
+        await qc.invalidateQueries({ queryKey: ["my-consents"] });
+        toast.success(editing ? "Cadastro atualizado" : "Cadastro enviado! A GiraJob confere e libera a sua conta.");
         navigate({ to: "/profissional" });
       } else setStep(step + 1);
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
+  }
+
+  /** Uploads what is new, compares the selfie with the ID photo (hint for the admin) and, if wanted, registers the face. */
+  async function saveIdentity(patch: Database["public"]["Tables"]["profiles"]["Update"]) {
+    if (selfie) {
+      const path = await uploadMedia(uid, selfie.file, "avatar");
+      Object.assign(patch, { avatar_url: path });
+      setAvatar(path);
+    }
+    if (docFile) {
+      const path = `${uid}/documento-${Date.now()}.${docFile.name.split(".").pop() || "jpg"}`;
+      const { error } = await supabase.storage.from("documents").upload(path, docFile);
+      if (error) throw error;
+      setHasDoc(true);
+    }
+    if (selfie?.descriptor && docFile && docFile.type.startsWith("image/")) {
+      const url = URL.createObjectURL(docFile);
+      const fromDoc = await readPhoto(url).catch(() => null);
+      URL.revokeObjectURL(url);
+      await supabase.rpc("set_identity_check", { _distance: fromDoc ? faceDistance(fromDoc, selfie.descriptor) : null });
+    } else if (selfie || docFile) {
+      await supabase.rpc("set_identity_check", { _distance: null });
+    }
+    if (selfie?.descriptor && useFace) {
+      await supabase.rpc("set_my_face", { _descriptor: selfie.descriptor, _consent: true });
+    }
+    setSelfie(null);
+    setDocFile(null);
+    setRetake(false);
+  }
+
+  async function saveConsents() {
+    const latest = latestConsents(consents.data ?? []);
+    const rows = CONSENT_ITEMS.filter((c) => {
+      const r = latest.get(c.item);
+      return !r || r.accepted !== !!checked[c.item] || r.version !== TERMS_VERSION;
+    }).map((c) => ({ item: c.item as ConsentItem, version: TERMS_VERSION, accepted: !!checked[c.item] }));
+    if (!rows.length) return;
+    const { error } = await supabase.from("consents").insert(rows);
+    if (error) throw error;
   }
 
   async function lookupCep(value = f.postal_code) {
@@ -119,7 +172,6 @@ function Wizard() {
       city: info.localidade || p.city,
       state: info.uf || p.state,
     }));
-    toast.success("Endereço preenchido pelo CEP");
   }
 
   function locate() {
@@ -129,35 +181,95 @@ function Wizard() {
     );
   }
 
-  async function uploadAvatar(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try { setAvatar(await uploadMedia(uid, file, "avatar")); } catch (err) { toast.error(errMsg(err)); }
-  }
-  async function uploadDoc(e: React.ChangeEvent<HTMLInputElement>) {
+  function pickDoc(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) { toast.error("Arquivo maior que 10 MB"); return; }
-    const path = `${uid}/documento-${Date.now()}.${file.name.split(".").pop()}`;
-    const { error } = await supabase.storage.from("documents").upload(path, file);
-    if (error) { toast.error(errMsg(error)); return; }
-    setDoc(file.name); toast.success("Documento enviado com segurança");
+    setDocFile(file);
   }
+
+  const showSelfieCamera = (!avatar || retake) && !selfie;
+  const selfiePreview = selfie ? preview : avatarUrl;
 
   return (
     <div className="mx-auto max-w-xl">
-      <p className="text-sm font-semibold text-muted-foreground">Etapa {step} de 7</p>
+      <p className="text-sm font-semibold text-muted-foreground">Passo {step} de 4</p>
       <h1 className="text-2xl font-extrabold">{STEPS[step - 1]}</h1>
-      <Progress value={(step / 7) * 100} className="mt-3" />
+      <Progress value={(step / 4) * 100} className="mt-3" />
       <div className="mt-6 space-y-4 rounded-2xl border bg-card p-5 shadow-card">
         {step === 1 && <>
-          <Field label="Nome completo"><Input value={f.full_name} onChange={set("full_name")} maxLength={120} /></Field>
-          <Field label="Celular"><Input value={f.phone} onChange={(e) => setF((p) => ({ ...p, phone: maskPhone(e.target.value) }))} inputMode="tel" placeholder="(11) 99999-9999" maxLength={15} /></Field>
-          <Field label="Data de nascimento"><Input type="date" value={f.birth_date} onChange={set("birth_date")} /></Field>
-          <Field label="CPF" hint="Usado só na lista de presença dos eventos em que você for contratado. Não aparece no seu perfil.">
+          <Field label="Nome completo"><Input value={f.full_name} onChange={set("full_name")} maxLength={120} autoComplete="name" /></Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Celular (WhatsApp)"><Input value={f.phone} onChange={(e) => setF((p) => ({ ...p, phone: maskPhone(e.target.value) }))} inputMode="tel" autoComplete="tel" placeholder="(11) 99999-9999" maxLength={15} /></Field>
+            <Field label="Data de nascimento"><Input type="date" value={f.birth_date} onChange={set("birth_date")} /></Field>
+          </div>
+          <Field label="CPF" hint="Só aparece na lista de presença dos eventos em que você for contratado.">
             <Input value={f.cpf} onChange={(e) => setF({ ...f, cpf: formatCpf(e.target.value) })} inputMode="numeric" autoComplete="off" placeholder="000.000.000-00" maxLength={14} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+          <div className="grid gap-4 grid-cols-[1fr_1fr_70px]">
+            <Field label="CEP"><Input value={f.postal_code} onChange={(e) => { const v = maskCep(e.target.value); setF((p) => ({ ...p, postal_code: v })); if (v.replace(/\D/g, "").length === 8 && v.replace(/\D/g, "") !== f.postal_code.replace(/\D/g, "")) void lookupCep(v); }} maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" /></Field>
+            <Field label="Cidade"><Input value={f.city} onChange={set("city")} maxLength={80} /></Field>
+            <Field label="UF"><Input value={f.state} onChange={set("state")} maxLength={2} /></Field>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={locate}><Crosshair /> {lat != null ? "Localização aproximada salva" : "Usar minha localização (vagas mais perto)"}</Button>
+          <p className="text-xs text-muted-foreground">Seu endereço nunca é mostrado às empresas.</p>
+        </>}
+
+        {step === 2 && <>
+          <p className="text-sm text-muted-foreground">Toque em tudo o que você sabe fazer. Você recebe vagas dessas funções.</p>
+          <div className="flex flex-wrap gap-2">
+            {cats.data?.filter((c) => c.active).map((c) => {
+              const on = picked.includes(c.id);
+              return (
+                <button key={c.id} type="button" aria-pressed={on} onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
+                  className={cn("flex min-h-10 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-semibold", on ? "border-cta bg-cta-soft text-cta-ink" : "bg-card")}>
+                  {on && <Check className="size-4" />}{c.name}
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="flex items-center gap-1 text-sm font-semibold text-primary">
+            <ChevronDown className={cn("size-4 transition", more && "rotate-180")} /> Contar mais sobre você (opcional)
+          </button>
+          {more && <>
+            <Field label="Anos de experiência"><Input type="number" min={0} max={80} value={f.experience_years} onChange={set("experience_years")} /></Field>
+            <Field label="Habilidades" hint="Separe por vírgula"><Input value={f.skills} onChange={set("skills")} placeholder="Coquetelaria, inglês, atendimento VIP" /></Field>
+            <Field label="Sobre você"><Textarea value={f.bio} onChange={set("bio")} maxLength={1000} /></Field>
+          </>}
+        </>}
+
+        {step === 3 && <>
+          <div>
+            <h2 className="font-bold">1. Selfie</h2>
+            <p className="text-sm text-muted-foreground">Vira a foto do seu perfil e é a que a portaria confere na entrada.</p>
+            <div className="mt-3">
+              {showSelfieCamera ? <SelfieCapture onTaken={(x) => { if (preview) URL.revokeObjectURL(preview); setPreview(URL.createObjectURL(x.file)); setSelfie(x); }} /> : (
+                <div className="flex items-center gap-4">
+                  {selfiePreview && <img src={selfiePreview} alt="Sua selfie" className="size-24 rounded-2xl object-cover" />}
+                  <Button type="button" variant="outline" size="sm" onClick={() => { setSelfie(null); setRetake(true); }}><RefreshCw /> Tirar outra</Button>
+                </div>
+              )}
+            </div>
+            {selfie?.descriptor && (
+              <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm">
+                <Checkbox className="mt-0.5" checked={useFace} onCheckedChange={(v) => setUseFace(v === true)} />
+                <span><strong>Usar meu rosto para entrar nos eventos</strong> (opcional). Guardamos só uma assinatura em números, não a foto. Dá para apagar em Perfil.</span>
+              </label>
+            )}
+          </div>
+          <div className="border-t pt-4">
+            <h2 className="font-bold">2. Documento com foto</h2>
+            <p className="text-sm text-muted-foreground">Foto do RG ou da CNH, com o rosto e os dados legíveis. Fica guardado em sigilo e nunca aparece para as empresas.</p>
+            <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed p-3 font-semibold text-primary">
+              {docFile || hasDoc ? <FileCheck2 className="size-5 text-success" /> : <Upload className="size-5" />}
+              {docFile ? docFile.name : hasDoc ? "Documento enviado · trocar" : "Enviar foto do documento"}
+              <input type="file" accept="image/*,application/pdf" className="hidden" onChange={pickDoc} />
+            </label>
+          </div>
+        </>}
+
+        {step === 4 && <>
+          <div className="grid gap-4 sm:grid-cols-[170px_1fr]">
             <Field label="Tipo de chave Pix">
               <select value={f.pix_key_type} onChange={(e) => setF({ ...f, pix_key_type: e.target.value })}
                 className="h-10 w-full rounded-xl border border-input bg-card px-3 text-sm">
@@ -169,62 +281,30 @@ function Wizard() {
                 <option value="random">Chave aleatória</option>
               </select>
             </Field>
-            <Field label="Chave Pix" hint="Mostrada somente ao contratante que te contratar, para ele efetuar o pagamento.">
+            <Field label="Chave Pix" hint="Para receber. Só a empresa que te contratar vê.">
               <Input value={f.pix_key} onChange={set("pix_key")} maxLength={120} placeholder="Sua chave Pix" />
             </Field>
           </div>
-        </>}
-        {step === 2 && <>
-          <Field label="Endereço" hint="Nunca é mostrado aos contratantes."><Input value={f.address_line} onChange={set("address_line")} maxLength={200} /></Field>
-          <div className="grid gap-4 sm:grid-cols-[1fr_1fr_90px]">
-            <Field label="CEP" hint="Preenche rua, bairro e cidade sozinho."><Input value={f.postal_code} onChange={(e) => { const v = maskCep(e.target.value); setF((p) => ({ ...p, postal_code: v })); if (v.replace(/\D/g, "").length === 8 && v.replace(/\D/g, "") !== f.postal_code.replace(/\D/g, "")) void lookupCep(v); }} maxLength={9} inputMode="numeric" placeholder="00000-000" /></Field>
-            <Field label="Cidade"><Input value={f.city} onChange={set("city")} maxLength={80} /></Field>
-            <Field label="UF"><Input value={f.state} onChange={set("state")} maxLength={2} /></Field>
+          <div className="rounded-xl bg-muted/60 p-3">
+            <p className="text-sm font-bold">Antes de aceitar, em poucas linhas</p>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {TERMS_SUMMARY.map((t) => <li key={t.title} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success" /><span><strong>{t.title}.</strong> {t.text}</span></li>)}
+            </ul>
+            <Link to="/termos" target="_blank" className="mt-2 inline-block text-sm font-semibold text-primary underline">Ler os termos completos</Link>
           </div>
-          <Button type="button" variant="outline" onClick={locate}><Crosshair /> {lat != null ? "Localização aproximada salva" : "Usar minha localização aproximada"}</Button>
-          <p className="text-xs text-muted-foreground">Usada só para calcular distâncias (arredondada a ~1 km).</p>
-        </>}
-        {step === 3 && (
-          <div className="flex flex-col items-center gap-4">
-            <div className="grid size-32 place-items-center overflow-hidden rounded-3xl bg-primary-soft text-primary">
-              {avatarUrl ? <img src={avatarUrl} alt="Sua foto" className="size-full object-cover" /> : <Upload className="size-8" />}
-            </div>
-            <label className="cursor-pointer font-semibold text-primary">Escolher foto<input type="file" accept="image/*" className="hidden" onChange={uploadAvatar} /></label>
+          <div className="space-y-1">
+            {CONSENT_ITEMS.map((c) => (
+              <label key={c.item} className="flex cursor-pointer items-start gap-3 rounded-xl p-2 hover:bg-muted/50">
+                <Checkbox className="mt-0.5" checked={!!checked[c.item]} onCheckedChange={(v) => setChecked({ ...checked, [c.item]: v === true })} />
+                <span className="text-sm"><span className="font-semibold">{c.label}</span>{!c.required && <span className="ml-1.5 text-xs text-muted-foreground">opcional</span>}</span>
+              </label>
+            ))}
           </div>
-        )}
-        {step === 4 && (
-          <div className="flex flex-wrap gap-2">
-            {cats.data?.filter((c) => c.active).map((c) => {
-              const on = picked.includes(c.id);
-              return (
-                <button key={c.id} type="button" onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
-                  className={cn("flex items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-semibold", on ? "border-cta bg-cta-soft text-cta-ink" : "bg-card")}>
-                  {on && <Check className="size-4" />}{c.name}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {step === 5 && <>
-          <Field label="Anos de experiência"><Input type="number" min={0} max={80} value={f.experience_years} onChange={set("experience_years")} /></Field>
-          <Field label="Habilidades" hint="Separe por vírgula"><Input value={f.skills} onChange={set("skills")} placeholder="Coquetelaria, inglês, atendimento VIP" /></Field>
-          <Field label="Sobre você"><Textarea value={f.bio} onChange={set("bio")} maxLength={1000} /></Field>
         </>}
-        {step === 6 && <>
-          <p className="text-sm">Envie um documento com foto (RG ou CNH). Ele fica em armazenamento privado e nunca é exibido para contratantes.</p>
-          <label className="flex cursor-pointer items-center gap-2 font-semibold text-primary"><Upload className="size-5" />{doc ?? "Enviar documento"}<input type="file" accept="image/*,application/pdf" className="hidden" onChange={uploadDoc} /></label>
-          <p className="rounded-xl bg-warning-soft p-3 text-xs font-semibold text-warning">A verificação de identidade será feita por um serviço especializado. Até lá, seu cadastro fica como "Aguardando verificação".</p>
-        </>}
-        {step === 7 && (
-          <label className="flex items-start gap-3 text-sm">
-            <Checkbox checked={terms} onCheckedChange={(v) => setTerms(!!v)} />
-            Li e aceito os Termos de Uso e a Política de Privacidade do GiraJob.
-          </label>
-        )}
       </div>
       <div className="mt-5 flex justify-between">
         <Button variant="ghost" disabled={step === 1 || busy} onClick={() => setStep(step - 1)}>Voltar</Button>
-        <Button variant="cta" disabled={busy} onClick={next}>{busy ? "Salvando…" : step === 7 ? "Concluir cadastro" : step === 6 || step === 3 ? "Continuar" : "Próximo"}</Button>
+        <Button variant="cta" disabled={busy} onClick={() => void next()}>{busy ? "Salvando…" : step === 4 ? (editing ? "Salvar" : "Enviar cadastro") : "Continuar"}</Button>
       </div>
     </div>
   );

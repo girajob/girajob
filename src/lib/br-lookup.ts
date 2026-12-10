@@ -16,7 +16,7 @@ export async function fetchCep(cep: string): Promise<CepInfo | null> {
   }
 }
 
-export type CnpjInfo = { razao_social: string; nome_fantasia: string; logradouro: string; numero: string; complemento: string; bairro: string; municipio: string; uf: string; cep: string; telefone: string };
+export type CnpjInfo = { razao_social: string; nome_fantasia: string; logradouro: string; numero: string; complemento: string; bairro: string; municipio: string; uf: string; cep: string; telefone: string; situacao: string; abertura: string };
 
 export async function fetchCnpj(cnpj: string): Promise<CnpjInfo | null> {
   const digits = cnpj.replace(/\D/g, "");
@@ -37,8 +37,15 @@ export async function fetchCnpj(cnpj: string): Promise<CnpjInfo | null> {
       uf: d.uf ?? "",
       cep: d.cep ?? "",
       telefone: d.ddd_telefone_1 ?? "",
+      situacao: d.descricao_situacao_cadastral ?? "",
+      abertura: d.data_inicio_atividade ?? "",
     };
   } catch {
     return null;
   }
+}
+
+/** Receita situation "ATIVA" is the only one a company can work with. */
+export function cnpjActive(situacao: string) {
+  return situacao.trim().toUpperCase() === "ATIVA";
 }

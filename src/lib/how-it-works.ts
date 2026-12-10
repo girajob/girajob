@@ -13,7 +13,7 @@ export function workerGuide(entryHours: number): Guide {
     title: "Como funciona para quem trabalha",
     intro: "Do cadastro até o dinheiro na conta: veja cada passo de um trabalho pela GiraJob.",
     steps: [
-      { icon: "user", title: "Complete o seu cadastro", text: "Seus dados, as funções que você faz, um documento com foto e a sua chave Pix. A GiraJob confere e libera a conta (só para maiores de 18 anos).", tips: ["Foto de rosto clara ajuda a empresa a escolher você", "Marque todas as funções que você sabe fazer"] },
+      { icon: "user", title: "Complete o seu cadastro", text: "Em 4 passos: seus dados, as funções que você faz, uma selfie com o RG ou a CNH, e a sua chave Pix. A GiraJob confere e libera a conta (só para maiores de 18 anos).", tips: ["A selfie vira a foto do perfil: rosto de frente e bem iluminado", "Marque todas as funções que você sabe fazer"] },
       { icon: "search", title: "Encontre vagas", text: "Em Explorar você vê as vagas perto de você, em lista ou no mapa. Quando sai uma vaga nova da sua função, você recebe um aviso no celular." },
       { icon: "send", title: "Candidate-se", text: "Escolha o cargo e toque em Quero esta vaga. Você pode ter mais de uma vaga no mesmo dia, desde que haja pelo menos 1 hora entre o fim de uma e o começo da outra." },
       { icon: "badge", title: "A empresa contrata você", text: "Quando a empresa aceita, chega o aviso Você foi contratado e o trabalho aparece na sua Agenda, com local, horário e diária." },

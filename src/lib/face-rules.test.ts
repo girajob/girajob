@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageFace, faceDistance, faceProblem, readsAgree } from "./face-rules";
+import { averageFace, faceDistance, faceProblem, identityVerdict, readsAgree } from "./face-rules";
 
 const vec = (v: number) => new Array(128).fill(v);
 const read = (over: Partial<{ score: number; w: number; frame: number; d: number[] }> = {}) => ({
@@ -26,5 +26,12 @@ describe("face rules", () => {
   it("checks that reads agree", () => {
     expect(readsAgree([vec(0.05), vec(0.06), vec(0.04)])).toBe(true);
     expect(readsAgree([vec(0.05), vec(0.2)])).toBe(false);
+  });
+  it("turns the selfie × ID comparison into a hint", () => {
+    expect(identityVerdict(0.3).tone).toBe("ok");
+    expect(identityVerdict(0.55).tone).toBe("warn");
+    expect(identityVerdict(0.8).tone).toBe("bad");
+    expect(identityVerdict(null).tone).toBe("muted");
+    expect(identityVerdict(undefined).text).toMatch(/antigo/);
   });
 });
