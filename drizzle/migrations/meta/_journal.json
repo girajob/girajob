@@ -715,6 +715,13 @@
       "when": 1796903158545,
       "tag": "0101_apply_pending_0100",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1796903159545,
+      "tag": "0102_face_checkin",
+      "breakpoints": true
     }
   ]
 }
