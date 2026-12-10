@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { categoriesQuery } from "@/lib/pro-queries";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -26,6 +27,17 @@ function TeamAccess() {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [perms, setPerms] = useState<Perm[]>(["portaria"]);
+  const [area, setArea] = useState<string[] | null>(null);
+  const cats = useQuery(categoriesQuery);
+  const scopes = useQuery({
+    queryKey: ["company-member-scopes"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("company_member_scopes");
+      if (error) throw error;
+      return new Map((data ?? []).map((r) => [r.member_id, r.categories] as const));
+    },
+  });
+  const catName = (id: string) => cats.data?.find((c) => c.id === id)?.name ?? "função";
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<{ link: string; name: string; contact: string | null } | null>(null);
   const list = useQuery({
@@ -37,23 +49,29 @@ function TeamAccess() {
     },
   });
   const company = me?.company?.name ?? "sua empresa";
-  const reset = () => { setEditing(null); setName(""); setContact(""); setPerms(["portaria"]); };
-  const refresh = () => qc.invalidateQueries({ queryKey: ["company-members"] });
+  const reset = () => { setEditing(null); setName(""); setContact(""); setPerms(["portaria"]); setArea(null); };
+  const refresh = () => { void qc.invalidateQueries({ queryKey: ["company-members"] }); void qc.invalidateQueries({ queryKey: ["company-member-scopes"] }); };
 
   function edit(m: Member) {
-    setEditing(m); setName(m.name); setContact(m.contact ?? ""); setPerms(m.perms as Perm[]); setShare(null);
+    setEditing(m); setName(m.name); setContact(m.contact ?? ""); setPerms(m.perms as Perm[]); setArea(scopes.data?.get(m.id) ?? null); setShare(null);
   }
   async function save() {
     setBusy(true);
     if (editing) {
       const { error } = await supabase.rpc("update_company_member", { _member: editing.id, _perms: perms, _name: name });
+      const scoped = error ? null : await supabase.rpc("set_member_scope", { _member: editing.id, _categories: area ?? [] });
       setBusy(false);
+      if (scoped?.error) { toast.error(errMsg(scoped.error)); return; }
       if (error) { toast.error(errMsg(error)); return; }
       toast.success("Permissões salvas. Valem a partir de agora.");
       reset(); void refresh();
       return;
     }
     const { data, error } = await supabase.rpc("create_company_member", { _name: name, _contact: contact, _perms: perms });
+    if (!error && area?.length) {
+      const { error: e2 } = await supabase.rpc("set_member_scope", { _member: (data as unknown as { id: string }).id, _categories: area });
+      if (e2) toast.error(errMsg(e2));
+    }
     setBusy(false);
     if (error) { toast.error(errMsg(error)); return; }
     const token = (data as unknown as { token: string }).token;
@@ -94,6 +112,7 @@ function TeamAccess() {
                 <span className="grid size-11 place-items-center rounded-full bg-primary-soft font-bold text-primary" aria-hidden="true">{m.name.trim()[0]?.toUpperCase()}</span>
                 <span className="min-w-0 flex-1"><strong className="block">{m.name}</strong><span className="text-sm text-muted-foreground">{m.contact ?? "sem contato"}</span></span>
                 <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-bold text-cta-ink">{profileLabel(m.perms)}</span>
+                {scopes.data?.get(m.id)?.length ? <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">Área: {scopes.data.get(m.id)!.map(catName).join(", ")}</span> : null}
                 <Button size="sm" variant="outline" onClick={() => edit(m)}>Editar</Button>
                 <Button size="sm" variant="ghost" className="text-destructive" onClick={() => void remove(m)}>Tirar acesso</Button>
               </div>
@@ -153,12 +172,39 @@ function TeamAccess() {
                   </label>
                 ))}
               </fieldset>
+              <fieldset className="space-y-2">
+                <legend className="mb-1 text-sm font-semibold">Área</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" aria-pressed={!area} onClick={() => setArea(null)} className={cn("min-h-12 rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold", !area ? "border-primary bg-primary-soft" : "border-border")}>
+                    Todas as funções<span className="block text-xs font-normal text-muted-foreground">Vê e cuida de todo mundo</span>
+                  </button>
+                  <button type="button" aria-pressed={!!area} onClick={() => setArea(area ?? [])} className={cn("min-h-12 rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold", area ? "border-primary bg-primary-soft" : "border-border")}>
+                    Gerente de área<span className="block text-xs font-normal text-muted-foreground">Só as funções escolhidas</span>
+                  </button>
+                </div>
+                {area && (
+                  <>
+                    <div className="flex flex-wrap gap-1.5">
+                      {cats.data?.filter((c) => c.active).map((c) => {
+                        const on = area.includes(c.id);
+                        return (
+                          <button key={c.id} type="button" aria-pressed={on} onClick={() => setArea(on ? area.filter((x) => x !== c.id) : [...area, c.id])}
+                            className={cn("rounded-full border-2 px-3 py-1 text-sm font-semibold", on ? "border-cta bg-cta-soft text-cta-ink" : "bg-card")}>{c.name}</button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {area.length ? `Vai contratar, acompanhar a chegada e imprimir a lista só de: ${area.map(catName).join(", ")}. Não cria nem altera vagas e não vê o financeiro.` : "Escolha pelo menos uma função."}
+                    </p>
+                  </>
+                )}
+              </fieldset>
               <p className="rounded-xl bg-muted p-3 text-xs text-muted-foreground">
                 {perms.includes("financeiro") ? "Com Financeiro, a pessoa vai ver diárias, Pix da equipe e pagamentos. Libere só para quem cuida do dinheiro." : "Esta pessoa não vê diárias, chave Pix nem pagamentos. O CPF completo fica só com você."}
 
               </p>
               <div className="flex gap-2">
-                <Button variant="cta" className="flex-1" disabled={busy || name.trim().length < 2 || !perms.length}><UserPlus /> {editing ? "Salvar permissões" : "Criar convite"}</Button>
+                <Button variant="cta" className="flex-1" disabled={busy || name.trim().length < 2 || !perms.length || (!!area && !area.length)}><UserPlus /> {editing ? "Salvar permissões" : "Criar convite"}</Button>
                 {editing && <Button type="button" variant="ghost" onClick={reset}>Cancelar</Button>}
               </div>
             </form>

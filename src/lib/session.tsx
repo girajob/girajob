@@ -12,12 +12,13 @@ export const meQuery = queryOptions({
   queryFn: async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return null;
-    const [{ data: profile }, { data: roles }, { data: owned }, { data: memberships }] = await Promise.all([
+    const [{ data: profile }, { data: roles }, { data: owned }, { data: memberships }, { data: scopes }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", u.user.id),
       supabase.from("companies").select("*").eq("owner_id", u.user.id).limit(1).maybeSingle(),
       // Companies this person works for with their own login (team access). A failure only hides it.
       supabase.rpc("my_memberships"),
+      supabase.rpc("my_member_scope"),
     ]);
     const list = (memberships ?? []) as Membership[];
     // Owner of a company, or a team member who works in the company portal (any permission beyond the gate).
@@ -35,6 +36,8 @@ export const meQuery = queryOptions({
       /** True for the company's owner; team members see only what their permissions allow. */
       isOwner: !!owned,
       perms: owned ? ALL_PERMS : (portal?.perms ?? []),
+      /** Area manager: the functions this member is limited to (null = every function). */
+      area: owned || !portal ? null : (((scopes ?? []) as { company_id: string; names: string[] | null }[]).find((s) => s.company_id === portal.company_id)?.names ?? null),
       memberships: list,
     };
   },
@@ -50,9 +53,10 @@ const ALL_PERMS = ["portaria", "listas", "vagas", "financeiro", "ocorrencias"];
 export const PORTAL_PERMS = ["vagas", "financeiro", "ocorrencias", "listas"];
 
 /** What the signed-in person may do in the company portal. The database checks it again on every call. */
-export function useCan(perm: "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "dono") {
+export function useCan(perm: "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "dono" | "editar_vagas") {
   const { data: me } = useMe();
   if (!me) return false;
+  if (perm === "editar_vagas") return me.isOwner || (me.perms.includes("vagas") && !me.area);
   return perm === "dono" ? me.isOwner : me.perms.includes(perm);
 }
 
