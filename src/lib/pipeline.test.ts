@@ -37,7 +37,7 @@ describe("hiring pipeline", () => {
   it("explains the reminder result", () => {
     expect(remindResult(3, 0)).toBe("Pedido enviado para 3 pessoas.");
     expect(remindResult(1, 2)).toBe("Pedido enviado para 1 pessoa. 2 já receberam um lembrete há menos de 2 horas.");
-    expect(remindResult(0, 0)).toBe("Ninguém para lembrar agora.");
+    expect(remindResult(0, 0)).toMatch(/^Ninguém para lembrar: todos já confirmaram/);
   });
   it("dismissal: only hired people not in the event yet", () => {
     expect(canDismiss(row("confirmado"))).toBe(true);

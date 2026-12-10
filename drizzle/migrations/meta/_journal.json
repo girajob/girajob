@@ -736,6 +736,13 @@
       "when": 1796909822876,
       "tag": "0104_quick_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1796909823876,
+      "tag": "0105_late_hire_confirmed",
+      "breakpoints": true
     }
   ]
 }
