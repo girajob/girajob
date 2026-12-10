@@ -9,8 +9,25 @@ export const fmtTime = (d: string | Date) =>
 
 export const fmtShift = (s: string, e: string) => `${fmtDate(s)} · ${fmtTime(s)}–${fmtTime(e)}`;
 
+/** "às 15:00", or "em 31/12 às 15:00" when it is not today. */
+export function whenText(iso: string, now = new Date()) {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+  const day = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+  const today = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+  return day === today ? `às ${time}` : `em ${day} às ${time}`;
+}
+
 export function errMsg(e: unknown) {
-  if (e && typeof e === "object" && "message" in e) return String((e as { message: string }).message);
+  if (e && typeof e === "object" && "message" in e) {
+    const err = e as { message: string; details?: string | null };
+    // Entries open a few hours before the start (bookings_checkin_window).
+    if (err.message === "cedo_demais") {
+      try { const at = (JSON.parse(err.details ?? "{}") as { opens_at?: string }).opens_at; if (at) return `Ainda é cedo: a entrada abre ${whenText(at)}.`; } catch { /* no detail */ }
+      return "Ainda é cedo para registrar a entrada.";
+    }
+    return String(err.message);
+  }
   return "Algo deu errado. Tente novamente.";
 }
 

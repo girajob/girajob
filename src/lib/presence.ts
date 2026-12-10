@@ -42,9 +42,10 @@ export const WAITLIST_STATUS_LABEL: Record<string, string> = {
 };
 
 /** Admin deadlines: whole numbers inside sane limits. */
-export function validDeadline(key: "confirmacao_horas_antes" | "reserva_minutos", raw: string): number | null {
+export function validDeadline(key: "confirmacao_horas_antes" | "reserva_minutos" | "entrada_horas_antes", raw: string): number | null {
   const n = Number(raw.replace(",", "."));
   if (!Number.isInteger(n)) return null;
   if (key === "confirmacao_horas_antes") return n >= 1 && n <= 23 ? n : null;
+  if (key === "entrada_horas_antes") return n >= 1 && n <= 24 ? n : null;
   return n >= 5 && n <= 240 ? n : null;
 }

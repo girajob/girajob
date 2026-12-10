@@ -1,7 +1,7 @@
 // Pure rules and texts for check-in by location, by QR and by the gate ("portaria"),
 // shared by the professional's agenda, the company's check-in screen and tests.
 import { saoPauloDay } from "@/lib/day-conflict";
-import { fmtTime } from "@/lib/format";
+import { fmtTime, whenText } from "@/lib/format";
 
 export const CHECKIN_RADII = [100, 200, 500] as const;
 export const DEFAULT_CHECKIN_RADIUS = 200;
@@ -58,7 +58,7 @@ export function readCheckinProblem(error: { message?: string; details?: string |
 }
 export function problemText(p: CheckinProblem) {
   if (p.code === "fora_da_area") return farMessage(p.distance_m, p.radius_m);
-  if (p.code === "cedo_demais") return p.opens_at ? `O check-in abre às ${fmtTime(p.opens_at)}.` : "Ainda é cedo para o check-in.";
+  if (p.code === "cedo_demais") return p.opens_at ? `O check-in abre ${whenText(p.opens_at)}.` : "Ainda é cedo para o check-in.";
   if (p.code === "sem_ponto") return NO_POINT_MESSAGE;
   return p.message;
 }

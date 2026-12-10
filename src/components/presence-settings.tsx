@@ -8,14 +8,14 @@ import { Field } from "@/components/gj";
 import { validDeadline } from "@/lib/presence";
 import { errMsg } from "@/lib/format";
 
-const KEYS = ["confirmacao_horas_antes", "reserva_minutos"] as const;
+const KEYS = ["confirmacao_horas_antes", "reserva_minutos", "entrada_horas_antes"] as const;
 type Key = (typeof KEYS)[number];
-const DEFAULTS: Record<Key, number> = { confirmacao_horas_antes: 12, reserva_minutos: 30 };
+const DEFAULTS: Record<Key, number> = { confirmacao_horas_antes: 12, reserva_minutos: 30, entrada_horas_antes: 3 };
 
 /** Admin-only deadlines for the day-before confirmation and the reserve call. */
 export function PresenceDeadlines() {
   const qc = useQueryClient();
-  const [draft, setDraft] = useState<Record<Key, string>>({ confirmacao_horas_antes: "", reserva_minutos: "" });
+  const [draft, setDraft] = useState<Record<Key, string>>({ confirmacao_horas_antes: "", reserva_minutos: "", entrada_horas_antes: "" });
   const q = useQuery({
     queryKey: ["presence-deadlines"],
     queryFn: async () => {
@@ -24,14 +24,14 @@ export function PresenceDeadlines() {
       const current = { ...DEFAULTS };
       for (const row of data ?? []) {
         const n = Number(row.value);
-        if ((row.key === "confirmacao_horas_antes" || row.key === "reserva_minutos") && Number.isFinite(n) && n > 0) current[row.key] = n;
+        if ((KEYS as readonly string[]).includes(row.key) && Number.isFinite(n) && n > 0) current[row.key as Key] = n;
       }
       return current;
     },
   });
   async function save(key: Key) {
     const value = validDeadline(key, draft[key]);
-    if (value == null) { toast.error(key === "reserva_minutos" ? "Informe de 5 a 240 minutos" : "Informe de 1 a 23 horas"); return; }
+    if (value == null) { toast.error(key === "reserva_minutos" ? "Informe de 5 a 240 minutos" : key === "entrada_horas_antes" ? "Informe de 1 a 24 horas" : "Informe de 1 a 23 horas"); return; }
     const { error } = await supabase.rpc("set_platform_setting", { _key: key, _value: value });
     if (error) { toast.error(errMsg(error)); return; }
     toast.success("Prazo atualizado");
@@ -57,6 +57,12 @@ export function PresenceDeadlines() {
             <Input value={draft.reserva_minutos} onChange={(e) => setDraft({ ...draft, reserva_minutos: e.target.value })} placeholder={String(cur.reserva_minutos)} className="w-32" inputMode="numeric" />
           </Field>
           <Button variant="cta" disabled={!draft.reserva_minutos.trim()}>Salvar</Button>
+        </form>
+        <form onSubmit={(e) => { e.preventDefault(); void save("entrada_horas_antes"); }} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-4 shadow-card">
+          <Field label="Entrada liberada a partir de (horas antes do início)" hint={`Atual: ${cur.entrada_horas_antes} horas antes. Vale para celular, QR, código e portaria.`}>
+            <Input value={draft.entrada_horas_antes} onChange={(e) => setDraft({ ...draft, entrada_horas_antes: e.target.value })} placeholder={String(cur.entrada_horas_antes)} className="w-32" inputMode="numeric" />
+          </Field>
+          <Button variant="cta" disabled={!draft.entrada_horas_antes.trim()}>Salvar</Button>
         </form>
       </div>
     </section>

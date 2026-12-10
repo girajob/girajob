@@ -680,6 +680,13 @@
       "when": 1796872264074,
       "tag": "0096_align_hiring_and_waitlist_time_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1796872265074,
+      "tag": "0097_checkin_window_and_done",
+      "breakpoints": true
     }
   ]
 }
