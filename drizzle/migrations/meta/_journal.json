@@ -631,6 +631,13 @@
       "when": 1796869949632,
       "tag": "0089_apply_pending_0088",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796869950632,
+      "tag": "0090_applicants_conflict_rule",
+      "breakpoints": true
     }
   ]
 }
