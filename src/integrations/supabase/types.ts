@@ -196,6 +196,7 @@ export type Database = {
       bookings: {
         Row: {
           application_id: string
+          arrived_at: string | null
           auto_checkout: boolean
           cancel_reason: string | null
           cancelled_at: string | null
@@ -228,6 +229,7 @@ export type Database = {
         ComputedFields: "review_opens_at"
         Insert: {
           application_id: string
+          arrived_at?: string | null
           auto_checkout?: boolean
           cancel_reason?: string | null
           cancelled_at?: string | null
@@ -258,6 +260,7 @@ export type Database = {
         }
         Update: {
           application_id?: string
+          arrived_at?: string | null
           auto_checkout?: boolean
           cancel_reason?: string | null
           cancelled_at?: string | null
@@ -1610,6 +1613,7 @@ export type Database = {
           created_by: string
           description: string
           ends_at: string
+          gate_validation: boolean
           id: string
           is_demo: boolean
           pay_amount: number
@@ -1655,6 +1659,7 @@ export type Database = {
           created_by?: string
           description?: string
           ends_at: string
+          gate_validation?: boolean
           id?: string
           is_demo?: boolean
           pay_amount: number
@@ -1694,6 +1699,7 @@ export type Database = {
           created_by?: string
           description?: string
           ends_at?: string
+          gate_validation?: boolean
           id?: string
           is_demo?: boolean
           pay_amount?: number
@@ -4260,6 +4266,7 @@ export type Database = {
       job_checkin_board: {
         Args: { _job: string; _now?: string }
         Returns: {
+          arrived_at: string
           booking_id: string
           checked_in_at: string
           checked_out_at: string
@@ -4633,6 +4640,7 @@ export type Database = {
       portaria_board: {
         Args: { _job: string }
         Returns: {
+          arrived_at: string
           avatar_url: string
           booking_id: string
           checked_in_at: string
