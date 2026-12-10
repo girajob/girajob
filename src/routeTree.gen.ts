@@ -46,6 +46,7 @@ import { Route as AuthenticatedAdminVendedoresRouteImport } from './routes/_auth
 import { Route as AuthenticatedContratanteIndexRouteImport } from './routes/_authenticated/contratante/index'
 import { Route as AuthenticatedContratanteAcessosRouteImport } from './routes/_authenticated/contratante/acessos'
 import { Route as AuthenticatedContratanteAjudaRouteImport } from './routes/_authenticated/contratante/ajuda'
+import { Route as AuthenticatedContratanteComoFuncionaRouteImport } from './routes/_authenticated/contratante/como-funciona'
 import { Route as AuthenticatedContratanteEmpresaRouteImport } from './routes/_authenticated/contratante/empresa'
 import { Route as AuthenticatedContratanteEquipeRouteImport } from './routes/_authenticated/contratante/equipe'
 import { Route as AuthenticatedContratanteFinanceiroRouteImport } from './routes/_authenticated/contratante/financeiro'
@@ -61,6 +62,7 @@ import { Route as AuthenticatedProfissionalAgendaRouteImport } from './routes/_a
 import { Route as AuthenticatedProfissionalAjudaRouteImport } from './routes/_authenticated/profissional/ajuda'
 import { Route as AuthenticatedProfissionalCadastroRouteImport } from './routes/_authenticated/profissional/cadastro'
 import { Route as AuthenticatedProfissionalCandidaturasRouteImport } from './routes/_authenticated/profissional/candidaturas'
+import { Route as AuthenticatedProfissionalComoFuncionaRouteImport } from './routes/_authenticated/profissional/como-funciona'
 import { Route as AuthenticatedProfissionalDisponibilidadeRouteImport } from './routes/_authenticated/profissional/disponibilidade'
 import { Route as AuthenticatedProfissionalExplorarRouteImport } from './routes/_authenticated/profissional/explorar'
 import { Route as AuthenticatedProfissionalGanhosRouteImport } from './routes/_authenticated/profissional/ganhos'
@@ -296,6 +298,12 @@ const AuthenticatedContratanteAjudaRoute =
     path: '/ajuda',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedContratanteComoFuncionaRoute =
+  AuthenticatedContratanteComoFuncionaRouteImport.update({
+    id: '/como-funciona',
+    path: '/como-funciona',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const AuthenticatedContratanteEmpresaRoute =
   AuthenticatedContratanteEmpresaRouteImport.update({
     id: '/empresa',
@@ -384,6 +392,12 @@ const AuthenticatedProfissionalCandidaturasRoute =
   AuthenticatedProfissionalCandidaturasRouteImport.update({
     id: '/candidaturas',
     path: '/candidaturas',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
+const AuthenticatedProfissionalComoFuncionaRoute =
+  AuthenticatedProfissionalComoFuncionaRouteImport.update({
+    id: '/como-funciona',
+    path: '/como-funciona',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
 const AuthenticatedProfissionalDisponibilidadeRoute =
@@ -571,6 +585,7 @@ export interface FileRoutesByFullPath {
   '/admin/vendedores': typeof AuthenticatedAdminVendedoresRoute
   '/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/contratante/ajuda': typeof AuthenticatedContratanteAjudaRoute
+  '/contratante/como-funciona': typeof AuthenticatedContratanteComoFuncionaRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
@@ -584,6 +599,7 @@ export interface FileRoutesByFullPath {
   '/profissional/ajuda': typeof AuthenticatedProfissionalAjudaRoute
   '/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
+  '/profissional/como-funciona': typeof AuthenticatedProfissionalComoFuncionaRoute
   '/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
@@ -644,6 +660,7 @@ export interface FileRoutesByTo {
   '/admin/vendedores': typeof AuthenticatedAdminVendedoresRoute
   '/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/contratante/ajuda': typeof AuthenticatedContratanteAjudaRoute
+  '/contratante/como-funciona': typeof AuthenticatedContratanteComoFuncionaRoute
   '/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
@@ -657,6 +674,7 @@ export interface FileRoutesByTo {
   '/profissional/ajuda': typeof AuthenticatedProfissionalAjudaRoute
   '/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
+  '/profissional/como-funciona': typeof AuthenticatedProfissionalComoFuncionaRoute
   '/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
@@ -724,6 +742,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/vendedores': typeof AuthenticatedAdminVendedoresRoute
   '/_authenticated/contratante/acessos': typeof AuthenticatedContratanteAcessosRoute
   '/_authenticated/contratante/ajuda': typeof AuthenticatedContratanteAjudaRoute
+  '/_authenticated/contratante/como-funciona': typeof AuthenticatedContratanteComoFuncionaRoute
   '/_authenticated/contratante/empresa': typeof AuthenticatedContratanteEmpresaRoute
   '/_authenticated/contratante/equipe': typeof AuthenticatedContratanteEquipeRoute
   '/_authenticated/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
@@ -737,6 +756,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/ajuda': typeof AuthenticatedProfissionalAjudaRoute
   '/_authenticated/profissional/cadastro': typeof AuthenticatedProfissionalCadastroRoute
   '/_authenticated/profissional/candidaturas': typeof AuthenticatedProfissionalCandidaturasRoute
+  '/_authenticated/profissional/como-funciona': typeof AuthenticatedProfissionalComoFuncionaRoute
   '/_authenticated/profissional/disponibilidade': typeof AuthenticatedProfissionalDisponibilidadeRoute
   '/_authenticated/profissional/explorar': typeof AuthenticatedProfissionalExplorarRoute
   '/_authenticated/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
@@ -804,6 +824,7 @@ export interface FileRouteTypes {
     | '/admin/vendedores'
     | '/contratante/acessos'
     | '/contratante/ajuda'
+    | '/contratante/como-funciona'
     | '/contratante/empresa'
     | '/contratante/equipe'
     | '/contratante/financeiro'
@@ -817,6 +838,7 @@ export interface FileRouteTypes {
     | '/profissional/ajuda'
     | '/profissional/cadastro'
     | '/profissional/candidaturas'
+    | '/profissional/como-funciona'
     | '/profissional/disponibilidade'
     | '/profissional/explorar'
     | '/profissional/ganhos'
@@ -877,6 +899,7 @@ export interface FileRouteTypes {
     | '/admin/vendedores'
     | '/contratante/acessos'
     | '/contratante/ajuda'
+    | '/contratante/como-funciona'
     | '/contratante/empresa'
     | '/contratante/equipe'
     | '/contratante/financeiro'
@@ -890,6 +913,7 @@ export interface FileRouteTypes {
     | '/profissional/ajuda'
     | '/profissional/cadastro'
     | '/profissional/candidaturas'
+    | '/profissional/como-funciona'
     | '/profissional/disponibilidade'
     | '/profissional/explorar'
     | '/profissional/ganhos'
@@ -956,6 +980,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vendedores'
     | '/_authenticated/contratante/acessos'
     | '/_authenticated/contratante/ajuda'
+    | '/_authenticated/contratante/como-funciona'
     | '/_authenticated/contratante/empresa'
     | '/_authenticated/contratante/equipe'
     | '/_authenticated/contratante/financeiro'
@@ -969,6 +994,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/ajuda'
     | '/_authenticated/profissional/cadastro'
     | '/_authenticated/profissional/candidaturas'
+    | '/_authenticated/profissional/como-funciona'
     | '/_authenticated/profissional/disponibilidade'
     | '/_authenticated/profissional/explorar'
     | '/_authenticated/profissional/ganhos'
@@ -1275,6 +1301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratanteAjudaRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/_authenticated/contratante/como-funciona': {
+      id: '/_authenticated/contratante/como-funciona'
+      path: '/como-funciona'
+      fullPath: '/contratante/como-funciona'
+      preLoaderRoute: typeof AuthenticatedContratanteComoFuncionaRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/_authenticated/contratante/empresa': {
       id: '/_authenticated/contratante/empresa'
       path: '/empresa'
@@ -1378,6 +1411,13 @@ declare module '@tanstack/react-router' {
       path: '/candidaturas'
       fullPath: '/profissional/candidaturas'
       preLoaderRoute: typeof AuthenticatedProfissionalCandidaturasRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
+    '/_authenticated/profissional/como-funciona': {
+      id: '/_authenticated/profissional/como-funciona'
+      path: '/como-funciona'
+      fullPath: '/profissional/como-funciona'
+      preLoaderRoute: typeof AuthenticatedProfissionalComoFuncionaRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
     '/_authenticated/profissional/disponibilidade': {
@@ -1611,6 +1651,7 @@ const AuthenticatedAdminRouteRouteWithChildren =
 interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratanteAcessosRoute: typeof AuthenticatedContratanteAcessosRoute
   AuthenticatedContratanteAjudaRoute: typeof AuthenticatedContratanteAjudaRoute
+  AuthenticatedContratanteComoFuncionaRoute: typeof AuthenticatedContratanteComoFuncionaRoute
   AuthenticatedContratanteEmpresaRoute: typeof AuthenticatedContratanteEmpresaRoute
   AuthenticatedContratanteEquipeRoute: typeof AuthenticatedContratanteEquipeRoute
   AuthenticatedContratanteFinanceiroRoute: typeof AuthenticatedContratanteFinanceiroRoute
@@ -1634,6 +1675,8 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
   {
     AuthenticatedContratanteAcessosRoute: AuthenticatedContratanteAcessosRoute,
     AuthenticatedContratanteAjudaRoute: AuthenticatedContratanteAjudaRoute,
+    AuthenticatedContratanteComoFuncionaRoute:
+      AuthenticatedContratanteComoFuncionaRoute,
     AuthenticatedContratanteEmpresaRoute: AuthenticatedContratanteEmpresaRoute,
     AuthenticatedContratanteEquipeRoute: AuthenticatedContratanteEquipeRoute,
     AuthenticatedContratanteFinanceiroRoute:
@@ -1692,6 +1735,7 @@ interface AuthenticatedProfissionalRouteRouteChildren {
   AuthenticatedProfissionalAjudaRoute: typeof AuthenticatedProfissionalAjudaRoute
   AuthenticatedProfissionalCadastroRoute: typeof AuthenticatedProfissionalCadastroRoute
   AuthenticatedProfissionalCandidaturasRoute: typeof AuthenticatedProfissionalCandidaturasRoute
+  AuthenticatedProfissionalComoFuncionaRoute: typeof AuthenticatedProfissionalComoFuncionaRoute
   AuthenticatedProfissionalDisponibilidadeRoute: typeof AuthenticatedProfissionalDisponibilidadeRoute
   AuthenticatedProfissionalExplorarRoute: typeof AuthenticatedProfissionalExplorarRoute
   AuthenticatedProfissionalGanhosRoute: typeof AuthenticatedProfissionalGanhosRoute
@@ -1712,6 +1756,8 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
       AuthenticatedProfissionalCadastroRoute,
     AuthenticatedProfissionalCandidaturasRoute:
       AuthenticatedProfissionalCandidaturasRoute,
+    AuthenticatedProfissionalComoFuncionaRoute:
+      AuthenticatedProfissionalComoFuncionaRoute,
     AuthenticatedProfissionalDisponibilidadeRoute:
       AuthenticatedProfissionalDisponibilidadeRoute,
     AuthenticatedProfissionalExplorarRoute:
