@@ -4541,32 +4541,6 @@ export type Database = {
         Args: { _booking: string; _note?: string }
         Returns: undefined
       }
-      my_face_status: {
-        Args: Record<PropertyKey, never>
-        Returns: { consent_at: string; registered: boolean; updated_at: string }[]
-      }
-      set_my_face: { Args: { _consent: boolean; _descriptor: number[] }; Returns: string }
-      delete_my_face: { Args: Record<PropertyKey, never>; Returns: undefined }
-      portaria_face_coverage: {
-        Args: { _job: string }
-        Returns: { total: number; with_face: number }[]
-      }
-      portaria_face_match: {
-        Args: { _descriptor: number[]; _job: string }
-        Returns: {
-          avatar_url: string
-          booking_id: string
-          checked_in_at: string
-          confirmed: boolean
-          distance: number
-          match_id: string
-          method: string
-          name: string
-          role_label: string
-          starts_at: string
-          verified: boolean
-        }[]
-      }
       portaria_identify: {
         Args: { _code?: string; _job: string; _qr?: string }
         Returns: {
