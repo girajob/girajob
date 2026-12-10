@@ -43,4 +43,8 @@ describe("horários que não se cruzam", () => {
     expect(isLateCancellation({ status: "hired", starts_at: "2027-03-11T01:00:00Z" }, now)).toBe(false);
     expect(isLateCancellation({ status: "applied", starts_at: "2027-03-10T23:00:00Z" }, now)).toBe(false);
   });
+  it("quem já saiu fica livre a partir da saída", () => {
+    const praia = { ...app("p", "hired", "2027-03-10T21:00:00Z", null, "2027-03-11T02:00:00Z"), bookings: [{ status: "confirmed", checked_out_at: "2027-03-10T22:00:00Z" }] };
+    expect(findDayConflict([praia], "2027-03-10T23:30:00Z", "2027-03-11T03:00:00Z", NOW)).toBeNull();
+  });
 });
