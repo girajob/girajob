@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet, ShieldAlert, ScanLine , LifeBuoy, Sparkles } from "lucide-react";
+import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet, ShieldAlert, ScanLine , LifeBuoy, Sparkles, ScanFace } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { NoticeSettings } from "@/components/notices";
@@ -42,6 +42,7 @@ function Profile() {
       <nav aria-label="Mais do seu perfil" className="mt-4 divide-y rounded-2xl border bg-card shadow-card">
         {[
           { to: "/profissional/ganhos", icon: Wallet, label: "Meus ganhos", hint: "Horas, valores e pagamentos do mês" },
+          { to: "/profissional/rosto", icon: ScanFace, label: "Entrada pelo rosto", hint: "Cadastre o rosto e entre sem mostrar o celular" },
           { to: "/profissional/disponibilidade", icon: CalendarCheck, label: "Minha disponibilidade", hint: "Dias livres e até onde você vai" },
           { to: "/profissional/ocorrencias", icon: ShieldAlert, label: "Ocorrências e elogios", hint: "O que foi registrado nos seus eventos" },
           { to: "/profissional/como-funciona", icon: Sparkles, label: "Como funciona", hint: "Da candidatura ao pagamento, passo a passo" },

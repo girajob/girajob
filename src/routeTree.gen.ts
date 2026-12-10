@@ -68,6 +68,7 @@ import { Route as AuthenticatedProfissionalExplorarRouteImport } from './routes/
 import { Route as AuthenticatedProfissionalGanhosRouteImport } from './routes/_authenticated/profissional/ganhos'
 import { Route as AuthenticatedProfissionalOcorrenciasRouteImport } from './routes/_authenticated/profissional/ocorrencias'
 import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_authenticated/profissional/perfil'
+import { Route as AuthenticatedProfissionalRostoRouteImport } from './routes/_authenticated/profissional/rosto'
 import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_authenticated/profissional/termos'
 import { Route as AuthenticatedVendedorIndexRouteImport } from './routes/_authenticated/vendedor/index'
 import { Route as AuthenticatedVendedorDadosRouteImport } from './routes/_authenticated/vendedor/dados'
@@ -430,6 +431,12 @@ const AuthenticatedProfissionalPerfilRoute =
     path: '/perfil',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const AuthenticatedProfissionalRostoRoute =
+  AuthenticatedProfissionalRostoRouteImport.update({
+    id: '/rosto',
+    path: '/rosto',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
 const AuthenticatedProfissionalTermosRoute =
   AuthenticatedProfissionalTermosRouteImport.update({
     id: '/termos',
@@ -605,6 +612,7 @@ export interface FileRoutesByFullPath {
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
@@ -680,6 +688,7 @@ export interface FileRoutesByTo {
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
@@ -762,6 +771,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/_authenticated/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/_authenticated/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/_authenticated/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/_authenticated/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/_authenticated/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
@@ -844,6 +854,7 @@ export interface FileRouteTypes {
     | '/profissional/ganhos'
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
+    | '/profissional/rosto'
     | '/profissional/termos'
     | '/vendedor/dados'
     | '/vendedor/ganhos'
@@ -919,6 +930,7 @@ export interface FileRouteTypes {
     | '/profissional/ganhos'
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
+    | '/profissional/rosto'
     | '/profissional/termos'
     | '/vendedor/dados'
     | '/vendedor/ganhos'
@@ -1000,6 +1012,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/ganhos'
     | '/_authenticated/profissional/ocorrencias'
     | '/_authenticated/profissional/perfil'
+    | '/_authenticated/profissional/rosto'
     | '/_authenticated/profissional/termos'
     | '/_authenticated/vendedor/dados'
     | '/_authenticated/vendedor/ganhos'
@@ -1455,6 +1468,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalPerfilRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/_authenticated/profissional/rosto': {
+      id: '/_authenticated/profissional/rosto'
+      path: '/rosto'
+      fullPath: '/profissional/rosto'
+      preLoaderRoute: typeof AuthenticatedProfissionalRostoRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
     '/_authenticated/profissional/termos': {
       id: '/_authenticated/profissional/termos'
       path: '/termos'
@@ -1741,6 +1761,7 @@ interface AuthenticatedProfissionalRouteRouteChildren {
   AuthenticatedProfissionalGanhosRoute: typeof AuthenticatedProfissionalGanhosRoute
   AuthenticatedProfissionalOcorrenciasRoute: typeof AuthenticatedProfissionalOcorrenciasRoute
   AuthenticatedProfissionalPerfilRoute: typeof AuthenticatedProfissionalPerfilRoute
+  AuthenticatedProfissionalRostoRoute: typeof AuthenticatedProfissionalRostoRoute
   AuthenticatedProfissionalTermosRoute: typeof AuthenticatedProfissionalTermosRoute
   AuthenticatedProfissionalIndexRoute: typeof AuthenticatedProfissionalIndexRoute
   AuthenticatedProfissionalConfirmarIdRoute: typeof AuthenticatedProfissionalConfirmarIdRoute
@@ -1766,6 +1787,7 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
     AuthenticatedProfissionalOcorrenciasRoute:
       AuthenticatedProfissionalOcorrenciasRoute,
     AuthenticatedProfissionalPerfilRoute: AuthenticatedProfissionalPerfilRoute,
+    AuthenticatedProfissionalRostoRoute: AuthenticatedProfissionalRostoRoute,
     AuthenticatedProfissionalTermosRoute: AuthenticatedProfissionalTermosRoute,
     AuthenticatedProfissionalIndexRoute: AuthenticatedProfissionalIndexRoute,
     AuthenticatedProfissionalConfirmarIdRoute:

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Printer, ScanLine, X } from "lucide-react";
+import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Printer, ScanFace, ScanLine, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,6 +12,8 @@ import { errMsg, fmtTime } from "@/lib/format";
 import { useMediaUrl } from "@/lib/media";
 import { GATE_STATUS, readGateInput } from "@/lib/team-access";
 import { cn } from "@/lib/utils";
+import { readFaces, useCamera } from "@/lib/face";
+import { faceProblem } from "@/lib/face-rules";
 
 export const Route = createFileRoute("/_authenticated/portaria/$job")({
   component: Gate,
@@ -27,6 +29,7 @@ function Gate() {
   const [tab, setTab] = useState<"todos" | "faltam" | "atrasado" | "dentro">("todos");
   const [search, setSearch] = useState("");
   const [scan, setScan] = useState(false);
+  const [faceScan, setFaceScan] = useState(false);
   const [code, setCode] = useState("");
   const [found, setFound] = useState<Found | null>(null);
   const [ok, setOk] = useState<{ name: string; at: string } | null>(null);
@@ -51,6 +54,15 @@ function Gate() {
     },
   });
   const ev = events.data?.find((e) => e.job_id === job);
+  const coverage = useQuery({
+    queryKey: ["portaria-face", job],
+    enabled: !!ev?.methods?.includes("rosto"),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("portaria_face_coverage", { _job: job });
+      if (error) throw error;
+      return data?.[0] ?? null;
+    },
+  });
   const methods = ev?.methods ?? [];
   const canGate = ev?.can_gate ?? false;
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["portaria-board", job] }); void qc.invalidateQueries({ queryKey: ["portaria-events"] }); };
@@ -138,8 +150,14 @@ function Gate() {
 
       {canGate && (
         <section className="space-y-2 rounded-2xl border bg-card p-3 shadow-card">
+          {methods.includes("rosto") && (
+            <div>
+              <Button size="lg" className="h-14 w-full text-base" onClick={() => setFaceScan(true)}><ScanFace /> Reconhecer rosto</Button>
+              {coverage.data && <p className="mt-1 text-center text-xs text-muted-foreground">{coverage.data.with_face} de {coverage.data.total} da equipe com rosto cadastrado. Quem não tem entra pelo QR, código ou entrada manual.</p>}
+            </div>
+          )}
           {methods.includes("qr") && (
-            <Button size="lg" className="h-14 w-full text-base" onClick={() => setScan(true)}><ScanLine /> Ler QR do trabalhador</Button>
+            <Button size="lg" variant={methods.includes("rosto") ? "outline" : "default"} className="h-14 w-full text-base" onClick={() => setScan(true)}><ScanLine /> Ler QR do trabalhador</Button>
           )}
           {methods.includes("codigo") && (
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void identify(code); }}>
@@ -147,7 +165,7 @@ function Gate() {
               <Button type="submit" variant="outline" className="h-12" disabled={busy || code.replace(/\D/g, "").length !== 6}><KeyRound /> Buscar</Button>
             </form>
           )}
-          {!methods.includes("qr") && !methods.includes("codigo") && <p className="text-sm text-muted-foreground">Neste evento a entrada é só pela lista: use "Entrada manual" em cada pessoa.</p>}
+          {!methods.includes("qr") && !methods.includes("codigo") && !methods.includes("rosto") && <p className="text-sm text-muted-foreground">Neste evento a entrada é só pela lista: use "Entrada manual" em cada pessoa.</p>}
         </section>
       )}
 
@@ -168,6 +186,7 @@ function Gate() {
 
       <Button asChild variant="outline" className="h-12 w-full"><Link to="/portaria/$job/lista" params={{ job }}><Printer /> Imprimir lista de presença</Link></Button>
 
+      {faceScan && <FaceScanner job={job} onClose={() => setFaceScan(false)} onFound={(f) => { setFaceScan(false); setFound(f); }} />}
       {scan && <Scanner onClose={() => setScan(false)} onRead={(v) => { setScan(false); void identify(v); }} />}
       {found && <ConfirmPerson found={found} busy={busy} onYes={() => void confirmEntry()} onNo={() => void refuse()} onClose={() => setFound(null)} />}
       {manual && <ManualEntry row={manual} onClose={() => setManual(null)} onDone={() => { setOk({ name: manual.name, at: new Date().toISOString() }); setManual(null); refresh(); }} />}
@@ -243,6 +262,70 @@ function Scanner({ onRead, onClose }: { onRead: (v: string) => void; onClose: ()
   );
 }
 
+/** Back camera reads faces; the server compares only with the team of this event. */
+function FaceScanner({ job, onFound, onClose }: { job: string; onFound: (f: Found) => void; onClose: () => void }) {
+  const { video, state } = useCamera("environment");
+  const [hint, setHint] = useState("Preparando o leitor…");
+  const [misses, setMisses] = useState(0);
+  const found = useRef(onFound);
+  found.current = onFound;
+  useEffect(() => {
+    if (state !== "pronta") return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let wait = 400;
+    const tick = async () => {
+      if (stop || !video.current) return;
+      wait = 400;
+      try {
+        const faces = await readFaces(video.current);
+        if (stop) return;
+        const problem = faceProblem(faces, { minShare: 0.12 });
+        if (problem) setHint(problem);
+        else {
+          setHint("Conferindo…");
+          const { data, error } = await supabase.rpc("portaria_face_match", { _job: job, _descriptor: faces[0]!.descriptor });
+          if (stop) return;
+          if (error) { setHint(errMsg(error)); wait = 2500; }
+          else if (data?.[0]) {
+            const r = data[0];
+            stop = true;
+            found.current({ booking_id: r.booking_id, name: r.name, avatar_url: r.avatar_url, role_label: r.role_label, starts_at: r.starts_at,
+              confirmed: r.confirmed, verified: r.verified, checked_in_at: r.checked_in_at, method: "rosto", proof: r.match_id });
+            return;
+          } else {
+            setMisses((m) => m + 1);
+            setHint("Não reconheci ninguém da equipe deste evento");
+            wait = 1500;
+          }
+        }
+      } catch {
+        setHint("Não foi possível carregar o leitor. Confira a internet.");
+        return;
+      }
+      timer = setTimeout(() => void tick(), wait);
+    };
+    void tick();
+    return () => { stop = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, job]);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md p-3">
+        <DialogHeader><DialogTitle>Aponte para o rosto da pessoa</DialogTitle></DialogHeader>
+        {state === "erro" ? <p role="alert" className="text-sm text-destructive">Não foi possível abrir a câmera. Permita o uso da câmera ou use o QR ou o código.</p> : (
+          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-black">
+            <video ref={video} className="size-full object-cover" muted playsInline />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-[15%] rounded-[50%] border-4 border-white/80" />
+          </div>
+        )}
+        <p role="status" className="text-center font-semibold">{state === "abrindo" ? "Abrindo a câmera…" : hint}</p>
+        {misses >= 3 && <p className="text-center text-sm text-muted-foreground">Se a pessoa não cadastrou o rosto, use o QR, o código ou a entrada manual com documento.</p>}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function ConfirmPerson({ found, busy, onYes, onNo, onClose }: { found: Found; busy: boolean; onYes: () => void; onNo: () => void; onClose: () => void }) {
   const photo = useMediaUrl(found.avatar_url);
   return (
@@ -258,7 +341,7 @@ function ConfirmPerson({ found, busy, onYes, onNo, onClose }: { found: Found; bu
           <p className="opacity-80">{found.role_label ?? "Equipe"} · entrada prevista {fmtTime(found.starts_at)}</p>
         </div>
         <ul className="space-y-1.5 rounded-2xl bg-sidebar-accent p-3 text-sm">
-          <li className="flex gap-2"><Check className="size-4 text-[#2fd07a]" />{found.method === "qr" ? "QR válido para este evento" : "Código válido para este evento"}</li>
+          <li className="flex gap-2"><Check className="size-4 text-[#2fd07a]" />{found.method === "qr" ? "QR válido para este evento" : found.method === "rosto" ? "Rosto reconhecido na equipe deste evento" : "Código válido para este evento"}</li>
           <li className="flex gap-2">{found.confirmed ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.confirmed ? "Confirmou presença" : "Não confirmou presença na véspera"}</li>
           <li className="flex gap-2">{found.verified ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.verified ? "Documento conferido pela GiraJob" : "Documento ainda não conferido: peça o RG ou a CNH"}</li>
           {found.checked_in_at && <li className="flex gap-2 font-bold text-[#ff8a96]"><X className="size-4" />Já entrou às {fmtTime(found.checked_in_at)}</li>}
