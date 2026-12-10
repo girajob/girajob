@@ -509,12 +509,13 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       </Section>
 
       {!editingLive && me?.company?.id && <PublishPlanNote companyId={me.company.id} />}
-      <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sidebar p-4 text-sidebar-foreground shadow-card md:bottom-4">
+      {/* On phones the summary sits at the end of the form (a sticky panel covered the fields with the keyboard open). */}
+      <div className="z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sidebar p-4 text-sidebar-foreground shadow-card md:sticky md:bottom-4">
         <div className="flex gap-6 text-sm">
           <div><div className="opacity-70">Pessoas</div><div className="font-display text-xl font-extrabold">{totals.positions}</div></div>
           <div><div className="opacity-70">Total em diárias</div><div className="font-display text-xl font-extrabold text-cta">{brl(totals.amount)}</div></div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-wrap gap-2 max-md:[&>*]:flex-1 md:w-auto">
           <Button variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={() => setPreview(true)}>Pré-visualizar</Button>
           {!editingLive && <Button variant="secondary" disabled={busy} onClick={() => save(false)}>Salvar rascunho</Button>}
           {editingLive
