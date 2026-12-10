@@ -4045,7 +4045,6 @@ export type Database = {
           distance_km: number
           full_name: string
           has_conflict: boolean
-          conflict_note: string | null
           message: string
           professional_id: string
           state: string
