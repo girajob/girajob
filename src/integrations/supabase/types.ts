@@ -4041,6 +4041,7 @@ export type Database = {
           avg_rating: number
           categories: string[]
           city: string
+          conflict_note: string
           created_at: string
           distance_km: number
           full_name: string
