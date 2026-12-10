@@ -12,9 +12,17 @@ const OPTIONS = [
 ] as const;
 
 /** Per event: which ways of entering the gate accepts. Manual entry with document is always available. */
-export function CheckinMethods({ jobId, methods }: { jobId: string; methods: string[] }) {
+export function CheckinMethods({ jobId, methods, gate }: { jobId: string; methods: string[]; gate: boolean }) {
   const qc = useQueryClient();
   const [on, setOn] = useState<string[]>(methods);
+  const [gateOn, setGateOn] = useState(gate);
+  async function flipGate() {
+    const next = !gateOn;
+    setGateOn(next);
+    const { error } = await supabase.from("jobs").update({ gate_validation: next }).eq("id", jobId);
+    if (error) { setGateOn(!next); toast.error(errMsg(error)); return; }
+    void qc.invalidateQueries({ queryKey: ["job", jobId] });
+  }
   async function flip(id: string) {
     const next = on.includes(id) ? on.filter((m) => m !== id) : [...on, id];
     setOn(next);
@@ -25,6 +33,11 @@ export function CheckinMethods({ jobId, methods }: { jobId: string; methods: str
   return (
     <section className="rounded-2xl border bg-card p-4 shadow-card">
       <h2 className="font-bold">Formas de entrada neste evento</h2>
+      <label className={cn("mt-2 flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3", gateOn ? "border-primary bg-primary-soft" : "border-border")}>
+        <input type="checkbox" className="mt-0.5 size-5 accent-[#5b12e0]" checked={gateOn} onChange={() => void flipGate()} />
+        <span className="text-sm"><strong className="block">A portaria valida a entrada</strong>
+          <span className="text-muted-foreground">{gateOn ? "O \"Cheguei\" do celular só marca a chegada (e o horário, para o atraso). A entrada para trabalhar é confirmada na portaria." : "Sem portaria: o \"Cheguei\" do celular já vale como entrada."}</span></span>
+      </label>
       <p className="text-sm text-muted-foreground">Entrada manual com RG ou CNH fica sempre disponível para a portaria.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {OPTIONS.map((o) => {

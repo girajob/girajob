@@ -27,6 +27,7 @@ export const Route = createFileRoute("/_authenticated/contratante/vagas/$id_/che
 
 type Row = Database["public"]["Functions"]["job_checkin_board"]["Returns"][number];
 const TONE: Record<BoardStatus, string> = {
+  na_porta: "bg-warning-soft text-warning",
   chegou: "bg-success-soft text-success",
   a_caminho: "bg-muted text-foreground",
   atrasado: "bg-destructive-soft text-destructive",
@@ -65,7 +66,7 @@ function CheckinBoard() {
             <TeamMessageButton jobId={id} />
           </div>
         } />
-      {job.data && <CheckinMethods jobId={id} methods={(job.data as { checkin_methods?: string[] }).checkin_methods ?? ["qr", "codigo"]} />}
+      {job.data && <CheckinMethods jobId={id} methods={(job.data as { checkin_methods?: string[] }).checkin_methods ?? ["qr", "codigo"]} gate={(job.data as { gate_validation?: boolean }).gate_validation ?? false} />}
       {board.isLoading ? <Spinner /> : board.isError ? (
         <p role="alert" className="text-destructive">Não foi possível carregar o check-in. <Button variant="ghost" onClick={() => void board.refetch()}>Tentar novamente</Button></p>
       ) : !rows.length ? (

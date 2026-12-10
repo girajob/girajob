@@ -48,6 +48,7 @@ export function readGateInput(raw: string): { qr?: string; code?: string } {
 
 export const GATE_STATUS: Record<string, { label: string; tone: "ok" | "muted" | "info" | "bad" }> = {
   dentro: { label: "Entrou", tone: "ok" },
+  chegou: { label: "Na porta", tone: "info" },
   saiu: { label: "Saiu", tone: "muted" },
   falta: { label: "Falta", tone: "info" },
   atrasado: { label: "Atrasado", tone: "bad" },

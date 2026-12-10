@@ -19,14 +19,14 @@ export const Route = createFileRoute("/_authenticated/portaria/$job")({
   component: Gate,
 });
 
-type Row = { booking_id: string; name: string; avatar_url: string | null; role_label: string | null; starts_at: string; status: string; checked_in_at: string | null; checked_out_at: string | null; entry_method: string | null; validated_by_name: string | null; phone: string | null };
+type Row = { booking_id: string; name: string; avatar_url: string | null; role_label: string | null; starts_at: string; status: string; checked_in_at: string | null; checked_out_at: string | null; entry_method: string | null; validated_by_name: string | null; phone: string | null; arrived_at: string | null };
 type Found = { booking_id: string; name: string; avatar_url: string | null; role_label: string | null; starts_at: string; confirmed: boolean; verified: boolean; checked_in_at: string | null; method: string; proof: string };
 const TONE = { ok: "bg-success-soft text-success", muted: "bg-muted text-muted-foreground", info: "bg-primary-soft text-primary", bad: "bg-destructive-soft text-destructive" } as const;
 
 function Gate() {
   const { job } = Route.useParams();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"todos" | "faltam" | "atrasado" | "dentro">("todos");
+  const [tab, setTab] = useState<"todos" | "chegou" | "faltam" | "atrasado" | "dentro">("todos");
   const [search, setSearch] = useState("");
   const [scan, setScan] = useState(false);
   const [faceScan, setFaceScan] = useState(false);
@@ -116,6 +116,7 @@ function Gate() {
   const inside = rows.filter((r) => r.status === "dentro").length;
   const missing = rows.filter((r) => r.status === "falta" || r.status === "atrasado").length;
   const late = rows.filter((r) => r.status === "atrasado").length;
+  const atDoor = rows.filter((r) => r.status === "chegou").length;
   const q = search.trim().toLowerCase();
   const list = rows.filter((r) =>
     (tab === "todos" || (tab === "faltam" && (r.status === "falta" || r.status === "atrasado")) || r.status === tab) &&
@@ -172,7 +173,7 @@ function Gate() {
       <div className="space-y-2">
         <Input type="search" aria-label="Buscar por nome" placeholder="Buscar por nome" value={search} onChange={(e) => setSearch(e.target.value)} className="h-11" />
         <div role="group" aria-label="Filtro" className="flex flex-wrap gap-1.5">
-          {([["todos", `Todos ${rows.length}`], ["faltam", `Faltam ${missing}`], ["atrasado", `Atrasados ${late}`], ["dentro", `Dentro ${inside}`]] as const).map(([k, l]) => (
+          {([["todos", `Todos ${rows.length}`], ...(atDoor ? [["chegou", `Na porta ${atDoor}`] as const] : []), ["faltam", `Faltam ${missing}`], ["atrasado", `Atrasados ${late}`], ["dentro", `Dentro ${inside}`]] as const).map(([k, l]) => (
             <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}
               className={cn("min-h-9 rounded-full border px-3 text-sm font-semibold", tab === k ? "border-foreground bg-foreground text-background" : "bg-card")}>{l}</button>
           ))}
@@ -214,7 +215,7 @@ function PersonRow({ r, canGate, onManual, onOut }: { r: Row; canGate: boolean; 
         <div className="truncate font-semibold">{r.name}</div>
         <div className="truncate text-xs text-muted-foreground">
           {r.role_label ?? "Equipe"}
-          {r.checked_in_at ? ` · entrou ${fmtTime(r.checked_in_at)}${r.validated_by_name ? ` por ${r.validated_by_name.split(" ")[0]}` : ""}` : ` · entrada ${fmtTime(r.starts_at)}`}
+          {r.checked_in_at ? ` · entrou ${fmtTime(r.checked_in_at)}${r.validated_by_name ? ` por ${r.validated_by_name.split(" ")[0]}` : ""}` : r.arrived_at ? ` · chegou ${fmtTime(r.arrived_at)}, validar entrada` : ` · chegar até ${fmtTime(r.starts_at)}`}
         </div>
       </div>
       {r.phone && <a href={`tel:${r.phone}`} aria-label={`Ligar para ${r.name}`} className="grid size-10 place-items-center rounded-xl border"><Phone className="size-4" /></a>}

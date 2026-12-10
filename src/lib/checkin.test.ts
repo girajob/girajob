@@ -11,12 +11,21 @@ describe("check-in do profissional", () => {
     expect(fmtMeters(1200)).toBe("1,2 km");
     expect(farMessage(1200, 200)).toBe("Você está a 1,2 km. Chegue a menos de 200 m.");
   });
-  it("abre o botão 60 minutos antes do horário do cargo", () => {
-    expect(proCheckinState(booking, at("2026-12-10T19:59:00.000Z"))).toBe("soon");
-    expect(proCheckinState(booking, at("2026-12-10T20:00:00.000Z"))).toBe("open");
+  it("abre o Cheguei 3 horas antes do horário de chegada", () => {
+    expect(proCheckinState(booking, at("2026-12-10T17:59:00.000Z"))).toBe("soon");
+    expect(proCheckinState(booking, at("2026-12-10T18:00:00.000Z"))).toBe("open");
     expect(proCheckinState(booking, at("2026-12-09T20:30:00.000Z"))).toBe("hidden");
     expect(proCheckinState(booking, at("2026-12-11T03:01:00.000Z"))).toBe("hidden");
     expect(proCheckinState({ ...booking, status: "cancelled" }, at("2026-12-10T20:30:00.000Z"))).toBe("hidden");
+  });
+  it("depois do Cheguei espera a portaria validar a entrada", () => {
+    const arrived = { ...booking, arrived_at: "2026-12-10T20:40:00.000Z" };
+    expect(proCheckinState(arrived, at("2026-12-10T20:45:00.000Z"))).toBe("arrived");
+    expect(proCheckinState({ ...arrived, checked_in_at: "2026-12-10T20:50:00.000Z" }, at("2026-12-10T20:55:00.000Z"))).toBe("inside");
+  });
+  it("conta o atraso pela chegada, não pela fila da portaria", () => {
+    expect(arrivedLateBy({ status: "chegou", starts_at: start, arrived_at: "2026-12-10T21:05:00.000Z", checked_in_at: "2026-12-10T21:40:00.000Z" })).toBeNull();
+    expect(arrivedLateBy({ status: "na_porta", starts_at: start, arrived_at: "2026-12-10T21:30:00.000Z" })).toBe(30);
   });
   it("depois da entrada oferece a saída, e depois da saída mostra as horas", () => {
     const inside = { ...booking, checked_in_at: "2026-12-10T20:50:00.000Z" };
@@ -46,7 +55,7 @@ describe("tela de check-in da empresa", () => {
     const c = boardCounts(rows);
     expect(c).toMatchObject({ chegou: 3, a_caminho: 1, atrasado: 2, saiu: 1, inside: 2, missingLate: 1, arrivedLate: 1 });
     expect(boardHint("chegou", c)).toBe("2 no evento agora");
-    expect(boardHint("atrasado", c)).toBe("1 sem entrada · 1 entraram atrasados");
+    expect(boardHint("atrasado", c)).toBe("1 sem chegar · 1 chegaram atrasados");
     expect(boardHint("saiu", c)).toBe("faltam 2 sair");
     expect(arrivedLateBy(rows[1]!)).toBe(30);
     expect(arrivedLateBy(rows[4]!)).toBeNull();

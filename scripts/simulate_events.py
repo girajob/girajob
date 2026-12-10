@@ -195,7 +195,10 @@ for e in EVENTS:
             if found:
                 act(OWNER, f"{e['k']}: portaria libera {name} pelo código", "select public.portaria_check_in(%s,'codigo',%s)", (h["booking"], code))
         else:
-            act(h["w"], f"{e['k']}: {name} registra entrada pelo celular", "select public.check_in_by_location(%s,%s::numeric,%s::numeric)", (h["booking"], LAT + 0.0002, LNG))
+            r = act(h["w"], f"{e['k']}: {name} toca em Cheguei", "select public.check_in_by_location(%s,%s::numeric,%s::numeric)", (h["booking"], LAT + 0.0002, LNG))
+            if r and r[0][0].get("needs_gate"):
+                code = code_of(h["booking"])
+                act(OWNER, f"{e['k']}: portaria valida a entrada de {name}", "select public.portaria_check_in(%s,'codigo',%s)", (h["booking"], code))
 
 # E2: the late one entered 45 min after start (the event started 45 min ago): first hired.
 # early entry refused for an event whose window is not open: try a fresh one far ahead
