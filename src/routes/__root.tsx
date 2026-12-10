@@ -15,6 +15,7 @@ import { clearRef, pendingRef, readRef, saveRef } from "@/lib/share";
 import { Toaster } from "@/components/ui/sonner";
 import { applyTheme, fetchTheme } from "@/lib/theme";
 import { registerNoticesWorker } from "@/lib/push";
+import { captureInstallPrompt } from "@/lib/install";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -90,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#170F2E" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "GiraJob" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
     ],
     links: [
       {
@@ -136,6 +137,7 @@ function RootComponent() {
     void fetchTheme().then(applyTheme).catch(() => {});
     void registerNoticesWorker().catch(() => {});
   }, []);
+  useEffect(() => { captureInstallPrompt(); }, []);
   // Referral code from any link (?ref=ABC234), used once after sign-in.
   useEffect(() => {
     const r = readRef(window.location.search);
