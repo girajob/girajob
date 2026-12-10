@@ -1434,6 +1434,51 @@ export type Database = {
           },
         ]
       }
+      job_time_changes: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          id: string
+          job_id: string
+          new_ends: string | null
+          new_starts: string
+          old_ends: string | null
+          old_starts: string
+          role_label: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          job_id: string
+          new_ends?: string | null
+          new_starts: string
+          old_ends?: string | null
+          old_starts: string
+          role_label?: string | null
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          job_id?: string
+          new_ends?: string | null
+          new_starts?: string
+          old_ends?: string | null
+          old_starts?: string
+          role_label?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_time_changes_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           address: string | null
@@ -4194,6 +4239,35 @@ export type Database = {
           target: string
         }[]
       }
+      job_time_conflicts: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          full_name: string
+          note: string
+          professional_id: string
+        }[]
+      }
+      job_time_conflicts_internal: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          full_name: string
+          note: string
+          professional_id: string
+        }[]
+      }
+      job_time_history: {
+        Args: { _job: string }
+        Returns: {
+          created_at: string
+          new_ends: string
+          new_starts: string
+          old_ends: string
+          old_starts: string
+          role_label: string
+        }[]
+      }
       jobs_in_area: {
         Args: {
           _max_lat: number
@@ -4577,6 +4651,10 @@ export type Database = {
           _note?: string
         }
         Returns: undefined
+      }
+      resync_job_times: {
+        Args: { _job: string; _role?: string }
+        Returns: number
       }
       review_opens_at: {
         Args: {
