@@ -22,6 +22,7 @@ import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-querie
 import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
 import { HiringPipeline } from "@/components/hiring-pipeline";
+import { JobTimeConflicts, JobTimeHistory } from "@/components/job-time-changes";
 import { PublishPlanNote } from "@/components/company-plan";
 import { jobWaitlistQuery } from "@/lib/presence-queries";
 import { ExpandRoleDialog } from "@/components/expand-role";
@@ -197,6 +198,8 @@ function ManageJob() {
         <div className="mb-2 flex justify-between text-sm font-semibold"><span>Preenchimento</span><span>{hired}/{j.positions}</span></div>
         <Progress value={fillRate(hired, j.positions)} />
       </div>
+      {j.status !== "draft" && canVagas && <JobTimeConflicts jobId={id} />}
+      {j.status !== "draft" && <JobTimeHistory jobId={id} />}
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>

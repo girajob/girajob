@@ -3698,6 +3698,14 @@ export type Database = {
           status: string
         }[]
       }
+      job_time_history: {
+        Args: { _job: string }
+        Returns: { created_at: string; new_ends: string | null; new_starts: string; old_ends: string | null; old_starts: string; role_label: string | null }[]
+      }
+      job_time_conflicts: {
+        Args: { _job: string }
+        Returns: { booking_id: string; full_name: string; note: string; professional_id: string }[]
+      }
       admin_sellers: {
         Args: Record<PropertyKey, never>
         Returns: {

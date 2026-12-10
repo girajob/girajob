@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Tag, Wallet , Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { JobTimeHistory } from "@/components/job-time-changes";
 import { jobShareText, jobShareUrl, shareLink } from "@/lib/share";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -182,6 +183,7 @@ function JobDetail() {
         <Info icon={MapPin} label="Onde" value={`${j.city}/${j.state}`} />
         <Info icon={Wallet} label={roles.data && roles.data.length > 1 ? "Diárias" : "Diária"} value={payText} />
       </div>
+      {app && <JobTimeHistory jobId={j.id} />}
       {!accepting && !app && <p role="status" className="rounded-2xl bg-muted p-4 text-sm font-semibold">Esta vaga não está mais aceitando candidaturas.</p>}
       {(roles.isError || categories.isError || availability.isError || mine.isError) && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os cargos ou suas candidaturas. <Button variant="ghost" onClick={() => { void roles.refetch(); void categories.refetch(); void availability.refetch(); void mine.refetch(); }}>Tentar novamente</Button></p>}
       {!!roles.data?.length && (
