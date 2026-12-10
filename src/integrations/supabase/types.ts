@@ -995,6 +995,88 @@ export type Database = {
           },
         ]
       }
+      face_templates: {
+        Row: {
+          consent_at: string
+          created_at: string
+          descriptor: number[]
+          model: string
+          professional_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent_at: string
+          created_at?: string
+          descriptor: number[]
+          model?: string
+          professional_id: string
+          updated_at?: string
+        }
+        Update: {
+          consent_at?: string
+          created_at?: string
+          descriptor?: number[]
+          model?: string
+          professional_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "face_templates_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gate_face_matches: {
+        Row: {
+          at: string
+          booking_id: string | null
+          distance: number | null
+          id: string
+          job_id: string
+          matched_by: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          booking_id?: string | null
+          distance?: number | null
+          id?: string
+          job_id: string
+          matched_by: string
+          used_at?: string | null
+        }
+        Update: {
+          at?: string
+          booking_id?: string | null
+          distance?: number | null
+          id?: string
+          job_id?: string
+          matched_by?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gate_face_matches_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gate_face_matches_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incidents: {
         Row: {
           against: string
@@ -4072,6 +4154,7 @@ export type Database = {
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
+      delete_my_face: { Args: Record<PropertyKey, never>; Returns: undefined }
       dismiss_booking: {
         Args: { _booking: string; _reason: string }
         Returns: undefined
@@ -4084,6 +4167,8 @@ export type Database = {
         Args: { _ask_referral?: boolean; _extra: number; _job_role: string }
         Returns: Json
       }
+      face_descriptor_ok: { Args: { _d: number[] }; Returns: boolean }
+      face_distance: { Args: { a: number[]; b: number[] }; Returns: number }
       generate_payment_list: { Args: { _job: string }; Returns: number }
       get_booking_qr: { Args: { _booking: string }; Returns: string }
       has_role: {
@@ -4380,6 +4465,14 @@ export type Database = {
           status: string
         }[]
       }
+      my_face_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          consent_at: string
+          registered: boolean
+          updated_at: string
+        }[]
+      }
       my_incidents: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4535,6 +4628,29 @@ export type Database = {
           starts_at: string
           title: string
           venue: string
+        }[]
+      }
+      portaria_face_coverage: {
+        Args: { _job: string }
+        Returns: {
+          total: number
+          with_face: number
+        }[]
+      }
+      portaria_face_match: {
+        Args: { _descriptor: number[]; _job: string }
+        Returns: {
+          avatar_url: string
+          booking_id: string
+          checked_in_at: string
+          confirmed: boolean
+          distance: number
+          match_id: string
+          method: string
+          name: string
+          role_label: string
+          starts_at: string
+          verified: boolean
         }[]
       }
       portaria_flag: {
@@ -4756,6 +4872,10 @@ export type Database = {
       set_job_location: {
         Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined
+      }
+      set_my_face: {
+        Args: { _consent: boolean; _descriptor: number[] }
+        Returns: string
       }
       set_my_seller_pix: { Args: { _pix: string }; Returns: undefined }
       set_my_seller_profile: { Args: { _data: Json }; Returns: undefined }
