@@ -775,6 +775,7 @@ export type Database = {
           name: string
           perms: string[]
           removed_at: string | null
+          scope_categories: string[] | null
           status: string
           user_id: string | null
         }
@@ -791,6 +792,7 @@ export type Database = {
           name: string
           perms?: string[]
           removed_at?: string | null
+          scope_categories?: string[] | null
           status?: string
           user_id?: string | null
         }
@@ -806,6 +808,7 @@ export type Database = {
           name?: string
           perms?: string[]
           removed_at?: string | null
+          scope_categories?: string[] | null
           status?: string
           user_id?: string | null
         }
@@ -4045,6 +4048,21 @@ export type Database = {
           role_label: string
         }[]
       }
+      attendance_list__all: {
+        Args: { _full_cpf?: boolean; _job: string; _job_role?: string }
+        Returns: {
+          booking_id: string
+          cpf: string
+          entry_at: string
+          entry_distance_m: number
+          entry_document: string
+          entry_method: string
+          exit_at: string
+          job_role_id: string
+          name: string
+          role_label: string
+        }[]
+      }
       billing_ensure_monthly: { Args: { _company: string }; Returns: string }
       billing_ref: { Args: { _id: string }; Returns: string }
       billing_terms: {
@@ -4178,6 +4196,13 @@ export type Database = {
         Returns: boolean
       }
       company_member_any: { Args: { _company: string }; Returns: boolean }
+      company_member_scopes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          categories: string[]
+          member_id: string
+        }[]
+      }
       company_members_list: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4191,6 +4216,23 @@ export type Database = {
           name: string
           perms: string[]
           status: string
+        }[]
+      }
+      company_payment_overview: {
+        Args: { _company: string }
+        Returns: {
+          deposit_open: boolean
+          ends_at: string
+          entered: number
+          hired: number
+          job_id: string
+          open_disputes: number
+          paid: number
+          payer: string
+          starts_at: string
+          title: string
+          to_pay: number
+          to_pay_amount: number
         }[]
       }
       company_plan_status: { Args: { _company: string }; Returns: Json }
@@ -4305,7 +4347,34 @@ export type Database = {
           recent_no_show: boolean
         }[]
       }
+      job_applicant_track_record__all: {
+        Args: { _job: string }
+        Returns: {
+          completed_jobs: number
+          professional_id: string
+          recent_no_show: boolean
+        }[]
+      }
       job_applicants: {
+        Args: { _job: string }
+        Returns: {
+          application_id: string
+          avatar_url: string
+          avg_rating: number
+          categories: string[]
+          city: string
+          conflict_note: string
+          created_at: string
+          distance_km: number
+          full_name: string
+          has_conflict: boolean
+          message: string
+          professional_id: string
+          state: string
+          status: Database["public"]["Enums"]["application_status"]
+        }[]
+      }
+      job_applicants__all: {
         Args: { _job: string }
         Returns: {
           application_id: string
@@ -4343,7 +4412,36 @@ export type Database = {
           status: string
         }[]
       }
+      job_checkin_board__all: {
+        Args: { _job: string; _now?: string }
+        Returns: {
+          arrived_at: string
+          booking_id: string
+          checked_in_at: string
+          checked_out_at: string
+          in_distance_m: number
+          in_document: string
+          in_method: string
+          job_role_id: string
+          out_method: string
+          professional_name: string
+          role_label: string
+          starts_at: string
+          status: string
+        }[]
+      }
       job_confirmations: {
+        Args: { _job: string }
+        Returns: {
+          awaiting: number
+          confirmed: number
+          declined: number
+          job_role_id: string
+          not_asked: number
+          role_label: string
+        }[]
+      }
+      job_confirmations__all: {
         Args: { _job: string }
         Returns: {
           awaiting: number
@@ -4397,7 +4495,42 @@ export type Database = {
           starts_at: string
         }[]
       }
+      job_pipeline__all: {
+        Args: { _job: string }
+        Returns: {
+          application_id: string
+          applied_at: string
+          avatar_url: string
+          booking_id: string
+          cancel_reason: string
+          checked_in_at: string
+          checked_out_at: string
+          confirm_deadline: string
+          confirmed_at: string
+          full_name: string
+          paid_at: string
+          professional_id: string
+          reminded_at: string
+          role_label: string
+          stage: string
+          starts_at: string
+        }[]
+      }
       job_review_board: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          checked_in: boolean
+          ends_at: string
+          full_name: string
+          in_team: boolean
+          my_rating: number
+          opens_at: string
+          professional_id: string
+          role_label: string
+        }[]
+      }
+      job_review_board__all: {
         Args: { _job: string }
         Returns: {
           booking_id: string
@@ -4533,6 +4666,7 @@ export type Database = {
           scope: string
         }[]
       }
+      member_scope: { Args: { _company: string }; Returns: string[] }
       my_booking_payments: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4613,6 +4747,14 @@ export type Database = {
           pay_amount: number
           role_label: string
           starts_at: string
+        }[]
+      }
+      my_member_scope: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          categories: string[]
+          company_id: string
+          names: string[]
         }[]
       }
       my_memberships: {
@@ -4717,11 +4859,43 @@ export type Database = {
           validated_by_name: string
         }[]
       }
+      portaria_board__all: {
+        Args: { _job: string }
+        Returns: {
+          arrived_at: string
+          avatar_url: string
+          booking_id: string
+          checked_in_at: string
+          checked_out_at: string
+          entry_method: string
+          name: string
+          phone: string
+          role_label: string
+          starts_at: string
+          status: string
+          validated_by_name: string
+        }[]
+      }
       portaria_check_in: {
         Args: { _booking: string; _method: string; _proof: string }
         Returns: string
       }
       portaria_events: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          can_gate: boolean
+          checked_in: number
+          company: string
+          ends_at: string
+          hired: number
+          job_id: string
+          methods: string[]
+          starts_at: string
+          title: string
+          venue: string
+        }[]
+      }
+      portaria_events__all: {
         Args: Record<PropertyKey, never>
         Returns: {
           can_gate: boolean
@@ -4764,6 +4938,20 @@ export type Database = {
         Returns: undefined
       }
       portaria_identify: {
+        Args: { _code?: string; _job: string; _qr?: string }
+        Returns: {
+          avatar_url: string
+          booking_id: string
+          checked_in_at: string
+          confirmed: boolean
+          method: string
+          name: string
+          role_label: string
+          starts_at: string
+          verified: boolean
+        }[]
+      }
+      portaria_identify__all: {
         Args: { _code?: string; _job: string; _qr?: string }
         Returns: {
           avatar_url: string
@@ -4925,6 +5113,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      scope_job_company: { Args: { _job: string }; Returns: string }
+      scope_role_ok: {
+        Args: { _company: string; _role: string }
+        Returns: boolean
+      }
       seller_companies: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4982,6 +5175,10 @@ export type Database = {
       set_identity_check: { Args: { _distance: number }; Returns: undefined }
       set_job_location: {
         Args: { _job: string; _lat: number; _lng: number }
+        Returns: undefined
+      }
+      set_member_scope: {
+        Args: { _categories: string[]; _member: string }
         Returns: undefined
       }
       set_my_face: {
