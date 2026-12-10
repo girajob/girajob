@@ -1,6 +1,6 @@
-// "Uma vaga por dia": the professional may hold one active application per
-// event day (America/Sao_Paulo). The database enforces it; these helpers only
-// describe the conflict to the user.
+// Horários que não se cruzam: two jobs may share a day when there is at least 1 hour between the end of one and the
+// start of the other (application_day_conflict in the database, which also uses the exit time of who left early).
+// These helpers only describe the conflict to the user.
 
 export type DayConflict = {
   application_id: string;
@@ -14,6 +14,7 @@ export type DayConflict = {
 
 const ACTIVE = ["applied", "in_review", "approved", "hired"];
 const DAY = 24 * 60 * 60 * 1000;
+const GAP = 60 * 60 * 1000;
 
 /** Calendar day (yyyy-mm-dd) of an instant in America/Sao_Paulo. */
 export function saoPauloDay(iso: string | Date) {
@@ -25,23 +26,33 @@ type MyApplication = {
   job_id: string;
   status: string;
   job_roles: { label: string; entry_time: string | null } | null;
-  jobs: { title: string; starts_at: string; companies: { name: string } | null } | null;
+  jobs: { title: string; starts_at: string; ends_at?: string | null; status?: string | null; companies: { name: string } | null } | null;
 };
 
-/** The active application the professional already holds on the day of `jobStartsAt`, hired first. */
-export function findDayConflict(apps: MyApplication[], jobStartsAt: string): DayConflict | null {
-  const day = saoPauloDay(jobStartsAt);
-  const same = apps.filter((a) => a.jobs && ACTIVE.includes(a.status) && saoPauloDay(a.jobs.starts_at) === day);
+const roleStart = (a: MyApplication) => {
+  const entry = a.job_roles?.entry_time;
+  return entry && a.jobs ? new Date(`${saoPauloDay(a.jobs.starts_at)}T${entry.slice(0, 5)}:00-03:00`).toISOString() : a.jobs?.starts_at ?? "";
+};
+
+/** The active application whose hours cross the new job's (less than 1 hour apart), hired first. */
+export function findDayConflict(apps: MyApplication[], jobStartsAt: string, jobEndsAt?: string | null, now = new Date()): DayConflict | null {
+  const ns = new Date(jobStartsAt).getTime();
+  const ne = new Date(jobEndsAt ?? jobStartsAt).getTime();
+  const same = apps.filter((a) => {
+    if (!a.jobs || !ACTIVE.includes(a.status)) return false;
+    const end = new Date(a.jobs.ends_at ?? a.jobs.starts_at).getTime();
+    if (a.status !== "hired" && (a.jobs.status === "closed" || end <= now.getTime())) return false;
+    return ns < end + GAP && new Date(roleStart(a)).getTime() < ne + GAP;
+  });
   const a = same.find((x) => x.status === "hired") ?? same[0];
   if (!a?.jobs) return null;
-  const entry = a.job_roles?.entry_time;
   return {
     application_id: a.id,
     job_id: a.job_id,
     job_title: a.jobs.title,
     company_name: a.jobs.companies?.name ?? null,
     role_label: a.job_roles?.label ?? null,
-    starts_at: entry ? new Date(`${saoPauloDay(a.jobs.starts_at)}T${entry.slice(0, 5)}:00-03:00`).toISOString() : a.jobs.starts_at,
+    starts_at: roleStart(a),
     status: a.status,
   };
 }
