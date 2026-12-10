@@ -195,6 +195,7 @@ export type Database = {
       }
       bookings: {
         Row: {
+          arrived_at: string | null
           application_id: string
           auto_checkout: boolean
           cancel_reason: string | null
@@ -227,6 +228,7 @@ export type Database = {
         }
         ComputedFields: "review_opens_at"
         Insert: {
+          arrived_at?: string | null
           application_id: string
           auto_checkout?: boolean
           cancel_reason?: string | null
@@ -257,6 +259,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          arrived_at?: string | null
           application_id?: string
           auto_checkout?: boolean
           cancel_reason?: string | null
@@ -1590,6 +1593,7 @@ export type Database = {
       }
       jobs: {
         Row: {
+          gate_validation: boolean
           address: string | null
           announced_at: string | null
           application_deadline: string | null
@@ -1635,6 +1639,7 @@ export type Database = {
         }
         ComputedFields: "company_display_info"
         Insert: {
+          gate_validation?: boolean
           address?: string | null
           announced_at?: string | null
           application_deadline?: string | null
@@ -1674,6 +1679,7 @@ export type Database = {
           venue_name?: string
         }
         Update: {
+          gate_validation?: boolean
           address?: string | null
           announced_at?: string | null
           application_deadline?: string | null
@@ -4260,6 +4266,7 @@ export type Database = {
       job_checkin_board: {
         Args: { _job: string; _now?: string }
         Returns: {
+          arrived_at: string
           booking_id: string
           checked_in_at: string
           checked_out_at: string
@@ -4633,6 +4640,7 @@ export type Database = {
       portaria_board: {
         Args: { _job: string }
         Returns: {
+          arrived_at: string
           avatar_url: string
           booking_id: string
           checked_in_at: string
