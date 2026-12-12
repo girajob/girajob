@@ -48,6 +48,15 @@ export function HiredTeam({ jobId, canAct = false }: { jobId: string; canAct?: b
       return new Map((data ?? []).map((x) => [x.booking_id, x]));
     },
   });
+  const leaves = useQuery({
+    queryKey: ["job-leave-requests", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_leave_requests", { _job: jobId });
+      if (error) return new Map<string, string | null>();  // members without gate/vagas permission
+      return new Map((data ?? []).map((x) => [x.booking_id, x.note]));
+    },
+    refetchInterval: 30_000,
+  });
   const team = (q.data ?? []).filter((r) => r.booking_id && HIRED_STAGES.includes(r.stage));
   if (!team.length) return null;
   return (
@@ -64,13 +73,14 @@ export function HiredTeam({ jobId, canAct = false }: { jobId: string; canAct?: b
                 <span className="line-clamp-1 text-sm font-bold">{r.full_name ?? "Profissional"}</span>
                 {r.role_label && <span className="line-clamp-1 text-xs text-muted-foreground">{r.role_label}</span>}
                 <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-bold", TONE[p.tone])}>{p.text}</span>
+                {leaves.data?.has(r.booking_id!) && <span className="rounded-md bg-destructive px-1.5 py-0.5 text-[11px] font-bold text-destructive-foreground">Pediu para sair</span>}
                 {exits.data?.get(r.booking_id!) && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-bold", exits.data.get(r.booking_id!)!.exit_outcome === "dispensado_pago" ? "bg-muted text-foreground" : "bg-destructive/10 text-destructive")}>{EXIT_LABEL[exits.data.get(r.booking_id!)!.exit_outcome]}</span>}
               </button>
             </li>
           );
         })}
       </ul>
-      {open && <PersonDialog jobId={jobId} row={open} canAct={canAct} exitNote={exits.data?.get(open.booking_id ?? "")?.exit_note ?? null} onClose={() => setOpen(null)} />}
+      {open && <PersonDialog jobId={jobId} row={open} canAct={canAct} exitNote={exits.data?.get(open.booking_id ?? "")?.exit_note ?? leaves.data?.get(open.booking_id ?? "") ?? null} onClose={() => setOpen(null)} />}
     </section>
   );
 }

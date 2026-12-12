@@ -46,6 +46,15 @@ function CheckinBoard() {
   const [role, setRole] = useState("all");
   const [gate, setGate] = useState<Row | null>(null);
   const [early, setEarly] = useState<Row | null>(null);
+  const leaves = useQuery({
+    queryKey: ["job-leave-requests", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_leave_requests", { _job: id });
+      if (error) throw error;
+      return new Map((data ?? []).map((x) => [x.booking_id, x.note]));
+    },
+    refetchInterval: 20_000,
+  });
   const [report, setReport] = useState<Row | null>(null);
   const rows = board.data ?? [];
   // One tab per role; older hires without a role share one tab.
@@ -127,7 +136,7 @@ function CheckinBoard() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {!r.checked_out_at && <Button size="sm" variant="outline" className="flex-1" onClick={() => setGate(r)}><DoorOpen /> {r.checked_in_at ? "Saída pela portaria" : "Marcar pela portaria"}</Button>}
-                    {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setEarly(r)}>Saída antes do fim</Button>}
+                    {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant={leaves.data?.has(r.booking_id) ? "destructive" : "ghost"} className={leaves.data?.has(r.booking_id) ? "" : "text-destructive"} onClick={() => setEarly(r)}>{leaves.data?.has(r.booking_id) ? `Pediu para sair${leaves.data.get(r.booking_id) ? `: ${leaves.data.get(r.booking_id)}` : ""}` : "Saída antes do fim"}</Button>}
                     <Button size="sm" variant="ghost" className="flex-1" onClick={() => setReport(r)} aria-label={`Ocorrência ou elogio: ${r.professional_name}`}><ShieldAlert /> Ocorrência</Button>
                   </div>
                 </li>
@@ -155,7 +164,7 @@ function CheckinBoard() {
                       <td className="p-3 whitespace-nowrap">{whereLabel(r)}</td>
                       <td className="p-3 text-right whitespace-nowrap">
                         {!r.checked_out_at && <Button size="sm" variant="outline" onClick={() => setGate(r)}><DoorOpen /> {r.checked_in_at ? "Saída pela portaria" : "Marcar pela portaria"}</Button>}
-                        {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setEarly(r)}>Saída antes do fim</Button>}
+                        {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant={leaves.data?.has(r.booking_id) ? "destructive" : "ghost"} className={leaves.data?.has(r.booking_id) ? "" : "text-destructive"} onClick={() => setEarly(r)}>{leaves.data?.has(r.booking_id) ? `Pediu para sair${leaves.data.get(r.booking_id) ? `: ${leaves.data.get(r.booking_id)}` : ""}` : "Saída antes do fim"}</Button>}
                         <Button size="sm" variant="ghost" className="ml-1" onClick={() => setReport(r)} aria-label={`Ocorrência ou elogio: ${r.professional_name}`}><ShieldAlert /> Ocorrência</Button>
                       </td>
                     </tr>

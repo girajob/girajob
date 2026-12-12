@@ -210,6 +210,8 @@ export type Database = {
       }
       bookings: {
         Row: {
+          leave_request_note: string | null
+          leave_requested_at: string | null
           application_id: string
           arrived_at: string | null
           auto_checkout: boolean
@@ -4309,6 +4311,8 @@ export type Database = {
         }
         Returns: Json
       }
+      request_early_leave: { Args: { _booking: string; _note: string }; Returns: string }
+      job_leave_requests: { Args: { _job: string }; Returns: { booking_id: string; requested_at: string; note: string | null }[] }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number

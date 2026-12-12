@@ -28,7 +28,7 @@ export function ExitDialog({ bookingId, name, jobId, alreadyOut = false, onClose
     if (error) { toast.error(errMsg(error)); return; }
     const c = EXIT_CHOICES.find((x) => x.id === choice)!;
     toast.success(`${first}: ${c.id === "turno" ? "saída normal" : c.title.toLowerCase()}${c.pays ? "" : ". Não entra na lista de pagamento"}`);
-    for (const k of [["job-checkin-board", jobId], ["portaria-board", jobId], ["job-pipeline", jobId], ["job-exit-outcomes", jobId]]) void qc.invalidateQueries({ queryKey: k });
+    for (const k of [["job-checkin-board", jobId], ["portaria-board", jobId], ["job-pipeline", jobId], ["job-exit-outcomes", jobId], ["job-leave-requests", jobId]]) void qc.invalidateQueries({ queryKey: k });
     onClose();
   }
 
