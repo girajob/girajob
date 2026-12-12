@@ -4200,6 +4200,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           categories: string[]
+          jobs: string[]
           member_id: string
         }[]
       }
@@ -4217,6 +4218,10 @@ export type Database = {
           perms: string[]
           status: string
         }[]
+      }
+      company_area_options: {
+        Args: Record<PropertyKey, never>
+        Returns: { category: string; category_id: string; job_id: string; open: boolean; starts_at: string; title: string }[]
       }
       company_payment_overview: {
         Args: { _company: string }
@@ -4754,6 +4759,8 @@ export type Database = {
         Returns: {
           categories: string[]
           company_id: string
+          job_titles: string[]
+          jobs: string[]
           names: string[]
         }[]
       }
@@ -5178,7 +5185,7 @@ export type Database = {
         Returns: undefined
       }
       set_member_scope: {
-        Args: { _categories: string[]; _member: string }
+        Args: { _categories: string[]; _jobs?: string[]; _member: string }
         Returns: undefined
       }
       set_my_face: {

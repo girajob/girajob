@@ -38,6 +38,8 @@ export const meQuery = queryOptions({
       perms: owned ? ALL_PERMS : (portal?.perms ?? []),
       /** Area manager: the functions this member is limited to (null = every function). */
       area: owned || !portal ? null : (((scopes ?? []) as { company_id: string; names: string[] | null }[]).find((s) => s.company_id === portal.company_id)?.names ?? null),
+      /** Area manager limited to some events: their ids and titles (null = every event). */
+      areaJobs: owned || !portal ? null : (((scopes ?? []) as { company_id: string; jobs: string[] | null; job_titles: string[] | null }[]).find((s) => s.company_id === portal.company_id) ?? null),
       memberships: list,
     };
   },
