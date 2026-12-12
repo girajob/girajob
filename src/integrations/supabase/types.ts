@@ -17,33 +17,42 @@ export type Database = {
       applications: {
         Row: {
           created_at: string
+          distance_km: number | null
           id: string
           job_id: string
           job_role_id: string | null
           message: string | null
           professional_id: string
           status: Database["public"]["Enums"]["application_status"]
+          travel_city: string | null
+          travel_committed_at: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          distance_km?: number | null
           id?: string
           job_id: string
           job_role_id?: string | null
           message?: string | null
           professional_id: string
           status?: Database["public"]["Enums"]["application_status"]
+          travel_city?: string | null
+          travel_committed_at?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
+          distance_km?: number | null
           id?: string
           job_id?: string
           job_role_id?: string | null
           message?: string | null
           professional_id?: string
           status?: Database["public"]["Enums"]["application_status"]
+          travel_city?: string | null
+          travel_committed_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -776,6 +785,7 @@ export type Database = {
           perms: string[]
           removed_at: string | null
           scope_categories: string[] | null
+          scope_jobs: string[] | null
           status: string
           user_id: string | null
         }
@@ -793,6 +803,7 @@ export type Database = {
           perms?: string[]
           removed_at?: string | null
           scope_categories?: string[] | null
+          scope_jobs?: string[] | null
           status?: string
           user_id?: string | null
         }
@@ -809,6 +820,7 @@ export type Database = {
           perms?: string[]
           removed_at?: string | null
           scope_categories?: string[] | null
+          scope_jobs?: string[] | null
           status?: string
           user_id?: string | null
         }
@@ -3181,6 +3193,128 @@ export type Database = {
           },
         ]
       }
+      substitute_call_invites: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          booking_id: string | null
+          call_id: string
+          invited_at: string
+          professional_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          booking_id?: string | null
+          call_id: string
+          invited_at?: string
+          professional_id: string
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          booking_id?: string | null
+          call_id?: string
+          invited_at?: string
+          professional_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "substitute_call_invites_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "substitute_call_invites_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "substitute_calls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "substitute_call_invites_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      substitute_calls: {
+        Row: {
+          arrive_by: string
+          closed_at: string | null
+          company_id: string
+          created_at: string
+          created_by: string
+          filled: number
+          id: string
+          job_id: string
+          job_role_id: string | null
+          note: string | null
+          spots: number
+        }
+        ComputedFields: never
+        Insert: {
+          arrive_by: string
+          closed_at?: string | null
+          company_id: string
+          created_at?: string
+          created_by: string
+          filled?: number
+          id?: string
+          job_id: string
+          job_role_id?: string | null
+          note?: string | null
+          spots: number
+        }
+        Update: {
+          arrive_by?: string
+          closed_at?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          filled?: number
+          id?: string
+          job_id?: string
+          job_role_id?: string | null
+          note?: string | null
+          spots?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "substitute_calls_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "substitute_calls_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "substitute_calls_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "substitute_calls_job_role_id_fkey"
+            columns: ["job_role_id"]
+            isOneToOne: false
+            referencedRelation: "job_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_messages: {
         Row: {
           author_id: string
@@ -4021,6 +4155,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      answer_substitute_call: {
+        Args: { _accept: boolean; _call: string }
+        Returns: Json
+      }
       application_day_conflict: {
         Args: { _exclude?: string; _job: string; _pro: string }
         Returns: Json
@@ -4031,6 +4169,15 @@ export type Database = {
       }
       apply_to_job_role: {
         Args: { _job: string; _message?: string; _role?: string }
+        Returns: string
+      }
+      apply_with_travel: {
+        Args: {
+          _city?: string
+          _job: string
+          _message?: string
+          _role?: string
+        }
         Returns: string
       }
       attendance_list: {
@@ -4095,6 +4242,17 @@ export type Database = {
         Returns: string
       }
       call_from_waitlist: { Args: { _job_role: string }; Returns: number }
+      call_substitutes: {
+        Args: {
+          _arrive_by?: string
+          _job: string
+          _note?: string
+          _pros: string[]
+          _role: string
+          _spots?: number
+        }
+        Returns: Json
+      }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
@@ -4139,7 +4297,19 @@ export type Database = {
         Args: { _company: string; _plan: string }
         Returns: undefined
       }
+      close_substitute_call: { Args: { _call: string }; Returns: undefined }
       close_support: { Args: { _request: string }; Returns: undefined }
+      company_area_options: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          category_id: string
+          job_id: string
+          open: boolean
+          starts_at: string
+          title: string
+        }[]
+      }
       company_attention: {
         Args: { _company: string }
         Returns: {
@@ -4200,6 +4370,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           categories: string[]
+          jobs: string[]
           member_id: string
         }[]
       }
@@ -4322,6 +4493,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      hire_all_candidates: {
+        Args: { _job: string; _role?: string }
+        Returns: Json
       }
       invite_info: { Args: { _token: string }; Returns: Json }
       invite_internal: {
@@ -4474,6 +4649,18 @@ export type Database = {
         }[]
       }
       job_payment_list_with_role: { Args: { _job: string }; Returns: Json[] }
+      job_person_history: {
+        Args: { _job: string; _pro: string }
+        Returns: {
+          events: number
+          first_event: string
+          late: number
+          late_cancels: number
+          no_shows: number
+          rating: number
+          reviews: number
+        }[]
+      }
       job_pipeline: {
         Args: { _job: string }
         Returns: {
@@ -4551,6 +4738,21 @@ export type Database = {
           job_role_id: string
         }[]
       }
+      job_substitute_calls: {
+        Args: { _job: string }
+        Returns: {
+          accepted: Json
+          arrive_by: string
+          call_id: string
+          created_at: string
+          declined: number
+          filled: number
+          invited: number
+          open: boolean
+          role_label: string
+          spots: number
+        }[]
+      }
       job_team_messages_list: {
         Args: { _job: string }
         Returns: {
@@ -4589,6 +4791,14 @@ export type Database = {
           old_ends: string
           old_starts: string
           role_label: string
+        }[]
+      }
+      job_travel_info: {
+        Args: { _job: string }
+        Returns: {
+          application_id: string
+          distance_km: number
+          travel_city: string
         }[]
       }
       jobs_in_area: {
@@ -4667,6 +4877,7 @@ export type Database = {
         }[]
       }
       member_scope: { Args: { _company: string }; Returns: string[] }
+      member_scope_jobs: { Args: { _company: string }; Returns: string[] }
       my_booking_payments: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4754,6 +4965,8 @@ export type Database = {
         Returns: {
           categories: string[]
           company_id: string
+          job_titles: string[]
+          jobs: string[]
           names: string[]
         }[]
       }
@@ -4788,6 +5001,26 @@ export type Database = {
         }[]
       }
       my_seller_profile: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_substitute_call: {
+        Args: { _call: string }
+        Returns: {
+          arrive_by: string
+          booking_id: string
+          call_id: string
+          city: string
+          company_name: string
+          ends_at: string
+          job_id: string
+          my_answer: string
+          note: string
+          open: boolean
+          pay_amount: number
+          role_label: string
+          state: string
+          title: string
+          venue_name: string
+        }[]
+      }
       my_support_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4826,6 +5059,10 @@ export type Database = {
           _urgent?: boolean
           _user: string
         }
+        Returns: undefined
+      }
+      notify_admins: {
+        Args: { _body: string; _kind: string; _link: string; _title: string }
         Returns: undefined
       }
       open_incident: {
@@ -5178,7 +5415,7 @@ export type Database = {
         Returns: undefined
       }
       set_member_scope: {
-        Args: { _categories: string[]; _member: string }
+        Args: { _categories: string[]; _jobs?: string[]; _member: string }
         Returns: undefined
       }
       set_my_face: {
@@ -5209,6 +5446,19 @@ export type Database = {
         }
         Returns: string
       }
+      substitute_options: {
+        Args: { _job: string }
+        Returns: {
+          avatar_url: string
+          busy: boolean
+          city: string
+          completed_jobs: number
+          full_name: string
+          professional_id: string
+          rating: number
+          source: string
+        }[]
+      }
       support_thread: {
         Args: { _request: string }
         Returns: {
@@ -5224,6 +5474,16 @@ export type Database = {
         Args: {
           _message?: string
           _new_job?: string
+          _new_job_role?: string
+          _old_application: string
+        }
+        Returns: string
+      }
+      switch_with_travel: {
+        Args: {
+          _city?: string
+          _message?: string
+          _new_job: string
           _new_job_role?: string
           _old_application: string
         }

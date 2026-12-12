@@ -11,6 +11,14 @@ import { PersonPhoto } from "@/components/hired-team";
 import { errMsg, fmtTime } from "@/lib/format";
 import { canCallSubstitute, defaultArriveBy, SOURCE_LABEL } from "@/lib/substitute";
 import { cn } from "@/lib/utils";
+import type { PostgrestSingleResponse } from "@supabase/supabase-js";
+import type { Database, Json } from "@/integrations/supabase/types";
+
+// The generated RPC types omit SQL nullability for the required role argument.
+const substituteRpc = supabase.rpc.bind(supabase) as (
+  name: "call_substitutes",
+  args: Omit<Database["public"]["Functions"]["call_substitutes"]["Args"], "_role"> & { _role: string | null },
+) => PromiseLike<PostgrestSingleResponse<Json>>;
 
 type Role = { id: string; label: string; pay_amount: number };
 const sel = "h-10 w-full rounded-xl border border-input bg-card px-3 text-sm";
@@ -54,8 +62,8 @@ function SubstituteDialog({ jobId, endsAt, roles, onClose }: { jobId: string; en
       const [h, m] = arrive.split(":").map(Number);
       const when = new Date(); when.setHours(h ?? 0, m ?? 0, 0, 0);
       if (when.getTime() < Date.now() - 5 * 60_000) when.setDate(when.getDate() + 1);
-      const { data, error } = await supabase.rpc("call_substitutes", {
-        _job: jobId, ...(role ? { _role: role } : {}), _pros: [...picked], _spots: Math.max(1, Number(spots) || 1),
+      const { data, error } = await substituteRpc("call_substitutes", {
+        _job: jobId, _role: role || null, _pros: [...picked], _spots: Math.max(1, Number(spots) || 1),
         _arrive_by: when.toISOString(), ...(note.trim() ? { _note: note.trim() } : {}),
       });
       if (error) throw error;
