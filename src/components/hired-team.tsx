@@ -6,6 +6,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useMediaUrl } from "@/lib/media";
 import { fmtDate } from "@/lib/format";
 import { HIRED_STAGES, pendency, type PipelineRow, type Tone } from "@/lib/pipeline";
+import { EXIT_LABEL } from "@/lib/early-exit";
+import { ExitDialog } from "@/components/early-exit";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const TONE: Record<Tone, string> = {
@@ -26,7 +29,7 @@ export function PersonPhoto({ path, name, className }: { path: string | null; na
 }
 
 /** Company job page: everyone hired, with the selfie big enough to recognise the person at the door. */
-export function HiredTeam({ jobId }: { jobId: string }) {
+export function HiredTeam({ jobId, canAct = false }: { jobId: string; canAct?: boolean }) {
   const [open, setOpen] = useState<PipelineRow | null>(null);
   const q = useQuery({
     queryKey: ["job-pipeline", jobId],
@@ -36,6 +39,14 @@ export function HiredTeam({ jobId }: { jobId: string }) {
       return (data ?? []) as PipelineRow[];
     },
     refetchInterval: 60_000,
+  });
+  const exits = useQuery({
+    queryKey: ["job-exit-outcomes", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_exit_outcomes", { _job: jobId });
+      if (error) throw error;
+      return new Map((data ?? []).map((x) => [x.booking_id, x]));
+    },
   });
   const team = (q.data ?? []).filter((r) => r.booking_id && HIRED_STAGES.includes(r.stage));
   if (!team.length) return null;
@@ -53,17 +64,20 @@ export function HiredTeam({ jobId }: { jobId: string }) {
                 <span className="line-clamp-1 text-sm font-bold">{r.full_name ?? "Profissional"}</span>
                 {r.role_label && <span className="line-clamp-1 text-xs text-muted-foreground">{r.role_label}</span>}
                 <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-bold", TONE[p.tone])}>{p.text}</span>
+                {exits.data?.get(r.booking_id!) && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-bold", exits.data.get(r.booking_id!)!.exit_outcome === "dispensado_pago" ? "bg-muted text-foreground" : "bg-destructive/10 text-destructive")}>{EXIT_LABEL[exits.data.get(r.booking_id!)!.exit_outcome]}</span>}
               </button>
             </li>
           );
         })}
       </ul>
-      {open && <PersonDialog jobId={jobId} row={open} onClose={() => setOpen(null)} />}
+      {open && <PersonDialog jobId={jobId} row={open} canAct={canAct} exitNote={exits.data?.get(open.booking_id ?? "")?.exit_note ?? null} onClose={() => setOpen(null)} />}
     </section>
   );
 }
 
-function PersonDialog({ jobId, row, onClose }: { jobId: string; row: PipelineRow; onClose: () => void }) {
+function PersonDialog({ jobId, row, canAct, exitNote, onClose }: { jobId: string; row: PipelineRow; canAct: boolean; exitNote: string | null; onClose: () => void }) {
+  const [exiting, setExiting] = useState(false);
+  const inside = row.stage === "entrou" || row.stage === "saiu";
   const h = useQuery({
     queryKey: ["job-person-history", jobId, row.professional_id],
     queryFn: async () => {
@@ -80,6 +94,7 @@ function PersonDialog({ jobId, row, onClose }: { jobId: string; row: PipelineRow
     ["Chegou atrasado", d.late, d.late > 0],
     ["Desistiu em cima da hora", d.late_cancels, d.late_cancels > 0],
   ] : [];
+  if (exiting && row.booking_id) return <ExitDialog bookingId={row.booking_id} name={row.full_name ?? "Profissional"} jobId={jobId} alreadyOut={row.stage === "saiu"} onClose={onClose} />;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-sm">
@@ -103,6 +118,10 @@ function PersonDialog({ jobId, row, onClose }: { jobId: string; row: PipelineRow
             </dl>
             {d.first_event && <p className="text-center text-xs text-muted-foreground">Trabalha pela GiraJob desde {fmtDate(d.first_event)}.</p>}
           </div>
+        )}
+        {exitNote && <p className="rounded-xl bg-muted p-2 text-center text-sm">Motivo da saída: {exitNote}</p>}
+        {canAct && inside && row.booking_id && (
+          <Button variant="outline" onClick={() => setExiting(true)}>{row.stage === "entrou" ? "Registrar saída (normal ou antes do fim)" : "Mudar como foi a saída"}</Button>
         )}
         <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Phone className="size-3.5" /> Telefone e CPF ficam na lista de presença.</p>
       </DialogContent>

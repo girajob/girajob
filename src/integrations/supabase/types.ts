@@ -4272,6 +4272,13 @@ export type Database = {
         }
         Returns: Json
       }
+      end_work_early: { Args: { _booking: string; _outcome: string; _note?: string }; Returns: Json }
+      job_exit_outcomes: { Args: { _job: string }; Returns: { booking_id: string; exit_outcome: string; exit_note: string | null; exit_set_at: string }[] }
+      admin_early_exits: {
+        Args: { _days?: number }
+        Returns: { booking_id: string; job_title: string; company_name: string; worker_name: string; exit_outcome: string; exit_note: string | null; exit_set_at: string; pay: number; payment_id: string | null; payment_status: string | null; pro_fee: number | null; fee_waived: boolean; fee_settled: boolean | null }[]
+      }
+      admin_set_exit_fee: { Args: { _booking: string; _charge: boolean }; Returns: undefined }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
