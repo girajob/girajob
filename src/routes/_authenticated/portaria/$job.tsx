@@ -105,8 +105,12 @@ function Gate() {
     toast.warning("Entrada não liberada. O dono da empresa foi avisado.");
     setFound(null);
   }
-  // Exit: normal end of shift, or leaving early with or without pay (ExitDialog).
-  function checkOut(r: Row) { setLeaving(r); }
+  async function checkOut(r: Row) {
+    const { error } = await supabase.rpc("manual_check_out", { _booking: r.booking_id, _reason: "Saída registrada na portaria" });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(`Saída de ${r.name.split(" ")[0]} registrada`);
+    refresh();
+  }
 
   if (board.isLoading || events.isLoading) return <Spinner />;
   if (board.isError) return <p role="alert" className="text-sm text-destructive">Você não tem acesso a este evento.</p>;
@@ -179,7 +183,7 @@ function Gate() {
       </div>
 
       <ul className="divide-y rounded-2xl border bg-card">
-        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} />)}
+        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} />)}
         {!list.length && <li className="p-4 text-sm text-muted-foreground">Ninguém neste filtro.</li>}
       </ul>
 
@@ -203,7 +207,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
   );
 }
 
-function PersonRow({ r, canGate, onManual, onOut }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void }) {
+function PersonRow({ r, canGate, onManual, onOut, onEarly }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void }) {
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   return (
@@ -221,6 +225,7 @@ function PersonRow({ r, canGate, onManual, onOut }: { r: Row; canGate: boolean; 
       <span className={cn("rounded-lg px-2 py-1 text-xs font-bold", TONE[st.tone])}>{st.label}</span>
       {canGate && !r.checked_in_at && <Button size="sm" variant="outline" onClick={onManual}>Entrada manual</Button>}
       {canGate && r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" onClick={onOut} aria-label={`Registrar saída de ${r.name}`}><Exit /> Saída</Button>}
+      {canGate && r.checked_in_at && !r.checked_out_at && <button type="button" onClick={onEarly} className="text-xs font-semibold text-destructive underline" aria-label={`Saída antes do fim de ${r.name}`}>Antes do fim</button>}
     </li>
   );
 }

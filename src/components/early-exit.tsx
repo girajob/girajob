@@ -10,24 +10,24 @@ import { EXIT_CHOICES, exitReady, type ExitChoice } from "@/lib/early-exit";
 import { cn } from "@/lib/utils";
 
 /** Exit of someone already inside: normal end of shift, or one of the three early exits (with or without pay). */
+/** Only for the isolated cases: the normal exit stays one tap ("Saída"). */
 export function ExitDialog({ bookingId, name, jobId, alreadyOut = false, onClose }: { bookingId: string; name: string; jobId: string; alreadyOut?: boolean; onClose: () => void }) {
   const qc = useQueryClient();
-  const [choice, setChoice] = useState<ExitChoice | null>(alreadyOut ? null : "turno");
+  const [choice, setChoice] = useState<ExitChoice | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const options = alreadyOut ? EXIT_CHOICES.filter((c) => c.id !== "turno") : EXIT_CHOICES;
+  // Already out: the normal exit is offered too, to undo a mistake.
+  const options = alreadyOut ? EXIT_CHOICES.map((c) => (c.id === "turno" ? { ...c, title: "Saída normal (corrigir)", text: "Volta a ser uma saída normal. Recebe a diária." } : c)) : EXIT_CHOICES.filter((c) => c.id !== "turno");
   const first = name.split(" ")[0] ?? name;
 
   async function save() {
     if (!choice || !exitReady(choice, note)) return;
     setBusy(true);
-    const { error } = choice === "turno"
-      ? await supabase.rpc("manual_check_out", { _booking: bookingId, _reason: "Saída registrada pela empresa" })
-      : await supabase.rpc("end_work_early", { _booking: bookingId, _outcome: choice, ...(note.trim() ? { _note: note.trim() } : {}) });
+    const { error } = await supabase.rpc("end_work_early", { _booking: bookingId, _outcome: choice, ...(note.trim() && choice !== "turno" ? { _note: note.trim() } : {}) });
     setBusy(false);
     if (error) { toast.error(errMsg(error)); return; }
     const c = EXIT_CHOICES.find((x) => x.id === choice)!;
-    toast.success(`${first}: ${c.title.toLowerCase()}${c.pays ? "" : ". Não entra na lista de pagamento"}`);
+    toast.success(`${first}: ${c.id === "turno" ? "saída normal" : c.title.toLowerCase()}${c.pays ? "" : ". Não entra na lista de pagamento"}`);
     for (const k of [["job-checkin-board", jobId], ["portaria-board", jobId], ["job-pipeline", jobId], ["job-exit-outcomes", jobId]]) void qc.invalidateQueries({ queryKey: k });
     onClose();
   }
@@ -36,8 +36,8 @@ export function ExitDialog({ bookingId, name, jobId, alreadyOut = false, onClose
     <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{alreadyOut ? `Como foi a saída de ${first}?` : `Saída de ${first}`}</DialogTitle>
-          <DialogDescription>{alreadyOut ? "Mude se a pessoa saiu antes do fim. A pessoa é avisada." : "Escolha como foi. Nas saídas antes do fim, a pessoa é avisada."}</DialogDescription>
+          <DialogTitle>{alreadyOut ? `Saída de ${first}` : `Saída antes do fim: ${first}`}</DialogTitle>
+          <DialogDescription>{alreadyOut ? "Diga como foi ou corrija: dá para mudar enquanto o pagamento não foi feito. " : "Só para casos isolados. "}A pessoa é avisada.</DialogDescription>
         </DialogHeader>
         <div role="radiogroup" aria-label="Como foi a saída" className="space-y-2">
           {options.map((c) => (
@@ -58,7 +58,7 @@ export function ExitDialog({ bookingId, name, jobId, alreadyOut = false, onClose
         )}
         <DialogFooter>
           <Button variant="ghost" disabled={busy} onClick={onClose}>Voltar</Button>
-          <Button variant="cta" disabled={busy || !exitReady(choice, note)} onClick={() => void save()}>{busy ? "Registrando…" : "Confirmar saída"}</Button>
+          <Button variant="cta" disabled={busy || !exitReady(choice, note)} onClick={() => void save()}>{busy ? "Registrando…" : "Confirmar"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

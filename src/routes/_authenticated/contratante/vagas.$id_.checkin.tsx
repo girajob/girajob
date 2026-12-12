@@ -45,6 +45,7 @@ function CheckinBoard() {
   const board = useQuery(checkinBoardQuery(id));
   const [role, setRole] = useState("all");
   const [gate, setGate] = useState<Row | null>(null);
+  const [early, setEarly] = useState<Row | null>(null);
   const [report, setReport] = useState<Row | null>(null);
   const rows = board.data ?? [];
   // One tab per role; older hires without a role share one tab.
@@ -126,6 +127,7 @@ function CheckinBoard() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {!r.checked_out_at && <Button size="sm" variant="outline" className="flex-1" onClick={() => setGate(r)}><DoorOpen /> {r.checked_in_at ? "Saída pela portaria" : "Marcar pela portaria"}</Button>}
+                    {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setEarly(r)}>Saída antes do fim</Button>}
                     <Button size="sm" variant="ghost" className="flex-1" onClick={() => setReport(r)} aria-label={`Ocorrência ou elogio: ${r.professional_name}`}><ShieldAlert /> Ocorrência</Button>
                   </div>
                 </li>
@@ -153,6 +155,7 @@ function CheckinBoard() {
                       <td className="p-3 whitespace-nowrap">{whereLabel(r)}</td>
                       <td className="p-3 text-right whitespace-nowrap">
                         {!r.checked_out_at && <Button size="sm" variant="outline" onClick={() => setGate(r)}><DoorOpen /> {r.checked_in_at ? "Saída pela portaria" : "Marcar pela portaria"}</Button>}
+                        {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setEarly(r)}>Saída antes do fim</Button>}
                         <Button size="sm" variant="ghost" className="ml-1" onClick={() => setReport(r)} aria-label={`Ocorrência ou elogio: ${r.professional_name}`}><ShieldAlert /> Ocorrência</Button>
                       </td>
                     </tr>
@@ -163,9 +166,8 @@ function CheckinBoard() {
           </div>
         </>
       )}
-      {gate && (gate.checked_in_at && !gate.checked_out_at
-        ? <ExitDialog bookingId={gate.booking_id} name={gate.professional_name ?? "Profissional"} jobId={id} onClose={() => setGate(null)} />
-        : <GateDialog row={gate} jobId={id} onClose={() => setGate(null)} />)}
+      {gate && <GateDialog row={gate} jobId={id} onClose={() => setGate(null)} />}
+      {early && <ExitDialog bookingId={early.booking_id} name={early.professional_name ?? "Profissional"} jobId={id} onClose={() => setEarly(null)} />}
       {report && <IncidentDialog bookingId={report.booking_id} about={report.professional_name ?? "a pessoa"} onClose={() => setReport(null)} />}
     </div>
   );
