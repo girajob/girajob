@@ -3245,42 +3245,51 @@ export type Database = {
       }
       substitute_calls: {
         Row: {
+          announced: number
           arrive_by: string
           closed_at: string | null
           company_id: string
           created_at: string
           created_by: string
+          direct: boolean
           filled: number
           id: string
           job_id: string
           job_role_id: string | null
+          link_token: string | null
           note: string | null
           spots: number
         }
         ComputedFields: never
         Insert: {
+          announced?: number
           arrive_by: string
           closed_at?: string | null
           company_id: string
           created_at?: string
           created_by: string
+          direct?: boolean
           filled?: number
           id?: string
           job_id: string
           job_role_id?: string | null
+          link_token?: string | null
           note?: string | null
           spots: number
         }
         Update: {
+          announced?: number
           arrive_by?: string
           closed_at?: string | null
           company_id?: string
           created_at?: string
           created_by?: string
+          direct?: boolean
           filled?: number
           id?: string
           job_id?: string
           job_role_id?: string | null
+          link_token?: string | null
           note?: string | null
           spots?: number
         }
@@ -4244,11 +4253,13 @@ export type Database = {
       call_from_waitlist: { Args: { _job_role: string }; Returns: number }
       call_substitutes: {
         Args: {
+          _announce?: boolean
           _arrive_by?: string
           _job: string
           _note?: string
           _pros: string[]
           _role: string
+          _share_link?: boolean
           _spots?: number
         }
         Returns: Json
@@ -4463,6 +4474,7 @@ export type Database = {
         }
         Returns: string
       }
+      decline_direct_hire: { Args: { _call: string }; Returns: undefined }
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
@@ -4496,6 +4508,16 @@ export type Database = {
       }
       hire_all_candidates: {
         Args: { _job: string; _role?: string }
+        Returns: Json
+      }
+      hire_from_reserve_now: {
+        Args: {
+          _arrive_by?: string
+          _job: string
+          _note?: string
+          _pros: string[]
+          _role: string
+        }
         Returns: Json
       }
       invite_info: { Args: { _token: string }; Returns: Json }
@@ -4825,6 +4847,7 @@ export type Database = {
           venue_name: string
         }[]
       }
+      join_substitute_link: { Args: { _token: string }; Returns: string }
       link_sales_line: {
         Args: {
           _booking?: string
@@ -5445,6 +5468,22 @@ export type Database = {
           _tags?: string[]
         }
         Returns: string
+      }
+      substitute_call_link: { Args: { _call: string }; Returns: string }
+      substitute_link_info: {
+        Args: { _token: string }
+        Returns: {
+          arrive_by: string
+          city: string
+          company_name: string
+          ends_at: string
+          open: boolean
+          pay_amount: number
+          role_label: string
+          spots_left: number
+          state: string
+          title: string
+        }[]
       }
       substitute_options: {
         Args: { _job: string }
