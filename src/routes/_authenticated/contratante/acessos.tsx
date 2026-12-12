@@ -28,16 +28,29 @@ function TeamAccess() {
   const [contact, setContact] = useState("");
   const [perms, setPerms] = useState<Perm[]>(["portaria"]);
   const [area, setArea] = useState<string[] | null>(null);
+  const [areaJobs, setAreaJobs] = useState<string[] | null>(null);
   const cats = useQuery(categoriesQuery);
+  const options = useQuery({
+    queryKey: ["company-area-options"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("company_area_options");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const openEvents = [...new Map((options.data ?? []).filter((o) => o.open).map((o) => [o.job_id, o])).values()];
+  // Functions to choose from: those of the chosen events, or every function the company has used.
+  const areaChoices = [...new Map((options.data ?? []).filter((o) => !areaJobs || areaJobs.includes(o.job_id)).map((o) => [o.category_id, o.category])).entries()]
+    .sort((a, b) => a[1].localeCompare(b[1]));
   const scopes = useQuery({
     queryKey: ["company-member-scopes"],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("company_member_scopes");
       if (error) throw error;
-      return new Map((data ?? []).map((r) => [r.member_id, r.categories] as const));
+      return new Map((data ?? []).map((r) => [r.member_id, { categories: r.categories, jobs: r.jobs }] as const));
     },
   });
-  const catName = (id: string) => cats.data?.find((c) => c.id === id)?.name ?? "função";
+  const catName = (id: string) => cats.data?.find((c) => c.id === id)?.name ?? options.data?.find((o) => o.category_id === id)?.category ?? "função";
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<{ link: string; name: string; contact: string | null } | null>(null);
   const list = useQuery({
@@ -49,17 +62,17 @@ function TeamAccess() {
     },
   });
   const company = me?.company?.name ?? "sua empresa";
-  const reset = () => { setEditing(null); setName(""); setContact(""); setPerms(["portaria"]); setArea(null); };
+  const reset = () => { setEditing(null); setName(""); setContact(""); setPerms(["portaria"]); setArea(null); setAreaJobs(null); };
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["company-members"] }); void qc.invalidateQueries({ queryKey: ["company-member-scopes"] }); };
 
   function edit(m: Member) {
-    setEditing(m); setName(m.name); setContact(m.contact ?? ""); setPerms(m.perms as Perm[]); setArea(scopes.data?.get(m.id) ?? null); setShare(null);
+    setEditing(m); setName(m.name); setContact(m.contact ?? ""); setPerms(m.perms as Perm[]); setArea(scopes.data?.get(m.id)?.categories ?? null); setAreaJobs(scopes.data?.get(m.id)?.jobs ?? null); setShare(null);
   }
   async function save() {
     setBusy(true);
     if (editing) {
       const { error } = await supabase.rpc("update_company_member", { _member: editing.id, _perms: perms, _name: name });
-      const scoped = error ? null : await supabase.rpc("set_member_scope", { _member: editing.id, _categories: area ?? [] });
+      const scoped = error ? null : await supabase.rpc("set_member_scope", { _member: editing.id, _categories: area ?? [], _jobs: area ? areaJobs ?? [] : [] });
       setBusy(false);
       if (scoped?.error) { toast.error(errMsg(scoped.error)); return; }
       if (error) { toast.error(errMsg(error)); return; }
@@ -69,7 +82,7 @@ function TeamAccess() {
     }
     const { data, error } = await supabase.rpc("create_company_member", { _name: name, _contact: contact, _perms: perms });
     if (!error && area?.length) {
-      const { error: e2 } = await supabase.rpc("set_member_scope", { _member: (data as unknown as { id: string }).id, _categories: area });
+      const { error: e2 } = await supabase.rpc("set_member_scope", { _member: (data as unknown as { id: string }).id, _categories: area, _jobs: areaJobs ?? [] });
       if (e2) toast.error(errMsg(e2));
     }
     setBusy(false);
@@ -112,7 +125,7 @@ function TeamAccess() {
                 <span className="grid size-11 place-items-center rounded-full bg-primary-soft font-bold text-primary" aria-hidden="true">{m.name.trim()[0]?.toUpperCase()}</span>
                 <span className="min-w-0 flex-1"><strong className="block">{m.name}</strong><span className="text-sm text-muted-foreground">{m.contact ?? "sem contato"}</span></span>
                 <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-bold text-cta-ink">{profileLabel(m.perms)}</span>
-                {scopes.data?.get(m.id)?.length ? <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">Área: {scopes.data.get(m.id)!.map(catName).join(", ")}</span> : null}
+                {scopes.data?.get(m.id)?.categories?.length ? <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">Área: {scopes.data.get(m.id)!.categories!.map(catName).join(", ")}{scopes.data.get(m.id)!.jobs?.length ? ` · ${scopes.data.get(m.id)!.jobs!.length} evento(s)` : ""}</span> : null}
                 <Button size="sm" variant="outline" onClick={() => edit(m)}>Editar</Button>
                 <Button size="sm" variant="ghost" className="text-destructive" onClick={() => void remove(m)}>Tirar acesso</Button>
               </div>
@@ -183,20 +196,51 @@ function TeamAccess() {
                   </button>
                 </div>
                 {area && (
-                  <>
-                    <div className="flex flex-wrap gap-1.5">
-                      {cats.data?.filter((c) => c.active).map((c) => {
-                        const on = area.includes(c.id);
-                        return (
-                          <button key={c.id} type="button" aria-pressed={on} onClick={() => setArea(on ? area.filter((x) => x !== c.id) : [...area, c.id])}
-                            className={cn("rounded-full border-2 px-3 py-1 text-sm font-semibold", on ? "border-cta bg-cta-soft text-cta-ink" : "bg-card")}>{c.name}</button>
-                        );
-                      })}
+                  <div className="space-y-3 rounded-xl bg-muted/50 p-3">
+                    <div>
+                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">1. Em quais eventos</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        <button type="button" aria-pressed={!areaJobs} onClick={() => { setAreaJobs(null); }}
+                          className={cn("rounded-full border-2 px-3 py-1 text-sm font-semibold", !areaJobs ? "border-primary bg-primary-soft text-primary" : "bg-card")}>Todos os eventos</button>
+                        {openEvents.map((e) => {
+                          const on = !!areaJobs?.includes(e.job_id);
+                          return (
+                            <button key={e.job_id} type="button" aria-pressed={on}
+                              onClick={() => {
+                                const next = on ? (areaJobs ?? []).filter((x) => x !== e.job_id) : [...(areaJobs ?? []), e.job_id];
+                                setAreaJobs(next.length ? next : null);
+                                // keep only functions that exist in the chosen events
+                                const valid = new Set((options.data ?? []).filter((o) => !next.length || next.includes(o.job_id)).map((o) => o.category_id));
+                                setArea(area.filter((c) => valid.has(c)));
+                              }}
+                              className={cn("rounded-full border-2 px-3 py-1 text-left text-sm font-semibold", on ? "border-primary bg-primary-soft text-primary" : "bg-card")}>
+                              {e.title}<span className="ml-1 text-xs font-normal text-muted-foreground">{fmtDate(e.starts_at)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {!openEvents.length && <p className="mt-1 text-xs text-muted-foreground">Nenhum evento em aberto agora: a área vale para todos os eventos.</p>}
+                    </div>
+                    <div>
+                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">2. Quais funções</p>
+                      {areaChoices.length ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {areaChoices.map(([id, label]) => {
+                            const on = area.includes(id);
+                            return (
+                              <button key={id} type="button" aria-pressed={on} onClick={() => setArea(on ? area.filter((x) => x !== id) : [...area, id])}
+                                className={cn("rounded-full border-2 px-3 py-1 text-sm font-semibold", on ? "border-cta bg-cta-soft text-cta-ink" : "bg-card")}>{label}</button>
+                            );
+                          })}
+                        </div>
+                      ) : <p className="text-xs text-muted-foreground">Cadastre as funções na vaga primeiro: elas aparecem aqui.</p>}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {area.length ? `Vai contratar, acompanhar a chegada e imprimir a lista só de: ${area.map(catName).join(", ")}. Não cria nem altera vagas e não vê o financeiro.` : "Escolha pelo menos uma função."}
+                      {area.length
+                        ? `Vai contratar, acompanhar a chegada e imprimir a lista só de ${area.map(catName).join(", ")}${areaJobs ? ` em ${openEvents.filter((e) => areaJobs.includes(e.job_id)).map((e) => e.title).join(", ") || "eventos escolhidos"}` : ", em todos os eventos"}. Não cria nem altera vagas e não vê o financeiro.`
+                        : "Escolha pelo menos uma função."}
                     </p>
-                  </>
+                  </div>
                 )}
               </fieldset>
               <p className="rounded-xl bg-muted p-3 text-xs text-muted-foreground">
