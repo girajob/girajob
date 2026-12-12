@@ -890,6 +890,13 @@
       "when": 1797111184911,
       "tag": "0126_early_exit_pay",
       "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1797111185911,
+      "tag": "0127_exit_change",
+      "breakpoints": true
     }
   ]
 }

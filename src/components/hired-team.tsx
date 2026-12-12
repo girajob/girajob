@@ -121,7 +121,7 @@ function PersonDialog({ jobId, row, canAct, exitNote, onClose }: { jobId: string
         )}
         {exitNote && <p className="rounded-xl bg-muted p-2 text-center text-sm">Motivo da saída: {exitNote}</p>}
         {canAct && inside && row.booking_id && (
-          <Button variant="outline" onClick={() => setExiting(true)}>{row.stage === "entrou" ? "Registrar saída (normal ou antes do fim)" : "Mudar como foi a saída"}</Button>
+          <Button variant="ghost" className="text-destructive" onClick={() => setExiting(true)}>{row.stage === "entrou" ? "Saída antes do fim" : "Mudar como foi a saída"}</Button>
         )}
         <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Phone className="size-3.5" /> Telefone e CPF ficam na lista de presença.</p>
       </DialogContent>
