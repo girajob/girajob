@@ -4244,24 +4244,14 @@ export type Database = {
       call_from_waitlist: { Args: { _job_role: string }; Returns: number }
       call_substitutes: {
         Args: {
-          _announce?: boolean
           _arrive_by?: string
           _job: string
           _note?: string
           _pros: string[]
           _role: string
-          _share_link?: boolean
           _spots?: number
         }
         Returns: Json
-      }
-      hire_from_reserve_now: { Args: { _job: string; _role: string; _pros: string[]; _arrive_by?: string; _note?: string }; Returns: Json }
-      decline_direct_hire: { Args: { _call: string }; Returns: undefined }
-      join_substitute_link: { Args: { _token: string }; Returns: string }
-      substitute_call_link: { Args: { _call: string }; Returns: string }
-      substitute_link_info: {
-        Args: { _token: string }
-        Returns: { title: string; company_name: string; city: string; state: string; role_label: string; pay_amount: number; arrive_by: string; ends_at: string; open: boolean; spots_left: number }[]
       }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
