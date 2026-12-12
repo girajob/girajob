@@ -7,6 +7,7 @@ import { brl } from "@/lib/format";
 import { WHATSAPP_COST_BRL, whatsappCost } from "@/lib/notifications/kinds";
 
 import { PresenceDeadlines } from "@/components/presence-settings";
+import { NoticeSettings } from "@/components/notices";
 export const Route = createFileRoute("/_authenticated/admin/avisos")({
   head: () => ({ meta: [{ title: "Avisos — GiraJob" }] }),
   component: Avisos,
@@ -38,6 +39,7 @@ function Avisos() {
   return (
     <div className="space-y-8">
       <PageHeader title="Avisos" subtitle="Envios dos últimos 7 dias, por canal" />
+      <NoticeSettings audience="admin" />
       {account.data?.event && STOPPED.includes(account.data.event) && (
         <div className="flex items-start gap-3 rounded-2xl border border-destructive bg-destructive-soft p-4 text-sm text-destructive">
           <TriangleAlert className="mt-0.5 size-5 shrink-0" />

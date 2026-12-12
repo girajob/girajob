@@ -7,6 +7,7 @@ import { CompanyLogo, Spinner } from "@/components/gj";
 import { brl, fmtDate } from "@/lib/format";
 import { useMediaUrl } from "@/lib/media";
 import { useMe } from "@/lib/session";
+import { EnableNoticesCard } from "@/components/notices";
 import { ago, deltaText, eventSeal, HOME_PERIOD_LABEL, homeRange, weeksConclusion, type HomePeriod } from "@/lib/admin-home";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +57,7 @@ function AdminHome() {
 
   return (
     <div className="space-y-6">
+      <EnableNoticesCard />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-extrabold tracking-tight">{hello}{first ? `, ${first}` : ""}</h1>

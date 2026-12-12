@@ -12,7 +12,7 @@ import { Field } from "@/components/gj";
 import { useMe } from "@/lib/session";
 import { errMsg } from "@/lib/format";
 import { getPushPublicKey } from "@/lib/notifications/push.functions";
-import { COMPANY_KINDS, isWhatsappKind, KIND_LABEL, PRO_KINDS, whatsappNumber, type NoticeKind } from "@/lib/notifications/kinds";
+import { ADMIN_KINDS, COMPANY_KINDS, isWhatsappKind, KIND_LABEL, PRO_KINDS, whatsappNumber, type NoticeKind } from "@/lib/notifications/kinds";
 import { disablePush, enablePush, readPushState, refreshPushSubscription, type PushState } from "@/lib/push";
 
 function usePushState() {
@@ -55,7 +55,7 @@ export function EnableNoticesCard() {
         <h2 className="font-bold">Ative os avisos para não perder convocações</h2>
         <p className="text-sm text-muted-foreground">
           {state === "ios-install" && "Para receber avisos no iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início."}
-          {state === "prompt" && "Você recebe um aviso no celular quando for contratado ou chamado para uma vaga."}
+          {state === "prompt" && "Você recebe um aviso no celular a cada novidade importante: contratação, candidatura, atraso ou aprovação pendente."}
           {state === "denied" && "Os avisos estão bloqueados neste aparelho. Libere as notificações do GiraJob nas configurações do navegador."}
           {state === "embedded" && "Abra o GiraJob direto no navegador ou no app instalado para ativar os avisos neste aparelho."}
         </p>
@@ -68,7 +68,7 @@ export function EnableNoticesCard() {
 type Pref = { kind: string; push: boolean; whatsapp: boolean };
 
 /** Perfil > Avisos: per-kind switches, WhatsApp number and consent. */
-export function NoticeSettings({ audience }: { audience: "pro" | "company" }) {
+export function NoticeSettings({ audience }: { audience: "pro" | "company" | "admin" }) {
   const { data: me } = useMe();
   const qc = useQueryClient();
   const uid = me?.user.id ?? "";
@@ -76,7 +76,7 @@ export function NoticeSettings({ audience }: { audience: "pro" | "company" }) {
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
   const [saving, setSaving] = useState(false);
-  const kinds = audience === "pro" ? PRO_KINDS : COMPANY_KINDS;
+  const kinds = audience === "pro" ? PRO_KINDS : audience === "admin" ? ADMIN_KINDS : COMPANY_KINDS;
   const prefs = useQuery({
     queryKey: ["notice-prefs", uid],
     enabled: !!uid,
