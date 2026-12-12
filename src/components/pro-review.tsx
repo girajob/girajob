@@ -18,7 +18,7 @@ export function ProReview({ bookingId, jobTitle, rated }: { bookingId: string; j
   const [busy, setBusy] = useState(false);
 
   if (rated) {
-    return <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3 text-sm"><span className="font-semibold">Sua avaliação</span><Stars value={rated} label="Sua avaliação" size="sm" /></div>;
+    return <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3 text-sm"><span className="font-semibold">Você avaliou a empresa</span><Stars value={rated} label="Nota que você deu para a empresa" size="sm" /></div>;
   }
   async function send() {
     setBusy(true);
