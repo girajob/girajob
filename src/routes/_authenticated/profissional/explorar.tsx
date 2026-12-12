@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { List, Map as MapIcon, SearchX, SlidersHorizontal } from "lucide-react";
+import { List, LocateFixed, Map as MapIcon, SearchX, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Field, JobCard, PageHeader, Spinner } from "@/components/gj";
@@ -11,6 +11,7 @@ import { categoriesQuery, myCategoriesQuery, openJobsQuery } from "@/lib/pro-que
 import { useMe } from "@/lib/session";
 import { distanceFrom, EMPTY_FILTERS, matchesFilters, type Pos } from "@/lib/geo";
 import { inRadius, radiusOf } from "@/lib/travel";
+import { useHere } from "@/lib/here";
 
 export const Route = createFileRoute("/_authenticated/profissional/explorar")({
   validateSearch: (search: Record<string, unknown>): { view?: "mapa" } => (search["view"] === "mapa" ? { view: "mapa" } : {}),
@@ -28,7 +29,9 @@ function Explore() {
   const isMap = view === "mapa";
   const myCats = useQuery({ ...myCategoriesQuery, enabled: isMap });
   const [f, setF] = useState(EMPTY_FILTERS);
-  const [device, setDevice] = useState<Pos | null>(null);
+  const { here, locate, state: hereState } = useHere();
+  const [picked, setDevice] = useState<Pos | null>(null);
+  const device = picked ?? here;
   const [showFilters, setShowFilters] = useState(false);
   const [everywhere, setEverywhere] = useState(false);
   const activeFilters = [f.cat, f.city, f.date, f.minPay].filter(Boolean).length;
@@ -41,11 +44,12 @@ function Explore() {
   const radius = radiusOf(p?.max_distance_km);
   // By default only jobs inside the worker's radius; a city typed in the filter, a distance or "Mostrar todas" opens it up.
   const nearOnly = !everywhere && !f.city && !f.maxKm;
-  const here = { approx_lat: origin?.lat ?? null, approx_lng: origin?.lng ?? null, city: p?.city ?? null, state: p?.state ?? null };
+  const usingPhone = !!device;
+  const near = { approx_lat: origin?.lat ?? null, approx_lng: origin?.lng ?? null, city: usingPhone ? null : p?.city ?? null, state: usingPhone ? null : p?.state ?? null };
   const all = useMemo(() => (jobs.data ?? [])
     .map((j) => ({ j, km: distanceFrom(origin, j.approx_lat, j.approx_lng) }))
     .filter(({ j, km }) => matchesFilters(j, km, f)), [jobs.data, f, origin]);
-  const rows = nearOnly ? all.filter(({ j }) => inRadius(here, j, radius)) : all;
+  const rows = nearOnly ? all.filter(({ j }) => inRadius(near, j, radius)) : all;
   const farCount = all.length - rows.length;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
@@ -84,8 +88,10 @@ function Explore() {
       </div>
       {!isMap && (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-3 text-sm">
-          {nearOnly ? <span>Vagas até <strong>{radius} km</strong> de você.{farCount > 0 && ` Mais ${farCount} em outras cidades.`}</span>
+          {nearOnly ? <span>Vagas até <strong>{radius} km</strong> {usingPhone ? "de onde você está agora" : `do seu endereço${p?.city ? ` (${p.city})` : ""}`}.{farCount > 0 && ` Mais ${farCount} em outras cidades.`}</span>
             : <span>Mostrando vagas de todas as cidades.</span>}
+          {!usingPhone && <Button size="sm" variant="cta" disabled={hereState === "locating"} onClick={locate}><LocateFixed /> {hereState === "locating" ? "Localizando…" : "Usar onde estou agora"}</Button>}
+          {hereState === "denied" && !usingPhone && <span className="text-xs text-destructive">Libere a localização no navegador para usar onde você está.</span>}
           <Button size="sm" variant="outline" onClick={() => setEverywhere(nearOnly)}>{nearOnly ? "Mostrar todas" : `Só até ${radius} km`}</Button>
           <Button asChild size="sm" variant="ghost"><Link to="." from={Route.fullPath} search={{ view: "mapa" }}><MapIcon /> Ver outras cidades no mapa</Link></Button>
           <Link to="/profissional/disponibilidade" className="text-xs font-semibold text-primary underline">Mudar meu raio</Link>

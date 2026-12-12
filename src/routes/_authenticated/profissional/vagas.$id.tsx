@@ -15,6 +15,7 @@ import { jobQuery, myApplicationsQuery, jobRolesQuery, roleAvailabilityQuery, my
 import { useMediaUrl } from "@/lib/media";
 import { useMe } from "@/lib/session";
 import { kmBetween, kmText, needsTravel, parseOutsideRadius, radiusOf } from "@/lib/travel";
+import { useHere } from "@/lib/here";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { rolesForProfile, roleIsFull } from "@/lib/role-candidates";
 import { conflictSummary, findDayConflict, isLateCancellation, parseDayConflict, type DayConflict } from "@/lib/day-conflict";
@@ -70,8 +71,12 @@ function JobDetail() {
   // Beyond the worker's radius they must say they will be in the job's city that day (the server checks the same).
   const radius = forceTravel?.radius ?? radiusOf(me?.profile?.max_distance_km);
   const km = forceTravel?.km ?? (j ? kmBetween(me?.profile, j) : null);
-  const travel = !!forceTravel || needsTravel(km, radius);
-  const travelCity = travel && travelOk && j ? j.city : null;
+  // Already there (the phone is inside the radius of the job): no promise to ask, the city goes along by itself.
+  const { here } = useHere();
+  const hereKm = here && j ? kmBetween({ approx_lat: here.lat, approx_lng: here.lng }, j) : null;
+  const alreadyThere = hereKm != null && hereKm <= radius;
+  const travel = !alreadyThere && (!!forceTravel || needsTravel(km, radius));
+  const travelCity = j && (alreadyThere ? (forceTravel || needsTravel(km, radius)) : travel && travelOk) ? j.city : null;
   function showConflict(c: DayConflict) { setOpen(false); setConfirming(false); setConflict(c); }
   function startApply(role: string) {
     setRoleId(role);
