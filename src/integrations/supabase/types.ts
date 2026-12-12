@@ -236,6 +236,8 @@ export type Database = {
           job_role_id: string | null
           late_cancellation: boolean
           late_notified_at: string | null
+          leave_request_note: string | null
+          leave_requested_at: string | null
           no_show_at: string | null
           pay_amount: number | null
           professional_id: string
@@ -274,6 +276,8 @@ export type Database = {
           job_role_id?: string | null
           late_cancellation?: boolean
           late_notified_at?: string | null
+          leave_request_note?: string | null
+          leave_requested_at?: string | null
           no_show_at?: string | null
           pay_amount?: number | null
           professional_id: string
@@ -310,6 +314,8 @@ export type Database = {
           job_role_id?: string | null
           late_cancellation?: boolean
           late_notified_at?: string | null
+          leave_request_note?: string | null
+          leave_requested_at?: string | null
           no_show_at?: string | null
           pay_amount?: number | null
           professional_id?: string
@@ -4708,6 +4714,14 @@ export type Database = {
         }[]
       }
       job_fee_waived: { Args: { _job: string }; Returns: boolean }
+      job_leave_requests: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          note: string
+          requested_at: string
+        }[]
+      }
       job_payment_board: { Args: { _job: string }; Returns: Json }
       job_payment_list: {
         Args: { _job: string }
@@ -5373,6 +5387,10 @@ export type Database = {
       request_category: {
         Args: { _job?: string; _name: string }
         Returns: Json
+      }
+      request_early_leave: {
+        Args: { _booking: string; _note: string }
+        Returns: string
       }
       request_payout: { Args: { _job: string }; Returns: string }
       request_seller_withdrawal: {
