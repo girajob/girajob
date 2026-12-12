@@ -12,6 +12,7 @@ import { EmptyState, Field, PageHeader, Spinner } from "@/components/gj";
 import { BlockedProfessionals } from "@/components/block-professional";
 import { useMe } from "@/lib/session";
 import { myTeamQuery, openJobsForInviteQuery, teamsQuery } from "@/lib/team-queries";
+import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
 import { allRoles, dayLabel, eventDay, filterByRole, initials, matchTeamRoles, personRoles, type TeamPerson } from "@/lib/team";
 import { brl, errMsg, fmtShift } from "@/lib/format";
 
@@ -54,6 +55,7 @@ function Favorites({ companyId }: { companyId: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [inviting, setInviting] = useState(false);
   const team = useQuery(myTeamQuery(companyId, day || null));
+  const badges = useRatingBadges((team.data ?? []).map((x) => x.professional_id));
   const favorites = (team.data ?? []).filter((p) => p.is_favorite);
   const shown = filterByRole(favorites, role);
   const chosen = selected.filter((id) => favorites.some((p) => p.professional_id === id));
@@ -103,7 +105,7 @@ function Favorites({ companyId }: { companyId: string }) {
                   <div className="min-w-0">
                     <div className="truncate font-bold">{p.full_name}</div>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1"><Star className="size-3.5" />{p.avg_rating ?? "Sem avaliações"}</span>
+                      <RatingBadgeView b={badges.data?.get(p.professional_id)} />
                       <span>{p.jobs_with_company} {p.jobs_with_company === 1 ? "trabalho" : "trabalhos"} com você</span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">

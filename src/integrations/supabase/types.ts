@@ -4315,6 +4315,10 @@ export type Database = {
         }
         Returns: Json
       }
+      rating_badges: { Args: { _company: string; _pros: string[] }; Returns: { professional_id: string; badge: string; rating: number | null; reviews: number | null }[] }
+      admin_set_company_ratings: { Args: { _company: string; _on: boolean }; Returns: undefined }
+      admin_company_ratings_access: { Args: Record<PropertyKey, never>; Returns: { company_id: string }[] }
+      my_company_sees_ratings: { Args: { _company: string }; Returns: boolean }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number

@@ -918,6 +918,13 @@
       "when": 1797116550319,
       "tag": "0130_apply_pending_0129",
       "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1797116551319,
+      "tag": "0131_rating_badges",
+      "breakpoints": true
     }
   ]
 }
