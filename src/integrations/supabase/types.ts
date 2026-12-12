@@ -4920,6 +4920,21 @@ export type Database = {
       apply_with_travel: { Args: { _job: string; _role?: string; _message?: string; _city?: string }; Returns: string }
       switch_with_travel: { Args: { _old_application: string; _new_job: string; _new_job_role?: string; _message?: string; _city?: string }; Returns: string }
       job_travel_info: { Args: { _job: string }; Returns: { application_id: string; distance_km: number | null; travel_city: string | null }[] }
+      substitute_options: {
+        Args: { _job: string }
+        Returns: { professional_id: string; full_name: string | null; avatar_url: string | null; city: string | null; source: string; completed_jobs: number; rating: number | null; busy: boolean }[]
+      }
+      call_substitutes: { Args: { _job: string; _role?: string; _pros: string[]; _spots?: number; _arrive_by?: string; _note?: string }; Returns: Json }
+      my_substitute_call: {
+        Args: { _call: string }
+        Returns: { call_id: string; job_id: string; title: string; company_name: string; venue_name: string | null; city: string; state: string; role_label: string; pay_amount: number; arrive_by: string; ends_at: string; note: string | null; open: boolean; my_answer: string | null; booking_id: string | null }[]
+      }
+      answer_substitute_call: { Args: { _call: string; _accept: boolean }; Returns: Json }
+      job_substitute_calls: {
+        Args: { _job: string }
+        Returns: { call_id: string; role_label: string; spots: number; filled: number; arrive_by: string; created_at: string; open: boolean; invited: number; accepted: Json; declined: number }[]
+      }
+      close_substitute_call: { Args: { _call: string }; Returns: undefined }
       hire_all_candidates: { Args: { _job: string; _role?: string }; Returns: Json }
       job_person_history: {
         Args: { _job: string; _pro: string }
