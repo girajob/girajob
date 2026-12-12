@@ -225,6 +225,11 @@ export type Database = {
           created_at: string
           ends_at: string
           entry_code: string | null
+          exit_fee_waived: boolean
+          exit_note: string | null
+          exit_outcome: string | null
+          exit_set_at: string | null
+          exit_set_by: string | null
           fee_warned_at: string | null
           id: string
           job_id: string
@@ -258,6 +263,11 @@ export type Database = {
           created_at?: string
           ends_at: string
           entry_code?: string | null
+          exit_fee_waived?: boolean
+          exit_note?: string | null
+          exit_outcome?: string | null
+          exit_set_at?: string | null
+          exit_set_by?: string | null
           fee_warned_at?: string | null
           id?: string
           job_id: string
@@ -289,6 +299,11 @@ export type Database = {
           created_at?: string
           ends_at?: string
           entry_code?: string | null
+          exit_fee_waived?: boolean
+          exit_note?: string | null
+          exit_outcome?: string | null
+          exit_set_at?: string | null
+          exit_set_by?: string | null
           fee_warned_at?: string | null
           id?: string
           job_id?: string
@@ -3679,6 +3694,24 @@ export type Database = {
         }
         Returns: string
       }
+      admin_early_exits: {
+        Args: { _days?: number }
+        Returns: {
+          booking_id: string
+          company_name: string
+          exit_note: string
+          exit_outcome: string
+          exit_set_at: string
+          fee_settled: boolean
+          fee_waived: boolean
+          job_title: string
+          pay: number
+          payment_id: string
+          payment_status: string
+          pro_fee: number
+          worker_name: string
+        }[]
+      }
       admin_fee_waivers: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4107,6 +4140,10 @@ export type Database = {
         Args: { _company: string; _trusted: boolean }
         Returns: undefined
       }
+      admin_set_exit_fee: {
+        Args: { _booking: string; _charge: boolean }
+        Returns: undefined
+      }
       admin_set_fee_waiver: {
         Args: {
           _company: string
@@ -4495,6 +4532,10 @@ export type Database = {
         Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
         Returns: number
       }
+      end_work_early: {
+        Args: { _booking: string; _note?: string; _outcome: string }
+        Returns: Json
+      }
       expand_job_role: {
         Args: { _ask_referral?: boolean; _extra: number; _job_role: string }
         Returns: Json
@@ -4655,6 +4696,15 @@ export type Database = {
           job_role_id: string
           not_asked: number
           role_label: string
+        }[]
+      }
+      job_exit_outcomes: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          exit_note: string
+          exit_outcome: string
+          exit_set_at: string
         }[]
       }
       job_fee_waived: { Args: { _job: string }; Returns: boolean }
