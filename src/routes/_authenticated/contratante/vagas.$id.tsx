@@ -23,6 +23,7 @@ import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-querie
 import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
 import { HiredTeam, PersonPhoto } from "@/components/hired-team";
+import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
 import { jobTravelQuery } from "@/lib/contractor-queries";
 import { cityLabel, travelBadge } from "@/lib/travel";
 import { HiringPipeline } from "@/components/hiring-pipeline";
@@ -311,6 +312,8 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
   const locked = ["hired", "rejected", "withdrawn"].includes(a.status);
   const { id: jobId } = Route.useParams();
   const travel = useQuery(jobTravelQuery(jobId));
+  const allApps = useQuery(applicantsQuery(jobId));
+  const badges = useRatingBadges((allApps.data ?? []).map((x) => x.professional_id));
   const badge = travelBadge(travel.data?.get(a.application_id));
   return (
     <div className="animate-rise rounded-lg border bg-card p-4 shadow-card">
@@ -328,7 +331,7 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
           {a.role_label && <div className="mt-1 text-sm font-semibold text-primary">{a.role_label} · {brl(a.role_pay_amount)} · {fmtShift(a.role_starts_at,a.role_starts_at).split("–")[0]}</div>}
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="flex items-center gap-1"><MapPin className="size-3.5" />{cityLabel(a.city) || "—"}{a.state ? `/${a.state}` : ""}{a.distance_km != null ? ` · ~${a.distance_km} km` : ""}</span>
-            <span className="flex items-center gap-1"><Star className="size-3.5" />{a.avg_rating ?? "Sem avaliações"}</span>
+            <RatingBadgeView b={badges.data?.get(a.professional_id)} />
             <span>{a.completed_jobs === null ? "Trabalhos indisponíveis" : `${a.completed_jobs} trabalhos concluídos`}</span>
           </div>
           {!!a.categories?.length && <div className="mt-2 flex flex-wrap gap-1">{a.categories.map((c) => <span key={c} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{c}</span>)}</div>}

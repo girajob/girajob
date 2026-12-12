@@ -54,6 +54,20 @@ function Auditoria() {
 
   const companyPlans = useCompanyPlans();
   const waivers = useFeeWaivers();
+  const ratingAccess = useQuery({
+    queryKey: ["admin-company-ratings-access"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_company_ratings_access");
+      if (error) throw error;
+      return new Set((data ?? []).map((x) => x.company_id));
+    },
+  });
+  async function setRatings(companyId: string, on: boolean) {
+    const { error } = await supabase.rpc("admin_set_company_ratings", { _company: companyId, _on: on });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(on ? "Esta empresa passa a ver a nota exata dos profissionais" : "Esta empresa volta a ver só o selo");
+    void qc.invalidateQueries({ queryKey: ["admin-company-ratings-access"] });
+  }
   const [planFor, setPlanFor] = useState<{ id: string; name: string } | null>(null);
   const trusted = useQuery({
     queryKey: ["admin-trusted-companies"],
@@ -170,6 +184,11 @@ function Auditoria() {
                         <Switch checked={trusted.data?.has(c.company_id) ?? false} disabled={busy || !trusted.data}
                           onCheckedChange={(v) => setTrusted(c.company_id, v)} />
                         Publica vagas sem análise
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                        <Switch checked={ratingAccess.data?.has(c.company_id) ?? false} disabled={!ratingAccess.data}
+                          onCheckedChange={(v) => void setRatings(c.company_id, v)} />
+                        Vê a nota exata dos profissionais
                       </label>
                       {c.blocked ? (
                         <Button variant="outline" size="sm" disabled={busy} onClick={() => setBlocked(c.company_id, false)}>

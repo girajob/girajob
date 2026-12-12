@@ -8,6 +8,7 @@ import { fmtDate } from "@/lib/format";
 import { HIRED_STAGES, pendency, type PipelineRow, type Tone } from "@/lib/pipeline";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { ExitDialog } from "@/components/early-exit";
+import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -87,6 +88,7 @@ export function HiredTeam({ jobId, canAct = false }: { jobId: string; canAct?: b
 
 function PersonDialog({ jobId, row, canAct, exitNote, onClose }: { jobId: string; row: PipelineRow; canAct: boolean; exitNote: string | null; onClose: () => void }) {
   const [exiting, setExiting] = useState(false);
+  const badges = useRatingBadges([row.professional_id]);
   const inside = row.stage === "entrou" || row.stage === "saiu";
   const h = useQuery({
     queryKey: ["job-person-history", jobId, row.professional_id],
@@ -116,7 +118,7 @@ function PersonDialog({ jobId, row, canAct, exitNote, onClose }: { jobId: string
         {h.isLoading ? <p className="text-center text-sm text-muted-foreground">Carregando o histórico…</p> : !d ? null : (
           <div className="space-y-2">
             <p className="flex items-center justify-center gap-1 text-sm font-semibold">
-              <Star className="size-4 fill-cta text-cta" /> {d.rating ? `${String(d.rating).replace(".", ",")} de 5 (${d.reviews} ${d.reviews === 1 ? "avaliação" : "avaliações"})` : "Ainda sem avaliações"}
+              <RatingBadgeView b={badges.data?.get(row.professional_id)} />
             </p>
             <dl className="grid grid-cols-2 gap-2">
               {stats.map(([label, value, bad]) => (

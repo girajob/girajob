@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PersonPhoto } from "@/components/hired-team";
+import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
 import { brl, errMsg, fmtTime } from "@/lib/format";
 import { callShareText, callShareUrl, shareLink } from "@/lib/share";
 import { canCallSubstitute, defaultArriveBy, SOURCE_LABEL } from "@/lib/substitute";
@@ -57,6 +58,7 @@ function SubstituteDialog({ jobId, endsAt, roles, eventTitle, eventCity, payAmou
       return data ?? [];
     },
   });
+  const badges = useRatingBadges((opts.data ?? []).map((o) => o.professional_id));
   const list = useMemo(() => (opts.data ?? []).filter((o) => !filter || (o.full_name ?? "").toLowerCase().includes(filter.toLowerCase())), [opts.data, filter]);
   const free = list.filter((o) => !o.busy);
   const reserve = new Set((opts.data ?? []).filter((o) => o.source === "reserva").map((o) => o.professional_id));
@@ -175,7 +177,7 @@ function SubstituteDialog({ jobId, endsAt, roles, eventTitle, eventCity, payAmou
                         {o.busy ? "Já tem outro trabalho neste horário" : [SOURCE_LABEL[o.source] ?? o.source, o.city, `${o.completed_jobs} eventos`].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    {o.rating != null && <span className="flex items-center gap-0.5 text-xs font-bold"><Star className="size-3.5 fill-cta text-cta" />{String(o.rating).replace(".", ",")}</span>}
+                    <RatingBadgeView b={badges.data?.get(o.professional_id)} className="shrink-0" />
                   </label>
                 </li>
               ))}
