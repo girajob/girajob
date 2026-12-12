@@ -48,6 +48,7 @@ function JobDetail() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const { data: me } = useMe();
+  const { here } = useHere();  // hooks stay above the early returns below
   const [travelOk, setTravelOk] = useState(false);
   const [forceTravel, setForceTravel] = useState<{ km: number; radius: number } | null>(null);
   const [roleId, setRoleId] = useState("");
@@ -72,7 +73,6 @@ function JobDetail() {
   const radius = forceTravel?.radius ?? radiusOf(me?.profile?.max_distance_km);
   const km = forceTravel?.km ?? (j ? kmBetween(me?.profile, j) : null);
   // Already there (the phone is inside the radius of the job): no promise to ask, the city goes along by itself.
-  const { here } = useHere();
   const hereKm = here && j ? kmBetween({ approx_lat: here.lat, approx_lng: here.lng }, j) : null;
   const alreadyThere = hereKm != null && hereKm <= radius;
   const travel = !alreadyThere && (!!forceTravel || needsTravel(km, radius));
