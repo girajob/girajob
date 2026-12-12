@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, BellRing, ChevronRight, UserMinus } from "lucide-react";
+import { Ban, BellRing, ChevronRight, UserMinus, UsersRound } from "lucide-react";
 import { BlockProfessionalDialog } from "@/components/block-professional";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { errMsg } from "@/lib/format";
+import { PersonPhoto } from "@/components/hired-team";
 import { canDismiss, canRemind, FILTERS, filterCount, filterRows, funnelCounts, pendency, remindResult, type PipelineRow, type Tone } from "@/lib/pipeline";
 
 const TONE: Record<Tone, string> = {
@@ -17,14 +18,13 @@ const TONE: Record<Tone, string> = {
   off: "bg-muted text-muted-foreground",
 };
 
-const initials = (name: string | null) => (name ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
-
 /** Where each person of the job is (applied → hired → confirmed → entered → left → paid) and what is missing. */
 export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; companyId: string; canAct: boolean }) {
   const qc = useQueryClient();
   const [filter, setFilter] = useState("todos");
   const [blocking, setBlocking] = useState<{ pro: string; name: string } | null>(null);
   const [dismissing, setDismissing] = useState<PipelineRow | null>(null);
+  const [hiringAll, setHiringAll] = useState(false);
   const q = useQuery({
     queryKey: ["job-pipeline", jobId],
     queryFn: async () => {
@@ -50,6 +50,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
   const shown = filterRows(rows, filter);
   const remindable = rows.filter((r) => canRemind(r));
   const waiting = filterCount(rows, "sem_confirmar");
+  const candidates = filterCount(rows, "analise");
 
   return (
     <section aria-labelledby="etapas-titulo" className="rounded-2xl border bg-card p-4 shadow-card">
@@ -58,12 +59,17 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
           <h2 id="etapas-titulo" className="text-lg font-extrabold">Etapas da contratação</h2>
           <p className="text-sm text-muted-foreground">Em que fase cada pessoa está e o que ainda falta.</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        {canAct && candidates > 0 && (
+          <Button variant="outline" size="sm" onClick={() => setHiringAll(true)}><UsersRound /> Contratar todos ({candidates})</Button>
+        )}
         {canAct && waiting > 0 && (
           <Button variant="cta" size="sm" disabled={!remindable.length || remind.isPending} onClick={() => remind.mutate(null)}
             title={remindable.length ? undefined : "Todos já receberam um lembrete nas últimas 2 horas"}>
             <BellRing /> Pedir confirmação{remindable.length ? ` (${remindable.length})` : ""}
           </Button>
         )}
+        </div>
       </div>
 
       <ol className="mb-4 grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label="Funil">
@@ -95,7 +101,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
           const p = pendency(r);
           return (
             <li key={r.application_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
-              <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-extrabold text-primary">{initials(r.full_name)}</span>
+              <PersonPhoto path={r.avatar_url} name={r.full_name} className="size-10 text-sm" />
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
                 <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
@@ -111,6 +117,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
         })}
         {!shown.length && <li className="py-3 text-sm text-muted-foreground">Ninguém nesta etapa.</li>}
       </ul>
+      {hiringAll && <HireAllDialog jobId={jobId} candidates={candidates} onClose={() => setHiringAll(false)} onDone={() => { void qc.invalidateQueries({ queryKey: ["job-pipeline", jobId] }); void qc.invalidateQueries({ queryKey: ["job", jobId] }); }} />}
       {dismissing && <DismissDialog row={dismissing} onClose={() => setDismissing(null)} onDone={() => { void qc.invalidateQueries({ queryKey: ["job-pipeline", jobId] }); void qc.invalidateQueries({ queryKey: ["job", jobId] }); }} />}
       {blocking && <BlockProfessionalDialog companyId={companyId} professionalId={blocking.pro} name={blocking.name} onClose={() => setBlocking(null)} />}
     </section>
@@ -146,6 +153,47 @@ function DismissDialog({ row, onClose, onDone }: { row: PipelineRow; onClose: ()
         <DialogFooter>
           <Button variant="ghost" disabled={busy} onClick={onClose}>Voltar</Button>
           <Button variant="destructive" disabled={busy || reason.trim().length < 3} onClick={() => void confirm()}>Dispensar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Hires every candidate in order of application until the spots run out; the database applies every rule to each one. */
+function HireAllDialog({ jobId, candidates, onClose, onDone }: { jobId: string; candidates: number; onClose: () => void; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ hired: number; skipped: { name: string; reason: string }[] } | null>(null);
+  async function go() {
+    setBusy(true);
+    const { data, error } = await supabase.rpc("hire_all_candidates", { _job: jobId });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    const r = data as unknown as { hired: number; skipped: { name: string; reason: string }[] };
+    setResult(r);
+    onDone();
+    if (r.hired) toast.success(`${r.hired} ${r.hired === 1 ? "pessoa contratada" : "pessoas contratadas"}`);
+  }
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{result ? "Pronto" : `Contratar os ${candidates} candidatos?`}</DialogTitle>
+          <DialogDescription>
+            {result ? `${result.hired} ${result.hired === 1 ? "pessoa foi contratada e avisada" : "pessoas foram contratadas e avisadas"}.`
+              : "Contratamos pela ordem de candidatura até acabarem as vagas de cada função. Quem já tem outro trabalho no mesmo horário fica de fora. Todos são avisados na hora."}
+          </DialogDescription>
+        </DialogHeader>
+        {result && result.skipped.length > 0 && (
+          <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl bg-muted p-3 text-sm">
+            <p className="font-semibold">Ficaram de fora ({result.skipped.length}):</p>
+            {result.skipped.map((s, i) => <p key={i}><strong>{s.name}</strong> · {s.reason}</p>)}
+          </div>
+        )}
+        <DialogFooter>
+          {result ? <Button onClick={onClose}>Fechar</Button> : <>
+            <Button variant="ghost" disabled={busy} onClick={onClose}>Voltar</Button>
+            <Button variant="cta" disabled={busy} onClick={() => void go()}>{busy ? "Contratando…" : "Contratar todos"}</Button>
+          </>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

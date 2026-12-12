@@ -21,6 +21,7 @@ import { filterCandidates, hireApplicant, roleIsFull, type CandidateFilter } fro
 import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-queries";
 import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
+import { HiredTeam } from "@/components/hired-team";
 import { HiringPipeline } from "@/components/hiring-pipeline";
 import { JobTimeConflicts, JobTimeHistory } from "@/components/job-time-changes";
 import { PublishPlanNote } from "@/components/company-plan";
@@ -200,6 +201,7 @@ function ManageJob() {
       </div>
       {j.status !== "draft" && canVagas && <JobTimeConflicts jobId={id} />}
       {j.status !== "draft" && <JobTimeHistory jobId={id} />}
+      {j.status !== "draft" && <HiredTeam jobId={id} />}
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>

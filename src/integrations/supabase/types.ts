@@ -4917,6 +4917,11 @@ export type Database = {
           venue: string
         }[]
       }
+      hire_all_candidates: { Args: { _job: string; _role?: string }; Returns: Json }
+      job_person_history: {
+        Args: { _job: string; _pro: string }
+        Returns: { events: number; first_event: string | null; late: number; late_cancels: number; no_shows: number; rating: number | null; reviews: number }[]
+      }
       portaria_face_coverage: {
         Args: { _job: string }
         Returns: {

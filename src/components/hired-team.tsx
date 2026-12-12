@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Phone, Star } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useMediaUrl } from "@/lib/media";
+import { fmtDate } from "@/lib/format";
+import { HIRED_STAGES, pendency, type PipelineRow, type Tone } from "@/lib/pipeline";
+import { cn } from "@/lib/utils";
+
+const TONE: Record<Tone, string> = {
+  ok: "bg-primary-soft text-primary",
+  wait: "bg-cta-soft text-cta-ink",
+  alert: "bg-destructive/10 text-destructive",
+  off: "bg-muted text-muted-foreground",
+};
+
+export const initials = (name: string | null) => (name ?? "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+
+/** The person's selfie (profile photo), or their initials while it loads / when there is none. */
+export function PersonPhoto({ path, name, className }: { path: string | null; name: string | null; className?: string }) {
+  const url = useMediaUrl(path);
+  return url
+    ? <img src={url} alt={`Foto de ${name ?? "profissional"}`} className={cn("rounded-full object-cover", className)} loading="lazy" />
+    : <span aria-hidden className={cn("flex items-center justify-center rounded-full bg-primary-soft font-extrabold text-primary", className)}>{initials(name)}</span>;
+}
+
+/** Company job page: everyone hired, with the selfie big enough to recognise the person at the door. */
+export function HiredTeam({ jobId }: { jobId: string }) {
+  const [open, setOpen] = useState<PipelineRow | null>(null);
+  const q = useQuery({
+    queryKey: ["job-pipeline", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_pipeline", { _job: jobId });
+      if (error) throw error;
+      return (data ?? []) as PipelineRow[];
+    },
+    refetchInterval: 60_000,
+  });
+  const team = (q.data ?? []).filter((r) => r.booking_id && HIRED_STAGES.includes(r.stage));
+  if (!team.length) return null;
+  return (
+    <section aria-labelledby="equipe-titulo" className="rounded-2xl border bg-card p-4 shadow-card">
+      <h2 id="equipe-titulo" className="text-lg font-extrabold">Equipe contratada <span className="font-normal text-muted-foreground">({team.length})</span></h2>
+      <p className="mb-3 text-sm text-muted-foreground">Toque na pessoa para ver a foto grande e o histórico.</p>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {team.map((r) => {
+          const p = pendency(r);
+          return (
+            <li key={r.application_id}>
+              <button type="button" onClick={() => setOpen(r)} className="flex w-full flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition hover:border-primary">
+                <PersonPhoto path={r.avatar_url} name={r.full_name} className="size-20 text-xl" />
+                <span className="line-clamp-1 text-sm font-bold">{r.full_name ?? "Profissional"}</span>
+                {r.role_label && <span className="line-clamp-1 text-xs text-muted-foreground">{r.role_label}</span>}
+                <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-bold", TONE[p.tone])}>{p.text}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {open && <PersonDialog jobId={jobId} row={open} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
+function PersonDialog({ jobId, row, onClose }: { jobId: string; row: PipelineRow; onClose: () => void }) {
+  const h = useQuery({
+    queryKey: ["job-person-history", jobId, row.professional_id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_person_history", { _job: jobId, _pro: row.professional_id });
+      if (error) throw error;
+      return data?.[0] ?? null;
+    },
+  });
+  const p = pendency(row);
+  const d = h.data;
+  const stats: [string, string | number, boolean?][] = d ? [
+    ["Eventos trabalhados", d.events],
+    ["Faltas", d.no_shows, d.no_shows > 0],
+    ["Chegou atrasado", d.late, d.late > 0],
+    ["Desistiu em cima da hora", d.late_cancels, d.late_cancels > 0],
+  ] : [];
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader className="items-center text-center">
+          <PersonPhoto path={row.avatar_url} name={row.full_name} className="size-40 text-4xl" />
+          <DialogTitle className="mt-2">{row.full_name ?? "Profissional"}</DialogTitle>
+          <DialogDescription>{row.role_label ?? "Profissional"} · <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-bold", TONE[p.tone])}>{p.text}</span></DialogDescription>
+        </DialogHeader>
+        {h.isLoading ? <p className="text-center text-sm text-muted-foreground">Carregando o histórico…</p> : !d ? null : (
+          <div className="space-y-2">
+            <p className="flex items-center justify-center gap-1 text-sm font-semibold">
+              <Star className="size-4 fill-cta text-cta" /> {d.rating ? `${String(d.rating).replace(".", ",")} de 5 (${d.reviews} ${d.reviews === 1 ? "avaliação" : "avaliações"})` : "Ainda sem avaliações"}
+            </p>
+            <dl className="grid grid-cols-2 gap-2">
+              {stats.map(([label, value, bad]) => (
+                <div key={label} className={cn("rounded-xl p-2 text-center", bad ? "bg-destructive/10 text-destructive" : "bg-muted")}>
+                  <dt className="text-[11px] font-semibold">{label}</dt>
+                  <dd className="text-xl font-extrabold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {d.first_event && <p className="text-center text-xs text-muted-foreground">Trabalha pela GiraJob desde {fmtDate(d.first_event)}.</p>}
+          </div>
+        )}
+        <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Phone className="size-3.5" /> Telefone e CPF ficam na lista de presença.</p>
+      </DialogContent>
+    </Dialog>
+  );
+}

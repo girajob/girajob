@@ -24,6 +24,9 @@ export const FUNNEL: { id: string; label: string; stages: Stage[] }[] = [
   { id: "pagos", label: "Pagos", stages: ["pago"] },
 ];
 
+/** Stages of people who were hired (the "Equipe contratada" block). */
+export const HIRED_STAGES: string[] = ["contratado", "aguardando_confirmacao", "confirmado", "entrou", "saiu", "pago", "faltou"];
+
 /** Filters of the list: one per current stage group. */
 export const FILTERS: { id: string; label: string; stages: Stage[] | null }[] = [
   { id: "todos", label: "Todos", stages: null },
