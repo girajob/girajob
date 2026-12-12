@@ -18,6 +18,8 @@ export type Database = {
         Row: {
           created_at: string
           distance_km: number | null
+          here_at: string | null
+          here_km: number | null
           id: string
           job_id: string
           job_role_id: string | null
@@ -32,6 +34,8 @@ export type Database = {
         Insert: {
           created_at?: string
           distance_km?: number | null
+          here_at?: string | null
+          here_km?: number | null
           id?: string
           job_id: string
           job_role_id?: string | null
@@ -45,6 +49,8 @@ export type Database = {
         Update: {
           created_at?: string
           distance_km?: number | null
+          here_at?: string | null
+          here_km?: number | null
           id?: string
           job_id?: string
           job_role_id?: string | null
@@ -4183,6 +4189,8 @@ export type Database = {
       apply_with_travel: {
         Args: {
           _city?: string
+          _here_lat?: number
+          _here_lng?: number
           _job: string
           _message?: string
           _role?: string
@@ -4820,6 +4828,10 @@ export type Database = {
         Returns: {
           application_id: string
           distance_km: number
+          here_at: string
+          here_km: number
+          home_city: string
+          home_state: string
           travel_city: string
         }[]
       }
@@ -5521,6 +5533,8 @@ export type Database = {
       switch_with_travel: {
         Args: {
           _city?: string
+          _here_lat?: number
+          _here_lng?: number
           _message?: string
           _new_job: string
           _new_job_role?: string
