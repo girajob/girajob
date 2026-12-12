@@ -28,7 +28,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
   const [dismissing, setDismissing] = useState<PipelineRow | null>(null);
   const [hiringAll, setHiringAll] = useState(false);
   const travel = useQuery(jobTravelQuery(jobId));
-  const travelOf = (app: string) => { const t = travel.data?.get(app); return t ? travelBadge(t.distance_km == null ? null : Number(t.distance_km), t.travel_city) : null; };
+  const travelOf = (app: string) => travelBadge(travel.data?.get(app));
   const q = useQuery({
     queryKey: ["job-pipeline", jobId],
     queryFn: async () => {
@@ -109,7 +109,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
                 <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
-                {travelOf(r.application_id) && <span className={`mt-0.5 block text-xs font-semibold ${travel.data?.get(r.application_id)?.travel_city ? "text-cta-ink" : "text-muted-foreground"}`}><MapPin className="inline size-3" /> {travelOf(r.application_id)}</span>}
+                {travelOf(r.application_id) && <span className={`mt-0.5 block text-xs font-semibold ${{ near: "text-success", far: "text-cta-ink", info: "text-muted-foreground" }[travelOf(r.application_id)!.tone]}`}><MapPin className="inline size-3" /> {travelOf(r.application_id)!.text}</span>}
               </span>
               <span className="flex items-center gap-1">
                 {canAct && canRemind(r) && r.booking_id && <Button size="sm" variant="ghost" disabled={remind.isPending} onClick={() => remind.mutate([r.booking_id!])}>Lembrar</Button>}

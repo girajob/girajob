@@ -76,7 +76,7 @@ function JobDetail() {
   const hereKm = here && j ? kmBetween({ approx_lat: here.lat, approx_lng: here.lng }, j) : null;
   const alreadyThere = hereKm != null && hereKm <= radius;
   const travel = !alreadyThere && (!!forceTravel || needsTravel(km, radius));
-  const travelCity = j && (alreadyThere ? (forceTravel || needsTravel(km, radius)) : travel && travelOk) ? j.city : null;
+  const travelCity = !alreadyThere && travel && travelOk && j ? j.city : null;
   function showConflict(c: DayConflict) { setOpen(false); setConfirming(false); setConflict(c); }
   function startApply(role: string) {
     setRoleId(role);
@@ -90,7 +90,7 @@ function JobDetail() {
   async function switchJob() {
     if (busy || !conflict) return;
     setBusy(true);
-    const { error } = await supabase.rpc("switch_with_travel", { _old_application: conflict.application_id, _new_job: id, ...(selectedRole ? { _new_job_role: selectedRole.id } : {}), _message: msg, ...(travelCity ? { _city: travelCity } : {}) });
+    const { error } = await supabase.rpc("switch_with_travel", { _old_application: conflict.application_id, _new_job: id, ...(selectedRole ? { _new_job_role: selectedRole.id } : {}), _message: msg, ...(travelCity ? { _city: travelCity } : {}), ...(here ? { _here_lat: here.lat, _here_lng: here.lng } : {}) });
     setBusy(false);
     if (error) {
       const again = parseDayConflict(error);
@@ -120,7 +120,7 @@ function JobDetail() {
     if (roles.data?.length && !selectedRole) { toast.error("Escolha o cargo para se candidatar"); return; }
     if (travel && !travelOk) { toast.error(`Confirme que estará em ${j?.city} no dia`); return; }
     setBusy(true);
-    const { error } = await supabase.rpc("apply_with_travel", { _job: id, ... (selectedRole ? { _role: selectedRole.id } : {}), _message: msg, ...(travelCity ? { _city: travelCity } : {}) });
+    const { error } = await supabase.rpc("apply_with_travel", { _job: id, ... (selectedRole ? { _role: selectedRole.id } : {}), _message: msg, ...(travelCity ? { _city: travelCity } : {}), ...(here ? { _here_lat: here.lat, _here_lng: here.lng } : {}) });
     setBusy(false);
     if (error) {
       const c = parseDayConflict(error);

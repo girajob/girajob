@@ -24,6 +24,7 @@ import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
 import { HiredTeam, PersonPhoto } from "@/components/hired-team";
 import { jobTravelQuery } from "@/lib/contractor-queries";
+import { cityLabel, travelBadge } from "@/lib/travel";
 import { HiringPipeline } from "@/components/hiring-pipeline";
 import { JobTimeConflicts, JobTimeHistory } from "@/components/job-time-changes";
 import { PublishPlanNote } from "@/components/company-plan";
@@ -310,7 +311,7 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
   const locked = ["hired", "rejected", "withdrawn"].includes(a.status);
   const { id: jobId } = Route.useParams();
   const travel = useQuery(jobTravelQuery(jobId));
-  const promised = travel.data?.get(a.application_id)?.travel_city;
+  const badge = travelBadge(travel.data?.get(a.application_id));
   return (
     <div className="animate-rise rounded-lg border bg-card p-4 shadow-card">
       <div className="flex flex-wrap items-start gap-4">
@@ -326,12 +327,12 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
           </div>
           {a.role_label && <div className="mt-1 text-sm font-semibold text-primary">{a.role_label} · {brl(a.role_pay_amount)} · {fmtShift(a.role_starts_at,a.role_starts_at).split("–")[0]}</div>}
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1"><MapPin className="size-3.5" />{a.city ?? "—"}{a.state ? `/${a.state}` : ""}{a.distance_km != null ? ` · ~${a.distance_km} km` : ""}</span>
+            <span className="flex items-center gap-1"><MapPin className="size-3.5" />{cityLabel(a.city) || "—"}{a.state ? `/${a.state}` : ""}{a.distance_km != null ? ` · ~${a.distance_km} km` : ""}</span>
             <span className="flex items-center gap-1"><Star className="size-3.5" />{a.avg_rating ?? "Sem avaliações"}</span>
             <span>{a.completed_jobs === null ? "Trabalhos indisponíveis" : `${a.completed_jobs} trabalhos concluídos`}</span>
           </div>
           {!!a.categories?.length && <div className="mt-2 flex flex-wrap gap-1">{a.categories.map((c) => <span key={c} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{c}</span>)}</div>}
-          {promised && <p className="mt-2 rounded-lg bg-cta-soft px-2 py-1 text-xs font-bold text-cta-ink">Fora da cidade{a.distance_km != null ? ` (~${a.distance_km} km)` : ""}: confirmou que estará em {promised} no dia.</p>}
+          {badge && badge.tone !== "info" && <p className={`mt-2 rounded-lg px-2 py-1 text-xs font-bold ${badge.tone === "near" ? "bg-success-soft text-success" : "bg-cta-soft text-cta-ink"}`}>{badge.tone === "near" ? "📍 " : ""}{badge.text}</p>}
           {a.message && <p className="mt-2 text-sm">“{a.message}”</p>}
           <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.application_id} /></details>
           {!a.in_team && onAddTeam && <Button size="sm" variant="ghost" className="mt-1 px-0 text-primary" onClick={() => onAddTeam(a.professional_id)}><UserPlus /> Minha equipe</Button>}
