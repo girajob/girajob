@@ -41,16 +41,25 @@ function SubstituteCall() {
     else toast.success("Tudo bem, avisamos a empresa.");
   }
 
+  async function cannotGo() {
+    setBusy(true);
+    const { error } = await supabase.rpc("decline_direct_hire", { _call: id });
+    setBusy(false);
+    await qc.invalidateQueries();
+    if (error) toast.error(errMsg(error)); else toast.success("Avisamos a empresa. Sem problema para você.");
+  }
+
   if (q.isLoading) return <Spinner />;
   const c = q.data;
   if (!c) return <EmptyState icon={Siren} title="Chamado não encontrado" action={<Button asChild variant="outline"><Link to="/profissional">Início</Link></Button>} />;
   const done = answerText(c.my_answer);
+  const directHire = c.my_answer === "contratado_direto";
   const open = c.open && !c.my_answer;
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <Link to="/profissional" className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> Início</Link>
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold md:text-3xl"><Siren className="size-7 text-cta" /> Chamado urgente</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold md:text-3xl"><Siren className="size-7 text-cta" /> {directHire ? "Você foi contratado!" : "Chamado urgente"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{open ? "O evento já começou e a empresa precisa de gente agora. Quem aceitar primeiro fica com a vaga." : "Este chamado já foi respondido ou encerrado."}</p>
       </div>
       <div className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
@@ -69,7 +78,13 @@ function SubstituteCall() {
         {c.note && <p className="rounded-xl bg-muted p-3 text-sm">“{c.note}”</p>}
         <p className="text-xs text-muted-foreground">Ao aceitar, você já fica confirmado. O endereço exato e o check-in aparecem na sua agenda.</p>
       </div>
-      {open ? (
+      {directHire ? (
+        <div className="space-y-3">
+          <p className="rounded-2xl bg-cta-soft p-4 text-sm font-semibold text-cta-ink">Você estava na reserva e a empresa precisa de você agora. A vaga já é sua e está confirmada. Se não puder ir, avise aqui para chamarem outra pessoa.</p>
+          <Button asChild variant="cta" className="h-12 w-full text-base"><Link to="/profissional/agenda">Estou indo · ver na agenda</Link></Button>
+          <Button variant="ghost" className="w-full" disabled={busy} onClick={() => void cannotGo()}>{busy ? "Enviando…" : "Não posso ir"}</Button>
+        </div>
+      ) : open ? (
         <div className="space-y-3">
           <Button variant="cta" className="h-12 w-full text-base" disabled={busy} onClick={() => answer(true)}>{busy ? "Enviando…" : "Aceitar e ir agora"}</Button>
           <Button variant="ghost" className="w-full" disabled={busy} onClick={() => answer(false)}>Não posso desta vez</Button>

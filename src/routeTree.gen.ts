@@ -24,6 +24,7 @@ import { Route as AuthenticatedPortariaRouteRouteImport } from './routes/_authen
 import { Route as AuthenticatedProfissionalRouteRouteImport } from './routes/_authenticated/profissional/route'
 import { Route as AuthenticatedVendedorRouteRouteImport } from './routes/_authenticated/vendedor/route'
 import { Route as AtivarEmpresaTokenRouteImport } from './routes/ativar-empresa.$token'
+import { Route as ChamadoTokenRouteImport } from './routes/chamado.$token'
 import { Route as ConviteVendedorTokenRouteImport } from './routes/convite-vendedor.$token'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as VagaIdRouteImport } from './routes/vaga.$id'
@@ -171,6 +172,11 @@ const AuthenticatedVendedorRouteRoute =
 const AtivarEmpresaTokenRoute = AtivarEmpresaTokenRouteImport.update({
   id: '/ativar-empresa/$token',
   path: '/ativar-empresa/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChamadoTokenRoute = ChamadoTokenRouteImport.update({
+  id: '/chamado/$token',
+  path: '/chamado/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConviteVendedorTokenRoute = ConviteVendedorTokenRouteImport.update({
@@ -597,6 +603,7 @@ export interface FileRoutesByFullPath {
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
+  '/chamado/$token': typeof ChamadoTokenRoute
   '/convite-vendedor/$token': typeof ConviteVendedorTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/vaga/$id': typeof VagaIdRoute
@@ -677,6 +684,7 @@ export interface FileRoutesByTo {
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
+  '/chamado/$token': typeof ChamadoTokenRoute
   '/convite-vendedor/$token': typeof ConviteVendedorTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/vaga/$id': typeof VagaIdRoute
@@ -764,6 +772,7 @@ export interface FileRoutesById {
   '/_authenticated/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
+  '/chamado/$token': typeof ChamadoTokenRoute
   '/convite-vendedor/$token': typeof ConviteVendedorTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/vaga/$id': typeof VagaIdRoute
@@ -851,6 +860,7 @@ export interface FileRouteTypes {
     | '/escolher-perfil'
     | '/inicio'
     | '/ativar-empresa/$token'
+    | '/chamado/$token'
     | '/convite-vendedor/$token'
     | '/convite/$token'
     | '/vaga/$id'
@@ -931,6 +941,7 @@ export interface FileRouteTypes {
     | '/escolher-perfil'
     | '/inicio'
     | '/ativar-empresa/$token'
+    | '/chamado/$token'
     | '/convite-vendedor/$token'
     | '/convite/$token'
     | '/vaga/$id'
@@ -1017,6 +1028,7 @@ export interface FileRouteTypes {
     | '/_authenticated/escolher-perfil'
     | '/_authenticated/inicio'
     | '/ativar-empresa/$token'
+    | '/chamado/$token'
     | '/convite-vendedor/$token'
     | '/convite/$token'
     | '/vaga/$id'
@@ -1097,6 +1109,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   TrabalharRoute: typeof TrabalharRoute
   AtivarEmpresaTokenRoute: typeof AtivarEmpresaTokenRoute
+  ChamadoTokenRoute: typeof ChamadoTokenRoute
   ConviteVendedorTokenRoute: typeof ConviteVendedorTokenRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
   VagaIdRoute: typeof VagaIdRoute
@@ -1210,6 +1223,13 @@ declare module '@tanstack/react-router' {
       path: '/ativar-empresa/$token'
       fullPath: '/ativar-empresa/$token'
       preLoaderRoute: typeof AtivarEmpresaTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chamado/$token': {
+      id: '/chamado/$token'
+      path: '/chamado/$token'
+      fullPath: '/chamado/$token'
+      preLoaderRoute: typeof ChamadoTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/convite-vendedor/$token': {
@@ -1940,6 +1960,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   TrabalharRoute: TrabalharRoute,
   AtivarEmpresaTokenRoute: AtivarEmpresaTokenRoute,
+  ChamadoTokenRoute: ChamadoTokenRoute,
   ConviteVendedorTokenRoute: ConviteVendedorTokenRoute,
   ConviteTokenRoute: ConviteTokenRoute,
   VagaIdRoute: VagaIdRoute,

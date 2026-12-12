@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Siren, Star } from "lucide-react";
+import { Link2, Siren, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PersonPhoto } from "@/components/hired-team";
-import { errMsg, fmtTime } from "@/lib/format";
+import { brl, errMsg, fmtTime } from "@/lib/format";
+import { callShareText, callShareUrl, shareLink } from "@/lib/share";
 import { canCallSubstitute, defaultArriveBy, SOURCE_LABEL } from "@/lib/substitute";
 import { cn } from "@/lib/utils";
 import type { PostgrestSingleResponse } from "@supabase/supabase-js";
@@ -25,18 +26,19 @@ const sel = "h-10 w-full rounded-xl border border-input bg-card px-3 text-sm";
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
 /** Button + dialog on the company job page while the event is on (from 3 h before until 30 min before the end). */
-export function SubstituteCallButton({ jobId, startsAt, endsAt, roles }: { jobId: string; startsAt: string; endsAt: string; roles: Role[] }) {
+type EventInfo = { eventTitle: string; eventCity: string; payAmount: number };
+export function SubstituteCallButton({ jobId, startsAt, endsAt, roles, ...info }: { jobId: string; startsAt: string; endsAt: string; roles: Role[] } & EventInfo) {
   const [open, setOpen] = useState(false);
   if (!canCallSubstitute(startsAt, endsAt)) return null;
   return (
     <>
       <Button variant="cta" onClick={() => setOpen(true)}><Siren /> Chamar substituto</Button>
-      {open && <SubstituteDialog jobId={jobId} endsAt={endsAt} roles={roles} onClose={() => setOpen(false)} />}
+      {open && <SubstituteDialog jobId={jobId} endsAt={endsAt} roles={roles} {...info} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function SubstituteDialog({ jobId, endsAt, roles, onClose }: { jobId: string; endsAt: string; roles: Role[]; onClose: () => void }) {
+function SubstituteDialog({ jobId, endsAt, roles, eventTitle, eventCity, payAmount, onClose }: { jobId: string; endsAt: string; roles: Role[]; onClose: () => void } & EventInfo) {
   const qc = useQueryClient();
   const [role, setRole] = useState(roles.length === 1 ? roles[0]!.id : "");
   const [spots, setSpots] = useState("1");
@@ -44,6 +46,9 @@ function SubstituteDialog({ jobId, endsAt, roles, onClose }: { jobId: string; en
   const [note, setNote] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState("");
+  const [announce, setAnnounce] = useState(false);
+  const [withLink, setWithLink] = useState(true);
+  const [shared, setShared] = useState<{ url: string; text: string } | null>(null);
   const opts = useQuery({
     queryKey: ["substitute-options", jobId],
     queryFn: async () => {
@@ -54,31 +59,77 @@ function SubstituteDialog({ jobId, endsAt, roles, onClose }: { jobId: string; en
   });
   const list = useMemo(() => (opts.data ?? []).filter((o) => !filter || (o.full_name ?? "").toLowerCase().includes(filter.toLowerCase())), [opts.data, filter]);
   const free = list.filter((o) => !o.busy);
+  const reserve = new Set((opts.data ?? []).filter((o) => o.source === "reserva").map((o) => o.professional_id));
+  const onlyReserve = picked.size > 0 && [...picked].every((id) => reserve.has(id));
+  const roleObj = roles.find((r) => r.id === role);
+  const arriveDate = () => {
+    // "chegar até" is today's (or tonight's) clock time: if it is earlier than now, it means after midnight
+    const [h, m] = arrive.split(":").map(Number);
+    const when = new Date(); when.setHours(h ?? 0, m ?? 0, 0, 0);
+    if (when.getTime() < Date.now() - 5 * 60_000) when.setDate(when.getDate() + 1);
+    return when;
+  };
   const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const send = useMutation({
     mutationFn: async () => {
-      // "chegar até" is today's (or tonight's) clock time: if it is earlier than now, it means after midnight
-      const [h, m] = arrive.split(":").map(Number);
-      const when = new Date(); when.setHours(h ?? 0, m ?? 0, 0, 0);
-      if (when.getTime() < Date.now() - 5 * 60_000) when.setDate(when.getDate() + 1);
+      const when = arriveDate();
       const { data, error } = await substituteRpc("call_substitutes", {
         _job: jobId, _role: role || null, _pros: [...picked], _spots: Math.max(1, Number(spots) || 1),
         _arrive_by: when.toISOString(), ...(note.trim() ? { _note: note.trim() } : {}),
+        _announce: announce, _share_link: withLink,
       });
       if (error) throw error;
-      return data as unknown as { invited: number };
+      return data as unknown as { invited: number; announced: number; link_token: string | null };
     },
     onSuccess: (r) => {
-      toast.success(`Chamado enviado para ${r.invited} ${r.invited === 1 ? "pessoa" : "pessoas"}. Quem aceitar primeiro já entra confirmado.`);
+      const total = r.invited + r.announced;
+      toast.success(total ? `Chamado enviado para ${total} ${total === 1 ? "pessoa" : "pessoas"}. Quem aceitar primeiro já entra confirmado.` : "Chamado criado. Agora mande o link.");
       void qc.invalidateQueries({ queryKey: ["substitute-calls", jobId] });
-      onClose();
+      if (r.link_token) {
+        setShared({ url: callShareUrl(window.location.origin, r.link_token), text: callShareText(roleObj?.label ?? "Profissional", eventTitle, eventCity, arrive, brl(roleObj?.pay_amount ?? payAmount)) });
+      } else onClose();
     },
     onError: (e) => toast.error(errMsg(e)),
   });
 
+  const direct = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await (supabase.rpc as unknown as (n: string, a: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>)("hire_from_reserve_now", {
+        _job: jobId, _role: role || null, _pros: [...picked], _arrive_by: arriveDate().toISOString(), ...(note.trim() ? { _note: note.trim() } : {}),
+      });
+      if (error) throw error;
+      return data as { hired: number; skipped: { name: string; reason: string }[] };
+    },
+    onSuccess: (r) => {
+      if (r.hired) toast.success(`${r.hired} da reserva ${r.hired === 1 ? "contratada" : "contratadas"}. Receberam um aviso urgente.`);
+      r.skipped.forEach((x) => toast.error(`${x.name}: ${x.reason}`));
+      void qc.invalidateQueries({ queryKey: ["substitute-calls", jobId] });
+      void qc.invalidateQueries({ queryKey: ["job-pipeline", jobId] });
+      if (r.hired) onClose();
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const pending = send.isPending || direct.isPending;
+
+  if (shared) return (
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Mande o link</DialogTitle>
+          <DialogDescription>Qualquer profissional com cadastro aprovado que abrir o link pode aceitar. Os primeiros entram contratados e confirmados.</DialogDescription>
+        </DialogHeader>
+        <Input readOnly value={shared.url} onFocus={(e) => e.currentTarget.select()} />
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={() => { void navigator.clipboard?.writeText(shared.url).then(() => toast.success("Link copiado")); }}>Copiar link</Button>
+          <Button variant="cta" onClick={() => void shareLink(shared.text, shared.url)}>Enviar no WhatsApp</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   return (
-    <Dialog open onOpenChange={(o) => { if (!o && !send.isPending) onClose(); }}>
+    <Dialog open onOpenChange={(o) => { if (!o && !pending) onClose(); }}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Chamar substituto</DialogTitle>
@@ -107,6 +158,7 @@ function SubstituteDialog({ jobId, endsAt, roles, onClose }: { jobId: string; en
           <div className="flex items-center gap-2">
             <Input placeholder="Buscar pelo nome" value={filter} onChange={(e) => setFilter(e.target.value)} />
             <Button size="sm" variant="outline" disabled={!free.length} onClick={() => setPicked(new Set(free.map((o) => o.professional_id)))}>Todos ({free.length})</Button>
+            {reserve.size > 0 && <Button size="sm" variant="outline" onClick={() => setPicked(new Set(free.filter((o) => o.source === "reserva").map((o) => o.professional_id)))}>Reserva ({reserve.size})</Button>}
           </div>
           {opts.isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : !list.length ? (
             <p className="rounded-xl bg-muted p-3 text-sm">Ninguém para chamar ainda. Aparecem aqui quem se candidatou a este evento, seus favoritos, suas equipes e quem já trabalhou com você.</p>
@@ -118,7 +170,7 @@ function SubstituteDialog({ jobId, endsAt, roles, onClose }: { jobId: string; en
                     <input type="checkbox" className="size-5" disabled={o.busy} checked={picked.has(o.professional_id)} onChange={() => toggle(o.professional_id)} aria-label={`Chamar ${o.full_name ?? "profissional"}`} />
                     <PersonPhoto path={o.avatar_url} name={o.full_name} className="size-10 text-sm" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold">{o.full_name ?? "Profissional"}</span>
+                      <span className="block truncate text-sm font-bold">{o.full_name ?? "Profissional"}{o.source === "reserva" && <span className="ml-1.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-primary-foreground">Reserva</span>}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {o.busy ? "Já tem outro trabalho neste horário" : [SOURCE_LABEL[o.source] ?? o.source, o.city, `${o.completed_jobs} eventos`].filter(Boolean).join(" · ")}
                       </span>
@@ -130,10 +182,24 @@ function SubstituteDialog({ jobId, endsAt, roles, onClose }: { jobId: string; en
             </ul>
           )}
         </div>
-        <DialogFooter>
-          <Button variant="ghost" disabled={send.isPending} onClick={onClose}>Voltar</Button>
-          <Button variant="cta" disabled={send.isPending || !picked.size || (roles.length > 0 && !role)} onClick={() => send.mutate()}>
-            {send.isPending ? "Enviando…" : `Chamar ${picked.size || ""} ${picked.size === 1 ? "pessoa" : "pessoas"}`.replace("  ", " ")}
+        <div className="space-y-2 rounded-xl bg-muted p-3 text-sm">
+          <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5 size-5" checked={withLink} onChange={(e) => setWithLink(e.target.checked)} />
+            <span><strong>Gerar link para mandar no WhatsApp</strong><span className="block text-xs text-muted-foreground">Quem tiver o link e cadastro aprovado pode aceitar.</span></span></label>
+          <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5 size-5" checked={announce} onChange={(e) => setAnnounce(e.target.checked)} />
+            <span><strong>Anunciar perto do evento</strong><span className="block text-xs text-muted-foreground">Aviso urgente para profissionais desta função a até 20 km.</span></span></label>
+        </div>
+        {onlyReserve && (
+          <p className="rounded-xl border-2 border-primary bg-primary-soft/40 p-3 text-sm">Você marcou só gente da <strong>reserva</strong>. Elas toparam ficar de prontidão: dá para <strong>contratar direto</strong>, sem esperar resposta. Recebem um aviso urgente e podem dizer “Não posso ir”.</p>
+        )}
+        <DialogFooter className="flex-wrap gap-2">
+          <Button variant="ghost" disabled={pending} onClick={onClose}>Voltar</Button>
+          {onlyReserve && (
+            <Button variant="outline" disabled={pending || (roles.length > 0 && !role)} onClick={() => direct.mutate()}>
+              {direct.isPending ? "Contratando…" : `Contratar direto (${picked.size})`}
+            </Button>
+          )}
+          <Button variant="cta" disabled={pending || (!picked.size && !announce && !withLink) || (roles.length > 0 && !role)} onClick={() => send.mutate()}>
+            {send.isPending ? "Enviando…" : picked.size ? `Chamar ${picked.size} ${picked.size === 1 ? "pessoa" : "pessoas"}` : withLink ? "Criar chamado e link" : "Anunciar"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -154,6 +220,12 @@ export function SubstituteCalls({ jobId, canClose }: { jobId: string; canClose: 
     refetchInterval: 20_000,
   });
   if (!q.data?.length) return null;
+  async function copyLink(id: string) {
+    const { data, error } = await supabase.rpc("substitute_call_link", { _call: id });
+    if (error) { toast.error(errMsg(error)); return; }
+    if (!data) { toast.info("Este chamado foi criado sem link."); return; }
+    await shareLink("URGENTE na GiraJob: vaga para agora. Quem aceitar primeiro fica com a vaga:", callShareUrl(window.location.origin, data));
+  }
   async function close(id: string) {
     const { error } = await supabase.rpc("close_substitute_call", { _call: id });
     if (error) toast.error(errMsg(error)); else { toast.success("Chamado encerrado"); void qc.invalidateQueries({ queryKey: ["substitute-calls", jobId] }); }
@@ -173,6 +245,7 @@ export function SubstituteCalls({ jobId, canClose }: { jobId: string; canClose: 
                 </span>
               </span>
               <span className={cn("rounded-md px-2 py-0.5 text-xs font-bold", c.open ? "bg-cta-soft text-cta-ink" : "bg-muted text-muted-foreground")}>{c.open ? "Aguardando" : c.filled >= c.spots ? "Completo" : "Encerrado"}</span>
+              {c.open && canClose && <Button size="sm" variant="ghost" onClick={() => void copyLink(c.call_id)}><Link2 /> Link</Button>}
               {c.open && canClose && <Button size="sm" variant="ghost" onClick={() => void close(c.call_id)}>Encerrar</Button>}
             </li>
           );

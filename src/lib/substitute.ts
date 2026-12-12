@@ -13,6 +13,7 @@ export function defaultArriveBy(endsAt: string, now = Date.now()) {
 }
 
 export const SOURCE_LABEL: Record<string, string> = {
+  reserva: "Na reserva deste evento",
   candidatou: "Candidatou-se a este evento",
   favorito: "Favorito",
   equipe: "Sua equipe",
@@ -23,5 +24,7 @@ export function answerText(answer: string | null) {
   if (answer === "aceitou") return "Você aceitou: a vaga é sua e já está confirmada na sua agenda.";
   if (answer === "tarde") return "Outra pessoa aceitou antes. Obrigado pela atenção!";
   if (answer === "recusou") return "Você disse que não pode desta vez.";
+  if (answer === "nao_pode") return "Você avisou que não pode ir. A empresa já foi avisada, sem problema para você.";
+  if (answer === "contratado_direto") return "Você estava na reserva e a empresa já contratou você. Se não puder ir, avise agora.";
   return null;
 }

@@ -17,5 +17,6 @@ describe("substitute", () => {
   it("explains the answer", () => {
     expect(answerText("tarde")).toMatch(/antes/);
     expect(answerText(null)).toBeNull();
+    expect(answerText("contratado_direto")).toMatch(/reserva/);
   });
 });

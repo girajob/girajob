@@ -1,6 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { clearPendingJob, pendingJob } from "@/lib/share";
+import { clearPendingCall, clearPendingJob, pendingCall, pendingJob } from "@/lib/share";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { errMsg } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, Compass, Hourglass } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +28,15 @@ export const Route = createFileRoute("/_authenticated/profissional/")({
 function ProHome() {
   const { data: me } = useMe();
   const navigate = useNavigate();
+  // Came from a substitute-call link before signing in: join it and open it.
+  useEffect(() => {
+    const t = pendingCall();
+    if (!t || !me?.profile) return;
+    clearPendingCall();
+    void supabase.rpc("join_substitute_link", { _token: t }).then(({ data, error }) => {
+      if (error) toast.error(errMsg(error)); else if (data) navigate({ to: "/profissional/substituto/$id", params: { id: data } });
+    });
+  }, [me?.profile, navigate]);
   // Came from a shared job link before having an account: open that job now.
   useEffect(() => {
     const id = pendingJob();

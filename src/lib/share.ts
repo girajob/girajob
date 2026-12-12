@@ -18,6 +18,14 @@ export const clearRef = () => store.del(REF_KEY);
 export const savePendingJob = (id: string) => store.set(JOB_KEY, id);
 export const pendingJob = () => store.get(JOB_KEY);
 export const clearPendingJob = () => store.del(JOB_KEY);
+const CALL_KEY = "gj_pending_call";
+/** A substitute-call link opened before signing in: honored by the worker home. */
+export const savePendingCall = (token: string) => store.set(CALL_KEY, token);
+export const pendingCall = () => store.get(CALL_KEY);
+export const clearPendingCall = () => store.del(CALL_KEY);
+export const callShareUrl = (origin: string, token: string) => `${origin}/chamado/${token}`;
+export const callShareText = (role: string, title: string, city: string, arrive: string, pay: string) =>
+  `URGENTE na GiraJob: ${role} para ${title} em ${city}, chegar até ${arrive}, diária ${pay}. Quem aceitar primeiro fica com a vaga:`;
 
 export const jobShareUrl = (origin: string, jobId: string, code?: string | null) => `${origin}/vaga/${jobId}${code ? `?ref=${code}` : ""}`;
 export const inviteUrl = (origin: string, code: string) => `${origin}/?ref=${code}`;
