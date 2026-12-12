@@ -55,6 +55,15 @@ function Gate() {
       return data as Row[];
     },
   });
+  const leaveRequests = useQuery({
+    queryKey: ["job-leave-requests", job],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_leave_requests", { _job: job });
+      if (error) throw error;
+      return new Map((data ?? []).map((x) => [x.booking_id, x.note]));
+    },
+    refetchInterval: 20_000,
+  });
   const ev = events.data?.find((e) => e.job_id === job);
   const coverage = useQuery({
     queryKey: ["portaria-face", job],
@@ -183,7 +192,7 @@ function Gate() {
       </div>
 
       <ul className="divide-y rounded-2xl border bg-card">
-        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} />)}
+        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
         {!list.length && <li className="p-4 text-sm text-muted-foreground">Ninguém neste filtro.</li>}
       </ul>
 
@@ -192,7 +201,7 @@ function Gate() {
       {faceScan && <FaceScanner job={job} onClose={() => setFaceScan(false)} onFound={(f) => { setFaceScan(false); setFound(f); }} />}
       {scan && <Scanner onClose={() => setScan(false)} onRead={(v) => { setScan(false); void identify(v); }} />}
       {found && <ConfirmPerson found={found} busy={busy} onYes={() => void confirmEntry()} onNo={() => void refuse()} onClose={() => setFound(null)} />}
-      {leaving && <ExitDialog bookingId={leaving.booking_id} name={leaving.name} jobId={job} onClose={() => { setLeaving(null); refresh(); }} />}
+      {leaving && <ExitDialog bookingId={leaving.booking_id} name={leaving.name} jobId={job} onClose={() => { setLeaving(null); refresh(); void qc.invalidateQueries({ queryKey: ["job-leave-requests", job] }); }} />}
       {manual && <ManualEntry row={manual} onClose={() => setManual(null)} onDone={() => { setOk({ name: manual.name, at: new Date().toISOString() }); setManual(null); refresh(); }} />}
     </div>
   );
@@ -207,7 +216,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
   );
 }
 
-function PersonRow({ r, canGate, onManual, onOut, onEarly }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void }) {
+function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null }) {
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   return (
@@ -220,12 +229,13 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly }: { r: Row; canGate: 
           {r.role_label ?? "Equipe"}
           {r.checked_in_at ? ` · entrou ${fmtTime(r.checked_in_at)}${r.validated_by_name ? ` por ${r.validated_by_name.split(" ")[0]}` : ""}` : r.arrived_at ? ` · chegou ${fmtTime(r.arrived_at)}, validar entrada` : ` · chegar até ${fmtTime(r.starts_at)}`}
         </div>
+        {leaveNote !== null && !r.checked_out_at && <div className="mt-1 rounded-lg bg-destructive/10 px-2 py-1 text-xs font-bold text-destructive">Pediu para sair antes{leaveNote ? `: ${leaveNote}` : ""}</div>}
       </div>
       {r.phone && <a href={`tel:${r.phone}`} aria-label={`Ligar para ${r.name}`} className="grid size-10 place-items-center rounded-xl border"><Phone className="size-4" /></a>}
       <span className={cn("rounded-lg px-2 py-1 text-xs font-bold", TONE[st.tone])}>{st.label}</span>
       {canGate && !r.checked_in_at && <Button size="sm" variant="outline" onClick={onManual}>Entrada manual</Button>}
       {canGate && r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" onClick={onOut} aria-label={`Registrar saída de ${r.name}`}><Exit /> Saída</Button>}
-      {canGate && r.checked_in_at && !r.checked_out_at && <button type="button" onClick={onEarly} className="text-xs font-semibold text-destructive underline" aria-label={`Saída antes do fim de ${r.name}`}>Antes do fim</button>}
+      {canGate && r.checked_in_at && !r.checked_out_at && <button type="button" onClick={onEarly} className={cn("text-xs font-semibold text-destructive underline", leaveNote !== null && "rounded-lg bg-destructive px-2 py-1.5 text-destructive-foreground no-underline")} aria-label={`Saída antes do fim de ${r.name}`}>Antes do fim</button>}
     </li>
   );
 }
