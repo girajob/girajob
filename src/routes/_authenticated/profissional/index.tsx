@@ -17,6 +17,7 @@ import { InstallAppCard } from "@/components/install-app";
 import { useMe } from "@/lib/session";
 import { myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
 import { inRadius, radiusOf } from "@/lib/travel";
+import { useHere } from "@/lib/here";
 import { fmtShift } from "@/lib/format";
 import { haversineKm, PROFILE_STATUS_LABEL } from "@/lib/jobs";
 
@@ -45,7 +46,9 @@ function ProHome() {
   const jobs = useQuery(openJobsQuery);
   const bookings = useQuery(myBookingsQuery);
   const p = me?.profile;
-  const near = (jobs.data ?? []).filter((j) => inRadius(p, j, radiusOf(p?.max_distance_km)));
+  const { here } = useHere();
+  const spot = here ? { approx_lat: here.lat, approx_lng: here.lng } : p;
+  const near = (jobs.data ?? []).filter((j) => inRadius(spot, j, radiusOf(p?.max_distance_km)));
   const next = bookings.data?.find((b) => b.status === "confirmed" && new Date(b.ends_at) > new Date());
   return (
     <div className="space-y-8">
@@ -87,7 +90,7 @@ function ProHome() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {near.slice(0, 6).map((j) => (
               <JobCard key={j.id} job={j}
-                distanceKm={p?.approx_lat != null && j.approx_lat != null ? haversineKm(+p.approx_lat, +p.approx_lng!, +j.approx_lat, +j.approx_lng!) : null} />
+                distanceKm={spot?.approx_lat != null && spot.approx_lng != null && j.approx_lat != null ? haversineKm(+spot.approx_lat, +spot.approx_lng, +j.approx_lat, +j.approx_lng!) : null} />
             ))}
           </div>
         )}
