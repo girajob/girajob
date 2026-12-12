@@ -21,6 +21,7 @@ describe("face rules", () => {
     expect(faceProblem([read({ w: 60 })])).toMatch(/Aproxime/);
     expect(faceProblem([read({ w: 60 })], { minShare: 0.05 })).toBeNull();
     expect(faceProblem([read({ d: [1, 2] })])).toMatch(/tente de novo/);
+    expect(faceProblem([read({ d: [] })], { framingOnly: true })).toBeNull();
     expect(faceProblem([read()])).toBeNull();
   });
   it("checks that reads agree", () => {

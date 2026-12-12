@@ -1,7 +1,8 @@
 // GiraJob notices worker: shows push notifications and opens the right screen on tap.
-// It caches only the offline page: pages always come from the network, and the offline page shows
+// It caches the offline page and the face-reading models (immutable files): pages always come from the network, and the offline page shows
 // only when a page cannot load at all (no connection). It never serves stale pages.
 const OFFLINE = "gj-offline-v1";
+const MODELS = "gj-face-models-v1";
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(caches.open(OFFLINE).then((c) => c.addAll(["/offline.html", "/icon-192.png"])).catch(() => {}));
@@ -16,6 +17,18 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   if (req.mode === "navigate") {
     event.respondWith(fetch(req).catch(async () => (await caches.match("/offline.html")) || Response.error()));
+    return;
+  }
+  // Face reading models never change: keep them after the first download so the next selfie/gate opens fast.
+  if (new URL(req.url).pathname.startsWith("/models/face/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(MODELS);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) cache.put(req, res.clone()).catch(() => {});
+      return res;
+    })());
     return;
   }
   if (new URL(req.url).pathname === "/icon-192.png") {
