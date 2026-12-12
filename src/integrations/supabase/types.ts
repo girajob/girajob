@@ -4917,6 +4917,9 @@ export type Database = {
           venue: string
         }[]
       }
+      apply_with_travel: { Args: { _job: string; _role?: string; _message?: string; _city?: string }; Returns: string }
+      switch_with_travel: { Args: { _old_application: string; _new_job: string; _new_job_role?: string; _message?: string; _city?: string }; Returns: string }
+      job_travel_info: { Args: { _job: string }; Returns: { application_id: string; distance_km: number | null; travel_city: string | null }[] }
       hire_all_candidates: { Args: { _job: string; _role?: string }; Returns: Json }
       job_person_history: {
         Args: { _job: string; _pro: string }

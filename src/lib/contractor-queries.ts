@@ -48,3 +48,14 @@ export const applicantsQuery = (jobId: string) =>
       });
     },
   });
+
+/** Distance and "estarei em <cidade> no dia" of each applicant (0119). */
+export const jobTravelQuery = (jobId: string) => ({
+  queryKey: ["job-travel", jobId],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("job_travel_info", { _job: jobId });
+    if (error) throw error;
+    return new Map((data ?? []).map((t) => [t.application_id, t]));
+  },
+  staleTime: 30_000,
+});
