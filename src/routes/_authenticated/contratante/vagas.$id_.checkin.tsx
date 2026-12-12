@@ -5,6 +5,7 @@ import { ArrowLeft, ClipboardList, DoorOpen, QrCode, Search, ShieldAlert, Users 
 import { IncidentDialog } from "@/components/incidents";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { ExitDialog } from "@/components/early-exit";
 import { Button } from "@/components/ui/button";
 import { TeamMessageButton } from "@/components/team-message";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -162,7 +163,9 @@ function CheckinBoard() {
           </div>
         </>
       )}
-      {gate && <GateDialog row={gate} jobId={id} onClose={() => setGate(null)} />}
+      {gate && (gate.checked_in_at && !gate.checked_out_at
+        ? <ExitDialog bookingId={gate.booking_id} name={gate.professional_name ?? "Profissional"} jobId={id} onClose={() => setGate(null)} />
+        : <GateDialog row={gate} jobId={id} onClose={() => setGate(null)} />)}
       {report && <IncidentDialog bookingId={report.booking_id} about={report.professional_name ?? "a pessoa"} onClose={() => setReport(null)} />}
     </div>
   );

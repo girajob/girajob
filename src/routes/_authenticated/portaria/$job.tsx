@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Printer, ScanFace, ScanLine, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { ExitDialog } from "@/components/early-exit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ function Gate() {
   const [found, setFound] = useState<Found | null>(null);
   const [ok, setOk] = useState<{ name: string; at: string } | null>(null);
   const [manual, setManual] = useState<Row | null>(null);
+  const [leaving, setLeaving] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
 
   const events = useQuery({
@@ -103,12 +105,8 @@ function Gate() {
     toast.warning("Entrada não liberada. O dono da empresa foi avisado.");
     setFound(null);
   }
-  async function checkOut(r: Row) {
-    const { error } = await supabase.rpc("manual_check_out", { _booking: r.booking_id, _reason: "Saída registrada na portaria" });
-    if (error) { toast.error(errMsg(error)); return; }
-    toast.success(`Saída de ${r.name.split(" ")[0]} registrada`);
-    refresh();
-  }
+  // Exit: normal end of shift, or leaving early with or without pay (ExitDialog).
+  function checkOut(r: Row) { setLeaving(r); }
 
   if (board.isLoading || events.isLoading) return <Spinner />;
   if (board.isError) return <p role="alert" className="text-sm text-destructive">Você não tem acesso a este evento.</p>;
@@ -190,6 +188,7 @@ function Gate() {
       {faceScan && <FaceScanner job={job} onClose={() => setFaceScan(false)} onFound={(f) => { setFaceScan(false); setFound(f); }} />}
       {scan && <Scanner onClose={() => setScan(false)} onRead={(v) => { setScan(false); void identify(v); }} />}
       {found && <ConfirmPerson found={found} busy={busy} onYes={() => void confirmEntry()} onNo={() => void refuse()} onClose={() => setFound(null)} />}
+      {leaving && <ExitDialog bookingId={leaving.booking_id} name={leaving.name} jobId={job} onClose={() => { setLeaving(null); refresh(); }} />}
       {manual && <ManualEntry row={manual} onClose={() => setManual(null)} onDone={() => { setOk({ name: manual.name, at: new Date().toISOString() }); setManual(null); refresh(); }} />}
     </div>
   );

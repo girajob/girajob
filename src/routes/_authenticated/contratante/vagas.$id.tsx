@@ -206,7 +206,7 @@ function ManageJob() {
       {j.status !== "draft" && canVagas && <JobTimeConflicts jobId={id} />}
       {j.status !== "draft" && <JobTimeHistory jobId={id} />}
       {j.status !== "draft" && (canVagas || canGate) && <SubstituteCalls jobId={id} canClose={canVagas} />}
-      {j.status !== "draft" && <HiredTeam jobId={id} />}
+      {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} />}
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>
