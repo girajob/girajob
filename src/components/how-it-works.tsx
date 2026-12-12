@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  BadgeCheck, BarChart3, Bell, Building2, CircleCheck, DoorOpen, Lightbulb, LogOut, Megaphone, QrCode,
-  Receipt, Search, Send, ShieldCheck, Sparkles, Star, UserRound, UsersRound, Wallet, X, type LucideIcon,
+  BadgeCheck, BarChart3, Bell, Building2, CircleCheck, DoorOpen, Lightbulb, LogOut, Map, Megaphone, QrCode,
+  Receipt, Search, Send, ShieldCheck, Siren, Sparkles, Star, UserRound, UsersRound, Wallet, X, type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { companyGuide, guideSeen, markGuideSeen, workerGuide, type Guide, type GuideIcon } from "@/lib/how-it-works";
+import { companyGuide, guideCardMode, markGuideSeen, workerGuide, type Guide, type GuideIcon } from "@/lib/how-it-works";
 
 const ICONS: Record<GuideIcon, LucideIcon> = {
   user: UserRound, search: Search, send: Send, badge: BadgeCheck, bell: Bell, qr: QrCode, logout: LogOut, wallet: Wallet,
-  star: Star, building: Building2, megaphone: Megaphone, users: UsersRound, door: DoorOpen, receipt: Receipt, chart: BarChart3, shield: ShieldCheck,
+  star: Star, building: Building2, megaphone: Megaphone, users: UsersRound, door: DoorOpen, receipt: Receipt, chart: BarChart3, shield: ShieldCheck, map: Map, siren: Siren,
 };
 /** Hours before the start when entries open (platform default; admin can change it). */
 export const ENTRY_HOURS = 3;
@@ -37,6 +37,13 @@ export function HowItWorks({ guide }: { guide: Guide }) {
           })}
         </ol>
       </section>
+
+      {!!guide.news.length && (
+        <section aria-labelledby="novidades" className="rounded-2xl border-2 border-cta/40 bg-cta-soft p-4 text-cta-ink">
+          <h2 id="novidades" className="flex items-center gap-2 font-extrabold"><Sparkles className="size-4" aria-hidden /> Novidades</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{guide.news.map((n) => <li key={n}>{n}</li>)}</ul>
+        </section>
+      )}
 
       <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-6 before:top-6 before:w-0.5 before:bg-border md:before:left-7">
         {guide.steps.map((s, i) => {
@@ -78,20 +85,27 @@ export function HowItWorks({ guide }: { guide: Guide }) {
 export const proGuide = () => workerGuide(ENTRY_HOURS);
 export const contractorGuide = () => companyGuide(ENTRY_HOURS);
 
-/** First visit on this device: a short card that leads to the guide. */
+/** First visit on this device: a short card that leads to the guide. When the guide gains news, it shows again with them. */
 export function HowItWorksCard({ audience }: { audience: "pro" | "company" }) {
-  const [hidden, setHidden] = useState(() => guideSeen(audience));
-  if (hidden) return null;
+  const [mode, setMode] = useState(() => guideCardMode(audience));
+  if (!mode) return null;
   const to = audience === "pro" ? "/profissional/como-funciona" : "/contratante/como-funciona";
-  const close = () => { markGuideSeen(audience); setHidden(true); };
+  const close = () => { markGuideSeen(audience); setMode(null); };
+  const news = (audience === "pro" ? proGuide() : contractorGuide()).news;
   return (
-    <section className="relative flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4 pr-10">
-      <Sparkles className="size-6 shrink-0 text-primary" aria-hidden />
-      <div className="min-w-0 flex-1">
-        <p className="font-extrabold">Novo por aqui? Veja como funciona</p>
-        <p className="text-sm text-muted-foreground">{audience === "pro" ? "Da candidatura ao pagamento, em poucos passos." : "Da vaga publicada à equipe paga, em poucos passos."}</p>
+    <section className="relative rounded-2xl border border-primary/30 bg-primary/5 p-4 pr-10">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          {mode === "novo" ? <>
+            <p className="flex items-center gap-2 font-extrabold"><Sparkles className="size-5 shrink-0 text-primary" aria-hidden /> Novo por aqui? Veja como funciona</p>
+            <p className="text-sm text-muted-foreground">{audience === "pro" ? "Da candidatura ao pagamento, em poucos passos." : "Da vaga publicada à equipe paga, em poucos passos."}</p>
+          </> : <>
+            <p className="flex items-center gap-2 font-extrabold"><Sparkles className="size-5 shrink-0 text-primary" aria-hidden /> Novidades na GiraJob</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-muted-foreground">{news.map((n) => <li key={n}>{n}</li>)}</ul>
+          </>}
+        </div>
+        <Button asChild size="sm" variant="cta" className="self-start sm:self-center" onClick={() => markGuideSeen(audience)}><Link to={to}>{mode === "novo" ? "Ver o passo a passo" : "Ver como funciona"}</Link></Button>
       </div>
-      <Button asChild size="sm" variant="cta" onClick={() => markGuideSeen(audience)}><Link to={to}>Ver o passo a passo</Link></Button>
       <button type="button" onClick={close} className="absolute right-2 top-2 rounded-full p-1.5 text-muted-foreground hover:bg-muted" aria-label="Fechar"><X className="size-4" /></button>
     </section>
   );
