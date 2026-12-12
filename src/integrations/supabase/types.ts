@@ -920,6 +920,40 @@ export type Database = {
           },
         ]
       }
+      company_rating_access: {
+        Row: {
+          company_id: string
+          granted_at: string
+          granted_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          granted_at?: string
+          granted_by: string
+        }
+        Update: {
+          company_id?: string
+          granted_at?: string
+          granted_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_rating_access_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_rating_access_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_team_members: {
         Row: {
           position: number
@@ -3691,6 +3725,12 @@ export type Database = {
           price: number
         }[]
       }
+      admin_company_ratings_access: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_id: string
+        }[]
+      }
       admin_create_seller_invite: {
         Args: {
           _company_pct?: number
@@ -4142,6 +4182,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_company_ratings: {
+        Args: { _company: string; _on: boolean }
+        Returns: undefined
+      }
       admin_set_company_trusted: {
         Args: { _company: string; _trusted: boolean }
         Returns: undefined
@@ -4469,6 +4513,7 @@ export type Database = {
         }[]
       }
       company_plan_status: { Args: { _company: string }; Returns: Json }
+      company_sees_ratings: { Args: { _company: string }; Returns: boolean }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
       confirm_sales_import: { Args: { _import: string }; Returns: undefined }
@@ -4990,6 +5035,7 @@ export type Database = {
           status: string
         }[]
       }
+      my_company_sees_ratings: { Args: { _company: string }; Returns: boolean }
       my_earnings: {
         Args: { _month: string }
         Returns: {
@@ -5321,6 +5367,10 @@ export type Database = {
           title: string
         }[]
       }
+      pro_rating_for: {
+        Args: { _company: string; _pro: string }
+        Returns: number
+      }
       pro_unpaid_fee_limit: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -5352,6 +5402,15 @@ export type Database = {
       }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
       public_job: { Args: { _job: string }; Returns: Json }
+      rating_badges: {
+        Args: { _company: string; _pros: string[] }
+        Returns: {
+          badge: string
+          professional_id: string
+          rating: number
+          reviews: number
+        }[]
+      }
       refresh_seller_commissions: {
         Args: Record<PropertyKey, never>
         Returns: number
