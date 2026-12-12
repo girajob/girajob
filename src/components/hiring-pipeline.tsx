@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, BellRing, ChevronRight, UserMinus, UsersRound } from "lucide-react";
+import { Ban, BellRing, ChevronRight, MapPin, UserMinus, UsersRound } from "lucide-react";
+import { travelBadge } from "@/lib/travel";
+import { jobTravelQuery } from "@/lib/contractor-queries";
 import { BlockProfessionalDialog } from "@/components/block-professional";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -25,6 +27,8 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
   const [blocking, setBlocking] = useState<{ pro: string; name: string } | null>(null);
   const [dismissing, setDismissing] = useState<PipelineRow | null>(null);
   const [hiringAll, setHiringAll] = useState(false);
+  const travel = useQuery(jobTravelQuery(jobId));
+  const travelOf = (app: string) => { const t = travel.data?.get(app); return t ? travelBadge(t.distance_km == null ? null : Number(t.distance_km), t.travel_city) : null; };
   const q = useQuery({
     queryKey: ["job-pipeline", jobId],
     queryFn: async () => {
@@ -105,6 +109,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
                 <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
+                {travelOf(r.application_id) && <span className={`mt-0.5 block text-xs font-semibold ${travel.data?.get(r.application_id)?.travel_city ? "text-cta-ink" : "text-muted-foreground"}`}><MapPin className="inline size-3" /> {travelOf(r.application_id)}</span>}
               </span>
               <span className="flex items-center gap-1">
                 {canAct && canRemind(r) && r.booking_id && <Button size="sm" variant="ghost" disabled={remind.isPending} onClick={() => remind.mutate([r.booking_id!])}>Lembrar</Button>}

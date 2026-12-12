@@ -13,6 +13,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { CompanyLogo, EmptyState, Spinner, StatusPill } from "@/components/gj";
 import { jobQuery, myApplicationsQuery, jobRolesQuery, roleAvailabilityQuery, myCategoriesQuery } from "@/lib/pro-queries";
 import { useMediaUrl } from "@/lib/media";
+import { useMe } from "@/lib/session";
+import { kmBetween, kmText, needsTravel, parseOutsideRadius, radiusOf } from "@/lib/travel";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { rolesForProfile, roleIsFull } from "@/lib/role-candidates";
 import { conflictSummary, findDayConflict, isLateCancellation, parseDayConflict, type DayConflict } from "@/lib/day-conflict";
@@ -44,6 +46,9 @@ function JobDetail() {
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const { data: me } = useMe();
+  const [travelOk, setTravelOk] = useState(false);
+  const [forceTravel, setForceTravel] = useState<{ km: number; radius: number } | null>(null);
   const [roleId, setRoleId] = useState("");
   const selectedRole = roles.data?.find((r) => r.id === roleId);
   const [conflict, setConflict] = useState<DayConflict | null>(null);
@@ -62,6 +67,11 @@ function JobDetail() {
   const known = findDayConflict(mine.data ?? [], j.starts_at, j.ends_at);
   const describe = (c: DayConflict) => conflictSummary(c, fmtTime(c.starts_at));
 
+  // Beyond the worker's radius they must say they will be in the job's city that day (the server checks the same).
+  const radius = forceTravel?.radius ?? radiusOf(me?.profile?.max_distance_km);
+  const km = forceTravel?.km ?? (j ? kmBetween(me?.profile, j) : null);
+  const travel = !!forceTravel || needsTravel(km, radius);
+  const travelCity = travel && travelOk && j ? j.city : null;
   function showConflict(c: DayConflict) { setOpen(false); setConfirming(false); setConflict(c); }
   function startApply(role: string) {
     setRoleId(role);
@@ -75,12 +85,14 @@ function JobDetail() {
   async function switchJob() {
     if (busy || !conflict) return;
     setBusy(true);
-    const { error } = await supabase.rpc("switch_application", { _old_application: conflict.application_id, _new_job: id, ...(selectedRole ? { _new_job_role: selectedRole.id } : {}), _message: msg });
+    const { error } = await supabase.rpc("switch_with_travel", { _old_application: conflict.application_id, _new_job: id, ...(selectedRole ? { _new_job_role: selectedRole.id } : {}), _message: msg, ...(travelCity ? { _city: travelCity } : {}) });
     setBusy(false);
     if (error) {
       const again = parseDayConflict(error);
+      const far = parseOutsideRadius(error);
       refresh();
-      if (again) showConflict(again); else toast.error(errMsg(error));
+      if (far) { setConflict(null); setForceTravel(far); setOpen(true); toast.error(errMsg(error)); }
+      else if (again) showConflict(again); else toast.error(errMsg(error));
       return;
     }
     setConflict(null);
@@ -101,12 +113,15 @@ function JobDetail() {
   async function apply() {
     if (busy || mine.isLoading || availability.isLoading || availability.isError) return;
     if (roles.data?.length && !selectedRole) { toast.error("Escolha o cargo para se candidatar"); return; }
+    if (travel && !travelOk) { toast.error(`Confirme que estará em ${j?.city} no dia`); return; }
     setBusy(true);
-    const { error } = await supabase.rpc("apply_to_job_role", { _job: id, ... (selectedRole ? { _role: selectedRole.id } : {}), _message: msg });
+    const { error } = await supabase.rpc("apply_with_travel", { _job: id, ... (selectedRole ? { _role: selectedRole.id } : {}), _message: msg, ...(travelCity ? { _city: travelCity } : {}) });
     setBusy(false);
     if (error) {
       const c = parseDayConflict(error);
-      if (c) showConflict(c); else toast.error(errMsg(error));
+      const far = parseOutsideRadius(error);
+      if (far) { setForceTravel(far); toast.error(errMsg(error)); }
+      else if (c) showConflict(c); else toast.error(errMsg(error));
       return;
     }
     setOpen(false);
@@ -244,6 +259,15 @@ function JobDetail() {
             <div><div className="text-xs font-semibold text-muted-foreground">Onde</div><div className="font-bold">{j.city}/{j.state}</div></div>
             <div><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{brl(chosenRole?.pay_amount ?? j.pay_amount)}</div></div>
           </div>
+          {travel && (
+            <div className="space-y-2 rounded-xl border-2 border-cta bg-cta-soft p-3 text-sm text-cta-ink">
+              <p><strong>Esta vaga fica {km != null ? `a ${kmText(km)}` : "longe"} de você</strong>, fora do seu raio de {radius} km. A empresa vai ver a distância.</p>
+              <label className="flex items-start gap-2 font-semibold">
+                <input type="checkbox" className="mt-0.5 size-5 accent-[var(--color-primary)]" checked={travelOk} onChange={(e) => setTravelOk(e.target.checked)} />
+                Estarei em {j.city}/{j.state} no dia do evento, por minha conta.
+              </label>
+            </div>
+          )}
           <label className="space-y-1.5 text-sm font-semibold">Mensagem para a empresa <span className="font-normal text-muted-foreground">(opcional)</span>
             <Textarea placeholder="Ex.: trabalho como bartender há 3 anos em festas." value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={500} />
           </label>
@@ -252,7 +276,7 @@ function JobDetail() {
             <li>2. Se ela escolher você, chega um aviso e o trabalho entra na sua Agenda.</li>
             <li>3. O endereço exato aparece depois da contratação.</li>
           </ul>
-          <DialogFooter><Button variant="cta" size="lg" className="w-full" disabled={busy || mine.isLoading || mine.isError || availability.isLoading || availability.isError || (!!roles.data?.length && (!selectedRole || roleIsFull(availability.data?.find((item) => item.job_role_id === selectedRole.id)?.filled ?? selectedRole.positions, selectedRole.positions)))} onClick={apply}>{busy ? "Enviando…" : "Enviar candidatura"}</Button></DialogFooter>
+          <DialogFooter><Button variant="cta" size="lg" className="w-full" disabled={busy || mine.isLoading || mine.isError || availability.isLoading || availability.isError || (!!roles.data?.length && (!selectedRole || roleIsFull(availability.data?.find((item) => item.job_role_id === selectedRole.id)?.filled ?? selectedRole.positions, selectedRole.positions)))} onClick={apply}>{busy ? "Enviando…" : travel && !travelOk ? `Confirme que estará em ${j.city}` : "Enviar candidatura"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={!!conflict} onOpenChange={(o) => { if (!o && !busy) setConflict(null); }}>

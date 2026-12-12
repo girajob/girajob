@@ -10,6 +10,7 @@ import { ExploreMap } from "@/components/map/explore-map";
 import { categoriesQuery, myCategoriesQuery, openJobsQuery } from "@/lib/pro-queries";
 import { useMe } from "@/lib/session";
 import { distanceFrom, EMPTY_FILTERS, matchesFilters, type Pos } from "@/lib/geo";
+import { inRadius, radiusOf } from "@/lib/travel";
 
 export const Route = createFileRoute("/_authenticated/profissional/explorar")({
   validateSearch: (search: Record<string, unknown>): { view?: "mapa" } => (search["view"] === "mapa" ? { view: "mapa" } : {}),
@@ -29,6 +30,7 @@ function Explore() {
   const [f, setF] = useState(EMPTY_FILTERS);
   const [device, setDevice] = useState<Pos | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [everywhere, setEverywhere] = useState(false);
   const activeFilters = [f.cat, f.city, f.date, f.minPay].filter(Boolean).length;
   const p = me?.profile;
   const profilePos = useMemo<Pos | null>(
@@ -36,15 +38,19 @@ function Explore() {
     [p?.approx_lat, p?.approx_lng],
   );
   const origin = device ?? profilePos;
-  const rows = useMemo(() => {
-    return (jobs.data ?? [])
-      .map((j) => ({ j, km: distanceFrom(origin, j.approx_lat, j.approx_lng) }))
-      .filter(({ j, km }) => matchesFilters(j, km, f));
-  }, [jobs.data, f, origin]);
+  const radius = radiusOf(p?.max_distance_km);
+  // By default only jobs inside the worker's radius; a city typed in the filter, a distance or "Mostrar todas" opens it up.
+  const nearOnly = !everywhere && !f.city && !f.maxKm;
+  const here = { approx_lat: origin?.lat ?? null, approx_lng: origin?.lng ?? null, city: p?.city ?? null, state: p?.state ?? null };
+  const all = useMemo(() => (jobs.data ?? [])
+    .map((j) => ({ j, km: distanceFrom(origin, j.approx_lat, j.approx_lng) }))
+    .filter(({ j, km }) => matchesFilters(j, km, f)), [jobs.data, f, origin]);
+  const rows = nearOnly ? all.filter(({ j }) => inRadius(here, j, radius)) : all;
+  const farCount = all.length - rows.length;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <div>
-      <PageHeader title={isMap ? "Vagas perto de você" : "Explorar vagas"} subtitle={isMap ? "Toque num pino para ver a vaga." : "Inclui oportunidades em outras cidades."}
+      <PageHeader title={isMap ? "Vagas perto de você" : "Explorar vagas"} subtitle={isMap ? "Arraste o mapa para ver vagas em outras cidades." : "Primeiro as vagas perto de você."}
         action={<div className="inline-flex rounded-xl border bg-card p-1 shadow-card" role="group" aria-label="Como ver as vagas">
         <Link to="." from={Route.fullPath} search={{}} aria-current={isMap ? undefined : "page"}
           className={`flex min-h-10 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold ${isMap ? "text-muted-foreground" : "bg-primary text-primary-foreground"}`}>
@@ -76,11 +82,20 @@ function Explore() {
         </Field>
         <div className="flex items-end"><Button variant="outline" className="w-full" onClick={() => setF(EMPTY_FILTERS)}>Limpar</Button></div>
       </div>
+      {!isMap && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-3 text-sm">
+          {nearOnly ? <span>Vagas até <strong>{radius} km</strong> de você.{farCount > 0 && ` Mais ${farCount} em outras cidades.`}</span>
+            : <span>Mostrando vagas de todas as cidades.</span>}
+          <Button size="sm" variant="outline" onClick={() => setEverywhere(nearOnly)}>{nearOnly ? "Mostrar todas" : `Só até ${radius} km`}</Button>
+          <Button asChild size="sm" variant="ghost"><Link to="." from={Route.fullPath} search={{ view: "mapa" }}><MapIcon /> Ver outras cidades no mapa</Link></Button>
+          <Link to="/profissional/disponibilidade" className="text-xs font-semibold text-primary underline">Mudar meu raio</Link>
+        </div>
+      )}
       {isMap ? (
         <ExploreMap filters={f} onFilters={setF} profilePos={profilePos} device={device} onDevice={setDevice}
           city={p?.city ?? null} state={p?.state ?? null} myCategories={myCats.data ?? []} />
       ) : jobs.isLoading ? <Spinner /> : !rows.length ? (
-        <EmptyState icon={SearchX} title="Nenhuma vaga com esses filtros" text="Tente ampliar a busca." />
+        <EmptyState icon={SearchX} title={nearOnly ? `Nenhuma vaga até ${radius} km agora` : "Nenhuma vaga com esses filtros"} text={nearOnly && farCount ? "Toque em “Mostrar todas” ou veja outras cidades no mapa." : "Tente ampliar a busca."} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(({ j, km }) => <JobCard key={j.id} job={j} distanceKm={km} />)}

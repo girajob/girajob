@@ -13,6 +13,7 @@ import { HowItWorksCard } from "@/components/how-it-works";
 import { InstallAppCard } from "@/components/install-app";
 import { useMe } from "@/lib/session";
 import { myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
+import { inRadius, radiusOf } from "@/lib/travel";
 import { fmtShift } from "@/lib/format";
 import { haversineKm, PROFILE_STATUS_LABEL } from "@/lib/jobs";
 
@@ -32,6 +33,7 @@ function ProHome() {
   const jobs = useQuery(openJobsQuery);
   const bookings = useQuery(myBookingsQuery);
   const p = me?.profile;
+  const near = (jobs.data ?? []).filter((j) => inRadius(p, j, radiusOf(p?.max_distance_km)));
   const next = bookings.data?.find((b) => b.status === "confirmed" && new Date(b.ends_at) > new Date());
   return (
     <div className="space-y-8">
@@ -64,14 +66,14 @@ function ProHome() {
       <EnableNoticesCard />
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-extrabold">Vagas abertas</h2>
+          <h2 className="text-xl font-extrabold">Vagas perto de você</h2>
           <Button asChild variant="ghost" size="sm"><Link to="/profissional/explorar">Ver todas</Link></Button>
         </div>
-        {jobs.isLoading ? <Spinner /> : !jobs.data?.length ? (
-          <EmptyState icon={Compass} title="Nenhuma vaga aberta agora" text="Novas oportunidades aparecem aqui assim que forem publicadas." />
+        {jobs.isLoading ? <Spinner /> : !near.length ? (
+          <EmptyState icon={Compass} title="Nenhuma vaga perto de você agora" text={jobs.data?.length ? "Veja outras cidades em Ver todas." : "Novas oportunidades aparecem aqui assim que forem publicadas."} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {jobs.data.slice(0, 6).map((j) => (
+            {near.slice(0, 6).map((j) => (
               <JobCard key={j.id} job={j}
                 distanceKm={p?.approx_lat != null && j.approx_lat != null ? haversineKm(+p.approx_lat, +p.approx_lng!, +j.approx_lat, +j.approx_lng!) : null} />
             ))}

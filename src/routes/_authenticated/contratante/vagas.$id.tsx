@@ -21,7 +21,8 @@ import { filterCandidates, hireApplicant, roleIsFull, type CandidateFilter } fro
 import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-queries";
 import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
-import { HiredTeam } from "@/components/hired-team";
+import { HiredTeam, PersonPhoto } from "@/components/hired-team";
+import { jobTravelQuery } from "@/lib/contractor-queries";
 import { HiringPipeline } from "@/components/hiring-pipeline";
 import { JobTimeConflicts, JobTimeHistory } from "@/components/job-time-changes";
 import { PublishPlanNote } from "@/components/company-plan";
@@ -304,13 +305,13 @@ function ApplicantBoard({ apps, onBatch, canHire, full, onAction, busy: actionBu
 
 function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canReserve = false, onReserve, onAddTeam }: { onAddTeam?: (professionalId: string) => void; a: Row; onAction: (id: string, act: Action) => void; canHire: boolean; full: boolean; busy: boolean; inReserve?: boolean; canReserve?: boolean; onReserve?: (id: string) => void }) {
   const locked = ["hired", "rejected", "withdrawn"].includes(a.status);
-  const initials = (a.full_name ?? "Profissional").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join("");
+  const { id: jobId } = Route.useParams();
+  const travel = useQuery(jobTravelQuery(jobId));
+  const promised = travel.data?.get(a.application_id)?.travel_city;
   return (
     <div className="animate-rise rounded-lg border bg-card p-4 shadow-card">
       <div className="flex flex-wrap items-start gap-4">
-        <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-primary-soft font-display text-xl font-extrabold text-primary">
-          {initials}
-        </div>
+        <PersonPhoto path={a.avatar_url} name={a.full_name} className="size-14 shrink-0 text-xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-bold">{a.full_name ?? "Profissional"}</span>
@@ -327,6 +328,7 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
             <span>{a.completed_jobs === null ? "Trabalhos indisponíveis" : `${a.completed_jobs} trabalhos concluídos`}</span>
           </div>
           {!!a.categories?.length && <div className="mt-2 flex flex-wrap gap-1">{a.categories.map((c) => <span key={c} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{c}</span>)}</div>}
+          {promised && <p className="mt-2 rounded-lg bg-cta-soft px-2 py-1 text-xs font-bold text-cta-ink">Fora da cidade{a.distance_km != null ? ` (~${a.distance_km} km)` : ""}: confirmou que estará em {promised} no dia.</p>}
           {a.message && <p className="mt-2 text-sm">“{a.message}”</p>}
           <details className="mt-2"><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.application_id} /></details>
           {!a.in_team && onAddTeam && <Button size="sm" variant="ghost" className="mt-1 px-0 text-primary" onClick={() => onAddTeam(a.professional_id)}><UserPlus /> Minha equipe</Button>}
