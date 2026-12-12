@@ -4186,8 +4186,6 @@ export type Database = {
           _job: string
           _message?: string
           _role?: string
-          _here_lat?: number
-          _here_lng?: number
         }
         Returns: string
       }
@@ -4823,11 +4821,7 @@ export type Database = {
           application_id: string
           distance_km: number
           travel_city: string
-        
-          here_km: number | null
-          here_at: string | null
-          home_city: string | null
-          home_state: string | null}[]
+        }[]
       }
       jobs_in_area: {
         Args: {
@@ -5531,8 +5525,6 @@ export type Database = {
           _new_job: string
           _new_job_role?: string
           _old_application: string
-          _here_lat?: number
-          _here_lng?: number
         }
         Returns: string
       }
