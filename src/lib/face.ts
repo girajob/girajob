@@ -4,38 +4,56 @@ import { useEffect, useRef, useState } from "react";
 import type { FaceRead } from "./face-rules";
 
 type FaceApi = typeof import("@vladmandic/face-api");
-let loading: Promise<FaceApi> | null = null;
+const MODELS = "/models/face";
+let detector: Promise<FaceApi> | null = null;
+let full: Promise<FaceApi> | null = null;
 
-export function loadFaceApi() {
-  loading ??= (async () => {
+/** Small part first (≈190 KB): only finds where the face is, to guide the framing fast. */
+export function loadFaceDetector() {
+  detector ??= (async () => {
     const faceapi = await import("@vladmandic/face-api");
     await (faceapi.tf as unknown as { ready: () => Promise<void> }).ready();
-    const url = "/models/face";
-    await Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri(url),
-      faceapi.nets.faceLandmark68Net.loadFromUri(url),
-      faceapi.nets.faceRecognitionNet.loadFromUri(url),
-    ]);
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODELS);
     return faceapi;
-  })().catch((e) => { loading = null; throw e; });
-  return loading;
+  })().catch((e) => { detector = null; throw e; });
+  return detector;
 }
 
+/** Everything (≈7 MB): also reads the face signature. Start it early; the sw keeps the files for next time. */
+export function loadFaceApi() {
+  full ??= (async () => {
+    const faceapi = await loadFaceDetector();
+    await Promise.all([faceapi.nets.faceLandmark68Net.loadFromUri(MODELS), faceapi.nets.faceRecognitionNet.loadFromUri(MODELS)]);
+    return faceapi;
+  })().catch((e) => { full = null; throw e; });
+  return full;
+}
+
+type Frame = HTMLVideoElement | HTMLImageElement | HTMLCanvasElement;
+const widthOf = (input: Frame) => input instanceof HTMLVideoElement ? input.videoWidth : input instanceof HTMLImageElement ? input.naturalWidth : input.width;
+const detectorOptions = (faceapi: FaceApi) => new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 });
+
 /** Every face in the picture, with its signature. */
-export async function readFaces(input: HTMLVideoElement | HTMLImageElement): Promise<FaceRead[]> {
+export async function readFaces(input: Frame): Promise<FaceRead[]> {
   const faceapi = await loadFaceApi();
-  const frameWidth = input instanceof HTMLVideoElement ? input.videoWidth : input.naturalWidth;
+  const frameWidth = widthOf(input);
   if (!frameWidth) return [];
-  const found = await faceapi
-    .detectAllFaces(input, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 }))
-    .withFaceLandmarks()
-    .withFaceDescriptors();
+  const found = await faceapi.detectAllFaces(input, detectorOptions(faceapi)).withFaceLandmarks().withFaceDescriptors();
   return found.map((f) => ({
     score: f.detection.score,
     box: { width: f.detection.box.width, height: f.detection.box.height },
     frameWidth,
     descriptor: Array.from(f.descriptor),
   }));
+}
+
+/** Only where the faces are (no signature): fast enough to run on every frame of a phone camera. */
+export async function findFaces(input: Frame): Promise<FaceRead[]> {
+  const faceapi = await loadFaceDetector();
+  const frameWidth = widthOf(input);
+  if (!frameWidth) return [];
+  const found = await faceapi.detectAllFaces(input, detectorOptions(faceapi));
+  return found.map((d) => ({ score: d.score, box: { width: d.box.width, height: d.box.height }, frameWidth, descriptor: [] }));
 }
 
 /** Signature of the registration photo (to check the selfie is the same person). Null when no single face is found. */

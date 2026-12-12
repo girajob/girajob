@@ -21,13 +21,13 @@ export function averageFace(list: number[][]) {
 }
 
 /** What to tell the person in front of the camera, or null when the read is good enough. */
-export function faceProblem(faces: FaceRead[], opts: { minShare?: number } = {}): string | null {
+export function faceProblem(faces: FaceRead[], opts: { minShare?: number; framingOnly?: boolean } = {}): string | null {
   if (faces.length === 0) return "Posicione o rosto dentro do círculo";
   if (faces.length > 1) return "Só uma pessoa por vez na câmera";
   const f = faces[0]!;
   if (f.score < 0.6) return "Rosto pouco nítido: melhore a luz";
   if (f.box.width / f.frameWidth < (opts.minShare ?? 0.2)) return "Aproxime um pouco o rosto";
-  if (f.descriptor.length !== FACE_SIZE) return "Não deu para ler o rosto, tente de novo";
+  if (!opts.framingOnly && f.descriptor.length !== FACE_SIZE) return "Não deu para ler o rosto, tente de novo";
   return null;
 }
 
