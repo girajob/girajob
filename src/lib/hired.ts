@@ -3,13 +3,13 @@
 const KEY = "gj-hired-seen";
 export const HIRED_RECENT_DAYS = 3;
 
-type B = { id: string; status: string; created_at: string; ends_at: string };
+type B = { id: string; status: string; created_at: string; ends_at: string; checked_in_at?: string | null; checked_out_at?: string | null };
 
-/** Hires made in the last few days, for work not over yet, that this device has not shown. Oldest first. */
+/** Hires made in the last few days, for work not over yet and not started by the person (no entry), that this device has not shown. Oldest first. */
 export function unseenHires<T extends B>(bookings: T[], seen: ReadonlySet<string>, now = new Date()): T[] {
   const since = now.getTime() - HIRED_RECENT_DAYS * 86_400_000;
   return bookings
-    .filter((b) => b.status === "confirmed" && !seen.has(b.id) && new Date(b.created_at).getTime() >= since && new Date(b.ends_at) > now)
+    .filter((b) => b.status === "confirmed" && !b.checked_in_at && !b.checked_out_at && !seen.has(b.id) && new Date(b.created_at).getTime() >= since && new Date(b.ends_at) > now)
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
