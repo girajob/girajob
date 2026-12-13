@@ -62,3 +62,7 @@ export function shortHour(d: string | Date) {
   const x = new Date(d);
   return x.getMinutes() ? `${x.getHours()}h${String(x.getMinutes()).padStart(2, "0")}` : `${x.getHours()}h`;
 }
+
+/** An address or pin farther than this from its city's center is taken as a wrong place (same street name in another city).
+ * 60 km leaves room for venues in the countryside of large municipalities. */
+export const OTHER_CITY_KM = 60;
