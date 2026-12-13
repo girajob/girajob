@@ -7,12 +7,11 @@ export const BADGE: Record<string, { label: string; tone: "good" | "mixed" | "ne
   novo: { label: "Poucas avaliações", tone: "new" },
 };
 
-/** "Bem avaliado · nota 4,7 em 3 avaliações" when the exact numbers are allowed, otherwise just the badge. */
+/** "Bem avaliado · nota 4,7" when the exact numbers are allowed, otherwise just the badge. */
 export function badgeText(b: RatingBadge | null | undefined) {
   if (!b) return "";
   const base = BADGE[b.badge]?.label ?? "Sem avaliações";
   if (b.rating == null) return base;
-  const nota = Number(b.rating).toFixed(1).replace(".", ",");
-  const n = b.reviews ?? 0;
-  return `${base} · nota ${nota} em ${n} ${n === 1 ? "avaliação" : "avaliações"}`;
+  // Only the score: the badge already tells whether it rests on few reviews.
+  return `${base} · nota ${Number(b.rating).toFixed(1).replace(".", ",")}`;
 }
