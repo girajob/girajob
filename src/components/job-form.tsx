@@ -26,6 +26,8 @@ import { LocationPicker } from "@/components/map/location-picker";
 import { DEFAULT_CHECKIN_RADIUS } from "@/lib/checkin";
 import { geocodeAddress } from "@/lib/geocode.functions";
 import type { PlaceHit } from "@/lib/geocode.server";
+import { OTHER_CITY_KM } from "@/lib/geo";
+import { haversineKm } from "@/lib/jobs";
 import { PlaceSearch } from "@/components/place-search";
 import { checkinPointQuery } from "@/lib/map-queries";
 import { GEOCODE_FAILED_MESSAGE, type Pos } from "@/lib/geo";
@@ -109,6 +111,24 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
     if (savedPoint.data && !pin) setPin({ lat: Number(savedPoint.data.checkin_lat), lng: Number(savedPoint.data.checkin_lng) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedPoint.data]);
+  // Center of the city typed in the form: a pin far from it is in the wrong place (old point after the city changed,
+  // a wrong address match). Saving is refused until the company fixes the city or moves the pin.
+  const [cityCenter, setCityCenter] = useState<Pos | null>(null);
+  useEffect(() => {
+    const city = f.city.trim(), state = f.state.trim().toUpperCase();
+    if (!city || !/^[A-Z]{2}$/.test(state)) { setCityCenter(null); return; }
+    let live = true;
+    const t = setTimeout(async () => {
+      try {
+        const r = await findOnMap({ data: { city, state } });
+        if (live) setCityCenter(r.ok ? { lat: r.lat, lng: r.lng } : null);
+      } catch { if (live) setCityCenter(null); }
+    }, 600);
+    return () => { live = false; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.city, f.state]);
+  const pinFarKm = pin && cityCenter ? haversineKm(pin.lat, pin.lng, cityCenter.lat, cityCenter.lng) : null;
+  const pinFar = pinFarKm != null && pinFarKm > OTHER_CITY_KM;
   async function locate(force = false): Promise<Pos | null> {
     const address = f.address.trim(), city = f.city.trim(), state = f.state.trim().toUpperCase();
     if (!address || !city || !/^[A-Z]{2}$/.test(state)) return pin;
@@ -208,6 +228,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
     const errs = validateJob(eventForm, { publishing: publish || !!editingLive });
     setErrors(errs);
     if (Object.keys(errs).length) { toast.error("Revise os campos destacados"); return; }
+    if (pinFar) { toast.error(`O ponto no mapa fica a ${Math.round(pinFarKm ?? 0)} km de ${f.city.trim()}. Busque o local de novo ou arraste o marcador antes de salvar.`, { duration: 10_000 }); return; }
     if (repeat && !seriesMember) {
       const problem = seriesProblem(f.date, seriesRule);
       if (problem) { toast.error(problem); return; }
@@ -395,6 +416,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             ? <LocationPicker value={pin} onChange={setPin} radius={radius} onRadius={setRadius} />
             : <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 text-primary" /> Informe o endereço com número para a vaga aparecer no mapa e para marcar o ponto do check-in.</p>}
           {geo === "failed" && <p role="alert" className="text-sm font-semibold text-destructive">{GEOCODE_FAILED_MESSAGE}</p>}
+          {pinFar && <p role="alert" className="text-sm font-semibold text-destructive">O ponto marcado fica a {Math.round(pinFarKm ?? 0)} km de {f.city.trim()}/{f.state.trim().toUpperCase()}: o check-in pela localização não funcionaria. Busque o local acima ou arraste o marcador até o lugar certo.</p>}
           {geo === "other_city" && <p role="alert" className="text-sm font-semibold text-destructive">O endereço encontrado fica em outra cidade, não em {f.city.trim()}/{f.state.trim().toUpperCase()}. Confira a cidade, o CEP e o número. Enquanto isso, a vaga aparece no mapa pelo centro da cidade e o check-in pela localização fica desligado.</p>}
           <Button type="button" variant="outline" size="sm" disabled={geo === "loading" || !f.address.trim() || !f.city.trim()} onClick={() => void locate(true)}>
             <MapPin /> {geo === "loading" ? "Procurando…" : pin ? "Procurar o endereço de novo" : "Localizar no mapa"}

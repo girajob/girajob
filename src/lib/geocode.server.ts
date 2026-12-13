@@ -2,12 +2,12 @@
 // through /api/tiles without ever receiving the MapTiler key.
 import type { Pos } from "@/lib/geo";
 import { haversineKm } from "@/lib/jobs";
+import { OTHER_CITY_KM } from "@/lib/geo";
 
 export type AddressInput = { cep?: string | undefined; address?: string | undefined; city: string; state: string };
 export type GeocodeResult = ({ ok: true } & Pos) | { ok: false; reason: "no_key" | "not_found" | "failed" | "other_city" };
 
-/** An address found farther than this from its city's center is taken as a wrong match (same street name in another city). */
-export const OTHER_CITY_KM = 35;
+
 
 async function search(query: string, key: string, fetchImpl: typeof fetch): Promise<GeocodeResult> {
   try {
