@@ -38,6 +38,14 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
     },
     refetchInterval: 60_000,
   });
+  const exits = useQuery({
+    queryKey: ["job-exit-outcomes", jobId, "map"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_exit_outcomes", { _job: jobId });
+      if (error) return new Map<string, string>();
+      return new Map((data ?? []).map((x) => [x.booking_id, x.exit_outcome]));
+    },
+  });
   const remind = useMutation({
     mutationFn: async (bookings: string[] | null) => {
       const { data, error } = await supabase.rpc("remind_presence", { _job: jobId, ...(bookings ? { _bookings: bookings } : {}) });
@@ -49,7 +57,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
   });
 
   if (q.isLoading || q.isError || !q.data?.length) return null;
-  const rows = onePerPerson(q.data);
+  const rows = onePerPerson(q.data.map((r) => ({ ...r, exit_outcome: r.booking_id ? exits.data?.get(r.booking_id) ?? null : null })));
   const funnel = funnelCounts(rows);
   const shown = filterRows(rows, filter);
   const remindable = rows.filter((r) => canRemind(r));

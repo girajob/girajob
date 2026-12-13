@@ -58,7 +58,8 @@ export function HiredTeam({ jobId, canAct = false }: { jobId: string; canAct?: b
     },
     refetchInterval: 30_000,
   });
-  const team = (q.data ?? []).filter((r) => r.booking_id && HIRED_STAGES.includes(r.stage));
+  const team = (q.data ?? []).filter((r) => r.booking_id && HIRED_STAGES.includes(r.stage))
+    .map((r) => ({ ...r, exit_outcome: exits.data?.get(r.booking_id!)?.exit_outcome ?? null }));
   if (!team.length) return null;
   return (
     <section aria-labelledby="equipe-titulo" className="rounded-2xl border bg-card p-4 shadow-card">

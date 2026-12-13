@@ -10,6 +10,8 @@ export type PipelineRow = {
   avatar_url: string | null; role_label: string | null; stage: string; applied_at: string; starts_at: string;
   confirm_deadline: string | null; confirmed_at: string | null; reminded_at: string | null;
   checked_in_at: string | null; checked_out_at: string | null; paid_at: string | null; cancel_reason: string | null;
+  /** From job_exit_outcomes when the person left before the end (0126); unpaid ones never "falta pagar". */
+  exit_outcome?: string | null;
 };
 
 export type Tone = "ok" | "wait" | "alert" | "off";
@@ -104,7 +106,11 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
       return { text: "Confirmou presença, aguardando check-in", tone: "ok" };
     }
     case "entrou": return { text: r.checked_in_at ? `Entrou às ${fmtTime(r.checked_in_at)}` : "No evento", tone: "ok" };
-    case "saiu": return { text: `${r.checked_out_at ? `Saiu às ${fmtTime(r.checked_out_at)}` : "Trabalho concluído"} · falta pagar`, tone: "wait" };
+    case "saiu": {
+      const left = r.checked_out_at ? `Saiu às ${fmtTime(r.checked_out_at)}` : "Trabalho concluído";
+      if (r.exit_outcome === "liberado_sem_pagamento" || r.exit_outcome === "dispensado_sem_pagamento") return { text: `${left} · sem pagamento`, tone: "off" };
+      return { text: `${left} · falta pagar`, tone: "wait" };
+    }
     case "pago": return { text: r.paid_at ? `Pago em ${fmtDate(r.paid_at)}` : "Pago", tone: "ok" };
     case "recusado": return { text: "Candidatura recusada", tone: "off" };
     case "desistiu": return { text: "Desistiu da vaga", tone: "off" };
