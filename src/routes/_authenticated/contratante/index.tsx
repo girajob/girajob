@@ -36,7 +36,7 @@ function Dashboard() {
   const goal = published.reduce((s, j) => s + j.positions, 0);
   const views = events.data?.filter((e) => e.event_type === "view").length ?? 0;
   const clicks = events.data?.filter((e) => e.event_type === "click" || e.event_type === "apply_started").length ?? 0;
-  const upcoming = list.filter((j) => j.status !== "draft" && new Date(j.starts_at) > new Date())
+  const upcoming = list.filter((j) => j.status !== "draft" && j.status !== "closed" && new Date(j.starts_at) > new Date())
     .sort((a, b) => +new Date(a.starts_at) - +new Date(b.starts_at)).slice(0, 5);
 
   return (

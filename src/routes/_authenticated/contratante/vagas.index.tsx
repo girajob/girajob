@@ -24,7 +24,7 @@ function Jobs() {
   const canEdit = useCan("editar_vagas");
   const cid = me?.company?.id ?? "";
   const q = useQuery({ ...companyJobsQuery(cid), enabled: !!cid });
-  const [tab, setTab] = useState<string>("all");
+  const [tab, setTab] = useState<string>("ativas");
   const series = useQuery({
     queryKey: ["job-series", "company", cid],
     enabled: !!cid,
@@ -36,16 +36,16 @@ function Jobs() {
   });
   if (q.isLoading || !q.data) return <Spinner />;
   const limitJobs = me?.areaJobs?.jobs?.length ? new Set(me.areaJobs.jobs) : null;
-  const rows = q.data.filter((j) => (tab === "all" || j.status === tab) && (!limitJobs || limitJobs.has(j.id)));
+  const rows = q.data.filter((j) => (tab === "all" || (tab === "ativas" ? j.status !== "closed" : j.status === tab)) && (!limitJobs || limitJobs.has(j.id)));
   return (
     <div>
       <PageHeader title="Minhas vagas" action={canEdit ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Nova vaga</Link></Button> : undefined} />
       {me?.area && <p className="rounded-2xl bg-primary-soft px-4 py-2.5 text-sm font-semibold text-primary">Sua área: {me.area.join(", ")}{me.areaJobs?.job_titles?.length ? ` em ${me.areaJobs.job_titles.join(", ")}` : ""}. Você contrata e acompanha só as pessoas dessas funções.</p>}
       <div className="mb-4 flex flex-wrap gap-2">
-        {["all", "draft", "published", "paused", "filled", "closed"].map((s) => (
+        {["ativas", "draft", "published", "paused", "filled", "closed", "all"].map((s) => (
           <button key={s} onClick={() => setTab(s)}
             className={cn("rounded-full border px-3 py-1 text-sm font-semibold", tab === s ? "border-primary bg-primary text-primary-foreground" : "bg-card")}>
-            {s === "all" ? "Todas" : JOB_STATUS_LABEL[s]}
+            {s === "all" ? "Todas" : s === "ativas" ? "Ativas" : s === "closed" ? "Encerradas" : JOB_STATUS_LABEL[s]}
           </button>
         ))}
       </div>
