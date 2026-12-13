@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Heart, ShieldAlert } from "lucide-react";
+import { Heart, ShieldAlert, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState, Spinner } from "@/components/gj";
 import { errMsg, fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { DECISION_LABEL, INCIDENT_STATUS_LABEL, replyLeft } from "@/lib/incidents";
+import { DECISION_LABEL, incidentNext, INCIDENT_STATUS_LABEL, replyLeft } from "@/lib/incidents";
 
 export const myIncidentsQuery = {
   queryKey: ["my-incidents"],
@@ -99,7 +99,8 @@ export function IncidentList() {
               </span>
             </div>
             <p className="mt-2 whitespace-pre-line text-sm">{r.report}</p>
-            {r.reply && <p className="mt-2 rounded-xl bg-muted p-3 text-sm"><strong>Resposta:</strong> {r.reply}</p>}
+            {r.reply && <p className="mt-2 rounded-xl bg-muted p-3 text-sm"><strong>{r.mine ? `Resposta de ${r.other_name}:` : "Sua resposta:"}</strong> {r.reply}</p>}
+            {incidentNext(r) && <p className="mt-2 flex items-start gap-1.5 text-sm font-semibold text-muted-foreground"><Clock className="mt-0.5 size-4 shrink-0" aria-hidden /> {incidentNext(r)}</p>}
             {r.status === "resolvida" && !praise && (
               <p className="mt-2 text-sm text-muted-foreground">Decisão da GiraJob: {DECISION_LABEL[r.decision ?? ""] ?? "—"}{r.suspend_days ? ` (${r.suspend_days} dias)` : ""}{r.decision_note ? `. ${r.decision_note}` : ""}</p>
             )}
