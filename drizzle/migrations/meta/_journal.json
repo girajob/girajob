@@ -1058,6 +1058,13 @@
       "when": 1797190027950,
       "tag": "0150_apply_pending_0148_0149",
       "breakpoints": true
+    },
+    {
+      "idx": 151,
+      "version": "7",
+      "when": 1797190028950,
+      "tag": "0151_job_auto_close",
+      "breakpoints": true
     }
   ]
 }
