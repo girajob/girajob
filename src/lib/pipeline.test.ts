@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDismiss, canRemind, filterRows, funnelCounts, pendency, remindResult, type PipelineRow } from "./pipeline";
+import { canDismiss, canRemind, filterRows, funnelCounts, onePerPerson, pendency, remindResult, type PipelineRow } from "./pipeline";
 
 const now = new Date("2026-12-20T20:00:00Z");
 const row = (stage: string, extra: Partial<PipelineRow> = {}): PipelineRow => ({
@@ -45,5 +45,30 @@ describe("hiring pipeline", () => {
     expect(canDismiss(row("entrou"))).toBe(false);
     expect(canDismiss(row("candidatou", { booking_id: null }))).toBe(false);
     expect(pendency(row("cancelado", { cancel_reason: "dispensado" })).text).toBe("Dispensado pela empresa");
+  });
+});
+
+describe("uma linha por pessoa", () => {
+  it("mostra a tentativa atual e resume as anteriores", () => {
+    const rows = [
+      row("cancelado", { application_id: "a1", professional_id: "p", applied_at: "2026-12-13T10:00:00Z", cancel_reason: "recusou" }),
+      row("desistiu", { application_id: "a2", professional_id: "p", applied_at: "2026-12-13T11:00:00Z" }),
+      row("candidatou", { application_id: "a3", professional_id: "p", applied_at: "2026-12-13T12:00:00Z" }),
+      row("candidatou", { application_id: "b1", professional_id: "q", applied_at: "2026-12-13T09:00:00Z" }),
+    ];
+    const one = onePerPerson(rows);
+    expect(one.map((r) => r.application_id)).toEqual(["b1", "a3"]);
+    expect(one[1]!.history).toHaveLength(2);
+    expect(one[1]!.history.join(" ")).toContain("Recusou a presença 1×");
+    expect(one[0]!.history).toEqual([]);
+  });
+  it("quem está fora em todas aparece uma vez, com a mais recente", () => {
+    const rows = [
+      row("desistiu", { application_id: "a1", professional_id: "p", applied_at: "2026-12-13T10:00:00Z" }),
+      row("desistiu", { application_id: "a2", professional_id: "p", applied_at: "2026-12-13T11:00:00Z" }),
+    ];
+    const one = onePerPerson(rows);
+    expect(one).toHaveLength(1);
+    expect(one[0]!.application_id).toBe("a2");
   });
 });

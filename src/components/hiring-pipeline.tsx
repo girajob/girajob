@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, BellRing, ChevronRight, MapPin, UserMinus, UsersRound } from "lucide-react";
+import { Ban, BellRing, ChevronRight, MapPin, UserMinus, UsersRound, History } from "lucide-react";
 import { travelBadge } from "@/lib/travel";
 import { jobTravelQuery } from "@/lib/contractor-queries";
 import { BlockProfessionalDialog } from "@/components/block-professional";
@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { supabase } from "@/integrations/supabase/client";
 import { errMsg } from "@/lib/format";
 import { PersonPhoto } from "@/components/hired-team";
-import { canDismiss, canRemind, FILTERS, filterCount, filterRows, funnelCounts, pendency, remindResult, type PipelineRow, type Tone } from "@/lib/pipeline";
+import { canDismiss, canRemind, FILTERS, onePerPerson, filterCount, filterRows, funnelCounts, pendency, remindResult, type PipelineRow, type Tone } from "@/lib/pipeline";
 
 const TONE: Record<Tone, string> = {
   ok: "bg-primary-soft text-primary",
@@ -49,7 +49,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
   });
 
   if (q.isLoading || q.isError || !q.data?.length) return null;
-  const rows = q.data;
+  const rows = onePerPerson(q.data);
   const funnel = funnelCounts(rows);
   const shown = filterRows(rows, filter);
   const remindable = rows.filter((r) => canRemind(r));
@@ -109,6 +109,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
                 <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
+                {r.history.length > 0 && <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground" title="Tentativas anteriores nesta vaga"><History className="size-3 shrink-0" /> Antes: {r.history.join(" · ").toLowerCase()}</span>}
                 {travelOf(r.application_id) && <span className={`mt-0.5 block text-xs font-semibold ${{ near: "text-success", far: "text-cta-ink", info: "text-muted-foreground" }[travelOf(r.application_id)!.tone]}`}><MapPin className="inline size-3" /> {travelOf(r.application_id)!.text}</span>}
               </span>
               <span className="flex items-center gap-1">
