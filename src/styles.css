@@ -163,8 +163,8 @@
   }
 }
 
-/* Mascot: hops in; then, in a 6 s loop, sways to the beat bending the knees (body layer dips, feet stay planted),
-   crouches, jumps and lands; the floor shadow shrinks while he is in the air. */
+/* Mascot: hops in; then, in a 7 s loop, marches in place (4 steps: one leg lifts and swings from the hip while the body
+   tilts over the other), stands, and hops; the floor shadow shrinks while he is in the air. */
 @keyframes mascot-hello {
   0% { transform: translateY(12px) scale(0.9); opacity: 0; }
   45% { transform: translateY(-10px) scale(1.03) rotate(-3deg); opacity: 1; }
@@ -172,30 +172,29 @@
   100% { transform: translateY(0) rotate(0); }
 }
 @keyframes mascot-hop {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  15% { transform: rotate(-2deg); }
-  30% { transform: rotate(0); }
-  45% { transform: rotate(2deg); }
-  58% { transform: translateY(0) rotate(0); }
-  64% { transform: translateY(0); }
-  70% { transform: translateY(-9%) rotate(-2deg); }
-  76% { transform: translateY(0) rotate(0); }
+  0%, 14%, 28%, 42%, 56%, 70%, 82%, 100% { transform: translateY(0) rotate(0); }
+  7%, 35% { transform: translateY(-1.5%) rotate(1.5deg); }
+  21%, 49% { transform: translateY(-1.5%) rotate(-1.5deg); }
+  76% { transform: translateY(-9%) rotate(-2deg); }
 }
-@keyframes mascot-knees {
-  0%, 15%, 30%, 45%, 58%, 66%, 84%, 100% { transform: translateY(0); }
-  7.5%, 22.5%, 37.5%, 52.5% { transform: translateY(1.2%); }
-  62% { transform: translateY(2%); }
-  78% { transform: translateY(2%); }
+@keyframes mascot-leg-l {
+  0%, 14%, 28%, 42%, 100% { transform: translateY(0) rotate(0); }
+  7%, 35% { transform: translateY(-4%) rotate(8deg); }
+}
+@keyframes mascot-leg-r {
+  0%, 14%, 28%, 42%, 56%, 100% { transform: translateY(0) rotate(0); }
+  21%, 49% { transform: translateY(-4%) rotate(-8deg); }
 }
 @keyframes mascot-shadow {
-  0%, 64%, 76%, 100% { transform: scale(1); opacity: 1; }
-  70% { transform: scale(0.7); opacity: 0.6; }
+  0%, 70%, 82%, 100% { transform: scale(1); opacity: 1; }
+  76% { transform: scale(0.7); opacity: 0.6; }
 }
-.mascot-anim { transform-origin: 50% 95%; animation: mascot-hello 0.9s cubic-bezier(.34, 1.56, .64, 1) both, mascot-hop 6s ease-in-out 1.2s infinite; }
-.mascot-knees { animation: mascot-knees 6s ease-in-out 1.2s infinite; }
-.mascot-shadow { animation: mascot-shadow 6s ease-in-out 1.2s infinite; }
+.mascot-anim { transform-origin: 50% 95%; animation: mascot-hello 0.9s cubic-bezier(.34, 1.56, .64, 1) both, mascot-hop 7s ease-in-out 1.2s infinite; }
+.mascot-leg-l { transform-origin: 30.1% 71.3%; animation: mascot-leg-l 7s ease-in-out 1.2s infinite; }
+.mascot-leg-r { transform-origin: 49.8% 71.3%; animation: mascot-leg-r 7s ease-in-out 1.2s infinite; }
+.mascot-shadow { animation: mascot-shadow 7s ease-in-out 1.2s infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .mascot-anim, .mascot-knees, .mascot-shadow { animation: none; }
+  .mascot-anim, .mascot-leg-l, .mascot-leg-r, .mascot-shadow { animation: none; }
 }
 
 /* Mascot arm waves now and then; eyes blink now and then (scaleY of the purple lids). */
