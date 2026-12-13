@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +13,17 @@ import { cn } from "@/lib/utils";
 
 export type TrainingMaterial = { id: string; title: string; description: string | null; kind: string; file_path: string | null; url: string | null; categories: string[]; category_names: string[] };
 const KIND_LABEL: Record<TrainingKind, string> = { pdf: "PDF", video: "Vídeo (arquivo)", link: "Link (YouTube, Drive…)" };
+
+// PostgreSQL accepts null for these optional fields; generated RPC types omit that possibility.
+type SaveTrainingArgs = Omit<Database["public"]["Functions"]["save_training_material"]["Args"], "_description" | "_file_path" | "_url" | "_job"> & {
+  _description: string | null;
+  _file_path: string | null;
+  _url: string | null;
+  _job: string | null;
+};
+const trainingRpc = supabase.rpc as unknown as (
+  name: "save_training_material", args: SaveTrainingArgs,
+) => ReturnType<typeof supabase.rpc<"save_training_material">>;
 
 /** Create or edit a training material: for functions (company library) or attached to one job (jobId). */
 export function MaterialDialog({ company, material, jobId, onClose }: { company: string; material: TrainingMaterial | null; jobId?: string; onClose: () => void }) {
@@ -50,7 +62,7 @@ export function MaterialDialog({ company, material, jobId, onClose }: { company:
         const { error: up } = await supabase.storage.from("documents").upload(path, file, { contentType: file.type, upsert: false });
         if (up) throw up;
       }
-      const { error } = await supabase.rpc("save_training_material", {
+      const { error } = await trainingRpc("save_training_material", {
         _id: material ? material.id : id, _company: company, _title: title.trim(), _description: description.trim() || null,
         _kind: kind, _file_path: kind === "link" ? null : path, _url: kind === "link" ? url.trim() : null, _categories: [...cats], _job: jobId ?? null,
       });

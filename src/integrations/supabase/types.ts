@@ -248,6 +248,7 @@ export type Database = {
           role_label: string | null
           starts_at: string
           status: Database["public"]["Enums"]["booking_status"]
+          training_reminded_at: string | null
           updated_at: string
           review_opens_at: string | null
         }
@@ -288,6 +289,7 @@ export type Database = {
           role_label?: string | null
           starts_at: string
           status?: Database["public"]["Enums"]["booking_status"]
+          training_reminded_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -326,6 +328,7 @@ export type Database = {
           role_label?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["booking_status"]
+          training_reminded_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -3571,6 +3574,163 @@ export type Database = {
           },
         ]
       }
+      training_materials: {
+        Row: {
+          archived: boolean
+          categories: string[]
+          company_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          file_path: string | null
+          id: string
+          job_id: string | null
+          kind: string
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          categories?: string[]
+          company_id: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          file_path?: string | null
+          id?: string
+          job_id?: string | null
+          kind: string
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          archived?: boolean
+          categories?: string[]
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          file_path?: string | null
+          id?: string
+          job_id?: string | null
+          kind?: string
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_materials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_materials_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_materials_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_progress: {
+        Row: {
+          acknowledged_at: string | null
+          booking_id: string
+          material_id: string
+          opened_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acknowledged_at?: string | null
+          booking_id: string
+          material_id: string
+          opened_at?: string | null
+        }
+        Update: {
+          acknowledged_at?: string | null
+          booking_id?: string
+          material_id?: string
+          opened_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_progress_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_progress_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "training_materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_questions: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          answered_by: string | null
+          asked_at: string
+          booking_id: string
+          id: string
+          material_id: string
+          question: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          asked_at?: string
+          booking_id: string
+          id?: string
+          material_id: string
+          question: string
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          answered_by?: string | null
+          asked_at?: string
+          booking_id?: string
+          id?: string
+          material_id?: string
+          question?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_questions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_questions_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "training_materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -4393,6 +4553,10 @@ export type Database = {
         Args: { _accept: boolean; _call: string }
         Returns: Json
       }
+      answer_training_question: {
+        Args: { _answer: string; _question: string }
+        Returns: undefined
+      }
       applicant_profile_status: {
         Args: { _job: string }
         Returns: {
@@ -4423,6 +4587,7 @@ export type Database = {
         }
         Returns: string
       }
+      archive_training_material: { Args: { _id: string }; Returns: undefined }
       attendance_list: {
         Args: { _full_cpf?: boolean; _job: string; _job_role?: string }
         Returns: {
@@ -4480,6 +4645,30 @@ export type Database = {
         Returns: Json
       }
       blocked_by_company: { Args: { _company: string }; Returns: boolean }
+      booking_training: {
+        Args: { _booking: string }
+        Returns: {
+          archived: boolean
+          categories: string[]
+          company_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          file_path: string | null
+          id: string
+          job_id: string | null
+          kind: string
+          title: string
+          updated_at: string
+          url: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "training_materials"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       buy_single_events: {
         Args: { _company: string; _qty?: number }
         Returns: string
@@ -4518,6 +4707,7 @@ export type Database = {
         Args: { _bucket: string; _path: string }
         Returns: boolean
       }
+      can_read_training_file: { Args: { _name: string }; Returns: boolean }
       cancel_seller_withdrawal: { Args: { _id: string }; Returns: undefined }
       cancel_single_events: { Args: { _payment: string }; Returns: undefined }
       category_key: { Args: { _text: string }; Returns: string }
@@ -4665,6 +4855,22 @@ export type Database = {
       }
       company_plan_status: { Args: { _company: string }; Returns: Json }
       company_sees_ratings: { Args: { _company: string }; Returns: boolean }
+      company_training_materials: {
+        Args: { _company: string }
+        Returns: {
+          acknowledged: number
+          categories: string[]
+          category_names: string[]
+          created_at: string
+          description: string
+          file_path: string
+          id: string
+          kind: string
+          people: number
+          title: string
+          url: string
+        }[]
+      }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
       confirm_sales_import: { Args: { _import: string }; Returns: undefined }
@@ -5083,6 +5289,47 @@ export type Database = {
           role_label: string
         }[]
       }
+      job_training_materials: {
+        Args: { _job: string }
+        Returns: {
+          categories: string[]
+          category_names: string[]
+          description: string
+          file_path: string
+          for_job: boolean
+          id: string
+          kind: string
+          title: string
+          url: string
+        }[]
+      }
+      job_training_questions: {
+        Args: { _job: string }
+        Returns: {
+          answer: string
+          answered_at: string
+          asked_at: string
+          booking_id: string
+          full_name: string
+          id: string
+          material: string
+          question: string
+        }[]
+      }
+      job_training_status: {
+        Args: { _job: string }
+        Returns: {
+          acknowledged: number
+          booking_id: string
+          first_time: boolean
+          full_name: string
+          open_questions: number
+          opened: number
+          professional_id: string
+          role_label: string
+          total: number
+        }[]
+      }
       job_travel_info: {
         Args: { _job: string }
         Returns: {
@@ -5346,6 +5593,28 @@ export type Database = {
           teams: Json
         }[]
       }
+      my_training: {
+        Args: { _booking: string }
+        Returns: {
+          acknowledged_at: string
+          description: string
+          file_path: string
+          kind: string
+          material_id: string
+          opened_at: string
+          questions: Json
+          title: string
+          url: string
+        }[]
+      }
+      my_training_pending: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          booking_id: string
+          pending: number
+          total: number
+        }[]
+      }
       new_invite_token: { Args: Record<PropertyKey, never>; Returns: string }
       notify: {
         Args: {
@@ -5557,6 +5826,10 @@ export type Database = {
         Args: { _job?: string; _now?: string }
         Returns: number
       }
+      process_training_reminders: {
+        Args: { _job?: string; _now: string }
+        Returns: number
+      }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
       public_job: { Args: { _job: string }; Returns: Json }
       rating_badges: {
@@ -5668,6 +5941,20 @@ export type Database = {
           _user_agent?: string
         }
         Returns: undefined
+      }
+      save_training_material: {
+        Args: {
+          _categories: string[]
+          _company: string
+          _description: string
+          _file_path: string
+          _id: string
+          _job?: string
+          _kind: string
+          _title: string
+          _url: string
+        }
+        Returns: string
       }
       scope_job_company: { Args: { _job: string }; Returns: string }
       scope_role_ok: {
@@ -5832,6 +6119,14 @@ export type Database = {
       }
       track_job_event: {
         Args: { _job: string; _type: string }
+        Returns: undefined
+      }
+      training_ask: {
+        Args: { _booking: string; _material: string; _question: string }
+        Returns: string
+      }
+      training_mark: {
+        Args: { _ack: boolean; _booking: string; _material: string }
         Returns: undefined
       }
       unblock_professional: {
