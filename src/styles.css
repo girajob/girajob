@@ -163,25 +163,39 @@
   }
 }
 
-/* Mascot: a little hop when it appears, then a gentle sway, pivoting on its feet. */
+/* Mascot: hops in; then, in a 6 s loop, sways to the beat bending the knees (body layer dips, feet stay planted),
+   crouches, jumps and lands; the floor shadow shrinks while he is in the air. */
 @keyframes mascot-hello {
   0% { transform: translateY(12px) scale(0.9); opacity: 0; }
   45% { transform: translateY(-10px) scale(1.03) rotate(-3deg); opacity: 1; }
   70% { transform: translateY(0) scale(0.98, 1.02) rotate(2deg); }
   100% { transform: translateY(0) rotate(0); }
 }
-@keyframes mascot-idle {
+@keyframes mascot-hop {
   0%, 100% { transform: translateY(0) rotate(0); }
-  25% { transform: translateY(-4px) rotate(-2.5deg); }
-  50% { transform: translateY(0) rotate(0); }
-  75% { transform: translateY(-4px) rotate(2.5deg); }
+  15% { transform: rotate(-2deg); }
+  30% { transform: rotate(0); }
+  45% { transform: rotate(2deg); }
+  58% { transform: translateY(0) rotate(0); }
+  64% { transform: translateY(0); }
+  70% { transform: translateY(-9%) rotate(-2deg); }
+  76% { transform: translateY(0) rotate(0); }
 }
-.mascot-anim {
-  transform-origin: 50% 95%;
-  animation: mascot-hello 0.9s cubic-bezier(.34, 1.56, .64, 1) both, mascot-idle 3.2s ease-in-out 1.2s infinite;
+@keyframes mascot-knees {
+  0%, 15%, 30%, 45%, 58%, 66%, 84%, 100% { transform: translateY(0); }
+  7.5%, 22.5%, 37.5%, 52.5% { transform: translateY(1.2%); }
+  62% { transform: translateY(2%); }
+  78% { transform: translateY(2%); }
 }
+@keyframes mascot-shadow {
+  0%, 64%, 76%, 100% { transform: scale(1); opacity: 1; }
+  70% { transform: scale(0.7); opacity: 0.6; }
+}
+.mascot-anim { transform-origin: 50% 95%; animation: mascot-hello 0.9s cubic-bezier(.34, 1.56, .64, 1) both, mascot-hop 6s ease-in-out 1.2s infinite; }
+.mascot-knees { animation: mascot-knees 6s ease-in-out 1.2s infinite; }
+.mascot-shadow { animation: mascot-shadow 6s ease-in-out 1.2s infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .mascot-anim { animation: none; }
+  .mascot-anim, .mascot-knees, .mascot-shadow { animation: none; }
 }
 
 /* Mascot arm waves now and then; eyes blink now and then (scaleY of the purple lids). */

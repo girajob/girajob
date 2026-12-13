@@ -8,18 +8,25 @@ const EYES = [
 ];
 
 /**
- * GiraJob's mascot. Decorative (alt=""). Two layers: the waving arm (behind, pivoting on the shoulder hidden by the arrow)
- * and the body; purple lids blink over the eyes. Motion in styles.css (.mascot-*), off with reduced motion.
+ * GiraJob's mascot. Decorative (alt=""). Layers: feet (planted), body with the waving arm behind it and blinking lids,
+ * and a floor shadow. The body dips on the knees to the beat, then he hops now and then.
+ * Motion in styles.css (.mascot-*), off with reduced motion.
  */
 export function Mascot({ className }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={cn("mascot-anim pointer-events-none relative inline-block shrink-0 select-none", className)} style={{ aspectRatio: "1295 / 1195" }}>
-      <img {...set("arm")} alt="" decoding="async" className="mascot-wave absolute inset-0 size-full" />
-      <img {...set("base")} alt="" decoding="async" className="absolute inset-0 size-full" />
-      {EYES.map((e, i) => (
-        <span key={i} className="mascot-blink absolute rounded-[50%]"
-          style={{ left: `${e.left}%`, top: `${e.top}%`, width: `${e.width}%`, height: `${e.height}%`, background: "radial-gradient(circle at 50% 35%, #ad42e3, #7d1bb6 80%)", borderBottom: "2px solid #3b0d52" }} />
-      ))}
+    <span aria-hidden="true" className={cn("pointer-events-none relative inline-block shrink-0 select-none", className)} style={{ aspectRatio: "1295 / 1195" }}>
+      <span className="mascot-shadow absolute bottom-[-3%] left-[14%] h-[7%] w-[66%] rounded-[50%]" style={{ background: "radial-gradient(closest-side, rgba(40,10,60,.28), transparent)" }} />
+      <span className="mascot-anim absolute inset-0">
+        <img {...set("feet")} alt="" decoding="async" className="absolute inset-0 size-full" />
+        <span className="mascot-knees absolute inset-0">
+          <img {...set("arm")} alt="" decoding="async" className="mascot-wave absolute inset-0 size-full" />
+          <img {...set("body")} alt="" decoding="async" className="absolute inset-0 size-full" />
+          {EYES.map((e, i) => (
+            <span key={i} className="mascot-blink absolute rounded-[50%]"
+              style={{ left: `${e.left}%`, top: `${e.top}%`, width: `${e.width}%`, height: `${e.height}%`, background: "radial-gradient(circle at 50% 35%, #ad42e3, #7d1bb6 80%)", borderBottom: "2px solid #3b0d52" }} />
+          ))}
+        </span>
+      </span>
     </span>
   );
 }
