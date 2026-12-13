@@ -324,6 +324,15 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
   const travel = useQuery(jobTravelQuery(jobId));
   const allApps = useQuery(applicantsQuery(jobId));
   const badges = useRatingBadges((allApps.data ?? []).map((x) => x.professional_id));
+  const pending = useQuery({
+    queryKey: ["applicant-profile-status", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("applicant_profile_status", { _job: jobId });
+      if (error) throw error;
+      return new Set((data ?? []).filter((x) => x.status === "pending_verification").map((x) => x.professional_id));
+    },
+    staleTime: 60_000,
+  });
   const badge = travelBadge(travel.data?.get(a.application_id));
   return (
     <div className="animate-rise rounded-lg border bg-card p-4 shadow-card">
@@ -335,6 +344,7 @@ function Applicant({ a, onAction, canHire, full, busy, inReserve = false, canRes
             <StatusPill status={a.status} />
             {a.invited && <span className="rounded-md bg-cta-soft px-2 py-1 text-xs font-extrabold tracking-wide text-cta-ink">CONVIDADO</span>}
             {a.in_team && <span className="rounded-md bg-success-soft px-2 py-1 text-xs font-extrabold tracking-wide text-success">NA SUA EQUIPE</span>}
+            {pending.data?.has(a.professional_id) && <span className="rounded-md bg-cta-soft px-2 py-1 text-xs font-bold text-cta-ink">Cadastro em análise pela GiraJob</span>}
             {inReserve && <span className="rounded-md bg-primary-soft px-2 py-1 text-xs font-bold text-primary">Na reserva</span>}
             {a.recent_no_show && <span className="rounded-md bg-destructive-soft px-2 py-1 text-xs font-bold text-destructive">Faltou nos últimos 90 dias</span>}
           </div>

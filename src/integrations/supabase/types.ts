@@ -4359,6 +4359,7 @@ export type Database = {
         }
         Returns: Json
       }
+      applicant_profile_status: { Args: { _job: string }; Returns: { professional_id: string; status: string }[] }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
