@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Megaphone, Send, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +27,12 @@ export const Route = createFileRoute("/_authenticated/admin/campanhas")({
 type Preview = { people: number; last_campaign: string | null; jobs: { id: string; title: string; starts_at: string; pay: number; company: string }[] };
 const RADII = [{ v: "", label: "Só quem mora na cidade" }, { v: "10", label: "Cidade + 10 km" }, { v: "20", label: "Cidade + 20 km" }, { v: "50", label: "Cidade + 50 km" }];
 const sel = "h-10 w-full rounded-xl border border-input bg-card px-3 text-sm";
+// PostgreSQL accepts NULL for these required arguments; generated types omit that nullability.
+type SendCampaignArgs = Database["public"]["Functions"]["admin_send_campaign"]["Args"];
+const sendCampaign = supabase.rpc.bind(supabase) as unknown as (
+  name: "admin_send_campaign",
+  args: Omit<SendCampaignArgs, "_radius_km" | "_category"> & { _radius_km: number | null; _category: string | null },
+) => ReturnType<typeof supabase.rpc<"admin_send_campaign">>;
 
 function Campaigns() {
   const search = Route.useSearch();
@@ -87,7 +94,7 @@ function Campaigns() {
 
   const send = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc("admin_send_campaign", {
+      const { data, error } = await sendCampaign("admin_send_campaign", {
         _city: city.trim(), _state: uf.trim().toUpperCase(), _radius_km: radius ? Number(radius) : null, _category: category || null,
         _only_worked: onlyWorked, _title: title.trim(), _body: body.trim(), _job_ids: [...jobs],
       });
