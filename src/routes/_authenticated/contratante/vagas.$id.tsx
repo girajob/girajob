@@ -34,7 +34,7 @@ import { ExpandRoleDialog } from "@/components/expand-role";
 import { canExpand } from "@/lib/expand";
 import { reviewWindow } from "@/lib/team";
 import { JobSeriesBar } from "@/components/job-series";
-import { brl, errMsg, fmtShift } from "@/lib/format";
+import { brl, errMsg, fmtShift, fmtTime } from "@/lib/format";
 import { fillRate } from "@/lib/jobs";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -189,12 +189,22 @@ function ManageJob() {
             <AlertDialogTrigger asChild><Button variant="destructive">Encerrar</Button></AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Encerrar esta vaga?</AlertDialogTitle>
-                <AlertDialogDescription>Ela deixará de aceitar candidaturas e não poderá ser reaberta.</AlertDialogDescription>
+                <AlertDialogTitle>Deseja realmente encerrar o evento?</AlertDialogTitle>
+                <AlertDialogDescription asChild>
+                  <div className="space-y-2 text-sm">
+                    <p><strong>{j.title}</strong> · {fmtShift(j.starts_at, j.ends_at)}</p>
+                    <ul className="list-disc space-y-1 pl-5">
+                      <li>Para de receber candidaturas e não dá para chamar substituto.</li>
+                      <li><strong>Não dá para reabrir depois.</strong></li>
+                      {hired > 0 && <li>{hired} {hired === 1 ? "pessoa contratada continua" : "pessoas contratadas continuam"} na lista para portaria, avaliação e pagamento.</li>}
+                      {new Date(j.ends_at) > new Date() && <li>O evento ainda não terminou pelo horário (fim às {fmtTime(j.ends_at)}).</li>}
+                    </ul>
+                  </div>
+                </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={() => setStatus("closed")}>Encerrar</AlertDialogAction>
+                <AlertDialogCancel>Não, voltar</AlertDialogCancel>
+                <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => setStatus("closed")}>Sim, encerrar</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
