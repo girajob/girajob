@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { clearRef, pendingRef, readRef, saveRef } from "@/lib/share";
 import { Toaster } from "@/components/ui/sonner";
+import { PullToRefresh } from "@/components/pull-refresh";
 import { applyTheme, fetchTheme } from "@/lib/theme";
 import { registerNoticesWorker } from "@/lib/push";
 import { captureInstallPrompt } from "@/lib/install";
@@ -165,6 +166,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster richColors position="top-center" />
+      <PullToRefresh />
     </QueryClientProvider>
   );
 }
