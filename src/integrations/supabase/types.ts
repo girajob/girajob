@@ -4129,8 +4129,6 @@ export type Database = {
       admin_jobs_list: {
         Args: { _limit?: number; _q?: string; _when?: string }
         Returns: {
-          banner_url: string | null
-          logo_url: string | null
           approval: string
           city: string
           company_name: string
