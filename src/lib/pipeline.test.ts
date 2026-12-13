@@ -72,3 +72,13 @@ describe("uma linha por pessoa", () => {
     expect(one[0]!.application_id).toBe("a2");
   });
 });
+
+describe("saída antes do fim sem pagamento", () => {
+  it("não diz falta pagar", () => {
+    const r = row("saiu", { checked_out_at: "2026-12-13T18:48:00Z", exit_outcome: "liberado_sem_pagamento" });
+    expect(pendency(r).text).toContain("sem pagamento");
+    expect(pendency(r).text).not.toContain("falta pagar");
+    expect(pendency(row("saiu", { exit_outcome: "dispensado_pago" })).text).toContain("falta pagar");
+    expect(pendency(row("saiu")).text).toContain("falta pagar");
+  });
+});
