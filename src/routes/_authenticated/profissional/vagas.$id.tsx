@@ -1,3 +1,5 @@
+import { myBookingsQuery } from "@/lib/pro-queries";
+import { markHiresSeen, readSeenHires, SEEN_EVENT } from "@/lib/hired";
 import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { arrivalText } from "@/lib/arrival";
@@ -42,6 +44,13 @@ function JobDetail() {
     },
   });
   const availability = useQuery(roleAvailabilityQuery(id));
+  const myBookings = useQuery(myBookingsQuery);
+  const [, setSeenTick] = useState(0);
+  useEffect(() => {
+    const on = () => setSeenTick((n) => n + 1);
+    window.addEventListener(SEEN_EVENT, on);
+    return () => window.removeEventListener(SEEN_EVENT, on);
+  }, []);
   const categories = useQuery(myCategoriesQuery);
   const grouped = rolesForProfile(roles.data ?? [], categories.data ?? []);
   const banner = useMediaUrl(job.data?.banner_url);
@@ -238,15 +247,36 @@ function JobDetail() {
       {j.application_deadline && <p className="text-sm text-muted-foreground">Candidaturas até {fmtDate(j.application_deadline)} às {fmtTime(j.application_deadline)}</p>}
       <div className="sticky bottom-20 md:bottom-4">
         {app ? (
+          app.status === "hired" ? (() => {
+            const booking = myBookings.data?.find((b) => b.application_id === app.id);
+            const celebrate = !!booking && !booking.checked_in_at && !readSeenHires().has(booking.id);
+            return celebrate ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
+                <Mascot className="w-16 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold">Você foi contratado! 🎉</div>
+                  <div className="text-sm text-muted-foreground">{app.job_roles?.label ? `${app.job_roles.label} · ` : ""}Confirme sua presença na Agenda.</div>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => markHiresSeen([booking.id])}>OK</Button>
+                <Button asChild variant="cta" size="sm"><Link to="/profissional/agenda" onClick={() => markHiresSeen([booking.id])}>Agenda</Link></Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card">
+                <CheckCircle2 className="size-5 shrink-0 text-success" />
+                <div className="min-w-0 flex-1 text-sm"><span className="font-bold">Contratado{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</span><span className="block text-muted-foreground">Detalhes e confirmação na Agenda.</span></div>
+                <Button asChild variant="outline" size="sm"><Link to="/profissional/agenda">Agenda</Link></Button>
+              </div>
+            );
+          })() : (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
-            {app.status === "hired" ? <Mascot className="w-16 shrink-0" /> : <CheckCircle2 className="size-5 shrink-0 text-success" />}
+            <CheckCircle2 className="size-5 shrink-0 text-success" />
             <div className="min-w-0 flex-1">
-              <div className="font-bold">{app.status === "hired" ? "Você foi contratado! 🎉" : "Candidatura enviada"}{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</div>
-              <div className="text-sm text-muted-foreground">{app.status === "hired" ? `${app.job_roles?.label ? `${app.job_roles.label} · ` : ""}Veja os detalhes e confirme presença na Agenda.` : "A empresa vai ver seu perfil. Você recebe um aviso quando ela decidir."}</div>
+              <div className="font-bold">Candidatura enviada{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</div>
+              <div className="text-sm text-muted-foreground">A empresa vai ver seu perfil. Você recebe um aviso quando ela decidir.</div>
             </div>
             <StatusPill status={app.status} />
             {(app.status === "applied" || app.status === "in_review") && <Button variant="ghost" size="sm" disabled={busy} onClick={withdraw}>Retirar</Button>}
-          </div>
+          </div>)
         ) : !roles.data?.length && accepting ? (
           <Button variant="cta" size="lg" className="w-full" disabled={roles.isLoading || roles.isError || mine.isLoading || mine.isError || availability.isLoading || availability.isError}
             onClick={() => { startApply(""); supabase.rpc("track_job_event", { _job: id, _type: "apply_started" }); }}>
