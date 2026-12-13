@@ -1,3 +1,4 @@
+import { CancelEventButton } from "@/components/cancel-event";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -35,7 +36,7 @@ import { ExpandRoleDialog } from "@/components/expand-role";
 import { canExpand } from "@/lib/expand";
 import { reviewWindow } from "@/lib/team";
 import { JobSeriesBar } from "@/components/job-series";
-import { brl, errMsg, fmtShift, fmtTime } from "@/lib/format";
+import { brl, errMsg, fmtDate, fmtShift, fmtTime } from "@/lib/format";
 import { fillRate } from "@/lib/jobs";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -185,7 +186,8 @@ function ManageJob() {
         {canEdit && j.status === "draft" && !inReview(j) && me?.company?.approval === "aprovada" && <Button variant="cta" onClick={() => setStatus("published")}>{me?.company?.publish_trusted ? "Publicar" : "Enviar para análise"}</Button>}
         {j.status === "published" && <Button variant="secondary" onClick={() => setStatus("paused")}>Pausar</Button>}
         {j.status === "paused" && <Button variant="cta" onClick={() => setStatus("published")}>Reabrir</Button>}
-        {j.status !== "closed" && j.status !== "draft" && (
+        {j.status !== "closed" && j.status !== "draft" && canEdit && new Date(j.starts_at) > new Date() && <CancelEventButton job={j} />}
+        {j.status !== "closed" && j.status !== "draft" && new Date(j.starts_at) <= new Date() && (
           <AlertDialog>
             <AlertDialogTrigger asChild><Button variant="destructive">Encerrar</Button></AlertDialogTrigger>
             <AlertDialogContent>
@@ -211,6 +213,7 @@ function ManageJob() {
           </AlertDialog>
         )}
       </div>
+      {j.cancelled_at && <p role="status" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive">Evento cancelado em {fmtDate(j.cancelled_at)}.{j.cancel_note ? ` Motivo: ${j.cancel_note}` : ""} A equipe foi avisada.</p>}
       <div className="rounded-2xl border bg-card p-4 shadow-card">
         <div className="mb-2 flex justify-between text-sm font-semibold"><span>Preenchimento</span><span>{hired}/{j.positions}</span></div>
         <Progress value={fillRate(hired, j.positions)} />

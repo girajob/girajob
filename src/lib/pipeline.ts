@@ -117,7 +117,7 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
     case "faltou": return { text: "Não compareceu", tone: "alert" };
     case "cancelado":
       return {
-        text: r.cancel_reason === "recusou" ? "Recusou a presença" : r.cancel_reason === "sem_resposta" ? "Perdeu a vaga por não confirmar a tempo" : r.cancel_reason === "dispensado" ? "Dispensado pela empresa" : "Contratação cancelada",
+        text: r.cancel_reason === "recusou" ? "Recusou a presença" : r.cancel_reason === "sem_resposta" ? "Perdeu a vaga por não confirmar a tempo" : r.cancel_reason === "dispensado" ? "Dispensado pela empresa" : r.cancel_reason === "evento_cancelado" ? "Evento cancelado pela empresa" : "Contratação cancelada",
         tone: "off",
       };
     default: return { text: r.stage, tone: "off" };

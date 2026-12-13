@@ -1065,6 +1065,13 @@
       "when": 1797190028950,
       "tag": "0151_job_auto_close",
       "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1797190029950,
+      "tag": "0152_cancel_event",
+      "breakpoints": true
     }
   ]
 }
