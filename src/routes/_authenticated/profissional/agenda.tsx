@@ -77,7 +77,7 @@ function Agenda() {
         </Link>
       ))}
       {q.isLoading ? <Spinner /> : !q.data?.length ? (
-        <EmptyState icon={CalendarDays} title="Nenhum trabalho confirmado" text="Quando um contratante confirmar sua contratação, ela aparece aqui." />
+        <EmptyState mascot icon={CalendarDays} title="Nenhum trabalho confirmado" text="Quando um contratante confirmar sua contratação, ela aparece aqui." />
       ) : (
         <div className="space-y-6">
           {[["Próximos", upcoming], ["Histórico", past]].map(([t, list]) => (list as typeof upcoming).length ? (

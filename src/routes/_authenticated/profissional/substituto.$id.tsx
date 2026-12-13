@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -59,7 +60,7 @@ function SubstituteCall() {
     <div className="mx-auto max-w-xl space-y-5">
       <Link to="/profissional" className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> Início</Link>
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold md:text-3xl"><Siren className="size-7 text-cta" /> {directHire ? "Você foi contratado!" : "Chamado urgente"}</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold md:text-3xl">{directHire ? <Mascot className="w-16" /> : <Siren className="size-7 text-cta" />} {directHire ? "Você foi contratado!" : "Chamado urgente"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{open ? "O evento já começou e a empresa precisa de gente agora. Quem aceitar primeiro fica com a vaga." : "Este chamado já foi respondido ou encerrado."}</p>
       </div>
       <div className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">

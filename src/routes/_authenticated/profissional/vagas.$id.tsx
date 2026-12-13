@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { arrivalText } from "@/lib/arrival";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -238,10 +239,10 @@ function JobDetail() {
       <div className="sticky bottom-20 md:bottom-4">
         {app ? (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
-            <CheckCircle2 className="size-5 shrink-0 text-success" />
+            {app.status === "hired" ? <Mascot className="w-16 shrink-0" /> : <CheckCircle2 className="size-5 shrink-0 text-success" />}
             <div className="min-w-0 flex-1">
-              <div className="font-bold">Candidatura enviada{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</div>
-              <div className="text-sm text-muted-foreground">{app.status === "hired" ? "Você foi contratado. Veja os detalhes na Agenda." : "A empresa vai ver seu perfil. Você recebe um aviso quando ela decidir."}</div>
+              <div className="font-bold">{app.status === "hired" ? "Você foi contratado! 🎉" : "Candidatura enviada"}{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</div>
+              <div className="text-sm text-muted-foreground">{app.status === "hired" ? `${app.job_roles?.label ? `${app.job_roles.label} · ` : ""}Veja os detalhes e confirme presença na Agenda.` : "A empresa vai ver seu perfil. Você recebe um aviso quando ela decidir."}</div>
             </div>
             <StatusPill status={app.status} />
             {(app.status === "applied" || app.status === "in_review") && <Button variant="ghost" size="sm" disabled={busy} onClick={withdraw}>Retirar</Button>}

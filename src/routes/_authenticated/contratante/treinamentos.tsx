@@ -35,7 +35,7 @@ function Trainings() {
       <PageHeader title="Treinamentos" subtitle="PDFs, vídeos e links que a equipe contratada recebe antes do evento. Ligue cada material às funções: todo evento com a função já leva o material."
         action={<Button variant="cta" onClick={() => setEditing("new")}><Plus /> Novo material</Button>} />
       {q.isLoading ? <Spinner /> : !q.data?.length ? (
-        <EmptyState icon={GraduationCap} title="Nenhum material ainda" text="Ex.: “Sistema de caixa: como vender e dar troco” para Caixa, ou “Postos e procedimentos” para Segurança." />
+        <EmptyState mascot icon={GraduationCap} title="Nenhum material ainda" text="Ex.: “Sistema de caixa: como vender e dar troco” para Caixa, ou “Postos e procedimentos” para Segurança." />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {q.data.map((m) => {
