@@ -1,3 +1,4 @@
+import { bookingDone } from "@/lib/hired";
 import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -50,7 +51,7 @@ function ProHome() {
   const { here } = useHere();
   const spot = here ? { approx_lat: here.lat, approx_lng: here.lng } : p;
   const near = (jobs.data ?? []).filter((j) => inRadius(spot, j, radiusOf(p?.max_distance_km)));
-  const next = bookings.data?.find((b) => b.status === "confirmed" && new Date(b.ends_at) > new Date());
+  const next = bookings.data?.find((b) => b.status === "confirmed" && !bookingDone(b));
   return (
     <div className="space-y-8">
       <ProOpenFees />

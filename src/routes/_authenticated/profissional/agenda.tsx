@@ -1,3 +1,4 @@
+import { bookingDone } from "@/lib/hired";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -63,7 +64,8 @@ function Agenda() {
   }
   const now = new Date();
   // Someone who already left is done with that job, even if the scheduled end is still ahead.
-  const done = (b: { ends_at: string; checked_out_at?: string | null }) => new Date(b.ends_at) <= now || !!b.checked_out_at;
+  // ... or when the company closed the job.
+  const done = (b: Parameters<typeof bookingDone>[0]) => bookingDone(b, now);
   const upcoming = q.data?.filter((b) => !done(b)) ?? [];
   const past = (q.data?.filter(done) ?? []).reverse();
   return (
@@ -98,7 +100,7 @@ function Agenda() {
                           <Link to="/profissional/confirmar/$id" params={{ id: b.id }} className="rounded-full bg-cta px-3 py-1.5 text-xs font-extrabold tracking-wide text-cta-foreground shadow-cta">{confirmBadge(b.confirm_deadline)}</Link>
                         ) : (
                           b.no_show_at ? <StatusPill status="blocked" label="Falta" />
-                            : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at ? "Trabalhou" : b.confirmed_at ? "Presença confirmada" : "Contratado") : undefined} />
+                            : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at ? "Trabalhou" : b.jobs?.status === "closed" && new Date(b.ends_at) > now ? "Evento encerrado" : b.confirmed_at ? "Presença confirmada" : "Contratado") : undefined} />
                         )}
                         {b.status === "confirmed" && !done(b) && (
                           <Button size="sm" variant="outline" onClick={() => showQr(b.id)}><QrCode /> QR Code</Button>
