@@ -14,6 +14,8 @@ describe("Você foi contratado ao abrir o app", () => {
       b("cancelado", "2026-12-13T14:30:00Z", "2026-12-14T02:00:00Z", "cancelled"),
     ];
     expect(unseenHires(list, new Set(["visto"]), now).map((x) => x.id)).toEqual(["novo"]);
+    const worked = { ...b("ja-trabalhou", "2026-12-13T14:00:00Z", "2026-12-14T02:00:00Z"), checked_in_at: "2026-12-13T14:50:00Z", checked_out_at: "2026-12-13T15:48:00Z" };
+    expect(unseenHires([worked], new Set(), now)).toEqual([]);
   });
   it("mais antiga primeiro", () => {
     const list = [b("b", "2026-12-13T14:00:00Z", "2026-12-15T00:00:00Z"), b("a", "2026-12-12T14:00:00Z", "2026-12-15T00:00:00Z")];
