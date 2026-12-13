@@ -80,6 +80,8 @@ import { Route as AuthenticatedVendedorIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedVendedorDadosRouteImport } from './routes/_authenticated/vendedor/dados'
 import { Route as AuthenticatedVendedorGanhosRouteImport } from './routes/_authenticated/vendedor/ganhos'
 import { Route as AuthenticatedVendedorNovaRouteImport } from './routes/_authenticated/vendedor/nova'
+import { Route as AuthenticatedAdminEventosIndexRouteImport } from './routes/_authenticated/admin/eventos.index'
+import { Route as AuthenticatedAdminEventosIdRouteImport } from './routes/_authenticated/admin/eventos.$id'
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
 import { Route as AuthenticatedContratanteVagasIdRouteImport } from './routes/_authenticated/contratante/vagas.$id'
 import { Route as AuthenticatedContratanteVagasNovaRouteImport } from './routes/_authenticated/contratante/vagas.nova'
@@ -508,6 +510,18 @@ const AuthenticatedVendedorNovaRoute =
     path: '/nova',
     getParentRoute: () => AuthenticatedVendedorRouteRoute,
   } as any)
+const AuthenticatedAdminEventosIndexRoute =
+  AuthenticatedAdminEventosIndexRouteImport.update({
+    id: '/eventos/',
+    path: '/eventos/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminEventosIdRoute =
+  AuthenticatedAdminEventosIdRouteImport.update({
+    id: '/eventos/$id',
+    path: '/eventos/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedContratanteVagasIndexRoute =
   AuthenticatedContratanteVagasIndexRouteImport.update({
     id: '/vagas/',
@@ -687,6 +701,7 @@ export interface FileRoutesByFullPath {
   '/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/profissional/': typeof AuthenticatedProfissionalIndexRoute
   '/vendedor/': typeof AuthenticatedVendedorIndexRoute
+  '/admin/eventos/$id': typeof AuthenticatedAdminEventosIdRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
@@ -698,6 +713,7 @@ export interface FileRoutesByFullPath {
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/admin/eventos/': typeof AuthenticatedAdminEventosIndexRoute
   '/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
   '/contratante/vagas/$id/avaliar': typeof AuthenticatedContratanteVagasIdAvaliarRoute
   '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
@@ -772,6 +788,7 @@ export interface FileRoutesByTo {
   '/portaria': typeof AuthenticatedPortariaIndexRoute
   '/profissional': typeof AuthenticatedProfissionalIndexRoute
   '/vendedor': typeof AuthenticatedVendedorIndexRoute
+  '/admin/eventos/$id': typeof AuthenticatedAdminEventosIdRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
@@ -783,6 +800,7 @@ export interface FileRoutesByTo {
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/admin/eventos': typeof AuthenticatedAdminEventosIndexRoute
   '/contratante/vagas': typeof AuthenticatedContratanteVagasIndexRoute
   '/contratante/vagas/$id/avaliar': typeof AuthenticatedContratanteVagasIdAvaliarRoute
   '/contratante/vagas/$id/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
@@ -864,6 +882,7 @@ export interface FileRoutesById {
   '/_authenticated/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/_authenticated/profissional/': typeof AuthenticatedProfissionalIndexRoute
   '/_authenticated/vendedor/': typeof AuthenticatedVendedorIndexRoute
+  '/_authenticated/admin/eventos/$id': typeof AuthenticatedAdminEventosIdRoute
   '/_authenticated/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
   '/_authenticated/contratante/vagas/nova': typeof AuthenticatedContratanteVagasNovaRoute
   '/_authenticated/portaria/$job_/lista': typeof AuthenticatedPortariaJobListaRoute
@@ -875,6 +894,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/_authenticated/admin/eventos/': typeof AuthenticatedAdminEventosIndexRoute
   '/_authenticated/contratante/vagas/': typeof AuthenticatedContratanteVagasIndexRoute
   '/_authenticated/contratante/vagas/$id_/avaliar': typeof AuthenticatedContratanteVagasIdAvaliarRoute
   '/_authenticated/contratante/vagas/$id_/checkin': typeof AuthenticatedContratanteVagasIdCheckinRoute
@@ -956,6 +976,7 @@ export interface FileRouteTypes {
     | '/portaria/'
     | '/profissional/'
     | '/vendedor/'
+    | '/admin/eventos/$id'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
     | '/portaria/$job/lista'
@@ -967,6 +988,7 @@ export interface FileRouteTypes {
     | '/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
+    | '/admin/eventos/'
     | '/contratante/vagas/'
     | '/contratante/vagas/$id/avaliar'
     | '/contratante/vagas/$id/checkin'
@@ -1041,6 +1063,7 @@ export interface FileRouteTypes {
     | '/portaria'
     | '/profissional'
     | '/vendedor'
+    | '/admin/eventos/$id'
     | '/contratante/vagas/$id'
     | '/contratante/vagas/nova'
     | '/portaria/$job/lista'
@@ -1052,6 +1075,7 @@ export interface FileRouteTypes {
     | '/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
+    | '/admin/eventos'
     | '/contratante/vagas'
     | '/contratante/vagas/$id/avaliar'
     | '/contratante/vagas/$id/checkin'
@@ -1132,6 +1156,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portaria/'
     | '/_authenticated/profissional/'
     | '/_authenticated/vendedor/'
+    | '/_authenticated/admin/eventos/$id'
     | '/_authenticated/contratante/vagas/$id'
     | '/_authenticated/contratante/vagas/nova'
     | '/_authenticated/portaria/$job_/lista'
@@ -1143,6 +1168,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
+    | '/_authenticated/admin/eventos/'
     | '/_authenticated/contratante/vagas/'
     | '/_authenticated/contratante/vagas/$id_/avaliar'
     | '/_authenticated/contratante/vagas/$id_/checkin'
@@ -1669,6 +1695,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVendedorNovaRouteImport
       parentRoute: typeof AuthenticatedVendedorRouteRoute
     }
+    '/_authenticated/admin/eventos/': {
+      id: '/_authenticated/admin/eventos/'
+      path: '/eventos'
+      fullPath: '/admin/eventos/'
+      preLoaderRoute: typeof AuthenticatedAdminEventosIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/eventos/$id': {
+      id: '/_authenticated/admin/eventos/$id'
+      path: '/eventos/$id'
+      fullPath: '/admin/eventos/$id'
+      preLoaderRoute: typeof AuthenticatedAdminEventosIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/contratante/vagas/': {
       id: '/_authenticated/contratante/vagas/'
       path: '/vagas'
@@ -1819,6 +1859,8 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminVagasRoute: typeof AuthenticatedAdminVagasRoute
   AuthenticatedAdminVendedoresRoute: typeof AuthenticatedAdminVendedoresRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminEventosIdRoute: typeof AuthenticatedAdminEventosIdRoute
+  AuthenticatedAdminEventosIndexRoute: typeof AuthenticatedAdminEventosIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
@@ -1843,6 +1885,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminVagasRoute: AuthenticatedAdminVagasRoute,
     AuthenticatedAdminVendedoresRoute: AuthenticatedAdminVendedoresRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+    AuthenticatedAdminEventosIdRoute: AuthenticatedAdminEventosIdRoute,
+    AuthenticatedAdminEventosIndexRoute: AuthenticatedAdminEventosIndexRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =
