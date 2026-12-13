@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { BellRing, CalendarDays, MapPin, QrCode, ShieldAlert } from "lucide-react";
+import { BellRing, CalendarDays, GraduationCap, MapPin, QrCode, ShieldAlert } from "lucide-react";
 import { IncidentDialog } from "@/components/incidents";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
@@ -45,6 +45,14 @@ function Agenda() {
     return pay && (pay.status === "paid" || b.checked_in_at) ? pay : null;
   };
   const reviews = useQuery(myReviewsQuery);
+  const training = useQuery({
+    queryKey: ["my-training-pending"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_training_pending");
+      if (error) throw error;
+      return new Map((data ?? []).map((t) => [t.booking_id, t]));
+    },
+  });
   const calls = useQuery({ ...myWaitlistQuery, refetchInterval: 60_000 });
   const openCalls = (calls.data ?? []).filter((w) => w.status === "chamado" && w.expires_at && new Date(w.expires_at) > new Date());
   async function showQr(id: string) {
@@ -97,6 +105,11 @@ function Agenda() {
                         )}
                       </div>
                     </div>
+                    {training.data?.get(b.id) && (
+                      <Link to="/profissional/treinamento/$id" params={{ id: b.id }} className={`mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold ${training.data.get(b.id)!.pending ? "bg-cta-soft text-cta-ink" : "bg-success-soft text-success"}`}>
+                        <GraduationCap className="size-4" /> {training.data.get(b.id)!.pending ? `Treinamento: ${training.data.get(b.id)!.pending} pendente` : "Treinamento: ciente ✓"}
+                      </Link>
+                    )}
                     <ProCheckin booking={b} />
                     {b.status === "confirmed" && !b.checked_in_at && !b.arrived_at && <CannotGoButton booking={{ id: b.id, starts_at: b.starts_at, ends_at: b.ends_at, title: b.jobs?.title ?? "Trabalho" }} />}
                     {["confirmed", "completed"].includes(b.status) && new Date(b.starts_at) <= now && (

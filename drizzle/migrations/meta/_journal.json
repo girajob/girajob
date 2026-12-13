@@ -974,6 +974,13 @@
       "when": 1797161355435,
       "tag": "0138_apply_pending_0137",
       "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1797161356435,
+      "tag": "0139_training",
+      "breakpoints": true
     }
   ]
 }

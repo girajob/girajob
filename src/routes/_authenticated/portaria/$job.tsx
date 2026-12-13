@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Printer, ScanFace, ScanLine, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ExitDialog } from "@/components/early-exit";
+import { useJobTraining } from "@/components/team-training";
+import { trainingStatus, type PersonTraining } from "@/lib/training";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -55,6 +57,7 @@ function Gate() {
       return data as Row[];
     },
   });
+  const training = useJobTraining(job);
   const leaveRequests = useQuery({
     queryKey: ["job-leave-requests", job],
     queryFn: async () => {
@@ -192,7 +195,7 @@ function Gate() {
       </div>
 
       <ul className="divide-y rounded-2xl border bg-card">
-        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
+        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} training={training.data?.find((t) => t.booking_id === r.booking_id)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
         {!list.length && <li className="p-4 text-sm text-muted-foreground">Ninguém neste filtro.</li>}
       </ul>
 
@@ -216,7 +219,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
   );
 }
 
-function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null }) {
+function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined }) {
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   return (
@@ -229,6 +232,9 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote }: { r: Row
           {r.role_label ?? "Equipe"}
           {r.checked_in_at ? ` · entrou ${fmtTime(r.checked_in_at)}${r.validated_by_name ? ` por ${r.validated_by_name.split(" ")[0]}` : ""}` : r.arrived_at ? ` · chegou ${fmtTime(r.arrived_at)}, validar entrada` : ` · chegar até ${fmtTime(r.starts_at)}`}
         </div>
+        {training && !r.checked_in_at && (training.open_questions > 0 || training.opened === 0) && (
+          <div className="mt-1 rounded-lg bg-cta-soft px-2 py-1 text-xs font-bold text-cta-ink">Treinamento: {trainingStatus(training).text}{training.first_time ? " · 1ª vez com vocês" : ""}</div>
+        )}
         {leaveNote !== null && !r.checked_out_at && <div className="mt-1 rounded-lg bg-destructive/10 px-2 py-1 text-xs font-bold text-destructive">Pediu para sair antes{leaveNote ? `: ${leaveNote}` : ""}</div>}
       </div>
       {r.phone && <a href={`tel:${r.phone}`} aria-label={`Ligar para ${r.name}`} className="grid size-10 place-items-center rounded-xl border"><Phone className="size-4" /></a>}
