@@ -60,6 +60,7 @@ import { Route as AuthenticatedContratantePagamentosRouteImport } from './routes
 import { Route as AuthenticatedContratantePrecosRouteImport } from './routes/_authenticated/contratante/precos'
 import { Route as AuthenticatedContratanteQrRouteImport } from './routes/_authenticated/contratante/qr'
 import { Route as AuthenticatedContratanteRelatoriosRouteImport } from './routes/_authenticated/contratante/relatorios'
+import { Route as AuthenticatedContratanteTreinamentosRouteImport } from './routes/_authenticated/contratante/treinamentos'
 import { Route as AuthenticatedPortariaIndexRouteImport } from './routes/_authenticated/portaria/index'
 import { Route as AuthenticatedPortariaJobRouteImport } from './routes/_authenticated/portaria/$job'
 import { Route as AuthenticatedProfissionalIndexRouteImport } from './routes/_authenticated/profissional/index'
@@ -87,6 +88,7 @@ import { Route as AuthenticatedProfissionalCampanhaIdRouteImport } from './route
 import { Route as AuthenticatedProfissionalConfirmarIdRouteImport } from './routes/_authenticated/profissional/confirmar.$id'
 import { Route as AuthenticatedProfissionalReservaIdRouteImport } from './routes/_authenticated/profissional/reserva.$id'
 import { Route as AuthenticatedProfissionalSubstitutoIdRouteImport } from './routes/_authenticated/profissional/substituto.$id'
+import { Route as AuthenticatedProfissionalTreinamentoIdRouteImport } from './routes/_authenticated/profissional/treinamento.$id'
 import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_authenticated/profissional/vagas.$id'
 import { Route as ApiPublicNotificationsSendRouteImport } from './routes/api/public/notifications/send'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
@@ -386,6 +388,12 @@ const AuthenticatedContratanteRelatoriosRoute =
     path: '/relatorios',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedContratanteTreinamentosRoute =
+  AuthenticatedContratanteTreinamentosRouteImport.update({
+    id: '/treinamentos',
+    path: '/treinamentos',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const AuthenticatedPortariaIndexRoute =
   AuthenticatedPortariaIndexRouteImport.update({
     id: '/',
@@ -548,6 +556,12 @@ const AuthenticatedProfissionalSubstitutoIdRoute =
     path: '/substituto/$id',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const AuthenticatedProfissionalTreinamentoIdRoute =
+  AuthenticatedProfissionalTreinamentoIdRouteImport.update({
+    id: '/treinamento/$id',
+    path: '/treinamento/$id',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
 const AuthenticatedProfissionalVagasIdRoute =
   AuthenticatedProfissionalVagasIdRouteImport.update({
     id: '/vagas/$id',
@@ -651,6 +665,7 @@ export interface FileRoutesByFullPath {
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
+  '/contratante/treinamentos': typeof AuthenticatedContratanteTreinamentosRoute
   '/portaria/$job': typeof AuthenticatedPortariaJobRoute
   '/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/profissional/ajuda': typeof AuthenticatedProfissionalAjudaRoute
@@ -679,6 +694,7 @@ export interface FileRoutesByFullPath {
   '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
   '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
+  '/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -734,6 +750,7 @@ export interface FileRoutesByTo {
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
+  '/contratante/treinamentos': typeof AuthenticatedContratanteTreinamentosRoute
   '/portaria/$job': typeof AuthenticatedPortariaJobRoute
   '/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/profissional/ajuda': typeof AuthenticatedProfissionalAjudaRoute
@@ -762,6 +779,7 @@ export interface FileRoutesByTo {
   '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
   '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
+  '/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -824,6 +842,7 @@ export interface FileRoutesById {
   '/_authenticated/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/_authenticated/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/_authenticated/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
+  '/_authenticated/contratante/treinamentos': typeof AuthenticatedContratanteTreinamentosRoute
   '/_authenticated/portaria/$job': typeof AuthenticatedPortariaJobRoute
   '/_authenticated/profissional/agenda': typeof AuthenticatedProfissionalAgendaRoute
   '/_authenticated/profissional/ajuda': typeof AuthenticatedProfissionalAjudaRoute
@@ -852,6 +871,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
   '/_authenticated/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/_authenticated/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
+  '/_authenticated/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
   '/_authenticated/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -914,6 +934,7 @@ export interface FileRouteTypes {
     | '/contratante/precos'
     | '/contratante/qr'
     | '/contratante/relatorios'
+    | '/contratante/treinamentos'
     | '/portaria/$job'
     | '/profissional/agenda'
     | '/profissional/ajuda'
@@ -942,6 +963,7 @@ export interface FileRouteTypes {
     | '/profissional/confirmar/$id'
     | '/profissional/reserva/$id'
     | '/profissional/substituto/$id'
+    | '/profissional/treinamento/$id'
     | '/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
@@ -997,6 +1019,7 @@ export interface FileRouteTypes {
     | '/contratante/precos'
     | '/contratante/qr'
     | '/contratante/relatorios'
+    | '/contratante/treinamentos'
     | '/portaria/$job'
     | '/profissional/agenda'
     | '/profissional/ajuda'
@@ -1025,6 +1048,7 @@ export interface FileRouteTypes {
     | '/profissional/confirmar/$id'
     | '/profissional/reserva/$id'
     | '/profissional/substituto/$id'
+    | '/profissional/treinamento/$id'
     | '/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
@@ -1086,6 +1110,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante/precos'
     | '/_authenticated/contratante/qr'
     | '/_authenticated/contratante/relatorios'
+    | '/_authenticated/contratante/treinamentos'
     | '/_authenticated/portaria/$job'
     | '/_authenticated/profissional/agenda'
     | '/_authenticated/profissional/ajuda'
@@ -1114,6 +1139,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/confirmar/$id'
     | '/_authenticated/profissional/reserva/$id'
     | '/_authenticated/profissional/substituto/$id'
+    | '/_authenticated/profissional/treinamento/$id'
     | '/_authenticated/profissional/vagas/$id'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
@@ -1503,6 +1529,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratanteRelatoriosRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/_authenticated/contratante/treinamentos': {
+      id: '/_authenticated/contratante/treinamentos'
+      path: '/treinamentos'
+      fullPath: '/contratante/treinamentos'
+      preLoaderRoute: typeof AuthenticatedContratanteTreinamentosRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/_authenticated/portaria/': {
       id: '/_authenticated/portaria/'
       path: '/'
@@ -1692,6 +1725,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalSubstitutoIdRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/_authenticated/profissional/treinamento/$id': {
+      id: '/_authenticated/profissional/treinamento/$id'
+      path: '/treinamento/$id'
+      fullPath: '/profissional/treinamento/$id'
+      preLoaderRoute: typeof AuthenticatedProfissionalTreinamentoIdRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
     '/_authenticated/profissional/vagas/$id': {
       id: '/_authenticated/profissional/vagas/$id'
       path: '/vagas/$id'
@@ -1822,6 +1862,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratantePrecosRoute: typeof AuthenticatedContratantePrecosRoute
   AuthenticatedContratanteQrRoute: typeof AuthenticatedContratanteQrRoute
   AuthenticatedContratanteRelatoriosRoute: typeof AuthenticatedContratanteRelatoriosRoute
+  AuthenticatedContratanteTreinamentosRoute: typeof AuthenticatedContratanteTreinamentosRoute
   AuthenticatedContratanteIndexRoute: typeof AuthenticatedContratanteIndexRoute
   AuthenticatedContratanteVagasIdRoute: typeof AuthenticatedContratanteVagasIdRoute
   AuthenticatedContratanteVagasNovaRoute: typeof AuthenticatedContratanteVagasNovaRoute
@@ -1851,6 +1892,8 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
     AuthenticatedContratanteQrRoute: AuthenticatedContratanteQrRoute,
     AuthenticatedContratanteRelatoriosRoute:
       AuthenticatedContratanteRelatoriosRoute,
+    AuthenticatedContratanteTreinamentosRoute:
+      AuthenticatedContratanteTreinamentosRoute,
     AuthenticatedContratanteIndexRoute: AuthenticatedContratanteIndexRoute,
     AuthenticatedContratanteVagasIdRoute: AuthenticatedContratanteVagasIdRoute,
     AuthenticatedContratanteVagasNovaRoute:
@@ -1910,6 +1953,7 @@ interface AuthenticatedProfissionalRouteRouteChildren {
   AuthenticatedProfissionalConfirmarIdRoute: typeof AuthenticatedProfissionalConfirmarIdRoute
   AuthenticatedProfissionalReservaIdRoute: typeof AuthenticatedProfissionalReservaIdRoute
   AuthenticatedProfissionalSubstitutoIdRoute: typeof AuthenticatedProfissionalSubstitutoIdRoute
+  AuthenticatedProfissionalTreinamentoIdRoute: typeof AuthenticatedProfissionalTreinamentoIdRoute
   AuthenticatedProfissionalVagasIdRoute: typeof AuthenticatedProfissionalVagasIdRoute
 }
 
@@ -1942,6 +1986,8 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
       AuthenticatedProfissionalReservaIdRoute,
     AuthenticatedProfissionalSubstitutoIdRoute:
       AuthenticatedProfissionalSubstitutoIdRoute,
+    AuthenticatedProfissionalTreinamentoIdRoute:
+      AuthenticatedProfissionalTreinamentoIdRoute,
     AuthenticatedProfissionalVagasIdRoute:
       AuthenticatedProfissionalVagasIdRoute,
   }

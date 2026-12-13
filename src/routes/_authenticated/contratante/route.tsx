@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { Clock, KeyRound, LifeBuoy, Sparkles, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet } from "lucide-react";
+import { Clock, KeyRound, LifeBuoy, Sparkles, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet, GraduationCap } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { CompanyLogo } from "@/components/gj";
 import { meQuery, useMe } from "@/lib/session";
@@ -28,6 +28,7 @@ function ContractorShell() {
     { to: "/contratante/vagas", label: "Vagas", icon: Briefcase, exact: true, need: ["vagas"] },
     { to: "/contratante/vagas/nova", label: "Publicar", icon: PlusCircle, need: ["vagas"] },
     { to: "/contratante/equipe", label: "Minha equipe", icon: UsersRound, need: ["vagas"] },
+    { to: "/contratante/treinamentos", label: "Treinamentos", icon: GraduationCap, need: ["vagas"] },
     { to: "/contratante/acessos", label: "Acessos da equipe", icon: KeyRound, need: ["dono"] },
     { to: "/portaria", label: "Portaria", icon: QrCode, need: ["portaria", "listas"] },
     { to: "/contratante/pagamentos", label: "Pagamentos", icon: Wallet, need: ["financeiro"] },

@@ -23,6 +23,7 @@ import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-querie
 import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
 import { HiredTeam, PersonPhoto } from "@/components/hired-team";
+import { TeamTraining } from "@/components/team-training";
 import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
 import { jobTravelQuery } from "@/lib/contractor-queries";
 import { cityLabel, travelBadge } from "@/lib/travel";
@@ -218,6 +219,7 @@ function ManageJob() {
       {j.status !== "draft" && <JobTimeHistory jobId={id} />}
       {j.status !== "draft" && (canVagas || canGate) && <SubstituteCalls jobId={id} canClose={canVagas} />}
       {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} />}
+      {(canVagas || canGate) && <TeamTraining jobId={id} companyId={j.company_id} canEdit={canVagas && j.status !== "closed"} />}
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>
