@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/mascot";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -21,9 +22,14 @@ export function HowItWorks({ guide }: { guide: Guide }) {
       <section className="relative overflow-hidden rounded-3xl bg-sidebar p-6 text-sidebar-foreground shadow-card md:p-8">
         <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-cta/30 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-12 left-1/3 size-40 rounded-full bg-primary/40 blur-2xl" />
-        <p className="relative flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-cta"><Sparkles className="size-4" /> Passo a passo</p>
-        <h1 className="relative mt-2 text-2xl font-extrabold md:text-3xl">{guide.title}</h1>
-        <p className="relative mt-2 max-w-xl text-sm opacity-90 md:text-base">{guide.intro}</p>
+        <div className="relative flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-cta"><Sparkles className="size-4" /> Passo a passo</p>
+            <h1 className="mt-2 text-2xl font-extrabold md:text-3xl">{guide.title}</h1>
+            <p className="mt-2 max-w-xl text-sm opacity-90 md:text-base">{guide.intro}</p>
+          </div>
+          <Mascot className="w-24 shrink-0 drop-shadow-lg sm:w-36 md:w-44" />
+        </div>
         <ol className="relative mt-5 flex flex-wrap gap-2" aria-label="Resumo dos passos">
           {guide.steps.map((s, i) => {
             const Icon = ICONS[s.icon];
@@ -94,7 +100,9 @@ export function HowItWorksCard({ audience }: { audience: "pro" | "company" }) {
   const news = (audience === "pro" ? proGuide() : contractorGuide()).news;
   return (
     <section className="relative rounded-2xl border border-primary/30 bg-primary/5 p-4 pr-10">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex items-center gap-3">
+      <Mascot className="w-16 shrink-0 self-center sm:w-20" />
+      <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           {mode === "novo" ? <>
             <p className="flex items-center gap-2 font-extrabold"><Sparkles className="size-5 shrink-0 text-primary" aria-hidden /> Novo por aqui? Veja como funciona</p>
@@ -105,6 +113,7 @@ export function HowItWorksCard({ audience }: { audience: "pro" | "company" }) {
           </>}
         </div>
         <Button asChild size="sm" variant="cta" className="self-start sm:self-center" onClick={() => markGuideSeen(audience)}><Link to={to}>{mode === "novo" ? "Ver o passo a passo" : "Ver como funciona"}</Link></Button>
+      </div>
       </div>
       <button type="button" onClick={close} className="absolute right-2 top-2 rounded-full p-1.5 text-muted-foreground hover:bg-muted" aria-label="Fechar"><X className="size-4" /></button>
     </section>
