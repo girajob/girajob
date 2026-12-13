@@ -1806,8 +1806,6 @@ export type Database = {
       }
       jobs: {
         Row: {
-          cancel_note: string | null
-          cancelled_at: string | null
           address: string | null
           announced_at: string | null
           application_deadline: string | null
@@ -1854,8 +1852,6 @@ export type Database = {
         }
         ComputedFields: "company_display_info"
         Insert: {
-          cancel_note?: string | null
-          cancelled_at?: string | null
           address?: string | null
           announced_at?: string | null
           application_deadline?: string | null
@@ -1896,8 +1892,6 @@ export type Database = {
           venue_name?: string
         }
         Update: {
-          cancel_note?: string | null
-          cancelled_at?: string | null
           address?: string | null
           announced_at?: string | null
           application_deadline?: string | null
@@ -3884,7 +3878,6 @@ export type Database = {
       }
     }
     Functions: {
-      cancel_job: { Args: { _job: string; _reason: string }; Returns: Json }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
