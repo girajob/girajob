@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { unseenHires } from "@/lib/hired";
+
+const now = new Date("2026-12-13T15:00:00Z");
+const b = (id: string, created: string, ends: string, status = "confirmed") => ({ id, status, created_at: created, ends_at: ends });
+
+describe("Você foi contratado ao abrir o app", () => {
+  it("mostra contratações recentes ainda não vistas, para trabalhos que não acabaram", () => {
+    const list = [
+      b("novo", "2026-12-13T14:00:00Z", "2026-12-14T02:00:00Z"),
+      b("visto", "2026-12-13T13:00:00Z", "2026-12-14T02:00:00Z"),
+      b("antigo", "2026-12-01T10:00:00Z", "2026-12-20T02:00:00Z"),
+      b("acabou", "2026-12-12T10:00:00Z", "2026-12-12T20:00:00Z"),
+      b("cancelado", "2026-12-13T14:30:00Z", "2026-12-14T02:00:00Z", "cancelled"),
+    ];
+    expect(unseenHires(list, new Set(["visto"]), now).map((x) => x.id)).toEqual(["novo"]);
+  });
+  it("mais antiga primeiro", () => {
+    const list = [b("b", "2026-12-13T14:00:00Z", "2026-12-15T00:00:00Z"), b("a", "2026-12-12T14:00:00Z", "2026-12-15T00:00:00Z")];
+    expect(unseenHires(list, new Set(), now).map((x) => x.id)).toEqual(["a", "b"]);
+  });
+});
