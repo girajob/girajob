@@ -1817,6 +1817,8 @@ export type Database = {
           benefits: string | null
           billing_counted_at: string | null
           billing_source: string | null
+          cancel_note: string | null
+          cancelled_at: string | null
           category_id: string | null
           checkin_methods: string[]
           checkin_radius_m: number
@@ -1863,6 +1865,8 @@ export type Database = {
           benefits?: string | null
           billing_counted_at?: string | null
           billing_source?: string | null
+          cancel_note?: string | null
+          cancelled_at?: string | null
           category_id?: string | null
           checkin_methods?: string[]
           checkin_radius_m?: number
@@ -1903,6 +1907,8 @@ export type Database = {
           benefits?: string | null
           billing_counted_at?: string | null
           billing_source?: string | null
+          cancel_note?: string | null
+          cancelled_at?: string | null
           category_id?: string | null
           checkin_methods?: string[]
           checkin_radius_m?: number
@@ -4729,6 +4735,7 @@ export type Database = {
         Returns: boolean
       }
       can_read_training_file: { Args: { _name: string }; Returns: boolean }
+      cancel_job: { Args: { _job: string; _reason: string }; Returns: Json }
       cancel_seller_withdrawal: { Args: { _id: string }; Returns: undefined }
       cancel_single_events: { Args: { _payment: string }; Returns: undefined }
       category_key: { Args: { _text: string }; Returns: string }
@@ -5831,6 +5838,10 @@ export type Database = {
         Returns: number
       }
       process_fee_warnings: {
+        Args: { _job?: string; _now?: string }
+        Returns: number
+      }
+      process_job_closure: {
         Args: { _job?: string; _now?: string }
         Returns: number
       }
