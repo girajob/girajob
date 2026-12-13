@@ -1051,6 +1051,13 @@
       "when": 1797181462220,
       "tag": "0149_payment_board_no_pay",
       "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1797190027950,
+      "tag": "0150_apply_pending_0148_0149",
+      "breakpoints": true
     }
   ]
 }

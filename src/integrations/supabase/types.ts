@@ -5612,6 +5612,9 @@ export type Database = {
           full_name: string
           is_favorite: boolean
           jobs_with_company: number
+          last_worked_at: string
+          lates: number
+          no_shows: number
           note: string
           professional_id: string
           roles: string[]
@@ -5879,6 +5882,10 @@ export type Database = {
         Returns: Json
       }
       remove_company_member: { Args: { _member: string }; Returns: undefined }
+      remove_favorite: {
+        Args: { _company: string; _professional: string }
+        Returns: undefined
+      }
       remove_from_waitlist: { Args: { _waitlist: string }; Returns: undefined }
       renew_member_invite: { Args: { _member: string }; Returns: string }
       reply_incident: {
@@ -6038,6 +6045,10 @@ export type Database = {
       }
       set_company_blocked: {
         Args: { _blocked: boolean; _company: string; _reason?: string }
+        Returns: undefined
+      }
+      set_favorite_note: {
+        Args: { _company: string; _note: string; _professional: string }
         Returns: undefined
       }
       set_identity_check: { Args: { _distance: number }; Returns: undefined }
