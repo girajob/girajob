@@ -24,7 +24,7 @@ function AdminEvents() {
   const list = useQuery({
     queryKey: ["admin-jobs-list", when, debounced],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_jobs_list", { _q: debounced || null, _when: when, _limit: 150 });
+      const { data, error } = await supabase.rpc("admin_jobs_list", { _q: debounced, _when: when, _limit: 150 });
       if (error) throw error;
       return data ?? [];
     },

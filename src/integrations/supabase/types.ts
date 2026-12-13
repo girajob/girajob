@@ -4102,6 +4102,7 @@ export type Database = {
           suspended_until: string
         }[]
       }
+      admin_job_detail: { Args: { _job: string }; Returns: Json }
       admin_jobs_for_review: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4123,6 +4124,24 @@ export type Database = {
           submitted_at: string
           title: string
           venue_name: string
+        }[]
+      }
+      admin_jobs_list: {
+        Args: { _limit?: number; _q?: string; _when?: string }
+        Returns: {
+          approval: string
+          city: string
+          company_name: string
+          ends_at: string
+          entered: number
+          hired: number
+          id: string
+          no_shows: number
+          positions: number
+          starts_at: string
+          state: string
+          status: string
+          title: string
         }[]
       }
       admin_list_users: {
