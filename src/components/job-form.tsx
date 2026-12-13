@@ -232,6 +232,14 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       const { error: locErr } = await supabase.rpc("set_job_location", { _job: jobId, _lat: point.lat, _lng: point.lng });
       if (locErr) located = false;
     }
+    // No exact place: still put the job on the map at its city (about 1 km), so workers nearby find it.
+    // Check-in by location stays off until the company marks the place.
+    if (!point && f.city.trim() && /^[A-Z]{2}$/.test(f.state.trim().toUpperCase())) {
+      try {
+        const r = await findOnMap({ data: { city: f.city.trim(), state: f.state.trim().toUpperCase() } });
+        if (r.ok) await supabase.rpc("set_job_area", { _job: jobId, _lat: r.lat, _lng: r.lng });
+      } catch { /* the database fills it from other jobs or workers of the city */ }
+    }
     if (seriesOwner && job?.series_id) {
       const { error } = await supabase.from("job_series").update({
         active: repeat, auto_publish: autoPublish, invite_team_id: teamId || null,
