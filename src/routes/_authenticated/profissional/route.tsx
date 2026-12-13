@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { CalendarDays, Compass, FileText, Home, User } from "lucide-react";
 import { AppShell } from "@/components/shell";
+import { HiredCelebration } from "@/components/hired-celebration";
 import { meQuery } from "@/lib/session";
 import { missingRequired, myConsentsQuery } from "@/lib/consents";
 
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/profissional")({
       ]}
     >
       <Outlet />
+      <HiredCelebration />
     </AppShell>
   ),
 });

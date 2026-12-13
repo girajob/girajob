@@ -1,0 +1,25 @@
+// "Você foi contratado!" on opening the worker app: hires this device has not celebrated yet. The push may never have
+// reached this phone (another account was signed in on it, or notices are off), so the app shows it once on its own.
+const KEY = "gj-hired-seen";
+export const HIRED_RECENT_DAYS = 3;
+
+type B = { id: string; status: string; created_at: string; ends_at: string };
+
+/** Hires made in the last few days, for work not over yet, that this device has not shown. Oldest first. */
+export function unseenHires<T extends B>(bookings: T[], seen: ReadonlySet<string>, now = new Date()): T[] {
+  const since = now.getTime() - HIRED_RECENT_DAYS * 86_400_000;
+  return bookings
+    .filter((b) => b.status === "confirmed" && !seen.has(b.id) && new Date(b.created_at).getTime() >= since && new Date(b.ends_at) > now)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+
+export function readSeenHires(): Set<string> {
+  try { return new Set(JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]); } catch { return new Set(); }
+}
+
+export function markHiresSeen(ids: string[]) {
+  try {
+    const all = [...readSeenHires(), ...ids].slice(-200);
+    localStorage.setItem(KEY, JSON.stringify([...new Set(all)]));
+  } catch { /* private mode: shown again next time */ }
+}
