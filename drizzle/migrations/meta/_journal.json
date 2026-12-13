@@ -1086,6 +1086,13 @@
       "when": 1797197577492,
       "tag": "0154_cancel_returns_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1797197864335,
+      "tag": "0155_apply_pending_0154",
+      "breakpoints": true
     }
   ]
 }
