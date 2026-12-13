@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/mascot";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, Clock, MapPin, Tag, Loader2, type LucideIcon } from "lucide-react";
@@ -64,12 +65,15 @@ export function Spinner({ label = "Carregando…" }: { label?: string | undefine
   );
 }
 
-export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
+/** Empty list. With mascot, the GiraJob mascot replaces the icon (friendly "nothing yet" screens, never errors). */
+export function EmptyState({ icon: Icon, title, text, action, mascot }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode; mascot?: boolean }) {
   return (
     <div className="animate-rise flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary">
-        <Icon className="size-7" />
-      </div>
+      {mascot ? <Mascot className="mb-4 w-28" /> : (
+        <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary">
+          <Icon className="size-7" />
+        </div>
+      )}
       <h3 className="text-lg font-bold">{title}</h3>
       {text && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{text}</p>}
       {action && <div className="mt-5">{action}</div>}

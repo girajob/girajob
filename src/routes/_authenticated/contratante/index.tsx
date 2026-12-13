@@ -60,7 +60,7 @@ function Dashboard() {
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Próximos eventos</h2>
         {!upcoming.length ? (
-          <EmptyState icon={CalendarDays} title="Nenhum evento futuro" text="Publique uma vaga para começar a receber candidatos."
+          <EmptyState mascot icon={CalendarDays} title="Nenhum evento futuro" text="Publique uma vaga para começar a receber candidatos."
             action={canEdit ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
         ) : (
           <div className="space-y-3">

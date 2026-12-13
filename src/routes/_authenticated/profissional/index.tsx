@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { clearPendingCall, clearPendingJob, pendingCall, pendingJob } from "@/lib/share";
@@ -55,9 +56,10 @@ function ProHome() {
       <ProOpenFees />
       <HowItWorksCard audience="pro" />
       <InstallAppCard audience="pro" />
-      <section className="animate-rise rounded-3xl bg-hero p-6 text-primary-foreground">
-        <p className="text-sm opacity-80">Olá, {p?.full_name?.split(" ")[0] ?? "profissional"} 👋</p>
-        <h1 className="mt-1 text-3xl font-extrabold">Bora girar uma renda hoje?</h1>
+      <section className="animate-rise relative overflow-hidden rounded-3xl bg-hero p-6 text-primary-foreground">
+        <Mascot className="absolute -right-2 top-3 w-24 sm:right-4 sm:w-32" />
+        <p className="pr-24 text-sm opacity-80 sm:pr-32">Olá, {p?.full_name?.split(" ")[0] ?? "profissional"} 👋</p>
+        <h1 className="mt-1 pr-24 text-3xl font-extrabold sm:pr-32">Bora girar uma renda hoje?</h1>
         {p && p.status !== "approved" && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-card/15 px-3 py-1 text-xs font-bold">
             <Hourglass className="size-3.5" /> {PROFILE_STATUS_LABEL[p.status]}
@@ -85,7 +87,7 @@ function ProHome() {
           <Button asChild variant="ghost" size="sm"><Link to="/profissional/explorar">Ver todas</Link></Button>
         </div>
         {jobs.isLoading ? <Spinner /> : !near.length ? (
-          <EmptyState icon={Compass} title="Nenhuma vaga perto de você agora" text={jobs.data?.length ? "Veja outras cidades em Ver todas." : "Novas oportunidades aparecem aqui assim que forem publicadas."} />
+          <EmptyState mascot icon={Compass} title="Nenhuma vaga perto de você agora" text={jobs.data?.length ? "Veja outras cidades em Ver todas." : "Novas oportunidades aparecem aqui assim que forem publicadas."} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {near.slice(0, 6).map((j) => (

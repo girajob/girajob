@@ -101,7 +101,7 @@ function Explore() {
         <ExploreMap filters={f} onFilters={setF} profilePos={profilePos} device={device} onDevice={setDevice}
           city={p?.city ?? null} state={p?.state ?? null} myCategories={myCats.data ?? []} />
       ) : jobs.isLoading ? <Spinner /> : !rows.length ? (
-        <EmptyState icon={SearchX} title={nearOnly ? `Nenhuma vaga até ${radius} km agora` : "Nenhuma vaga com esses filtros"} text={nearOnly && farCount ? "Toque em “Mostrar todas” ou veja outras cidades no mapa." : "Tente ampliar a busca."} />
+        <EmptyState mascot icon={SearchX} title={nearOnly ? `Nenhuma vaga até ${radius} km agora` : "Nenhuma vaga com esses filtros"} text={nearOnly && farCount ? "Toque em “Mostrar todas” ou veja outras cidades no mapa." : "Tente ampliar a busca."} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(({ j, km }) => <JobCard key={j.id} job={j} distanceKm={km} />)}

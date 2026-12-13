@@ -76,7 +76,7 @@ function Relatorios() {
     <div className="space-y-6">
       <PageHeader title="Relatórios de eventos" subtitle="Equipe contratada, custos, receitas e resultado de cada evento." />
       {report.isLoading ? <Spinner /> : !rows.length ? (
-        <EmptyState icon={ChartColumn} title="Nenhum evento ainda" text="Publique uma vaga e contrate profissionais para ver a análise aqui." />
+        <EmptyState mascot icon={ChartColumn} title="Nenhum evento ainda" text="Publique uma vaga e contrate profissionais para ver a análise aqui." />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

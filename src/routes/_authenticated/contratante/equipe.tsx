@@ -77,7 +77,7 @@ function Favorites({ companyId }: { companyId: string }) {
   if (team.isLoading && !team.data) return <Spinner />;
   if (team.isError) return <p role="alert" className="text-destructive">Não foi possível carregar sua equipe.</p>;
   if (!favorites.length) {
-    return <EmptyState icon={Star} title="Você ainda não tem favoritos" text="Depois de um evento, abra “Avaliar equipe” e ligue “+ Minha equipe” em quem você quer chamar de novo. Também dá para adicionar pela lista de candidatos." />;
+    return <EmptyState mascot icon={Star} title="Você ainda não tem favoritos" text="Depois de um evento, abra “Avaliar equipe” e ligue “+ Minha equipe” em quem você quer chamar de novo. Também dá para adicionar pela lista de candidatos." />;
   }
   return (
     <div className="space-y-4 pt-2">

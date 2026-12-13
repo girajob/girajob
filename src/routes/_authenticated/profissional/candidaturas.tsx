@@ -29,7 +29,7 @@ function Apps() {
     <div>
       <PageHeader title="Minhas candidaturas" />
       {q.isLoading ? <Spinner /> : !q.data?.length ? (
-        <EmptyState icon={FileText} title="Você ainda não se candidatou" text="Explore as vagas e envie sua primeira candidatura."
+        <EmptyState mascot icon={FileText} title="Você ainda não se candidatou" text="Explore as vagas e envie sua primeira candidatura."
           action={<Button asChild variant="cta"><Link to="/profissional/explorar">Explorar vagas</Link></Button>} />
       ) : (
         <div className="space-y-3">

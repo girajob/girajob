@@ -1,3 +1,4 @@
+import { Mascot } from "@/components/mascot";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Check, type LucideIcon } from "lucide-react";
@@ -43,7 +44,7 @@ export function AudiencePage({ intent, kicker, title, lead, benefits, steps, cta
             <Link to="/auth" search={{ para: intent }} onClick={() => saveIntent(intent)} className="text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline">Já tenho conta: entrar</Link>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-sm">{demo}</div>
+        <div className="relative mx-auto w-full max-w-sm">{demo}<Mascot className="absolute -bottom-6 -left-8 z-10 w-24 md:-left-16 md:w-36" /></div>
       </section>
 
       <section className="bg-hero py-14">
