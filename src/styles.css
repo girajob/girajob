@@ -162,3 +162,24 @@
     display: none;
   }
 }
+
+/* Mascot: a little hop when it appears, then a gentle sway, pivoting on its feet. */
+@keyframes mascot-hello {
+  0% { transform: translateY(12px) scale(0.9); opacity: 0; }
+  45% { transform: translateY(-10px) scale(1.03) rotate(-3deg); opacity: 1; }
+  70% { transform: translateY(0) scale(0.98, 1.02) rotate(2deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@keyframes mascot-idle {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-4px) rotate(-2.5deg); }
+  50% { transform: translateY(0) rotate(0); }
+  75% { transform: translateY(-4px) rotate(2.5deg); }
+}
+.mascot-anim {
+  transform-origin: 50% 95%;
+  animation: mascot-hello 0.9s cubic-bezier(.34, 1.56, .64, 1) both, mascot-idle 3.2s ease-in-out 1.2s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-anim { animation: none; }
+}
