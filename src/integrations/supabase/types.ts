@@ -3878,7 +3878,6 @@ export type Database = {
       }
     }
     Functions: {
-      set_job_area: { Args: { _job: string; _lat: number; _lng: number }; Returns: undefined }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
