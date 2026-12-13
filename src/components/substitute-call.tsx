@@ -28,9 +28,10 @@ const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.g
 
 /** Button + dialog on the company job page while the event is on (from 3 h before until 30 min before the end). */
 type EventInfo = { eventTitle: string; eventCity: string; payAmount: number };
-export function SubstituteCallButton({ jobId, startsAt, endsAt, roles, ...info }: { jobId: string; startsAt: string; endsAt: string; roles: Role[] } & EventInfo) {
+export function SubstituteCallButton({ jobId, startsAt, endsAt, status, roles, ...info }: { jobId: string; startsAt: string; endsAt: string; status: string; roles: Role[] } & EventInfo) {
   const [open, setOpen] = useState(false);
-  if (!canCallSubstitute(startsAt, endsAt)) return null;
+  // Only while the job is live (not "Encerrada"/draft) and in the time window.
+  if (status === "closed" || status === "draft" || !canCallSubstitute(startsAt, endsAt)) return null;
   return (
     <>
       <Button variant="cta" onClick={() => setOpen(true)}><Siren /> Chamar substituto</Button>

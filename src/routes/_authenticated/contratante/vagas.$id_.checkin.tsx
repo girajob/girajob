@@ -74,7 +74,7 @@ function CheckinBoard() {
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>
             <Button asChild variant="cta"><Link to="/portaria/$job" params={{ job: id }}><QrCode /> Abrir portaria</Link></Button>
-            <TeamMessageButton jobId={id} />
+            <TeamMessageButton jobId={id} endsAt={job.data?.ends_at} />
           </div>
         } />
       {job.data && <CheckinMethods jobId={id} methods={(job.data as { checkin_methods?: string[] }).checkin_methods ?? ["qr", "codigo"]} gate={(job.data as { gate_validation?: boolean }).gate_validation ?? false} />}
