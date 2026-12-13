@@ -33,3 +33,14 @@ describe("payments overview", () => {
     expect(firstEvent(groupEvents([ev({ job_id: "done" })], now))).toBe("done");
   });
 });
+
+describe("vaga encerrada", () => {
+  it("encerrada e paga vai para Concluídos mesmo com a data no futuro", () => {
+    const e = { job_id: "j", title: "X", starts_at: "2026-12-31T21:00:00Z", ends_at: "2027-01-01T02:00:00Z", payer: "company",
+      hired: 1, entered: 1, paid: 1, to_pay: 0, to_pay_amount: 0, open_disputes: 0, deposit_open: false };
+    const now = new Date("2026-12-13T22:00:00Z");
+    expect(payGroup(e, now)).toBe("proximo");
+    expect(payGroup({ ...e, closed: true }, now)).toBe("concluido");
+    expect(payGroup({ ...e, closed: true, to_pay: 1 }, now)).toBe("pendente");
+  });
+});

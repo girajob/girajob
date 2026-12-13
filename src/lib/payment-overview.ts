@@ -3,12 +3,14 @@
 export type EventPay = {
   job_id: string; title: string; starts_at: string; ends_at: string; payer: string;
   hired: number; entered: number; paid: number; to_pay: number; to_pay_amount: number; open_disputes: number; deposit_open: boolean;
+  /** The job was closed (Encerrar, cancelled or 3 h after the end): with nothing open it is done, whatever its date. */
+  closed?: boolean;
 };
 export type PayGroup = "pendente" | "proximo" | "concluido";
 
 export function payGroup(e: EventPay, now = new Date()): PayGroup {
   if (e.to_pay > 0 || e.open_disputes > 0 || e.deposit_open) return "pendente";
-  if (new Date(e.ends_at).getTime() > now.getTime()) return "proximo";
+  if (!e.closed && new Date(e.ends_at).getTime() > now.getTime()) return "proximo";
   return "concluido";
 }
 
