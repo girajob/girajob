@@ -14,6 +14,7 @@ import { brl, errMsg, fmtDate, fmtShift, fmtTime } from "@/lib/format";
 import { myWaitlistQuery } from "@/lib/presence-queries";
 import { confirmBadge, presenceState } from "@/lib/presence";
 import { ProCheckin } from "@/components/pro-checkin";
+import { CannotGoButton } from "@/components/cannot-go";
 import { ProPay, type MyPay } from "@/components/pro-pay";
 import { ProReview } from "@/components/pro-review";
 import { ProInvites } from "@/components/pro-invites";
@@ -97,6 +98,7 @@ function Agenda() {
                       </div>
                     </div>
                     <ProCheckin booking={b} />
+                    {b.status === "confirmed" && !b.checked_in_at && !b.arrived_at && <CannotGoButton booking={{ id: b.id, starts_at: b.starts_at, ends_at: b.ends_at, title: b.jobs?.title ?? "Trabalho" }} />}
                     {["confirmed", "completed"].includes(b.status) && new Date(b.starts_at) <= now && (
                       <button type="button" onClick={() => setReport({ id: b.id, about: "a empresa" })} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-muted-foreground underline-offset-2 hover:underline">
                         <ShieldAlert className="size-4" /> Relatar problema ou elogiar a empresa
