@@ -8,8 +8,8 @@ const EYES = [
 ];
 
 /**
- * GiraJob's mascot. Decorative (alt=""). Layers: feet (planted), body with the waving arm behind it and blinking lids,
- * and a floor shadow. The body dips on the knees to the beat, then he hops now and then.
+ * GiraJob's mascot. Decorative (alt=""). Layers: each leg (behind the body, swinging from the hip hidden under it),
+ * the body with the waving arm behind it and blinking lids, and a floor shadow. He marches in place, stops, then hops.
  * Motion in styles.css (.mascot-*), off with reduced motion.
  */
 export function Mascot({ className }: { className?: string }) {
@@ -17,8 +17,9 @@ export function Mascot({ className }: { className?: string }) {
     <span aria-hidden="true" className={cn("pointer-events-none relative inline-block shrink-0 select-none", className)} style={{ aspectRatio: "1295 / 1195" }}>
       <span className="mascot-shadow absolute bottom-[-3%] left-[14%] h-[7%] w-[66%] rounded-[50%]" style={{ background: "radial-gradient(closest-side, rgba(40,10,60,.28), transparent)" }} />
       <span className="mascot-anim absolute inset-0">
-        <img {...set("feet")} alt="" decoding="async" className="absolute inset-0 size-full" />
-        <span className="mascot-knees absolute inset-0">
+        <img {...set("leg-l")} alt="" decoding="async" className="mascot-leg-l absolute inset-0 size-full" />
+        <img {...set("leg-r")} alt="" decoding="async" className="mascot-leg-r absolute inset-0 size-full" />
+        <span className="absolute inset-0">
           <img {...set("arm")} alt="" decoding="async" className="mascot-wave absolute inset-0 size-full" />
           <img {...set("body")} alt="" decoding="async" className="absolute inset-0 size-full" />
           {EYES.map((e, i) => (
