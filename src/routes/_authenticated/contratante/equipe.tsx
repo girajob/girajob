@@ -1,8 +1,10 @@
+import { Textarea } from "@/components/ui/textarea";
+import { PersonPhoto } from "@/components/hired-team";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Megaphone, Send, Star, Trash2, UserPlus, Users } from "lucide-react";
+import { Megaphone, Send, Star, Trash2, UserPlus, Users, Save, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,6 +62,7 @@ function Favorites({ companyId }: { companyId: string }) {
   const shown = filterByRole(favorites, role);
   const chosen = selected.filter((id) => favorites.some((p) => p.professional_id === id));
 
+  const [photo, setPhoto] = useState<TeamPerson | null>(null);
   async function remove(p: TeamPerson) {
     const { error } = await supabase.from("company_favorites").delete().eq("company_id", companyId).eq("professional_id", p.professional_id);
     if (error) { toast.error(errMsg(error)); return; }
@@ -68,10 +71,12 @@ function Favorites({ companyId }: { companyId: string }) {
   }
   async function saveNote(p: TeamPerson, note: string) {
     const value = note.trim() || null;
-    if (value === (p.note ?? null)) return;
+    if (value === (p.note ?? null)) return true;
     const { error } = await supabase.from("company_favorites").update({ note: value }).eq("company_id", companyId).eq("professional_id", p.professional_id);
-    if (error) { toast.error(errMsg(error)); return; }
-    qc.invalidateQueries({ queryKey: ["my-team"] });
+    if (error) { toast.error(errMsg(error)); return false; }
+    toast.success("Anotação salva");
+    await qc.invalidateQueries({ queryKey: ["my-team"] });
+    return true;
   }
 
   if (team.isLoading && !team.data) return <Spinner />;
@@ -101,7 +106,9 @@ function Favorites({ companyId }: { companyId: string }) {
                 <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-3">
                   <input type="checkbox" className="mt-4 size-4" checked={on} aria-label={`Selecionar ${p.full_name}`}
                     onChange={() => setSelected((cur) => on ? cur.filter((x) => x !== p.professional_id) : [...cur, p.professional_id])} />
-                  <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft font-display text-lg font-extrabold text-primary">{initials(p.full_name)}</div>
+                  <button type="button" onClick={() => setPhoto(p)} aria-label={`Ver a foto de ${p.full_name}`} className="rounded-2xl">
+                    <PersonPhoto path={p.avatar_url} name={p.full_name} className="size-14 text-lg" />
+                  </button>
                   <div className="min-w-0">
                     <div className="truncate font-bold">{p.full_name}</div>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
@@ -115,8 +122,8 @@ function Favorites({ companyId }: { companyId: string }) {
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 border-t pt-3">
-                  <Input defaultValue={p.note ?? ""} maxLength={500} placeholder="Anotação (só você vê)" aria-label={`Anotação sobre ${p.full_name}`} onBlur={(e) => void saveNote(p, e.target.value)} />
-                  <Button variant="ghost" size="icon" aria-label={`Remover ${p.full_name} dos favoritos`} onClick={() => void remove(p)}><Trash2 /></Button>
+                  <NoteField person={p} onSave={(v) => saveNote(p, v)} />
+                  <Button variant="ghost" size="icon" className="self-start" aria-label={`Remover ${p.full_name} dos favoritos`} onClick={() => void remove(p)}><Trash2 /></Button>
                 </div>
               </li>
             );
@@ -128,6 +135,14 @@ function Favorites({ companyId }: { companyId: string }) {
         <Button variant="cta" disabled={!chosen.length} onClick={() => setInviting(true)}><Send /> Convidar para uma vaga</Button>
       </div>
       {inviting && <InviteDialog companyId={companyId} professionals={chosen} onClose={(done) => { setInviting(false); if (done) setSelected([]); }} />}
+      {photo && (
+        <Dialog open onOpenChange={(o) => { if (!o) setPhoto(null); }}>
+          <DialogContent className="max-w-sm">
+            <DialogHeader><DialogTitle>{photo.full_name}</DialogTitle><DialogDescription>{photo.jobs_with_company} {photo.jobs_with_company === 1 ? "trabalho" : "trabalhos"} com você</DialogDescription></DialogHeader>
+            <PersonPhoto path={photo.avatar_url} name={photo.full_name} className="aspect-square w-full rounded-2xl text-5xl" />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
@@ -337,5 +352,21 @@ function CallTeamDialog({ companyId, team, onClose }: { companyId: string; team:
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Note about a favorite, only the company sees it. Saves with the button (or Enter); shows when it was saved. */
+function NoteField({ person, onSave }: { person: TeamPerson; onSave: (v: string) => Promise<boolean> }) {
+  const [value, setValue] = useState(person.note ?? "");
+  const [busy, setBusy] = useState(false);
+  const changed = value.trim() !== (person.note ?? "").trim();
+  async function save() { setBusy(true); await onSave(value); setBusy(false); }
+  return (
+    <div className="space-y-1.5">
+      <Textarea value={value} onChange={(e) => setValue(e.target.value)} maxLength={500} rows={2} placeholder="Anotação (só a sua empresa vê). Ex.: ótimo no caixa, pontual"
+        aria-label={`Anotação sobre ${person.full_name}`} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && changed) { e.preventDefault(); void save(); } }} />
+      {changed ? <Button size="sm" disabled={busy} onClick={() => void save()}><Save /> {busy ? "Salvando…" : "Salvar anotação"}</Button>
+        : person.note ? <p className="flex items-center gap-1 text-xs text-muted-foreground"><Check className="size-3" /> Anotação salva</p> : null}
+    </div>
   );
 }
