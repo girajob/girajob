@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { approxCoord, approxPos, clusterPins, distanceFrom, EMPTY_FILTERS, matchesFilters, snapBounds } from "@/lib/geo";
-import { geocode, makeTileToken, verifyTileToken } from "@/lib/geocode.server";
+import { geocode, makeTileToken, placeFromFeature, searchPlaces, verifyTileToken } from "@/lib/geocode.server";
 
 const job = { category_id: "garcom", city: "São Paulo", starts_at: "2027-03-10T18:00:00.000Z", pay_amount: 180 };
 
@@ -85,5 +85,31 @@ describe("card do mapa", () => {
     expect(preciseKm(null, -23.54, -46.63)).toBeNull();
     expect(shortHour(new Date(2026, 11, 20, 19, 0))).toBe("19h");
     expect(shortHour(new Date(2026, 11, 20, 19, 30))).toBe("19h30");
+  });
+});
+
+describe("busca de local pelo nome", () => {
+  const arena = {
+    text: "Arena MRV", place_name: "Arena MRV, Rua Cândido da Silveira, Califórnia, Belo Horizonte, Minas Gerais, Brasil", place_type: ["poi"],
+    center: [-44.006, -19.909] as [number, number],
+    context: [{ id: "street.1", text: "Rua Cândido da Silveira" }, { id: "neighbourhood.2", text: "Califórnia" },
+      { id: "municipality.3", text: "Belo Horizonte" }, { id: "region.4", text: "Minas Gerais" }, { id: "country.5", text: "Brasil" }],
+  };
+  it("lê nome, rua, cidade e UF de um lugar", () => {
+    expect(placeFromFeature(arena)).toEqual({ name: "Arena MRV", label: arena.place_name, address: "Rua Cândido da Silveira, Califórnia",
+      city: "Belo Horizonte", state: "MG", lat: -19.909, lng: -44.006 });
+  });
+  it("UF pelo código ISO quando vier", () => {
+    const f = { ...arena, context: [{ id: "municipality.3", text: "Patos de Minas" }, { id: "region.4", text: "MG", ref: "ISO 3166-2:BR-MG" }] };
+    expect(placeFromFeature(f)?.state).toBe("MG");
+  });
+  it("descarta resultado sem cidade", () => {
+    expect(placeFromFeature({ ...arena, context: [{ id: "region.4", text: "São Paulo" }] })).toBeNull();
+  });
+  it("sem chave ou texto curto não busca", async () => {
+    const fetchImpl = vi.fn();
+    await expect(searchPlaces("Arena MRV", undefined, fetchImpl as unknown as typeof fetch)).resolves.toEqual([]);
+    await expect(searchPlaces("ab", "k", fetchImpl as unknown as typeof fetch)).resolves.toEqual([]);
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

@@ -58,3 +58,55 @@ export async function verifyTileToken(token: string | null, secret: string, now 
   for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
   return diff === 0;
 }
+
+export type PlaceHit = { name: string; label: string; address: string; city: string; state: string; lat: number; lng: number };
+type Feature = {
+  text?: string; place_name?: string; place_type?: string[]; center?: [number, number]; address?: string;
+  context?: { id?: string; text?: string; ref?: string; iso_3166_2?: string }[]; properties?: { iso_3166_2?: string };
+};
+
+const UF_BY_NAME: Record<string, string> = {
+  acre: "AC", alagoas: "AL", amapa: "AP", amazonas: "AM", bahia: "BA", ceara: "CE", "distrito federal": "DF", "espirito santo": "ES",
+  goias: "GO", maranhao: "MA", "mato grosso": "MT", "mato grosso do sul": "MS", "minas gerais": "MG", para: "PA", paraiba: "PB",
+  parana: "PR", pernambuco: "PE", piaui: "PI", "rio de janeiro": "RJ", "rio grande do norte": "RN", "rio grande do sul": "RS",
+  rondonia: "RO", roraima: "RR", "santa catarina": "SC", "sao paulo": "SP", sergipe: "SE", tocantins: "TO",
+};
+const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/** Reads name, street, city and UF from one search result; null when the city or UF is missing. */
+export function placeFromFeature(f: Feature): PlaceHit | null {
+  const center = f.center;
+  if (!center || !Number.isFinite(center[0]) || !Number.isFinite(center[1])) return null;
+  const ctx = f.context ?? [];
+  const kind = (id: string | undefined) => (id ?? "").split(".")[0] ?? "";
+  const types = f.place_type ?? [];
+  const cityItem = ctx.find((c) => kind(c.id) === "municipality") ?? ctx.find((c) => kind(c.id) === "place") ?? ctx.find((c) => kind(c.id) === "county");
+  const city = types.includes("municipality") ? f.text ?? "" : cityItem?.text ?? "";
+  const region = ctx.find((c) => kind(c.id) === "region" || kind(c.id) === "subregion");
+  const iso = [region?.iso_3166_2, region?.ref, f.properties?.iso_3166_2].map((v) => /BR-([A-Z]{2})/.exec(v ?? "")?.[1]).find(Boolean);
+  const state = iso ?? UF_BY_NAME[plain(region?.text ?? "")] ?? "";
+  if (!city || !state) return null;
+  const street = ctx.find((c) => kind(c.id) === "street")?.text;
+  const hood = ctx.find((c) => kind(c.id) === "neighbourhood" || kind(c.id) === "neighborhood")?.text;
+  const isStreet = types.includes("address") || types.includes("street") || types.includes("road");
+  const address = isStreet ? [[f.text, f.address].filter(Boolean).join(", "), hood].filter(Boolean).join(", ") : [street, hood].filter(Boolean).join(", ");
+  const name = isStreet || types.includes("municipality") ? "" : f.text ?? "";
+  return { name, label: f.place_name ?? [f.text, city, state].filter(Boolean).join(", "), address, city, state, lat: center[1], lng: center[0] };
+}
+
+/** Suggestions while typing a place ("Arena MRV", "Parque de Exposições Patos de Minas") or a street, in Brazil. */
+export async function searchPlaces(query: string, key: string | undefined, fetchImpl: typeof fetch = fetch): Promise<PlaceHit[]> {
+  const q = query.trim();
+  if (!key || q.length < 3) return [];
+  try {
+    const res = await fetchImpl(
+      `https://api.maptiler.com/geocoding/${encodeURIComponent(q)}.json?key=${encodeURIComponent(key)}&country=br&limit=6&language=pt&autocomplete=true`,
+    );
+    if (!res.ok) { console.error("place search failed with status", res.status); return []; }
+    const data = (await res.json()) as { features?: Feature[] };
+    return (data.features ?? []).map(placeFromFeature).filter((p): p is PlaceHit => !!p);
+  } catch {
+    console.error("place search request failed");
+    return [];
+  }
+}

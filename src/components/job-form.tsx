@@ -25,6 +25,8 @@ import { useMe } from "@/lib/session";
 import { LocationPicker } from "@/components/map/location-picker";
 import { DEFAULT_CHECKIN_RADIUS } from "@/lib/checkin";
 import { geocodeAddress } from "@/lib/geocode.functions";
+import type { PlaceHit } from "@/lib/geocode.server";
+import { PlaceSearch } from "@/components/place-search";
 import { checkinPointQuery } from "@/lib/map-queries";
 import { GEOCODE_FAILED_MESSAGE, type Pos } from "@/lib/geo";
 import { fetchCep } from "@/lib/br-lookup";
@@ -122,6 +124,13 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
     } catch { /* the job is saved without a position */ }
     setGeo("failed");
     return null;
+  }
+  function onPlace(p: PlaceHit) {
+    setF((prev) => ({ ...prev, address: p.address || prev.address, city: p.city, state: p.state, venue_name: prev.venue_name.trim() || p.name }));
+    setPin({ lat: p.lat, lng: p.lng });
+    setGeo("idle");
+    lastLookup.current = ["", p.address, p.city, p.state].join("|");
+    toast.success(p.name ? `${p.name} marcado no mapa. Confira o ponto de entrada.` : "Endereço marcado no mapa. Confira o número e o ponto de entrada.");
   }
   async function onCep(value: string) {
     setCep(value);
@@ -372,6 +381,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       </Section>
 
       <Section n={3} title="Onde" hint="O endereço exato só aparece para quem for contratado.">
+        <Field label="Buscar o local" hint="Digite o nome do lugar ou o endereço e escolha na lista. Ou preencha o CEP abaixo."><PlaceSearch onPick={onPlace} /></Field>
         <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
           <Field label="CEP" hint="Preenche o endereço."><Input value={cep} onChange={(e) => void onCep(e.target.value)} onBlur={() => void locate()} inputMode="numeric" maxLength={9} placeholder="00000-000" /></Field>
           <Field label="Endereço com número"><Input value={f.address} onChange={set("address")} onBlur={() => void locate()} maxLength={200} placeholder="Rua, número, bairro" /></Field>
