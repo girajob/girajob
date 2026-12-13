@@ -1,6 +1,25 @@
 import { cn } from "@/lib/utils";
 
-/** GiraJob's mascot (the G with the arrow). Decorative: always alt="". Hops in, then sways (.mascot-anim in styles.css; off with reduced motion). */
+const set = (layer: string) => ({ src: `/mascote-${layer}-240.webp`, srcSet: `/mascote-${layer}-240.webp 1x, /mascote-${layer}-480.webp 2x` });
+// Eye boxes in % of the picture (1295 × 1195), slightly larger than the white of each eye.
+const EYES = [
+  { left: 30, top: 9, width: 12.8, height: 14.6 },
+  { left: 45.2, top: 6.8, width: 13.2, height: 14.4 },
+];
+
+/**
+ * GiraJob's mascot. Decorative (alt=""). Two layers: the waving arm (behind, pivoting on the shoulder hidden by the arrow)
+ * and the body; purple lids blink over the eyes. Motion in styles.css (.mascot-*), off with reduced motion.
+ */
 export function Mascot({ className }: { className?: string }) {
-  return <img src="/mascote-240.webp" srcSet="/mascote-240.webp 1x, /mascote-480.webp 2x" alt="" aria-hidden="true" loading="lazy" decoding="async" className={cn("mascot-anim pointer-events-none select-none object-contain", className)} />;
+  return (
+    <span aria-hidden="true" className={cn("mascot-anim pointer-events-none relative inline-block shrink-0 select-none", className)} style={{ aspectRatio: "1295 / 1195" }}>
+      <img {...set("arm")} alt="" decoding="async" className="mascot-wave absolute inset-0 size-full" />
+      <img {...set("base")} alt="" decoding="async" className="absolute inset-0 size-full" />
+      {EYES.map((e, i) => (
+        <span key={i} className="mascot-blink absolute rounded-[50%]"
+          style={{ left: `${e.left}%`, top: `${e.top}%`, width: `${e.width}%`, height: `${e.height}%`, background: "radial-gradient(circle at 50% 35%, #ad42e3, #7d1bb6 80%)", borderBottom: "2px solid #3b0d52" }} />
+      ))}
+    </span>
+  );
 }
