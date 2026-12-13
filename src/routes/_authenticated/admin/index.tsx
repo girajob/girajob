@@ -186,7 +186,7 @@ function EventCard({ e, color }: { e: Recent; color: string }) {
   const tone = { ok: "text-success", info: "text-primary", bad: "text-destructive", muted: "text-muted-foreground" }[seal.tone];
   const bar = { ok: "#1f8a55", info: VIOLET, bad: "#b3192c", muted: "#8a8296" }[seal.tone];
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card">
+    <Link to="/admin/eventos/$id" params={{ id: e.id }} className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card transition hover:border-primary">
       <div className="relative aspect-video" style={{ background: `${color}22` }}>
         {banner ? <img src={banner} alt="" className="size-full object-cover" loading="lazy" />
           : <span aria-hidden="true" className="grid size-full place-items-center font-display text-5xl font-extrabold" style={{ color }}>{e.title.trim()[0]?.toUpperCase()}</span>}
@@ -204,7 +204,7 @@ function EventCard({ e, color }: { e: Recent; color: string }) {
           <span className="text-xs font-bold">{e.hired} de {e.positions}</span>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
 

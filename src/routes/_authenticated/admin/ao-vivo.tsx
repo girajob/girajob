@@ -67,7 +67,7 @@ function LivePanel() {
                     const pct = e.hired ? Math.round((e.checked_in / e.hired) * 100) : 0;
                     return (
                       <tr key={e.job_id} className="border-t">
-                        <td className="p-3"><strong className="block">{e.title}</strong><span className="text-xs text-muted-foreground">{e.company_name}{e.city ? ` · ${e.city}` : ""}</span></td>
+                        <td className="p-3"><Link to="/admin/eventos/$id" params={{ id: e.job_id }} className="block font-bold text-primary underline-offset-2 hover:underline">{e.title}</Link><span className="text-xs text-muted-foreground">{e.company_name}{e.city ? ` · ${e.city}` : ""}</span></td>
                         <td className="p-3 whitespace-nowrap">{fmtTime(e.starts_at)} às {fmtTime(e.ends_at)}</td>
                         <td className="p-3">
                           <div className="flex items-center gap-2">

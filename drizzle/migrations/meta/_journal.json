@@ -988,6 +988,13 @@
       "when": 1797163661986,
       "tag": "0140_apply_pending_0139",
       "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1797163662986,
+      "tag": "0141_admin_events",
+      "breakpoints": true
     }
   ]
 }

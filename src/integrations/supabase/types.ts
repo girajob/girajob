@@ -3878,6 +3878,25 @@ export type Database = {
       }
     }
     Functions: {
+      admin_job_detail: { Args: { _job: string }; Returns: Json }
+      admin_jobs_list: {
+        Args: { _limit?: number; _q?: string | null; _when?: string }
+        Returns: {
+          approval: string
+          city: string
+          company_name: string
+          ends_at: string
+          entered: number
+          hired: number
+          id: string
+          no_shows: number
+          positions: number
+          starts_at: string
+          state: string
+          status: string
+          title: string
+        }[]
+      }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
