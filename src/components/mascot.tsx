@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const set = (layer: string) => ({ src: `/mascote-${layer}-240.webp`, srcSet: `/mascote-${layer}-240.webp 1x, /mascote-${layer}-480.webp 2x` });
@@ -13,10 +14,13 @@ const EYES = [
  * Motion in styles.css (.mascot-*), off with reduced motion.
  */
 export function Mascot({ className }: { className?: string }) {
+  // Tap: he jumps, spins and waves faster for a moment (decorative fun, not an action).
+  const [tapped, setTapped] = useState(0);
   return (
-    <span aria-hidden="true" className={cn("pointer-events-none relative inline-block shrink-0 select-none", className)} style={{ aspectRatio: "1295 / 1195" }}>
+    <span aria-hidden="true" onClick={() => setTapped((n) => n + 1)}
+      className={cn("relative inline-block shrink-0 cursor-pointer select-none [-webkit-tap-highlight-color:transparent]", className)} style={{ aspectRatio: "1295 / 1195" }}>
       <span className="mascot-shadow absolute bottom-[-3%] left-[14%] h-[7%] w-[66%] rounded-[50%]" style={{ background: "radial-gradient(closest-side, rgba(40,10,60,.28), transparent)" }} />
-      <span className="mascot-anim absolute inset-0">
+      <span key={tapped} className={cn("mascot-anim absolute inset-0", tapped > 0 && "mascot-tap")}>
         <img {...set("leg-l")} alt="" decoding="async" className="mascot-leg-l absolute inset-0 size-full" />
         <img {...set("leg-r")} alt="" decoding="async" className="mascot-leg-r absolute inset-0 size-full" />
         <span className="absolute inset-0">
