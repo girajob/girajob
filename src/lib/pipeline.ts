@@ -42,11 +42,32 @@ export const FILTERS: { id: string; label: string; stages: Stage[] | null }[] = 
 export const LATE_AFTER_MIN = 15;
 export const REMIND_EVERY_H = 2;
 
+const OUT_STAGES = ["recusado", "desistiu", "cancelado", "faltou"];
+
+/**
+ * One line per person: the same worker may apply, give up and apply again to one job (each try is a row of job_pipeline).
+ * Keeps the current try (the newest one still active, else the newest) and summarizes the earlier ones in history,
+ * e.g. ["Desistiu da vaga 1×", "Recusou a presença 1×"].
+ */
+export function onePerPerson<T extends PipelineRow>(rows: T[], now = new Date()): (T & { history: string[] })[] {
+  const byPro = new Map<string, T[]>();
+  for (const r of rows) byPro.set(r.professional_id, [...(byPro.get(r.professional_id) ?? []), r]);
+  const out: (T & { history: string[] })[] = [];
+  for (const tries of byPro.values()) {
+    const newest = [...tries].sort((a, b) => b.applied_at.localeCompare(a.applied_at));
+    const current = newest.find((r) => !OUT_STAGES.includes(r.stage)) ?? newest[0]!;
+    const counts = new Map<string, number>();
+    for (const r of newest) if (r !== current) { const t = pendency(r, now).text; counts.set(t, (counts.get(t) ?? 0) + 1); }
+    out.push({ ...current, history: [...counts].map(([t, n]) => `${t} ${n}×`) });
+  }
+  return out.sort((a, b) => a.applied_at.localeCompare(b.applied_at));
+}
+
 export function funnelCounts(rows: PipelineRow[]) {
   return FUNNEL.map((f) => ({ ...f, count: rows.filter((r) => (f.stages as string[]).includes(r.stage)).length }));
 }
 
-export function filterRows(rows: PipelineRow[], filter: string) {
+export function filterRows<T extends PipelineRow>(rows: T[], filter: string): T[] {
   const f = FILTERS.find((x) => x.id === filter);
   if (!f?.stages) return rows.filter((r) => r.stage !== "desistiu");
   return rows.filter((r) => (f.stages as string[]).includes(r.stage));
