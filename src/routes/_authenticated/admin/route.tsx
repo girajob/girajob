@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, ReceiptText, Tag, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users } from "lucide-react";
+import { BadgePercent, Bell, ReceiptText, Tag, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users, Megaphone } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
@@ -47,6 +47,7 @@ function AdminLayout() {
     { group: "Financeiro", to: "/admin/planos", label: "Planos", icon: Tag },
     { group: "Financeiro", to: "/admin/vendedores", label: "Vendedores e comissões", icon: BadgePercent, count: c?.seller_withdrawals },
     { group: "Contratação", to: "/admin/atendimento", label: "Atendimento", icon: Inbox, count: c?.support_open, alert: (c?.support_open ?? 0) > 0 },
+    { group: "Divulgação", to: "/admin/campanhas", label: "Campanhas", icon: Megaphone },
     { group: "Divulgação", to: "/admin/avisos", label: "Avisos", icon: Bell },
     { group: "Sistema", to: "/admin/aparencia", label: "Aparência", icon: Palette },
   ];

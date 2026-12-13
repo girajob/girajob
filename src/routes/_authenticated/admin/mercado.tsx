@@ -137,7 +137,7 @@ function MapTab({ args }: { args: Args }) {
           )}
         </section>
         <section className={card}>
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Onde fazer campanha</h2><Link to="/admin/avisos" className="text-sm font-semibold text-primary">Criar aviso</Link></div>
+          <div className="flex items-center justify-between"><h2 className="font-semibold">Onde fazer campanha</h2><Link to="/admin/campanhas" className="text-sm font-semibold text-primary">Criar campanha</Link></div>
           {campaigns.isLoading ? <Spinner /> : !(campaigns.data ?? []).length ? <p className="mt-2 text-sm text-muted-foreground">Nenhum sinal forte no período. Com mais vagas, as sugestões aparecem aqui.</p> : (
             <ul className="mt-3 space-y-3">
               {(campaigns.data ?? []).map((c) => {
@@ -147,6 +147,7 @@ function MapTab({ args }: { args: Args }) {
                     <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-extrabold", c.kind === "falta_gente" ? "bg-destructive-soft text-destructive" : c.kind === "falta_vaga" ? "bg-warning-soft text-cta-ink" : "bg-success-soft text-success")}>{t.tag}</span>
                     <div className="mt-1 font-bold">{t.title}</div>
                     <p className="text-muted-foreground">{t.text}</p>
+                    {c.kind !== "falta_vaga" && <Link to="/admin/campanhas" search={{ cidade: c.city, uf: c.state }} className="mt-1 inline-block text-xs font-bold text-primary">Fazer campanha aqui →</Link>}
                   </li>
                 );
               })}

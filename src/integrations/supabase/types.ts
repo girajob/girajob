@@ -4369,6 +4369,14 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_campaign_preview: { Args: { _city: string; _state: string; _radius_km?: number; _category?: string; _only_worked?: boolean }; Returns: Json }
+      admin_send_campaign: { Args: { _city: string; _state: string; _radius_km: number | null; _category: string | null; _only_worked: boolean; _title: string; _body: string; _job_ids?: string[] }; Returns: Json }
+      admin_campaigns: {
+        Args: Record<PropertyKey, never>
+        Returns: { id: string; created_at: string; city: string; state: string; title: string; sent: number; opened: number; shared: number; signups: number; applications: number }[]
+      }
+      my_campaign: { Args: { _campaign: string }; Returns: Json }
+      mark_campaign_shared: { Args: { _campaign: string }; Returns: undefined }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number

@@ -1,7 +1,7 @@
 export const NOTICE_KINDS = [
   "contratado", "confirmar_presenca", "chamado_reserva", "convite", "evento_alterado",
   "vagas_novas", "pagamento", "empresa_desistencia", "empresa_atraso", "ocorrencia",
-  "nova_candidatura", "admin_empresa", "admin_vaga", "admin_cadastro",
+  "nova_candidatura", "admin_empresa", "admin_vaga", "admin_cadastro", "campanha",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -20,9 +20,10 @@ export const KIND_LABEL: Record<NoticeKind, string> = {
   admin_empresa: "Empresa nova para aprovar",
   admin_vaga: "Vaga nova (para aprovar ou publicada)",
   admin_cadastro: "Cadastro de profissional para aprovar",
+  campanha: "Campanhas da GiraJob (vagas na sua cidade para divulgar)",
 };
 
-export const PRO_KINDS: NoticeKind[] = ["contratado", "confirmar_presenca", "chamado_reserva", "convite", "evento_alterado", "vagas_novas", "pagamento"];
+export const PRO_KINDS: NoticeKind[] = ["contratado", "confirmar_presenca", "chamado_reserva", "convite", "evento_alterado", "vagas_novas", "pagamento", "campanha"];
 export const COMPANY_KINDS: NoticeKind[] = ["nova_candidatura", "empresa_desistencia", "empresa_atraso", "ocorrencia"];
 export const ADMIN_KINDS: NoticeKind[] = ["admin_empresa", "admin_vaga", "admin_cadastro"];
 
