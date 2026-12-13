@@ -75,7 +75,7 @@ function AdminEvent() {
   return (
     <div className="space-y-5">
       <Link to="/admin/eventos" className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> Eventos</Link>
-      <EventPicture banner={d.job.banner_url} className="aspect-[21/9] w-full rounded-2xl sm:aspect-[3/1]" />
+      {d.job.banner_url ? <EventPicture banner={d.job.banner_url} className="aspect-[21/9] w-full rounded-2xl sm:aspect-[3/1]" /> : <EventPicture banner={null} logo={d.company.logo_url} className="size-20 rounded-2xl" />}
       <PageHeader title={d.job.title} subtitle={`${d.company.name} · ${d.job.venue ? `${d.job.venue} · ` : ""}${d.job.city}/${d.job.state} · ${fmtShift(d.job.starts_at, d.job.ends_at)}`} />
       <section className="grid gap-3 sm:grid-cols-4">
         {[["Contratados", `${d.team.filter((p) => p.status !== "cancelled").length}/${d.job.positions}`], ["Candidaturas", d.job.applications],

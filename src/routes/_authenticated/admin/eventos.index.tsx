@@ -47,7 +47,7 @@ function AdminEvents() {
           {list.data.map((j) => (
             <li key={j.id}>
               <Link to="/admin/eventos/$id" params={{ id: j.id }} className="flex gap-3 rounded-2xl border bg-card p-3 shadow-card transition hover:border-primary">
-                <EventPicture banner={j.banner_url} className="size-20 shrink-0 rounded-xl sm:size-24" />
+                <EventPicture banner={j.banner_url} logo={j.logo_url} className="size-20 shrink-0 rounded-xl sm:size-24" />
                 <span className="min-w-0 flex-1 space-y-1">
                   <span className="line-clamp-2 font-bold leading-snug">{j.title}</span>
                   <span className="block truncate text-sm text-muted-foreground">{j.company_name}</span>
