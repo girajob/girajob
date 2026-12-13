@@ -60,6 +60,12 @@ describe("busca de endereço", () => {
     const found = (async () => new Response(JSON.stringify({ features: [{ center: [-46.651918, -23.564886] }] }))) as unknown as typeof fetch;
     await expect(geocode(address, "k", found)).resolves.toEqual({ ok: true, lat: -23.564886, lng: -46.651918 });
   });
+  it("recusa o endereço achado em outra cidade (mesma rua, cidade errada)", async () => {
+    // 1st answer: the address (Belo Horizonte); 2nd: the city asked (São Miguel Arcanjo).
+    const answers = [[-43.94, -19.92], [-47.99, -23.88]];
+    const wrong = (async () => new Response(JSON.stringify({ features: [{ center: answers.shift() }] }))) as unknown as typeof fetch;
+    await expect(geocode({ address: "Rua Tal 10", city: "São Miguel Arcanjo", state: "SP" }, "k", wrong)).resolves.toEqual({ ok: false, reason: "other_city" });
+  });
 });
 
 describe("acesso às imagens do mapa", () => {

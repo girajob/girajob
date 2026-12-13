@@ -101,7 +101,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
   const [cep, setCep] = useState("");
   const [pin, setPin] = useState<Pos | null>(null);
   const [radius, setRadius] = useState<number>(source?.checkin_radius_m ?? DEFAULT_CHECKIN_RADIUS);
-  const [geo, setGeo] = useState<"idle" | "loading" | "failed">("idle");
+  const [geo, setGeo] = useState<"idle" | "loading" | "failed" | "other_city">("idle");
   const lastLookup = useRef(source ? ["", source.address ?? "", source.city, source.state].join("|") : "");
   useEffect(() => {
     if (savedPoint.data && !pin) setPin({ lat: Number(savedPoint.data.checkin_lat), lng: Number(savedPoint.data.checkin_lng) });
@@ -118,6 +118,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
     try {
       const r = await findOnMap({ data: { address, city, state, ...(digits.length === 8 ? { cep: digits } : {}) } });
       if (r.ok) { const found = { lat: r.lat, lng: r.lng }; setPin(found); setGeo("idle"); return found; }
+      if (r.reason === "other_city") { setPin(null); setGeo("other_city"); return null; }
     } catch { /* the job is saved without a position */ }
     setGeo("failed");
     return null;
@@ -384,6 +385,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             ? <LocationPicker value={pin} onChange={setPin} radius={radius} onRadius={setRadius} />
             : <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 text-primary" /> Informe o endereço com número para a vaga aparecer no mapa e para marcar o ponto do check-in.</p>}
           {geo === "failed" && <p role="alert" className="text-sm font-semibold text-destructive">{GEOCODE_FAILED_MESSAGE}</p>}
+          {geo === "other_city" && <p role="alert" className="text-sm font-semibold text-destructive">O endereço encontrado fica em outra cidade, não em {f.city.trim()}/{f.state.trim().toUpperCase()}. Confira a cidade, o CEP e o número. Enquanto isso, a vaga aparece no mapa pelo centro da cidade e o check-in pela localização fica desligado.</p>}
           <Button type="button" variant="outline" size="sm" disabled={geo === "loading" || !f.address.trim() || !f.city.trim()} onClick={() => void locate(true)}>
             <MapPin /> {geo === "loading" ? "Procurando…" : pin ? "Procurar o endereço de novo" : "Localizar no mapa"}
           </Button>
