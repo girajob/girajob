@@ -9,6 +9,7 @@ import { brl, fmtShift, fmtTime } from "@/lib/format";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { cityLabel } from "@/lib/travel";
 import { cn } from "@/lib/utils";
+import { EventPicture } from "@/components/event-picture";
 
 /** Admin view of one job: the hired team with exact ratings and whether each person fits the role. */
 export const Route = createFileRoute("/_authenticated/admin/eventos/$id")({
@@ -28,8 +29,8 @@ type Applicant = { id: string; name: string; avatar_url: string | null; status: 
   hired: boolean; profile_status: string | null; distance_km: number | null; travel_city: string | null; rating: number | null; has_function: boolean };
 type Detail = {
   applicants: Applicant[];
-  job: { id: string; title: string; description: string | null; address: string | null; published_at: string | null; status: string; approval: string; city: string; state: string; venue: string | null; starts_at: string; ends_at: string; positions: number; pay: number; payer: string; applications: number };
-  company: { id: string; name: string; city: string | null; state: string | null };
+  job: { id: string; title: string; description: string | null; address: string | null; published_at: string | null; status: string; approval: string; city: string; state: string; venue: string | null; banner_url: string | null; starts_at: string; ends_at: string; positions: number; pay: number; payer: string; applications: number };
+  company: { id: string; name: string; logo_url: string | null; city: string | null; state: string | null };
   roles: { id: string; label: string; positions: number; pay: number; category: string | null; hired: number }[];
   team: Person[];
 };
@@ -74,6 +75,7 @@ function AdminEvent() {
   return (
     <div className="space-y-5">
       <Link to="/admin/eventos" className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> Eventos</Link>
+      <EventPicture banner={d.job.banner_url} className="aspect-[21/9] w-full rounded-2xl sm:aspect-[3/1]" />
       <PageHeader title={d.job.title} subtitle={`${d.company.name} · ${d.job.venue ? `${d.job.venue} · ` : ""}${d.job.city}/${d.job.state} · ${fmtShift(d.job.starts_at, d.job.ends_at)}`} />
       <section className="grid gap-3 sm:grid-cols-4">
         {[["Contratados", `${d.team.filter((p) => p.status !== "cancelled").length}/${d.job.positions}`], ["Candidaturas", d.job.applications],
