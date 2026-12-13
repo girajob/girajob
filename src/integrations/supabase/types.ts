@@ -373,6 +373,97 @@ export type Database = {
           },
         ]
       }
+      campaign_recipients: {
+        Row: {
+          campaign_id: string
+          opened_at: string | null
+          professional_id: string
+          shared_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          opened_at?: string | null
+          professional_id: string
+          shared_at?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          opened_at?: string | null
+          professional_id?: string
+          shared_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_recipients_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_recipients_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          body: string
+          category_id: string | null
+          city: string
+          created_at: string
+          created_by: string
+          id: string
+          job_ids: string[]
+          only_worked: boolean
+          radius_km: number | null
+          sent_count: number
+          state: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          category_id?: string | null
+          city: string
+          created_at?: string
+          created_by: string
+          id?: string
+          job_ids?: string[]
+          only_worked?: boolean
+          radius_km?: number | null
+          sent_count?: number
+          state: string
+          title: string
+        }
+        Update: {
+          body?: string
+          category_id?: string | null
+          city?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          job_ids?: string[]
+          only_worked?: boolean
+          radius_km?: number | null
+          sent_count?: number
+          state?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "professional_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       category_requests: {
         Row: {
           category_id: string | null
@@ -3654,6 +3745,31 @@ export type Database = {
           status: string
         }[]
       }
+      admin_campaign_preview: {
+        Args: {
+          _category?: string
+          _city: string
+          _only_worked?: boolean
+          _radius_km?: number
+          _state: string
+        }
+        Returns: Json
+      }
+      admin_campaigns: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          applications: number
+          city: string
+          created_at: string
+          id: string
+          opened: number
+          sent: number
+          shared: number
+          signups: number
+          state: string
+          title: string
+        }[]
+      }
       admin_cancel_billing: { Args: { _payment: string }; Returns: undefined }
       admin_cancel_seller_invite: {
         Args: { _token: string }
@@ -4172,6 +4288,19 @@ export type Database = {
           workers_worked: number
         }[]
       }
+      admin_send_campaign: {
+        Args: {
+          _body: string
+          _category: string
+          _city: string
+          _job_ids?: string[]
+          _only_worked: boolean
+          _radius_km: number
+          _state: string
+          _title: string
+        }
+        Returns: Json
+      }
       admin_set_company_plan: {
         Args: {
           _charge_now?: boolean
@@ -4372,6 +4501,18 @@ export type Database = {
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
+      }
+      campaign_audience: {
+        Args: {
+          _category: string
+          _city: string
+          _only_worked: boolean
+          _radius_km: number
+          _state: string
+        }
+        Returns: {
+          professional_id: string
+        }[]
       }
       can_read_linked_media: {
         Args: { _bucket: string; _path: string }
@@ -4996,6 +5137,7 @@ export type Database = {
         Args: { _booking: string; _reason: string }
         Returns: string
       }
+      mark_campaign_shared: { Args: { _campaign: string }; Returns: undefined }
       mark_payments_paid: {
         Args: {
           _method: string
@@ -5045,6 +5187,7 @@ export type Database = {
           status: string
         }[]
       }
+      my_campaign: { Args: { _campaign: string }; Returns: Json }
       my_company_sees_ratings: { Args: { _company: string }; Returns: boolean }
       my_earnings: {
         Args: { _month: string }
