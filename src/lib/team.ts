@@ -25,6 +25,7 @@ export type TeamRef = { team_id: string; name: string; role_label: string };
 export type TeamPerson = {
   professional_id: string; full_name: string; avatar_url: string | null; is_favorite: boolean; note: string | null;
   teams: TeamRef[]; roles: string[]; avg_rating: number | null; jobs_with_company: number; free_on_date: boolean | null;
+  last_worked_at?: string | null; no_shows?: number; lates?: number;
 };
 
 const same = (a: string, b: string) => a.trim().toLocaleLowerCase("pt-BR") === b.trim().toLocaleLowerCase("pt-BR");
@@ -62,3 +63,23 @@ export function matchTeamRoles<M extends { role_label: string }, R extends { id:
 
 export const initials = (name: string | null | undefined) =>
   (name ?? "Profissional").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("");
+
+export type TeamSort = "mais" | "recente" | "nome" | "livres";
+export const TEAM_SORTS: { id: TeamSort; label: string }[] = [
+  { id: "mais", label: "Mais trabalhos com você" },
+  { id: "recente", label: "Trabalhou por último" },
+  { id: "livres", label: "Livres no dia primeiro" },
+  { id: "nome", label: "Nome (A–Z)" },
+];
+
+/** Orders the favorites list; ties fall back to the name. */
+export function sortTeam<T extends TeamPerson>(people: T[], sort: TeamSort): T[] {
+  const name = (a: T, b: T) => a.full_name.localeCompare(b.full_name, "pt-BR");
+  const by: Record<TeamSort, (a: T, b: T) => number> = {
+    mais: (a, b) => b.jobs_with_company - a.jobs_with_company || name(a, b),
+    recente: (a, b) => (b.last_worked_at ?? "").localeCompare(a.last_worked_at ?? "") || name(a, b),
+    livres: (a, b) => Number(b.free_on_date === true) - Number(a.free_on_date === true) || b.jobs_with_company - a.jobs_with_company || name(a, b),
+    nome: name,
+  };
+  return [...people].sort(by[sort]);
+}

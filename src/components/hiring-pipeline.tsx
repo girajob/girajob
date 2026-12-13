@@ -101,13 +101,13 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
       </div>
 
       <ul className="divide-y">
-        {shown.map((r) => {
+        {shown.map((r, i) => {
           const p = pendency(r);
           return (
             <li key={r.application_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
               <PersonPhoto path={r.avatar_url} name={r.full_name} className="size-10 text-sm" />
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
+                <span className="block truncate font-semibold"><span className="mr-1.5 text-xs font-extrabold text-muted-foreground tabular-nums">{i + 1}.</span>{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
                 <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
                 {r.history.length > 0 && <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground" title="Tentativas anteriores nesta vaga"><History className="size-3 shrink-0" /> Antes: {r.history.join(" · ").toLowerCase()}</span>}
                 {travelOf(r.application_id) && <span className={`mt-0.5 block text-xs font-semibold ${{ near: "text-success", far: "text-cta-ink", info: "text-muted-foreground" }[travelOf(r.application_id)!.tone]}`}><MapPin className="inline size-3" /> {travelOf(r.application_id)!.text}</span>}

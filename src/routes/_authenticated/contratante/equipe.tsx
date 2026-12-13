@@ -15,8 +15,8 @@ import { BlockedProfessionals } from "@/components/block-professional";
 import { useMe } from "@/lib/session";
 import { myTeamQuery, openJobsForInviteQuery, teamsQuery } from "@/lib/team-queries";
 import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
-import { allRoles, dayLabel, eventDay, filterByRole, initials, matchTeamRoles, personRoles, type TeamPerson } from "@/lib/team";
-import { brl, errMsg, fmtShift } from "@/lib/format";
+import { allRoles, dayLabel, eventDay, filterByRole, initials, matchTeamRoles, personRoles, sortTeam, TEAM_SORTS, type TeamPerson, type TeamSort } from "@/lib/team";
+import { brl, errMsg, fmtDate, fmtShift } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/contratante/equipe")({
   head: () => ({ meta: [{ title: "Minha equipe — GiraJob" }, { name: "description", content: "Seus profissionais favoritos e equipes prontas para convidar para as próximas vagas." }, { property: "og:title", content: "Minha equipe — GiraJob" }, { property: "og:description", content: "Favoritos e equipes do contratante GiraJob." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -59,12 +59,13 @@ function Favorites({ companyId }: { companyId: string }) {
   const team = useQuery(myTeamQuery(companyId, day || null));
   const badges = useRatingBadges((team.data ?? []).map((x) => x.professional_id));
   const favorites = (team.data ?? []).filter((p) => p.is_favorite);
-  const shown = filterByRole(favorites, role);
+  const [sort, setSort] = useState<TeamSort>("mais");
+  const shown = sortTeam(filterByRole(favorites, role), sort);
   const chosen = selected.filter((id) => favorites.some((p) => p.professional_id === id));
 
   const [photo, setPhoto] = useState<TeamPerson | null>(null);
   async function remove(p: TeamPerson) {
-    const { error } = await supabase.from("company_favorites").delete().eq("company_id", companyId).eq("professional_id", p.professional_id);
+    const { error } = await supabase.rpc("remove_favorite", { _company: companyId, _professional: p.professional_id });
     if (error) { toast.error(errMsg(error)); return; }
     toast.success(`${p.full_name} saiu dos favoritos`);
     qc.invalidateQueries({ queryKey: ["my-team"] });
@@ -72,7 +73,7 @@ function Favorites({ companyId }: { companyId: string }) {
   async function saveNote(p: TeamPerson, note: string) {
     const value = note.trim() || null;
     if (value === (p.note ?? null)) return true;
-    const { error } = await supabase.from("company_favorites").update({ note: value }).eq("company_id", companyId).eq("professional_id", p.professional_id);
+    const { error } = await supabase.rpc("set_favorite_note", { _company: companyId, _professional: p.professional_id, _note: value ?? "" });
     if (error) { toast.error(errMsg(error)); return false; }
     toast.success("Anotação salva");
     await qc.invalidateQueries({ queryKey: ["my-team"] });
@@ -86,7 +87,7 @@ function Favorites({ companyId }: { companyId: string }) {
   }
   return (
     <div className="space-y-4 pt-2">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Cargo">
           <select className={SELECT} value={role} onChange={(e) => setRole(e.target.value)} aria-label="Filtrar por cargo">
             <option value="">Todos os cargos</option>
@@ -96,10 +97,15 @@ function Favorites({ companyId }: { companyId: string }) {
         <Field label="Ver quem está livre no dia">
           <Input type="date" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Ver quem está livre no dia" />
         </Field>
+        <Field label="Ordenar por">
+          <select className={SELECT} value={sort} onChange={(e) => setSort(e.target.value as TeamSort)} aria-label="Ordenar por">
+            {TEAM_SORTS.map((o) => <option key={o.id} value={o.id} disabled={o.id === "livres" && !day}>{o.label}{o.id === "livres" && !day ? " (escolha o dia)" : ""}</option>)}
+          </select>
+        </Field>
       </div>
       {!shown.length ? <EmptyState icon={Users} title="Ninguém com esse cargo" /> : (
         <ul className="grid gap-3 md:grid-cols-2">
-          {shown.map((p) => {
+          {shown.map((p, i) => {
             const on = chosen.includes(p.professional_id);
             return (
               <li key={p.professional_id} className={`rounded-2xl border bg-card p-4 shadow-card ${on ? "border-primary" : ""}`}>
@@ -110,10 +116,15 @@ function Favorites({ companyId }: { companyId: string }) {
                     <PersonPhoto path={p.avatar_url} name={p.full_name} className="size-14 text-lg" />
                   </button>
                   <div className="min-w-0">
-                    <div className="truncate font-bold">{p.full_name}</div>
+                    <div className="truncate font-bold"><span className="mr-1.5 text-sm font-extrabold text-muted-foreground tabular-nums">{i + 1}.</span>{p.full_name}</div>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
                       <RatingBadgeView b={badges.data?.get(p.professional_id)} />
                       <span>{p.jobs_with_company} {p.jobs_with_company === 1 ? "trabalho" : "trabalhos"} com você</span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs">
+                      <span className="text-muted-foreground">{p.last_worked_at ? `Último trabalho: ${fmtDate(p.last_worked_at)}` : "Ainda não trabalhou com você"}</span>
+                      {(p.no_shows ?? 0) > 0 && <span className="font-semibold text-destructive">{p.no_shows} {p.no_shows === 1 ? "falta" : "faltas"}</span>}
+                      {(p.lates ?? 0) > 0 && <span className="font-semibold text-cta-ink">{p.lates} {p.lates === 1 ? "atraso" : "atrasos"}</span>}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {personRoles(p).map((r) => <span key={r} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{r}</span>)}
