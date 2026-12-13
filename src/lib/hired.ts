@@ -1,6 +1,8 @@
 // "Você foi contratado!" on opening the worker app: hires this device has not celebrated yet. The push may never have
 // reached this phone (another account was signed in on it, or notices are off), so the app shows it once on its own.
 const KEY = "gj-hired-seen";
+/** Fired when a hire is marked seen, so open screens switch to the compact "Contratado" card. */
+export const SEEN_EVENT = "gj-hired-seen";
 export const HIRED_RECENT_DAYS = 3;
 
 type B = { id: string; status: string; created_at: string; ends_at: string; checked_in_at?: string | null; checked_out_at?: string | null };
@@ -22,4 +24,5 @@ export function markHiresSeen(ids: string[]) {
     const all = [...readSeenHires(), ...ids].slice(-200);
     localStorage.setItem(KEY, JSON.stringify([...new Set(all)]));
   } catch { /* private mode: shown again next time */ }
+  try { window.dispatchEvent(new Event(SEEN_EVENT)); } catch { /* not in a browser */ }
 }
