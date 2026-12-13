@@ -50,7 +50,13 @@ function Payments() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("company_payment_overview", { _company: cid });
       if (error) throw error;
-      return (data ?? []).map((e) => ({ ...e, to_pay_amount: Number(e.to_pay_amount) })) as EventPay[];
+      const ids = (data ?? []).map((e) => e.job_id);
+      const closed = new Set<string>();
+      if (ids.length) {
+        const st = await supabase.from("jobs").select("id").in("id", ids).eq("status", "closed");
+        for (const r of st.data ?? []) closed.add(r.id);
+      }
+      return (data ?? []).map((e) => ({ ...e, to_pay_amount: Number(e.to_pay_amount), closed: closed.has(e.job_id) })) as EventPay[];
     },
   });
   const groups = useMemo(() => groupEvents(overview.data ?? []), [overview.data]);
