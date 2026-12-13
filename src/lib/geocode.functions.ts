@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { geocode, makeTileToken } from "./geocode.server";
+import { geocode, makeTileToken, searchPlaces } from "./geocode.server";
 
 const Address = z.object({
   cep: z.string().max(12).optional(),
@@ -24,3 +24,9 @@ export const getMapSession = createServerFn({ method: "GET" })
     if (!process.env["MAPTILER_API_KEY"] || !secret) return { token: null as string | null };
     return { token: (await makeTileToken(secret)) as string | null };
   });
+
+/** Place suggestions for the job form ("Arena MRV"); empty when the map provider is not configured. */
+export const findPlaces = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ q: z.string().max(120) }).parse(d))
+  .handler(async ({ data }) => searchPlaces(data.q, process.env["MAPTILER_API_KEY"]));
