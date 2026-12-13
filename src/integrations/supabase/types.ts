@@ -4498,32 +4498,6 @@ export type Database = {
         }
         Returns: Json
       }
-      save_training_material: { Args: { _id: string | null; _company: string; _title: string; _description: string | null; _kind: string; _file_path: string | null; _url: string | null; _categories: string[]; _job?: string | null }; Returns: string }
-      job_training_materials: {
-        Args: { _job: string }
-        Returns: { id: string; title: string; description: string | null; kind: string; file_path: string | null; url: string | null; categories: string[]; category_names: string[]; for_job: boolean }[]
-      }
-      archive_training_material: { Args: { _id: string }; Returns: undefined }
-      company_training_materials: {
-        Args: { _company: string }
-        Returns: { id: string; title: string; description: string | null; kind: string; file_path: string | null; url: string | null; categories: string[]; category_names: string[]; people: number; acknowledged: number; created_at: string }[]
-      }
-      my_training: {
-        Args: { _booking: string }
-        Returns: { material_id: string; title: string; description: string | null; kind: string; file_path: string | null; url: string | null; opened_at: string | null; acknowledged_at: string | null; questions: Json }[]
-      }
-      my_training_pending: { Args: Record<PropertyKey, never>; Returns: { booking_id: string; total: number; pending: number }[] }
-      training_mark: { Args: { _booking: string; _material: string; _ack: boolean }; Returns: undefined }
-      training_ask: { Args: { _booking: string; _material: string; _question: string }; Returns: string }
-      job_training_status: {
-        Args: { _job: string }
-        Returns: { booking_id: string; professional_id: string; full_name: string; role_label: string | null; first_time: boolean; total: number; opened: number; acknowledged: number; open_questions: number }[]
-      }
-      job_training_questions: {
-        Args: { _job: string }
-        Returns: { id: string; booking_id: string; full_name: string; material: string; question: string; asked_at: string; answer: string | null; answered_at: string | null }[]
-      }
-      answer_training_question: { Args: { _question: string; _answer: string }; Returns: undefined }
       call_waitlist_internal: {
         Args: { _job: string; _now: string; _role: string }
         Returns: number
