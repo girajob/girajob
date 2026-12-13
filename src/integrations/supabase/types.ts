@@ -4130,12 +4130,14 @@ export type Database = {
         Args: { _limit?: number; _q?: string; _when?: string }
         Returns: {
           approval: string
+          banner_url: string
           city: string
           company_name: string
           ends_at: string
           entered: number
           hired: number
           id: string
+          logo_url: string
           no_shows: number
           positions: number
           starts_at: string
