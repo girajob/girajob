@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           created_at: string
           distance_km: number | null
+          filled_notified_at: string | null
           here_at: string | null
           here_km: number | null
           id: string
@@ -34,6 +35,7 @@ export type Database = {
         Insert: {
           created_at?: string
           distance_km?: number | null
+          filled_notified_at?: string | null
           here_at?: string | null
           here_km?: number | null
           id?: string
@@ -49,6 +51,7 @@ export type Database = {
         Update: {
           created_at?: string
           distance_km?: number | null
+          filled_notified_at?: string | null
           here_at?: string | null
           here_km?: number | null
           id?: string
@@ -4261,6 +4264,13 @@ export type Database = {
         Args: { _accept: boolean; _call: string }
         Returns: Json
       }
+      applicant_profile_status: {
+        Args: { _job: string }
+        Returns: {
+          professional_id: string
+          status: string
+        }[]
+      }
       application_day_conflict: {
         Args: { _exclude?: string; _job: string; _pro: string }
         Returns: Json
@@ -5390,6 +5400,10 @@ export type Database = {
       }
       process_late_checkins: {
         Args: { _job?: string; _now?: string }
+        Returns: number
+      }
+      process_open_applications: {
+        Args: { _job?: string; _now: string }
         Returns: number
       }
       process_presence_and_waitlist: {
