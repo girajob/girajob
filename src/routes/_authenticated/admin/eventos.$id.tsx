@@ -19,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/admin/eventos/$id")({
 type Person = {
   booking_id: string; professional_id: string; name: string; avatar_url: string | null; city: string | null; state: string | null; role: string | null;
   pay: number | null; status: string; confirmed: boolean; arrived_at: string | null; checked_in_at: string | null; checked_out_at: string | null;
+  late_min: number | null; lates: number; starts_at: string;
   no_show: boolean; cancel_reason: string | null; exit_outcome: string | null; exit_note: string | null; distance_km: number | null; travel_city: string | null;
   here_km: number | null; rating: number | null; reviews: number; rating_here: number | null; events: number; no_shows: number; late_cancels: number;
   has_function: boolean; function_name: string | null; times_in_function: number; first_time_company: boolean; training_total: number; training_ack: number;
@@ -76,7 +77,7 @@ function AdminEvent() {
       <PageHeader title={d.job.title} subtitle={`${d.company.name} · ${d.job.venue ? `${d.job.venue} · ` : ""}${d.job.city}/${d.job.state} · ${fmtShift(d.job.starts_at, d.job.ends_at)}`} />
       <section className="grid gap-3 sm:grid-cols-4">
         {[["Contratados", `${d.team.filter((p) => p.status !== "cancelled").length}/${d.job.positions}`], ["Candidaturas", d.job.applications],
-          ["Entraram", d.team.filter((p) => p.checked_in_at).length], ["Faltas", d.team.filter((p) => p.no_show).length]].map(([l, v]) => (
+          ["Entraram", d.team.filter((p) => p.checked_in_at).length], ["Faltas / atrasos", `${d.team.filter((p) => p.no_show).length} / ${d.team.filter((p) => p.late_min != null).length}`]].map(([l, v]) => (
           <div key={l as string} className="rounded-2xl border bg-card p-3 text-center shadow-card"><p className="text-xs font-semibold text-muted-foreground">{l}</p><p className="text-2xl font-extrabold tabular-nums">{v}</p></div>
         ))}
       </section>
@@ -114,6 +115,7 @@ function AdminEvent() {
                       <p className="text-sm text-muted-foreground">{p.role ?? "—"} · {cityLabel(p.city)}{p.state ? `/${p.state}` : ""}</p>
                       <div className="mt-1 flex flex-wrap gap-1.5">
                         <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-bold", TONE[s.tone])}>{s.text}</span>
+                        {p.late_min != null && <span className="rounded-md bg-destructive/10 px-1.5 py-0.5 text-xs font-bold text-destructive">Chegou {p.late_min} min atrasado</span>}
                         {p.first_time_company && <span className="rounded-md bg-primary-soft px-1.5 py-0.5 text-xs font-bold text-primary">1ª vez com a empresa</span>}
                       </div>
                     </div>
@@ -123,12 +125,13 @@ function AdminEvent() {
                     <dd className="flex items-center gap-1 font-semibold"><Star className="size-4 fill-cta text-cta" />{p.rating != null ? `${String(Number(p.rating).toFixed(1)).replace(".", ",")} (${p.reviews})` : "Sem avaliações"}</dd>
                     {p.rating_here != null && <><dt className="text-muted-foreground">Nota neste evento</dt><dd className="font-semibold">{p.rating_here} ★</dd></>}
                     <dt className="text-muted-foreground">Eventos feitos</dt><dd className="font-semibold tabular-nums">{p.events}</dd>
+                    <dt className="text-muted-foreground">Atrasos em outros eventos</dt><dd className={cn("font-semibold tabular-nums", p.lates > 0 && "text-destructive")}>{p.lates}</dd>
                     <dt className="text-muted-foreground">Faltas / desistências</dt><dd className={cn("font-semibold tabular-nums", (p.no_shows || p.late_cancels) && "text-destructive")}>{p.no_shows} / {p.late_cancels}</dd>
                     <dt className="text-muted-foreground">Faz {p.function_name ?? "a função"}?</dt>
                     <dd className={cn("flex items-center gap-1 font-semibold", p.has_function ? "text-success" : "text-destructive")}>{p.has_function ? <><CheckCircle2 className="size-4" /> Sim, no cadastro</> : <><TriangleAlert className="size-4" /> Não está no cadastro</>}</dd>
                     <dt className="text-muted-foreground">Já trabalhou nessa função</dt><dd className="font-semibold tabular-nums">{p.times_in_function} {p.times_in_function === 1 ? "vez" : "vezes"}</dd>
                     {p.training_total > 0 && <><dt className="text-muted-foreground">Treinamento</dt><dd className="font-semibold">{p.training_ack}/{p.training_total} ciente</dd></>}
-                    {(p.checked_in_at || p.arrived_at) && <><dt className="text-muted-foreground">Chegada / entrada / saída</dt><dd className="font-semibold tabular-nums">{p.arrived_at ? fmtTime(p.arrived_at) : "—"} / {p.checked_in_at ? fmtTime(p.checked_in_at) : "—"} / {p.checked_out_at ? fmtTime(p.checked_out_at) : "—"}</dd></>}
+                    {(p.checked_in_at || p.arrived_at) && <><dt className="text-muted-foreground">Chegar até · chegou / entrou / saiu</dt><dd className="font-semibold tabular-nums">{fmtTime(p.starts_at)} · {p.arrived_at ? fmtTime(p.arrived_at) : "—"} / {p.checked_in_at ? fmtTime(p.checked_in_at) : "—"} / {p.checked_out_at ? fmtTime(p.checked_out_at) : "—"}</dd></>}
                     {p.travel_city && <><dt className="text-muted-foreground">Outra cidade</dt><dd className="font-semibold">vai estar em {p.travel_city}{p.distance_km != null ? ` (~${Math.round(Number(p.distance_km))} km)` : ""}</dd></>}
                   </dl>
                   {p.exit_note && <p className="mt-2 rounded-lg bg-muted px-2 py-1 text-xs">Motivo da saída: {p.exit_note}</p>}
