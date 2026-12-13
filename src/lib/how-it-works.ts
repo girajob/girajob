@@ -8,7 +8,7 @@ export type GuideStep = { icon: GuideIcon; title: string; text: string; tips?: s
 export type Guide = { audience: "pro" | "company"; title: string; intro: string; steps: GuideStep[]; good: string[]; news: string[] };
 
 /** Raise when the guides gain something people already using the app should see: the home card shows again with "news". */
-export const GUIDE_VERSION = 2;
+export const GUIDE_VERSION = 3;
 
 export function workerGuide(entryHours: number): Guide {
   return {
@@ -30,10 +30,10 @@ export function workerGuide(entryHours: number): Guide {
     ],
     good: ["Chegue no horário e registre a entrada", "Confirme a presença sempre", "Ative os avisos no celular para não perder chamados urgentes", "Mantenha o Pix atualizado no Perfil", "Dúvidas: Fale com a GiraJob"],
     news: [
-      "Vagas por perto: a lista mostra o seu raio; Usar onde estou agora quando você viaja",
-      "Vagas em outras cidades pelo mapa, confirmando que estará lá no dia",
-      "Chamados urgentes depois do início do evento: quem aceitar primeiro fica",
-      "Reserva de prontidão: a empresa pode contratar direto, e você pode dizer Não posso ir",
+      "Não vou poder ir: avise pela Agenda e outra pessoa é chamada",
+      "Precisa sair antes do fim? Toque em Preciso sair antes; a saída é feita na portaria",
+      "Vagas por perto, Usar onde estou agora e vagas em outras cidades pelo mapa",
+      "Chamados urgentes e reserva de prontidão: quem aceitar primeiro fica",
     ],
   };
 }
@@ -56,10 +56,11 @@ export function companyGuide(entryHours: number): Guide {
     ],
     good: ["Publique com antecedência", "Deixe gente na reserva", "Confira as confirmações na véspera", "Abra a Portaria antes do horário", "Pague no prazo combinado"],
     news: [
-      "Equipe contratada com selfie e histórico de cada pessoa",
-      "Contratar todos de uma vez, pela ordem de candidatura",
-      "Candidatos de outras cidades com distância e compromisso de estar lá",
-      "Chamar substituto com o evento começado: link no WhatsApp, anúncio a até 20 km e reserva contratada direto",
+      "Saída antes do fim, em casos isolados: liberar ou dispensar sem pagamento, ou dispensar e pagar",
+      "Aviso na hora quando alguém pede para sair antes",
+      "Selo de avaliação nos candidatos e Contratar todos",
+      "Chamar substituto: link no WhatsApp, anúncio a até 20 km e reserva contratada direto",
+      "Mensagem para Quem trabalhou depois do evento",
     ],
   };
 }
