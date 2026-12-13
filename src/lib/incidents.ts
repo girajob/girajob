@@ -36,3 +36,22 @@ export function liveSeal(e: LiveEvent, now = new Date()): { label: string; tone:
   if (e.late > 0) return { label: e.late === 1 ? "1 atrasado" : `${e.late} atrasados`, tone: "warn" };
   return { label: "Normal", tone: "ok" };
 }
+
+/** One line saying whose turn it is on an open incident (praise and decided ones need none). */
+export function incidentNext(
+  r: { kind: string; status: string; mine: boolean; other_name: string | null; reply: string | null; reply_deadline: string | null },
+  now = new Date(),
+): string | null {
+  if (r.kind === "elogio" || r.status === "resolvida") return null;
+  const who = r.other_name || "a pessoa";
+  if (r.mine) {
+    if (r.reply || r.status === "aberta") return `${who} respondeu. Agora a equipe GiraJob analisa e decide.`;
+    if (!r.reply_deadline) return `Aguardando a resposta de ${who}. Depois a equipe GiraJob decide.`;
+    const d = new Date(r.reply_deadline);
+    if (d <= now) return `O prazo de resposta de ${who} acabou. A equipe GiraJob vai decidir.`;
+    const when = d.toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+    return `Aguardando a resposta de ${who}, até ${when}. Depois a equipe GiraJob decide.`;
+  }
+  if (r.reply) return "Sua resposta foi enviada. A equipe GiraJob analisa e decide.";
+  return null;  // the reply form already says what to do
+}
