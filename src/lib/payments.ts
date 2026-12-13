@@ -4,6 +4,8 @@ export type PayRow = {
   payment_id: string | null; status: string; paid_at: string | null; paid_method: string | null;
   can_undo: boolean | null; not_received_at: string | null; not_received_note: string | null;
   pix_key: string | null; pix_key_type: string | null; city: string | null;
+  /** Left before the end without pay (0126): kept as history, never to pay. */
+  no_pay?: boolean | null; exit_outcome?: string | null; exit_note?: string | null;
 };
 export type PayBoard = { payer: "company" | "girajob"; fee_total: number; rows: PayRow[] };
 export type PayFilter = "todos" | "a_pagar" | "pagos" | "sem_entrada";
@@ -14,14 +16,17 @@ export const PIX_TYPE_LABEL: Record<string, string> = { cpf: "CPF", cnpj: "CNPJ"
 
 export const isPaid = (r: Pick<PayRow, "status">) => r.status === "paid";
 
+export const isNoPay = (r: Pick<PayRow, "no_pay">) => !!r.no_pay;
+
 export function payTotals(rows: PayRow[]) {
+  rows = rows.filter((r) => !isNoPay(r));
   const total = rows.reduce((s, r) => s + Number(r.gross), 0);
   const paid = rows.filter(isPaid).reduce((s, r) => s + Number(r.gross), 0);
   return { total, paid, due: total - paid };
 }
 
 export function matchesPayFilter(r: PayRow, filter: PayFilter) {
-  if (filter === "a_pagar") return !isPaid(r);
+  if (filter === "a_pagar") return !isPaid(r) && !isNoPay(r);
   if (filter === "pagos") return isPaid(r);
   if (filter === "sem_entrada") return !r.entry_at;
   return true;

@@ -33,3 +33,13 @@ describe("tela Pagamentos", () => {
     expect(proPayLabel({ status: "paid", paid_method: "girajob", paid_at: null })).toBe("Pago pela GiraJob");
   });
 });
+
+describe("saída sem pagamento", () => {
+  it("fica fora do total e da aba A pagar", () => {
+    const base = { booking_id: "x", name: "A", role_label: null, entry_at: "2026-12-13T17:50:00Z", exit_at: "2026-12-13T18:48:00Z", payment_id: null,
+      status: "pending", paid_at: null, paid_method: null, can_undo: null, not_received_at: null, not_received_note: null, pix_key: null, pix_key_type: null, city: null };
+    const rows = [{ ...base, gross: 1500, no_pay: true, exit_outcome: "liberado_sem_pagamento" }, { ...base, booking_id: "y", gross: 100 }];
+    expect(payTotals(rows)).toEqual({ total: 100, paid: 0, due: 100 });
+    expect(rows.filter((r) => matchesPayFilter(r, "a_pagar")).map((r) => r.booking_id)).toEqual(["y"]);
+  });
+});

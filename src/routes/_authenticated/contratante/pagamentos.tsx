@@ -1,3 +1,4 @@
+import { EXIT_LABEL } from "@/lib/early-exit";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -13,8 +14,7 @@ import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { pixCopyPaste } from "@/lib/pix";
 import {
   isPaid, matchesPayFilter, METHOD_LABEL, paidStamp, payTotals, PIX_TYPE_LABEL, workedHours,
-  type PayBoard, type PayFilter, type PayMethod, type PayRow,
-} from "@/lib/payments";
+  type PayBoard, type PayFilter, type PayMethod, type PayRow, isNoPay } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 import { PaymentThreadDialog } from "@/components/payment-thread";
 import { firstEvent, groupEvents, payLine, type EventPay, type PayGroup } from "@/lib/payment-overview";
@@ -128,7 +128,7 @@ function Payments() {
   const direct = data?.payer !== "girajob";
   const totals = payTotals(rows);
   const shown = rows.filter((r) => matchesPayFilter(r, filter));
-  const pickedRows = rows.filter((r) => picked.includes(r.booking_id) && !isPaid(r));
+  const pickedRows = rows.filter((r) => picked.includes(r.booking_id) && !isPaid(r) && !isNoPay(r));
   const pickedSum = pickedRows.reduce((s, r) => s + Number(r.gross), 0);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
@@ -280,7 +280,8 @@ type BonusRow = PayRow & { daily: number; bonus: number; dispute: string | null 
 function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread }: {
   row: BonusRow; direct: boolean; picked: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void; onThread: () => void;
 }) {
-  const paid = isPaid(r);
+  const noPay = isNoPay(r);
+  const paid = isPaid(r) || noPay;  // nothing to pay: same controls hidden as a paid row
   const hours = workedHours(r.entry_at, r.exit_at);
   const type = PIX_TYPE_LABEL[r.pix_key_type ?? ""];
   const code = r.pix_key ? pixCopyPaste({ key: r.pix_key, keyType: r.pix_key_type, name: r.name, city: r.city, amount: Number(r.gross) }) : null;
@@ -304,10 +305,12 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread 
         </div>
         <div className="flex items-center gap-3">
           <span className="text-right">
-            <span className="block font-display text-xl font-extrabold">{money(Number(r.gross))}</span>
+            <span className={cn("block font-display text-xl font-extrabold", noPay && "text-muted-foreground line-through")}>{money(Number(r.gross))}</span>
             {r.bonus > 0 && <span className="block text-xs text-muted-foreground">diária {money(r.daily)} + bônus {money(r.bonus)}</span>}
           </span>
-          {paid ? (
+          {noPay ? (
+            <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">{EXIT_LABEL[r.exit_outcome ?? ""] ?? "Sem pagamento"}</span>
+          ) : paid ? (
             <span className="rounded-md bg-success-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-success">
               {r.paid_method === "girajob" ? "Pago pela GiraJob" : `Pago · ${METHOD_LABEL[r.paid_method ?? ""] ?? "Outro"}`}{r.paid_at ? ` · ${paidStamp(r.paid_at)}` : ""}
             </span>
@@ -319,7 +322,9 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread 
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      {noPay ? (
+        <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">Saiu antes do fim sem pagamento: não entra no total nem na lista de Pix.{r.exit_note ? ` Motivo: ${r.exit_note}` : ""}</p>
+      ) : <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {r.pix_key ? (
           <>
             <span className="text-muted-foreground">{direct ? `Pix${type ? ` (${type})` : ""}:` : "Chave cadastrada:"}</span>
@@ -338,7 +343,7 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread 
         )}
         {direct && !paid && <Button size="sm" variant="secondary" className="ml-auto" onClick={onMark}>Marcar como pago</Button>}
         {direct && paid && r.can_undo && <Button size="sm" variant="ghost" className="ml-auto" onClick={onUndo}>Desfazer</Button>}
-      </div>
+      </div>}
       {(r.dispute || r.not_received_at) && (
         <div className={cn("mt-3 flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold", r.dispute === "resolvida" ? "bg-success-soft text-success" : "bg-destructive-soft text-destructive")}>
           <span className="min-w-0 flex-1">
