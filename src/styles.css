@@ -197,21 +197,27 @@
   .mascot-anim, .mascot-leg-l, .mascot-leg-r, .mascot-shadow { animation: none; }
 }
 
-/* Mascot arm waves now and then; eyes blink now and then (scaleY of the purple lids). */
+/* Mascot hands: the right arm waves hello twice in a row, the left thumbs-up pumps; eyes blink now and then. */
 @keyframes mascot-wave {
-  0%, 60%, 100% { transform: rotate(0); }
-  66% { transform: rotate(12deg); }
-  72% { transform: rotate(-3deg); }
-  78% { transform: rotate(12deg); }
-  84% { transform: rotate(-3deg); }
-  90% { transform: rotate(0); }
+  0%, 40%, 100% { transform: rotate(0); }
+  46% { transform: rotate(15deg); }
+  52% { transform: rotate(-4deg); }
+  58% { transform: rotate(15deg); }
+  64% { transform: rotate(-4deg); }
+  70% { transform: rotate(14deg); }
+  78% { transform: rotate(0); }
+}
+@keyframes mascot-thumb {
+  0%, 12%, 24%, 60%, 72%, 84%, 100% { transform: translateY(0) rotate(0); }
+  6%, 18%, 66%, 78% { transform: translateY(-2.5%) rotate(-9deg); }
 }
 @keyframes mascot-blink {
   0%, 92%, 100% { transform: scaleY(0); }
   95% { transform: scaleY(1); }
 }
-.mascot-wave { transform-origin: 73% 41.8%; animation: mascot-wave 4s ease-in-out 1s infinite; }
+.mascot-wave { transform-origin: 73% 41.8%; animation: mascot-wave 3.5s ease-in-out 1s infinite; }
+.mascot-thumb { transform-origin: 7.3% 53.6%; animation: mascot-thumb 3.5s ease-in-out 1.3s infinite; }
 .mascot-blink { transform-origin: 50% 0; transform: scaleY(0); animation: mascot-blink 3.7s ease-in-out 0.6s infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .mascot-wave, .mascot-blink { animation: none; }
+  .mascot-wave, .mascot-thumb, .mascot-blink { animation: none; }
 }

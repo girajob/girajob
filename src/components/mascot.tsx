@@ -9,7 +9,7 @@ const EYES = [
 
 /**
  * GiraJob's mascot. Decorative (alt=""). Layers: each leg (behind the body, swinging from the hip hidden under it),
- * the body with the waving arm behind it and blinking lids, and a floor shadow. He marches in place, stops, then hops.
+ * the body with the waving arm behind it, the thumbs-up hand in front (pumps) and blinking lids, and a floor shadow. He marches in place, stops, then hops.
  * Motion in styles.css (.mascot-*), off with reduced motion.
  */
 export function Mascot({ className }: { className?: string }) {
@@ -22,6 +22,7 @@ export function Mascot({ className }: { className?: string }) {
         <span className="absolute inset-0">
           <img {...set("arm")} alt="" decoding="async" className="mascot-wave absolute inset-0 size-full" />
           <img {...set("body")} alt="" decoding="async" className="absolute inset-0 size-full" />
+          <img {...set("hand-l")} alt="" decoding="async" className="mascot-thumb absolute inset-0 size-full" />
           {EYES.map((e, i) => (
             <span key={i} className="mascot-blink absolute rounded-[50%]"
               style={{ left: `${e.left}%`, top: `${e.top}%`, width: `${e.width}%`, height: `${e.height}%`, background: "radial-gradient(circle at 50% 35%, #ad42e3, #7d1bb6 80%)", borderBottom: "2px solid #3b0d52" }} />
