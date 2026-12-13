@@ -4765,6 +4765,10 @@ export type Database = {
         Args: { _company: string; _plan: string }
         Returns: undefined
       }
+      city_position: {
+        Args: { _city: string; _state: string }
+        Returns: Record<string, unknown>
+      }
       close_substitute_call: { Args: { _call: string }; Returns: undefined }
       close_support: { Args: { _request: string }; Returns: undefined }
       company_area_options: {
@@ -6037,6 +6041,10 @@ export type Database = {
         Returns: undefined
       }
       set_identity_check: { Args: { _distance: number }; Returns: undefined }
+      set_job_area: {
+        Args: { _job: string; _lat: number; _lng: number }
+        Returns: undefined
+      }
       set_job_location: {
         Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined
