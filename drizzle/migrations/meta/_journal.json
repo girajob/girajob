@@ -1044,6 +1044,13 @@
       "when": 1797181461220,
       "tag": "0148_team_history",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1797181462220,
+      "tag": "0149_payment_board_no_pay",
+      "breakpoints": true
     }
   ]
 }
