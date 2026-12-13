@@ -3878,8 +3878,6 @@ export type Database = {
       }
     }
     Functions: {
-      remove_favorite: { Args: { _company: string; _professional: string }; Returns: undefined }
-      set_favorite_note: { Args: { _company: string; _note: string; _professional: string }; Returns: undefined }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
@@ -5614,9 +5612,6 @@ export type Database = {
           full_name: string
           is_favorite: boolean
           jobs_with_company: number
-          last_worked_at: string | null
-          lates: number
-          no_shows: number
           note: string
           professional_id: string
           roles: string[]
