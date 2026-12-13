@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  BadgeCheck, BarChart3, Bell, Building2, CircleCheck, DoorOpen, Lightbulb, LogOut, Map, Megaphone, QrCode,
+  BadgeCheck, BarChart3, Bell, Building2, CircleCheck, DoorOpen, GraduationCap, Lightbulb, LogOut, Map, Megaphone, QrCode,
   Receipt, Search, Send, ShieldCheck, Siren, Sparkles, Star, UserRound, UsersRound, Wallet, X, type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { companyGuide, guideCardMode, markGuideSeen, workerGuide, type Guide, ty
 
 const ICONS: Record<GuideIcon, LucideIcon> = {
   user: UserRound, search: Search, send: Send, badge: BadgeCheck, bell: Bell, qr: QrCode, logout: LogOut, wallet: Wallet,
-  star: Star, building: Building2, megaphone: Megaphone, users: UsersRound, door: DoorOpen, receipt: Receipt, chart: BarChart3, shield: ShieldCheck, map: Map, siren: Siren,
+  star: Star, building: Building2, megaphone: Megaphone, users: UsersRound, door: DoorOpen, receipt: Receipt, chart: BarChart3, shield: ShieldCheck, map: Map, siren: Siren, learn: GraduationCap,
 };
 /** Hours before the start when entries open (platform default; admin can change it). */
 export const ENTRY_HOURS = 3;
