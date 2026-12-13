@@ -11,11 +11,11 @@ describe("tela Pagamentos", () => {
   const rows = [row({ gross: 220 }), row({ gross: 180, status: "paid" }), row({ gross: 150, entry_at: null, exit_at: null, payment_id: null })];
 
   it("total da equipe, já pago e falta pagar", () => {
-    expect(payTotals(rows)).toEqual({ total: 550, paid: 180, due: 370 });
+    expect(payTotals(rows)).toEqual({ total: 400, paid: 180, due: 220 });  // who never entered is not owed
   });
 
   it("filtros A pagar, Pagos e Sem entrada", () => {
-    expect(rows.filter((r) => matchesPayFilter(r, "a_pagar")).map((r) => r.gross)).toEqual([220, 150]);
+    expect(rows.filter((r) => matchesPayFilter(r, "a_pagar")).map((r) => r.gross)).toEqual([220]);
     expect(rows.filter((r) => matchesPayFilter(r, "pagos")).map((r) => r.gross)).toEqual([180]);
     expect(rows.filter((r) => matchesPayFilter(r, "sem_entrada")).map((r) => r.gross)).toEqual([150]);
     expect(rows.filter((r) => matchesPayFilter(r, "todos"))).toHaveLength(3);
@@ -41,5 +41,16 @@ describe("saída sem pagamento", () => {
     const rows = [{ ...base, gross: 1500, no_pay: true, exit_outcome: "liberado_sem_pagamento" }, { ...base, booking_id: "y", gross: 100 }];
     expect(payTotals(rows)).toEqual({ total: 100, paid: 0, due: 100 });
     expect(rows.filter((r) => matchesPayFilter(r, "a_pagar")).map((r) => r.booking_id)).toEqual(["y"]);
+  });
+});
+
+describe("quem não entrou", () => {
+  it("não conta no Falta pagar nem na aba A pagar, mas aparece em Sem entrada", () => {
+    const base = { booking_id: "x", name: "A", role_label: null, exit_at: null, payment_id: null, status: "pending", paid_at: null, paid_method: null,
+      can_undo: null, not_received_at: null, not_received_note: null, pix_key: null, pix_key_type: null, city: null };
+    const rows = [{ ...base, entry_at: null, gross: 150 }, { ...base, booking_id: "y", entry_at: "2026-12-13T20:00:00Z", gross: 100 }];
+    expect(payTotals(rows)).toEqual({ total: 100, paid: 0, due: 100 });
+    expect(rows.filter((r) => matchesPayFilter(r, "a_pagar")).map((r) => r.booking_id)).toEqual(["y"]);
+    expect(rows.filter((r) => matchesPayFilter(r, "sem_entrada")).map((r) => r.booking_id)).toEqual(["x"]);
   });
 });
