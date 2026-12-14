@@ -1,3 +1,4 @@
+import { MascotPose } from "@/components/mascot-pose";
 import { Mascot } from "@/components/mascot";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -28,7 +29,7 @@ export function HowItWorks({ guide }: { guide: Guide }) {
             <h1 className="mt-2 text-2xl font-extrabold md:text-3xl">{guide.title}</h1>
             <p className="mt-2 max-w-xl text-sm opacity-90 md:text-base">{guide.intro}</p>
           </div>
-          <Mascot className="w-24 shrink-0 drop-shadow-lg sm:w-36 md:w-44" />
+          <Mascot entrance="como-funciona" className="w-24 shrink-0 drop-shadow-lg sm:w-36 md:w-44" />
         </div>
         <ol className="relative mt-5 flex flex-wrap gap-2" aria-label="Resumo dos passos">
           {guide.steps.map((s, i) => {
@@ -101,7 +102,7 @@ export function HowItWorksCard({ audience }: { audience: "pro" | "company" }) {
   return (
     <section className="relative rounded-2xl border border-primary/30 bg-primary/5 p-4 pr-10">
       <div className="flex items-center gap-3">
-      <Mascot className="w-16 shrink-0 self-center sm:w-20" />
+      <MascotPose pose="ideia" className="w-14 shrink-0 self-center sm:w-16" />
       <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           {mode === "novo" ? <>

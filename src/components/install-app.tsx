@@ -1,5 +1,6 @@
+import { MascotPose } from "@/components/mascot-pose";
 import { useState } from "react";
-import { Share, Smartphone, SquarePlus, X } from "lucide-react";
+import { Share, SquarePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstall } from "@/lib/install";
 
@@ -14,7 +15,7 @@ export function InstallAppCard({ audience }: { audience: "pro" | "company" }) {
   const why = audience === "pro" ? "Vagas, agenda e avisos na tela inicial, como um aplicativo." : "Vagas, check-in e portaria na tela inicial, como um aplicativo.";
   return (
     <section className="relative flex items-start gap-3 rounded-2xl border bg-card p-4 shadow-card">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Smartphone className="size-5" /></span>
+      <MascotPose pose="celular" className="w-14" />
       <div className="min-w-0 flex-1 pr-6">
         <p className="font-bold">Instale o GiraJob no celular</p>
         <p className="text-sm text-muted-foreground">{why} Não ocupa espaço como os apps da loja.</p>
