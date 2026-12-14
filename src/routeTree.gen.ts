@@ -42,6 +42,7 @@ import { Route as AuthenticatedAdminEmpresasRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin/financeiro'
 import { Route as AuthenticatedAdminMercadoRouteImport } from './routes/_authenticated/admin/mercado'
 import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_authenticated/admin/ocorrencias'
+import { Route as AuthenticatedAdminPagamentosEquipesRouteImport } from './routes/_authenticated/admin/pagamentos-equipes'
 import { Route as AuthenticatedAdminPlanosRouteImport } from './routes/_authenticated/admin/planos'
 import { Route as AuthenticatedAdminRankingRouteImport } from './routes/_authenticated/admin/ranking'
 import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin/relatorios'
@@ -281,6 +282,12 @@ const AuthenticatedAdminOcorrenciasRoute =
   AuthenticatedAdminOcorrenciasRouteImport.update({
     id: '/ocorrencias',
     path: '/ocorrencias',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminPagamentosEquipesRoute =
+  AuthenticatedAdminPagamentosEquipesRouteImport.update({
+    id: '/pagamentos-equipes',
+    path: '/pagamentos-equipes',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminPlanosRoute =
@@ -662,6 +669,7 @@ export interface FileRoutesByFullPath {
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
+  '/admin/pagamentos-equipes': typeof AuthenticatedAdminPagamentosEquipesRoute
   '/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/admin/ranking': typeof AuthenticatedAdminRankingRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
@@ -749,6 +757,7 @@ export interface FileRoutesByTo {
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
+  '/admin/pagamentos-equipes': typeof AuthenticatedAdminPagamentosEquipesRoute
   '/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/admin/ranking': typeof AuthenticatedAdminRankingRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
@@ -843,6 +852,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/_authenticated/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/_authenticated/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
+  '/_authenticated/admin/pagamentos-equipes': typeof AuthenticatedAdminPagamentosEquipesRoute
   '/_authenticated/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/_authenticated/admin/ranking': typeof AuthenticatedAdminRankingRoute
   '/_authenticated/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
@@ -937,6 +947,7 @@ export interface FileRouteTypes {
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
+    | '/admin/pagamentos-equipes'
     | '/admin/planos'
     | '/admin/ranking'
     | '/admin/relatorios'
@@ -1024,6 +1035,7 @@ export interface FileRouteTypes {
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
+    | '/admin/pagamentos-equipes'
     | '/admin/planos'
     | '/admin/ranking'
     | '/admin/relatorios'
@@ -1117,6 +1129,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/financeiro'
     | '/_authenticated/admin/mercado'
     | '/_authenticated/admin/ocorrencias'
+    | '/_authenticated/admin/pagamentos-equipes'
     | '/_authenticated/admin/planos'
     | '/_authenticated/admin/ranking'
     | '/_authenticated/admin/relatorios'
@@ -1427,6 +1440,13 @@ declare module '@tanstack/react-router' {
       path: '/ocorrencias'
       fullPath: '/admin/ocorrencias'
       preLoaderRoute: typeof AuthenticatedAdminOcorrenciasRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/pagamentos-equipes': {
+      id: '/_authenticated/admin/pagamentos-equipes'
+      path: '/pagamentos-equipes'
+      fullPath: '/admin/pagamentos-equipes'
+      preLoaderRoute: typeof AuthenticatedAdminPagamentosEquipesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/planos': {
@@ -1852,6 +1872,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
   AuthenticatedAdminMercadoRoute: typeof AuthenticatedAdminMercadoRoute
   AuthenticatedAdminOcorrenciasRoute: typeof AuthenticatedAdminOcorrenciasRoute
+  AuthenticatedAdminPagamentosEquipesRoute: typeof AuthenticatedAdminPagamentosEquipesRoute
   AuthenticatedAdminPlanosRoute: typeof AuthenticatedAdminPlanosRoute
   AuthenticatedAdminRankingRoute: typeof AuthenticatedAdminRankingRoute
   AuthenticatedAdminRelatoriosRoute: typeof AuthenticatedAdminRelatoriosRoute
@@ -1878,6 +1899,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
     AuthenticatedAdminMercadoRoute: AuthenticatedAdminMercadoRoute,
     AuthenticatedAdminOcorrenciasRoute: AuthenticatedAdminOcorrenciasRoute,
+    AuthenticatedAdminPagamentosEquipesRoute:
+      AuthenticatedAdminPagamentosEquipesRoute,
     AuthenticatedAdminPlanosRoute: AuthenticatedAdminPlanosRoute,
     AuthenticatedAdminRankingRoute: AuthenticatedAdminRankingRoute,
     AuthenticatedAdminRelatoriosRoute: AuthenticatedAdminRelatoriosRoute,

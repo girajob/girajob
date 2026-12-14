@@ -36,6 +36,17 @@ function AdminHome() {
   const { data: me } = useMe();
   const [period, setPeriod] = useState<HomePeriod>("30d");
   const [sort, setSort] = useState<"events" | "hired">("events");
+  // Same cache as the menu counts (admin layout).
+  const navCounts = useQuery({
+    queryKey: ["admin-nav-counts"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_nav_counts");
+      if (error) throw error;
+      return data as unknown as { pay_late?: number };
+    },
+  });
+  const payLate = navCounts.data?.pay_late ?? 0;
   const r = homeRange(period);
   // Minute precision keeps the cache key stable while the screen is open.
   const from = new Date(Math.floor(r.from.getTime() / 60_000) * 60_000).toISOString();
@@ -94,6 +105,7 @@ function AdminHome() {
               <Todo to="/admin/cadastros" n={h.todo.professionals} title="Cadastros para conferir" sub="Trabalhadores esperando aprovação" />
               <Todo to="/admin/ocorrencias" n={h.todo.incidents} title="Ocorrências para decidir" sub="Com resposta ou prazo de 48 h vencido" bad />
               <Todo to="/admin/financeiro" n={h.todo.fee_people} title="Pessoas com taxa em aberto" sub="Empresa pagou direto; falta a taxa" bad />
+              <Todo to="/admin/pagamentos-equipes" n={payLate} title="Empresas atrasadas no pagamento" sub="7 dias sem baixa ou alguém disse “Não recebi”" bad />
               <Todo to="/admin/ao-vivo" n={h.todo.live} title="Eventos acontecendo agora" sub="Acompanhe entradas e atrasos" />
             </section>
           </div>
