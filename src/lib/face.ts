@@ -7,6 +7,9 @@ type FaceApi = typeof import("@vladmandic/face-api");
 const MODELS = "/models/face";
 let detector: Promise<FaceApi> | null = null;
 let full: Promise<FaceApi> | null = null;
+let fullReady = false;
+/** True once the whole reader is loaded and warmed up. */
+export const faceReaderReady = () => fullReady;
 
 /** Small part first (≈190 KB): only finds where the face is, to guide the framing fast. */
 export function loadFaceDetector() {
@@ -24,6 +27,20 @@ export function loadFaceApi() {
   full ??= (async () => {
     const faceapi = await loadFaceDetector();
     await Promise.all([faceapi.nets.faceLandmark68Net.loadFromUri(MODELS), faceapi.nets.faceRecognitionNet.loadFromUri(MODELS)]);
+    // Warm-up: the first run of each net compiles the graphics shaders (seconds on a phone). Do it now, on a blank
+    // picture, so the first real read is fast.
+    try {
+      const blank = document.createElement("canvas");
+      blank.width = blank.height = 150;
+      // Yield between steps so taps (like "Cancelar") are not held up.
+      const breathe = () => new Promise((r) => setTimeout(r, 30));
+      await faceapi.detectAllFaces(blank, detectorOptions(faceapi));
+      await breathe();
+      await faceapi.nets.faceLandmark68Net.detectLandmarks(blank);
+      await breathe();
+      await faceapi.computeFaceDescriptor(blank);
+    } catch { /* warm-up only */ }
+    fullReady = true;
     return faceapi;
   })().catch((e) => { full = null; throw e; });
   return full;
@@ -87,7 +104,12 @@ export function useCamera(facing: "user" | "environment") {
         if (!gone) setState("erro");
       }
     })();
-    return () => { gone = true; stream?.getTracks().forEach((t) => t.stop()); };
+    const el = video.current;
+    return () => {
+      gone = true;
+      stream?.getTracks().forEach((t) => t.stop());
+      if (el) { el.pause(); el.srcObject = null; }
+    };
   }, [facing]);
   return { video, state };
 }
