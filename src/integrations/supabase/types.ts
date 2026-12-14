@@ -2078,6 +2078,94 @@ export type Database = {
           },
         ]
       }
+      mp_charges: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          created_by: string
+          description: string
+          error: string | null
+          expires_at: string | null
+          id: string
+          method: string
+          mp_order_id: string | null
+          mp_status: string | null
+          paid_amount: number | null
+          paid_at: string | null
+          payment_ids: string[]
+          professional_id: string | null
+          purpose: string
+          qr_base64: string | null
+          qr_code: string | null
+          status: string
+          ticket_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          company_id?: string | null
+          created_at?: string
+          created_by: string
+          description: string
+          error?: string | null
+          expires_at?: string | null
+          id?: string
+          method?: string
+          mp_order_id?: string | null
+          mp_status?: string | null
+          paid_amount?: number | null
+          paid_at?: string | null
+          payment_ids: string[]
+          professional_id?: string | null
+          purpose: string
+          qr_base64?: string | null
+          qr_code?: string | null
+          status?: string
+          ticket_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          error?: string | null
+          expires_at?: string | null
+          id?: string
+          method?: string
+          mp_order_id?: string | null
+          mp_status?: string | null
+          paid_amount?: number | null
+          paid_at?: string | null
+          payment_ids?: string[]
+          professional_id?: string | null
+          purpose?: string
+          qr_base64?: string | null
+          qr_code?: string | null
+          status?: string
+          ticket_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_charges_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mp_charges_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_deliveries: {
         Row: {
           channel: string
@@ -4836,6 +4924,10 @@ export type Database = {
         }[]
       }
       billing_ensure_monthly: { Args: { _company: string }; Returns: string }
+      billing_mark_paid_internal: {
+        Args: { _by: string; _note: string; _payment: string }
+        Returns: undefined
+      }
       billing_ref: { Args: { _id: string }; Returns: string }
       billing_terms: {
         Args: { _company: string }
@@ -5156,6 +5248,10 @@ export type Database = {
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
       delete_my_face: { Args: Record<PropertyKey, never>; Returns: undefined }
       deliver_kit: { Args: { _booking: string; _items: Json }; Returns: number }
+      deposit_mark_received_internal: {
+        Args: { _by: string; _payment: string }
+        Returns: undefined
+      }
       dismiss_booking: {
         Args: { _booking: string; _reason: string }
         Returns: undefined
@@ -5673,6 +5769,49 @@ export type Database = {
       }
       member_scope: { Args: { _company: string }; Returns: string[] }
       member_scope_jobs: { Args: { _company: string }; Returns: string[] }
+      mp_charge_created: {
+        Args: {
+          _expires: string
+          _id: string
+          _mp_status: string
+          _order: string
+          _qr: string
+          _qr64: string
+          _ticket: string
+        }
+        Returns: undefined
+      }
+      mp_charge_failed: {
+        Args: { _error: string; _id: string }
+        Returns: undefined
+      }
+      mp_my_charge: { Args: { _id: string }; Returns: Json }
+      mp_order_of: { Args: { _id: string }; Returns: string }
+      mp_order_update: {
+        Args: {
+          _closed: boolean
+          _mp_status: string
+          _order: string
+          _paid: boolean
+          _paid_amount: number
+        }
+        Returns: string
+      }
+      mp_reuse_or_create: {
+        Args: {
+          _amount: number
+          _company: string
+          _description: string
+          _ids: string[]
+          _purpose: string
+        }
+        Returns: Json
+      }
+      mp_start_company_charge: { Args: { _payment: string }; Returns: Json }
+      mp_start_pro_fee_charge: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_booking_payments: {
         Args: Record<PropertyKey, never>
         Returns: {
