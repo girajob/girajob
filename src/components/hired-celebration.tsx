@@ -1,10 +1,10 @@
+import { MascotPose } from "@/components/mascot-pose";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Mascot } from "@/components/mascot";
 import { myBookingsQuery } from "@/lib/pro-queries";
 import { markHiresSeen, readSeenHires, unseenHires } from "@/lib/hired";
 import { fmtShift } from "@/lib/format";
@@ -20,7 +20,7 @@ export function HiredCelebration() {
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent className="max-w-sm text-center">
-        <Mascot className="mx-auto w-40" />
+        <MascotPose pose="pular" className="mx-auto w-36" />
         <DialogTitle className="text-2xl font-extrabold">Você foi contratado! 🎉</DialogTitle>
         <DialogDescription>{fresh.length === 1 ? "A empresa escolheu você para este trabalho:" : `A empresa escolheu você para ${fresh.length} trabalhos:`}</DialogDescription>
         <ul className="space-y-2 text-left">

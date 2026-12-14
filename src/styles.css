@@ -233,3 +233,17 @@
 }
 .mascot-anim.mascot-tap { animation: mascot-tap 0.8s cubic-bezier(.34, 1.4, .64, 1) both, mascot-hop 7s ease-in-out 1s infinite; }
 @media (prefers-reduced-motion: reduce) { .mascot-anim.mascot-tap { animation: none; } }
+
+/* Other poses: each moves a little in its own way. Walking in: slides from the left while the frames change. */
+@keyframes pose-pular { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-10%) rotate(-4deg); } 60% { transform: translateY(-10%) rotate(3deg); } 85% { transform: translateY(0) scale(1.03, 0.97); } }
+@keyframes pose-balanca { 0%, 100% { transform: rotate(0) translateY(0); } 30% { transform: rotate(-3deg) translateY(-2%); } 70% { transform: rotate(3deg) translateY(-1%); } }
+@keyframes pose-ideia { 0%, 70%, 100% { transform: translateY(0) scale(1); } 78% { transform: translateY(-6%) scale(1.05); } 88% { transform: translateY(0) scale(0.98, 1.02); } }
+@keyframes mascot-walk-in { from { transform: translateX(-120%); } to { transform: translateX(0); } }
+.pose-pular { transform-origin: 50% 100%; animation: pose-pular 1.4s ease-in-out infinite; }
+.pose-celular, .pose-pensando, .pose-concluido { transform-origin: 50% 100%; animation: pose-balanca 3.2s ease-in-out infinite; }
+.pose-ideia { transform-origin: 50% 100%; animation: pose-ideia 2.6s ease-in-out infinite; }
+.mascot-walk-in { animation: mascot-walk-in 1.5s cubic-bezier(.25, .7, .4, 1) both; }
+.mascot-tap-once { transform-origin: 50% 95%; animation: mascot-tap 0.8s cubic-bezier(.34, 1.4, .64, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .pose-pular, .pose-celular, .pose-pensando, .pose-concluido, .pose-ideia, .mascot-walk-in, .mascot-tap-once { animation: none; }
+}

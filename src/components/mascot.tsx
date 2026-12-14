@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const set = (layer: string) => ({ src: `/mascote-${layer}-240.webp`, srcSet: `/mascote-${layer}-240.webp 1x, /mascote-${layer}-480.webp 2x` });
@@ -13,9 +13,40 @@ const EYES = [
  * the body with the waving arm behind it, the thumbs-up hand in front (pumps) and blinking lids, and a floor shadow. He marches in place, stops, then hops.
  * Motion in styles.css (.mascot-*), off with reduced motion.
  */
-export function Mascot({ className }: { className?: string }) {
+const WALK = ["/mascote/andar-1.webp", "/mascote/andar-2.webp", "/mascote/andar-3.webp", "/mascote/andar-2.webp"];
+
+/** Walks in from the left (walking frames), once per session for each `entrance` key, then stands and waves. */
+function useWalkIn(key: string | undefined) {
+  const [walking, setWalking] = useState(false);
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (!key) return;
+    try {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      const k = `gj-giro-andou:${key}`;
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, "1");
+    } catch { return; }
+    for (const src of WALK) { const i = new Image(); i.src = src; }
+    setWalking(true);
+    const tick = setInterval(() => setFrame((f) => (f + 1) % WALK.length), 150);
+    const stop = setTimeout(() => { clearInterval(tick); setWalking(false); }, 1500);
+    return () => { clearInterval(tick); clearTimeout(stop); };
+  }, [key]);
+  return { walking, src: WALK[frame]! };
+}
+
+export function Mascot({ className, entrance }: { className?: string; entrance?: string }) {
   // Tap: he jumps, spins and waves faster for a moment (decorative fun, not an action).
   const [tapped, setTapped] = useState(0);
+  const walk = useWalkIn(entrance);
+  if (walk.walking) {
+    return (
+      <span aria-hidden="true" className={cn("relative inline-block shrink-0 select-none", className)} style={{ aspectRatio: "1295 / 1195" }}>
+        <img src={walk.src} alt="" className="mascot-walk-in absolute inset-x-[6%] bottom-0 h-[96%] w-[88%] object-contain object-bottom" />
+      </span>
+    );
+  }
   return (
     <span aria-hidden="true" onClick={() => setTapped((n) => n + 1)}
       className={cn("relative inline-block shrink-0 cursor-pointer select-none [-webkit-tap-highlight-color:transparent]", className)} style={{ aspectRatio: "1295 / 1195" }}>

@@ -1,4 +1,4 @@
-import { Mascot } from "@/components/mascot";
+import { MascotPose } from "@/components/mascot-pose";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, Clock, MapPin, Tag, Loader2, type LucideIcon } from "lucide-react";
@@ -69,7 +69,7 @@ export function Spinner({ label = "Carregando…" }: { label?: string | undefine
 export function EmptyState({ icon: Icon, title, text, action, mascot }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode; mascot?: boolean }) {
   return (
     <div className="animate-rise flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
-      {mascot ? <Mascot className="mb-4 w-28" /> : (
+      {mascot ? <MascotPose pose="pensando" className="mb-4 w-24" /> : (
         <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary">
           <Icon className="size-7" />
         </div>

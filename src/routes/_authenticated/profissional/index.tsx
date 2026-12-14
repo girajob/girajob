@@ -58,7 +58,7 @@ function ProHome() {
       <HowItWorksCard audience="pro" />
       <InstallAppCard audience="pro" />
       <section className="animate-rise relative overflow-hidden rounded-3xl bg-hero p-6 text-primary-foreground">
-        <Mascot className="absolute -right-2 top-3 w-24 sm:right-4 sm:w-32" />
+        <Mascot entrance="inicio" className="absolute -right-2 top-3 w-24 sm:right-4 sm:w-32" />
         <p className="pr-24 text-sm opacity-80 sm:pr-32">Olá, {p?.full_name?.split(" ")[0] ?? "profissional"} 👋</p>
         <h1 className="mt-1 pr-24 text-3xl font-extrabold sm:pr-32">Bora girar uma renda hoje?</h1>
         {p && p.status !== "approved" && (

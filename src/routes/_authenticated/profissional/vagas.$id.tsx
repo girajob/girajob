@@ -1,6 +1,6 @@
+import { MascotPose } from "@/components/mascot-pose";
 import { myBookingsQuery } from "@/lib/pro-queries";
 import { markHiresSeen, readSeenHires, SEEN_EVENT } from "@/lib/hired";
-import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { arrivalText } from "@/lib/arrival";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -252,7 +252,7 @@ function JobDetail() {
             const celebrate = !!booking && !booking.checked_in_at && !readSeenHires().has(booking.id);
             return celebrate ? (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
-                <Mascot className="w-16 shrink-0" />
+                <MascotPose pose="pular" className="w-14 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="font-bold">Você foi contratado! 🎉</div>
                   <div className="text-sm text-muted-foreground">{app.job_roles?.label ? `${app.job_roles.label} · ` : ""}Confirme sua presença na Agenda.</div>

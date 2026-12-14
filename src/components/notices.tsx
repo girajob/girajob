@@ -1,7 +1,8 @@
+import { MascotPose } from "@/components/mascot-pose";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Bell, BellOff, BellRing, Share } from "lucide-react";
+import { Bell, BellOff } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -48,9 +49,7 @@ export function EnableNoticesCard() {
 
   return (
     <section className="flex flex-wrap items-center gap-4 rounded-2xl border-2 border-cta/40 bg-cta-soft p-4">
-      <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-cta text-cta-foreground">
-        {state === "ios-install" ? <Share className="size-5" /> : <BellRing className="size-5" />}
-      </div>
+      <MascotPose pose="celular" className="w-14" />
       <div className="min-w-0 flex-1">
         <h2 className="font-bold">Ative os avisos para não perder convocações</h2>
         <p className="text-sm text-muted-foreground">

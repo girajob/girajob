@@ -1,3 +1,4 @@
+import { MascotPose } from "@/components/mascot-pose";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -469,7 +470,7 @@ function EventGroup({ title, tone, list, jobId, onPick, empty }: { title: string
   return (
     <section>
       {title && <h2 className={cn("mb-2 text-sm font-bold", color)}>{title}{list.length ? ` (${list.length})` : ""}</h2>}
-      {!list.length ? (empty ? <p className="rounded-xl bg-success-soft px-4 py-2.5 text-sm font-semibold text-success">{empty}</p> : null) : (
+      {!list.length ? (empty ? <p className="flex items-center gap-3 rounded-xl bg-success-soft px-4 py-2.5 text-sm font-semibold text-success"><MascotPose pose="concluido" className="w-12" />{empty}</p> : null) : (
         <div className="flex flex-wrap gap-2">
           {list.map((e) => (
             <button key={e.job_id} type="button" onClick={() => onPick(e.job_id)} aria-pressed={jobId === e.job_id}
