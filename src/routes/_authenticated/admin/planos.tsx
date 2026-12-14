@@ -25,8 +25,8 @@ export const Route = createFileRoute("/_authenticated/admin/planos")({
   component: Plans,
 });
 
-type Plan = { id: string; name: string; kind: string; price: number; events_per_month: number | null; extra_event_price: number | null; min_months: number; public: boolean; active: boolean; description: string | null; companies: number };
-type Form = { id: string | null; name: string; kind: string; price: string; events: string; extra: string; min_months: string; public: boolean; active: boolean; description: string };
+type Plan = { id: string; name: string; kind: string; price: number; events_per_month: number | null; extra_event_price: number | null; min_months: number; public: boolean; active: boolean; description: string | null; companies: number; unit?: string };
+type Form = { id: string | null; name: string; kind: string; unit: string; price: string; events: string; extra: string; min_months: string; public: boolean; active: boolean; description: string };
 const KIND_LABEL: Record<string, string> = { mensal: "Mensal", avulsa: "Vaga avulsa", cortesia: "Cortesia" };
 const num = (v: string) => Number(v.replace(",", ".")) || 0;
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
@@ -39,13 +39,13 @@ function Plans() {
     queryKey: ["admin-plans"],
     queryFn: async () => { const { data, error } = await supabase.rpc("admin_plans"); if (error) throw error; return (data ?? []) as Plan[]; },
   });
-  const edit = (p?: Plan) => setForm(p ? { id: p.id, name: p.name, kind: p.kind, price: String(p.price), events: String(p.events_per_month ?? ""), extra: String(p.extra_event_price ?? ""), min_months: String(p.min_months), public: p.public, active: p.active, description: p.description ?? "" }
-    : { id: null, name: "", kind: "mensal", price: "", events: "10", extra: "", min_months: "3", public: true, active: true, description: "" });
+  const edit = (p?: Plan) => setForm(p ? { id: p.id, name: p.name, kind: p.kind, unit: p.unit ?? "eventos", price: String(p.price), events: String(p.events_per_month ?? ""), extra: String(p.extra_event_price ?? ""), min_months: String(p.min_months), public: p.public, active: p.active, description: p.description ?? "" }
+    : { id: null, name: "", kind: "mensal", unit: "contratacoes", price: "", events: "100", extra: "", min_months: "3", public: true, active: true, description: "" });
   async function save() {
     if (!form) return;
     setBusy(true);
     const { error } = await supabase.rpc("admin_save_plan", { ...(form.id ? { _id: form.id } : {}), _data: {
-      name: form.name.trim(), kind: form.kind, price: num(form.price), events_per_month: form.kind === "mensal" ? Number(form.events) : null,
+      name: form.name.trim(), kind: form.kind, unit: form.unit, price: num(form.price), events_per_month: form.kind === "mensal" ? Number(form.events) : null,
       extra_event_price: form.kind === "mensal" ? num(form.extra) : null, min_months: Number(form.min_months) || 0, public: form.public, active: form.active, description: form.description.trim(),
     } });
     setBusy(false);
@@ -72,7 +72,7 @@ function Plans() {
                   {p.active && p.public && <StatusPill status="published" label="Visível" />}
                 </div>
               </div>
-              <p className="mt-1 text-sm">{planSummary({ kind: p.kind, price: p.price, events: p.events_per_month, extra_price: p.extra_event_price })}</p>
+              <p className="mt-1 text-sm">{planSummary({ kind: p.kind, price: p.price, events: p.events_per_month, extra_price: p.extra_event_price, unit: p.unit })}</p>
               {p.min_months > 0 && <p className="text-xs text-muted-foreground">Fidelidade de {p.min_months} {p.min_months === 1 ? "mês" : "meses"}</p>}
               {p.description && <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>}
               <div className="mt-auto flex items-center justify-between pt-3">
@@ -92,8 +92,16 @@ function Plans() {
                 <Field label="Nome"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex.: Plano 10" /></Field>
                 <Field label="Tipo"><select className={sel} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>{Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
                 <Field label={form.kind === "avulsa" ? "Preço por evento (R$)" : form.kind === "mensal" ? "Mensalidade (R$)" : "Preço (R$)"}><Input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} inputMode="decimal" placeholder="0,00" disabled={form.kind === "cortesia"} /></Field>
-                {form.kind === "mensal" && <Field label="Eventos por mês"><Input value={form.events} onChange={(e) => setForm({ ...form, events: e.target.value.replace(/\D/g, "") })} inputMode="numeric" /></Field>}
-                {form.kind === "mensal" && <Field label="Preço do evento extra (R$)" hint="Quando passar do limite do mês"><Input value={form.extra} onChange={(e) => setForm({ ...form, extra: e.target.value })} inputMode="decimal" placeholder="0,00" /></Field>}
+                {form.kind === "mensal" && (
+                  <Field label="Cobrar por" hint="Pessoas = quem entrou no evento (faltas não contam)">
+                    <select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}>
+                      <option value="contratacoes">Pessoas contratadas</option>
+                      <option value="eventos">Eventos publicados</option>
+                    </select>
+                  </Field>
+                )}
+                {form.kind === "mensal" && <Field label={form.unit === "contratacoes" ? "Pessoas por mês (0 = só paga por pessoa)" : "Eventos por mês"}><Input value={form.events} onChange={(e) => setForm({ ...form, events: e.target.value.replace(/\D/g, "") })} inputMode="numeric" /></Field>}
+                {form.kind === "mensal" && <Field label={form.unit === "contratacoes" ? "Preço da pessoa extra (R$)" : "Preço do evento extra (R$)"} hint="Quando passar do limite do mês"><Input value={form.extra} onChange={(e) => setForm({ ...form, extra: e.target.value })} inputMode="decimal" placeholder="0,00" /></Field>}
                 {form.kind === "mensal" && <Field label="Fidelidade (meses)" hint="Tempo mínimo antes de descer de plano"><Input value={form.min_months} onChange={(e) => setForm({ ...form, min_months: e.target.value.replace(/\D/g, "") })} inputMode="numeric" /></Field>}
               </div>
               <Field label="Descrição (opcional)"><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} maxLength={400} /></Field>
