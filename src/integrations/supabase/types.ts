@@ -3884,45 +3884,6 @@ export type Database = {
       }
     }
     Functions: {
-      confirm_kit: { Args: { _booking: string }; Returns: number }
-      deliver_kit: { Args: { _booking: string; _items: Json }; Returns: number }
-      job_kit: {
-        Args: { _job: string }
-        Returns: { id: string; item_order: number; job_role_id: string; kind: string; label: string; role_label: string }[]
-      }
-      job_kit_board: {
-        Args: { _job: string }
-        Returns: {
-          amount: number | null
-          booking_id: string
-          delivered_at: string | null
-          item_id: string
-          kind: string
-          label: string
-          note: string | null
-          received_at: string | null
-          return_note: string | null
-          returned_amount: number | null
-          returned_at: string | null
-        }[]
-      }
-      my_kit: {
-        Args: { _booking: string }
-        Returns: {
-          amount: number | null
-          delivered_at: string
-          item_id: string
-          kind: string
-          label: string
-          note: string | null
-          received_at: string | null
-          returned_amount: number | null
-          returned_at: string | null
-        }[]
-      }
-      my_kit_pending: { Args: never; Returns: { booking_id: string; items: number }[] }
-      return_kit: { Args: { _booking: string; _items: Json }; Returns: Json }
-      set_role_kit: { Args: { _items: Json; _role: string }; Returns: number }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
