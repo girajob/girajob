@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Printer, ScanFace, ScanLine, X } from "lucide-react";
+import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Package, Printer, ScanFace, ScanLine, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ExitDialog } from "@/components/early-exit";
 import { useJobTraining } from "@/components/team-training";
@@ -228,7 +228,7 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   return (
-    <li className="flex items-center gap-3 p-3">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
       {photo ? <img src={photo} alt="" className="size-11 shrink-0 rounded-full object-cover" />
         : <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft font-bold text-primary">{r.name.trim()[0]?.toUpperCase()}</span>}
       <div className="min-w-0 flex-1">
@@ -237,18 +237,24 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
           {r.role_label ?? "Equipe"}
           {r.checked_in_at ? ` · entrou ${fmtTime(r.checked_in_at)}${r.validated_by_name ? ` por ${r.validated_by_name.split(" ")[0]}` : ""}` : r.arrived_at ? ` · chegou ${fmtTime(r.arrived_at)}, validar entrada` : ` · chegar até ${fmtTime(r.starts_at)}`}
         </div>
-        {kit?.length ? <div className="mt-1"><KitPill lines={kit} onClick={canGate ? onKit : undefined} /></div> : null}
+        {kit?.length ? <div className="mt-1 flex"><KitPill lines={kit} onClick={canGate ? onKit : undefined} /></div> : null}
         {training && !r.checked_in_at && (training.open_questions > 0 || training.opened === 0) && (
           <div className="mt-1 rounded-lg bg-cta-soft px-2 py-1 text-xs font-bold text-cta-ink">Treinamento: {trainingStatus(training).text}{training.first_time ? " · 1ª vez com vocês" : ""}</div>
         )}
         {leaveNote !== null && !r.checked_out_at && <div className="mt-1 rounded-lg bg-destructive/10 px-2 py-1 text-xs font-bold text-destructive">Pediu para sair antes{leaveNote ? `: ${leaveNote}` : ""}</div>}
       </div>
-      {r.phone && <a href={`tel:${r.phone}`} aria-label={`Ligar para ${r.name}`} className="grid size-10 place-items-center rounded-xl border"><Phone className="size-4" /></a>}
-      <span className={cn("rounded-lg px-2 py-1 text-xs font-bold", TONE[st.tone])}>{st.label}</span>
-      {canGate && !r.checked_in_at && <Button size="sm" variant="outline" onClick={onManual}>Entrada manual</Button>}
-      {canGate && r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" onClick={onOut} aria-label={`Registrar saída de ${r.name}`}><Exit /> Saída</Button>}
-      {canGate && kit?.length && (r.checked_in_at || r.arrived_at) ? <button type="button" onClick={onKit} className="text-xs font-semibold text-primary underline">Kit</button> : null}
-      {canGate && r.checked_in_at && !r.checked_out_at && <button type="button" onClick={onEarly} className={cn("text-xs font-semibold text-destructive underline", leaveNote !== null && "rounded-lg bg-destructive px-2 py-1.5 text-destructive-foreground no-underline")} aria-label={`Saída antes do fim de ${r.name}`}>Antes do fim</button>}
+      <div className="flex shrink-0 items-center gap-2">
+        {r.phone && <a href={`tel:${r.phone}`} aria-label={`Ligar para ${r.name}`} className="grid size-10 place-items-center rounded-xl border"><Phone className="size-4" /></a>}
+        <span className={cn("rounded-lg px-2 py-1 text-xs font-bold", TONE[st.tone])}>{st.label}</span>
+      </div>
+      {canGate && (
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 empty:hidden">
+          {!r.checked_in_at && <Button size="sm" variant="outline" onClick={onManual}>Entrada manual</Button>}
+          {kit?.length && (r.checked_in_at || r.arrived_at) ? <Button size="sm" variant="outline" onClick={onKit} aria-label={`Kit de ${r.name}`}><Package /> Kit</Button> : null}
+          {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" onClick={onOut} aria-label={`Registrar saída de ${r.name}`}><Exit /> Saída</Button>}
+          {r.checked_in_at && !r.checked_out_at && <button type="button" onClick={onEarly} className={cn("min-h-9 px-1 text-xs font-semibold text-destructive underline", leaveNote !== null && "rounded-lg bg-destructive px-2 py-1.5 text-destructive-foreground no-underline")} aria-label={`Saída antes do fim de ${r.name}`}>Antes do fim</button>}
+        </div>
+      )}
     </li>
   );
 }

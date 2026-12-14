@@ -284,7 +284,7 @@ export function KitPill({
     <button
       type="button"
       onClick={onClick}
-      className={cn("rounded-md px-1.5 py-0.5 text-xs font-bold", STATE_TONE[st])}
+      className={cn("rounded-md px-1.5 py-0.5 text-left text-xs font-bold", STATE_TONE[st])}
     >
       {KIT_STATE_LABEL[st]}
     </button>
