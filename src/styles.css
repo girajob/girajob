@@ -247,8 +247,3 @@
 @media (prefers-reduced-motion: reduce) {
   .pose-pular, .pose-celular, .pose-pensando, .pose-concluido, .pose-ideia, .mascot-walk-in, .mascot-tap-once { animation: none; }
 }
-
-/* Speech bubble next to the mascot on the public home: pops in after he walks in. */
-@keyframes giro-fala { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
-.giro-fala { transform-origin: 0 100%; animation: giro-fala 0.4s cubic-bezier(.34, 1.4, .64, 1) 1.7s both; }
-@media (prefers-reduced-motion: reduce) { .giro-fala { animation: none; } }
