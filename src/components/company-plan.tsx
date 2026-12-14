@@ -173,8 +173,14 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
                       {c.description ?? CHARGE_LABEL[c.kind]}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      {CHARGE_LABEL[c.kind]}
-                      {c.due_date ? ` · vence ${fmtDate(c.due_date)}` : ""} · ref. {c.reference}
+                      {[
+                        // The kind is already in the title ("Evento além do plano: X"): don't repeat it.
+                        c.description?.startsWith(CHARGE_LABEL[c.kind] ?? "\u0000") ? null : CHARGE_LABEL[c.kind],
+                        c.due_date ? `vence ${fmtDate(c.due_date)}` : null,
+                        `ref. ${c.reference}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                       {c.reported_at ? " · você avisou que pagou" : ""}
                     </span>
                   </span>
