@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      job_days: {
+        Row: { day_no: number; ends_at: string; job_id: string; starts_at: string }
+        Insert: { day_no: number; ends_at: string; job_id: string; starts_at: string }
+        Update: { day_no?: number; ends_at?: string; job_id?: string; starts_at?: string }
+        Relationships: []
+      }
       applications: {
         Row: {
           created_at: string
@@ -4161,6 +4167,26 @@ export type Database = {
       }
     }
     Functions: {
+      job_days_board: {
+        Args: { _job: string }
+        Returns: {
+          arrived_at: string | null
+          auto_checkout: boolean
+          booking_id: string
+          checked_in_at: string | null
+          checked_out_at: string | null
+          day_no: number
+          ends_at: string
+          exit_outcome: string | null
+          late_minutes: number | null
+          name: string | null
+          pay_amount: number
+          role_label: string | null
+          starts_at: string
+          state: string
+        }[]
+      }
+      set_job_days: { Args: { _days: Json; _job: string }; Returns: number }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }

@@ -61,6 +61,17 @@ function Gate() {
   });
   const training = useJobTraining(job);
   const kitBoard = useJobKitBoard(job);
+  // Several-day event: which day the gate is working now (the list below is that day's).
+  const jobDays = useQuery({
+    queryKey: ["job-days", job],
+    queryFn: async () => (await supabase.from("job_days").select("day_no, starts_at, ends_at").eq("job_id", job).order("day_no")).data ?? [],
+  });
+  const dayNow = (() => {
+    const d = jobDays.data ?? [];
+    if (d.length < 2) return null;
+    const cur = d.find((x) => new Date(x.ends_at).getTime() + 3_600_000 > Date.now()) ?? d[d.length - 1]!;
+    return { n: cur.day_no, total: d.length, label: new Date(cur.starts_at).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }) };
+  })();
   const [kitFor, setKitFor] = useState<Row | null>(null);
   const leaveRequests = useQuery({
     queryKey: ["job-leave-requests", job],
@@ -159,6 +170,7 @@ function Gate() {
         <div className="min-w-0">
           <div className="text-xs font-semibold text-muted-foreground">{ev?.company}</div>
           <h1 className="truncate font-display text-2xl font-extrabold">{ev?.title ?? "Evento"}</h1>
+          {dayNow && <div className="mt-0.5 inline-flex rounded-md bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">Dia {dayNow.n} de {dayNow.total} · {dayNow.label}</div>}
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2">
