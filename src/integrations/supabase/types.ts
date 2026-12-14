@@ -4033,18 +4033,6 @@ export type Database = {
       }
     }
     Functions: {
-      mp_charge_created: {
-        Args: { _expires: string; _id: string; _mp_status: string; _order: string; _qr: string; _qr64: string; _ticket: string }
-        Returns: undefined
-      }
-      mp_charge_failed: { Args: { _error: string; _id: string }; Returns: undefined }
-      mp_my_charge: { Args: { _id: string }; Returns: Json }
-      mp_order_update: {
-        Args: { _closed: boolean; _mp_status: string; _order: string; _paid: boolean; _paid_amount: number }
-        Returns: string
-      }
-      mp_start_company_charge: { Args: { _payment: string }; Returns: Json }
-      mp_start_pro_fee_charge: { Args: never; Returns: Json }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
