@@ -3994,47 +3994,6 @@ export type Database = {
       }
     }
     Functions: {
-      admin_job_payment_people: {
-        Args: { _job: string }
-        Returns: {
-          amount: number
-          booking_id: string
-          dispute_status: string | null
-          entry_at: string
-          name: string | null
-          not_received_at: string | null
-          paid_at: string | null
-          paid_method: string | null
-          paid_note: string | null
-          role_label: string | null
-          status: string
-        }[]
-      }
-      admin_nudge_company_payment: { Args: { _job: string }; Returns: number }
-      admin_payment_followup: {
-        Args: { _filter?: string }
-        Returns: {
-          company_id: string
-          company_name: string
-          company_reminded_at: string | null
-          days_after: number
-          ends_at: string
-          job_id: string
-          last_nudge_at: string | null
-          last_paid_at: string | null
-          methods: Json
-          not_received: number
-          nudges: number
-          owner_name: string | null
-          owner_phone: string | null
-          paid: number
-          starts_at: string
-          title: string
-          to_pay: number
-          to_pay_amount: number
-          worked: number
-        }[]
-      }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
