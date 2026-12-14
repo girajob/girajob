@@ -30,6 +30,11 @@ Status: em análise com o Paulo (14/12/2026). Implementar só depois de fechar o
   - Futuro: auto-aprovar abaixo de um limite (ex.: R$ 300,00).
 - Admin: "Sobras aguardando decisão", saldos por empresa, devoluções, e "Saldo reservado para empresas" (dinheiro na conta que não é da GiraJob; não sacar).
 
+## Taxa do profissional (empresa pagou direto)
+- Hoje: o profissional copia a chave Pix da GiraJob, paga e manda comprovante; admin dá baixa à mão (Pessoas com taxa em aberto).
+- Com Mercado Pago: botão "Pagar taxa" gera Pix dinâmico (QR + copia e cola) com o valor exato das taxas em aberto; webhook confirma → taxas quitadas sozinhas, bloqueio de candidatura sai na hora, aviso "Taxa paga ✓".
+- Quando a GiraJob paga a equipe, a taxa já sai descontada no lote (não existe taxa a pagar depois).
+
 ## Segurança
 - Aprovação de lote e de devolução com senha/código; limite por dia; dupla aprovação acima de um valor.
 - Chave Pix tem que ser do CPF da pessoa (ou do CNPJ da empresa na devolução).
