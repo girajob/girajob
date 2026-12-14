@@ -6,6 +6,7 @@ import { CompanyDemo } from "@/components/audience-demos";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { supportWhatsapp } from "@/lib/support";
+import { PublicPlans } from "@/components/public-plans";
 
 export const Route = createFileRoute("/contratar")({
   head: () => ({
@@ -29,6 +30,14 @@ function Contratar() {
       return supportWhatsapp(typeof data?.value === "string" ? data.value : null, "Quero contratar pela GiraJob");
     },
   });
+  const sales = useQuery({
+    queryKey: ["public-support-whatsapp-sales"],
+    staleTime: 3600_000,
+    queryFn: async () => {
+      const { data } = await supabase.from("platform_settings").select("value").eq("key", "support_whatsapp").maybeSingle();
+      return supportWhatsapp(typeof data?.value === "string" ? data.value : null, "Quero um plano sob medida na GiraJob (mais de 2.000 pessoas por mês)");
+    },
+  });
   return (
     <AudiencePage
       intent="contratar"
@@ -44,12 +53,15 @@ function Contratar() {
       steps={["Publique a vaga com dia, horário e diária", "Escolha a equipe entre os candidatos", "Acompanhe a chegada e a entrada no dia"]}
       cta="Cadastrar minha empresa"
       demo={<CompanyDemo />}
-      extra={wa.data ? (
+      extra={<>
+      <PublicPlans salesLink={sales.data ?? null} />
+      {wa.data ? (
         <div className="mt-8 flex flex-col items-center gap-2 text-center">
           <p className="text-sm text-muted-foreground">Prefere conversar antes?</p>
           <Button asChild variant="outline"><a href={wa.data} target="_blank" rel="noreferrer"><MessageCircle /> Falar com a GiraJob no WhatsApp</a></Button>
         </div>
       ) : null}
+      </>}
     />
   );
 }

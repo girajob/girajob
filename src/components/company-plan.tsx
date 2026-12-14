@@ -125,16 +125,18 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
       {s.kind === "mensal" && (
         <div>
           <div className="mb-1 flex justify-between text-sm font-semibold">
-            <span>Eventos neste mês</span>
+            <span>{s.unit === "contratacoes" ? "Pessoas que entraram neste período" : "Eventos neste mês"}</span>
             <span>
-              {s.used} de {s.events}
+              {s.used} de {s.unit === "contratacoes" && Number(s.events) === 0 ? "—" : s.events}
             </span>
           </div>
           <Progress value={Math.min(100, (Number(s.used) / Math.max(1, Number(s.events))) * 100)} />
           <p className="mt-1 text-xs text-muted-foreground">
             Período de {fmtDate(s.period_start!)} a{" "}
-            {fmtDate(new Date(new Date(s.period_end!).getTime() - 86400_000))}. Depois do limite,
-            cada evento custa {brl(s.extra_price ?? 0)}.
+            {fmtDate(new Date(new Date(s.period_end!).getTime() - 86400_000))}.{" "}
+            {s.unit === "contratacoes"
+              ? `Conta quem entrou no evento (quem faltou não conta). Cada pessoa além do plano custa ${brl(s.extra_price ?? 0)}, cobrada no fim do período.`
+              : `Depois do limite, cada evento custa ${brl(s.extra_price ?? 0)}.`}
           </p>
         </div>
       )}

@@ -55,13 +55,13 @@ export function CompanyPlanDialog({ companyId, companyName, onClose, seller = fa
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Plano de {companyName}</DialogTitle>
-          <DialogDescription>{current ? `Hoje: ${current.plan_name} · ${planSummary({ kind: current.kind, price: current.price, events: current.events, extra_price: current.extra_price })}${current.custom ? " (negociado)" : ""}` : "Hoje: sem plano"}</DialogDescription>
+          <DialogDescription>{current ? `Hoje: ${current.plan_name} · ${planSummary({ kind: current.kind, price: current.price, events: current.events, extra_price: current.extra_price, unit: current.unit })}${current.custom ? " (negociado)" : ""}` : "Hoje: sem plano"}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <Field label="Plano">
             <select className={sel} value={planId || current?.plan_id || ""} onChange={(e) => setPlanId(e.target.value)}>
               <option value="" disabled>Escolha</option>
-              {plans.data?.filter((p) => p.active && !(seller && p.kind === "cortesia")).map((p) => <option key={p.id} value={p.id}>{p.name} · {planSummary({ kind: p.kind, price: p.price, events: p.events_per_month, extra_price: p.extra_event_price })}</option>)}
+              {plans.data?.filter((p) => p.active && !(seller && p.kind === "cortesia")).map((p) => <option key={p.id} value={p.id}>{p.name} · {planSummary({ kind: p.kind, price: p.price, events: p.events_per_month, extra_price: p.extra_event_price, unit: p.unit })}</option>)}
             </select>
           </Field>
           {seller && <p className="text-xs text-muted-foreground">O cliente vê o plano e as cobranças em Financeiro. Com fidelidade, ele só pode trocar por um plano maior até o fim do prazo.</p>}
@@ -70,8 +70,8 @@ export function CompanyPlanDialog({ companyId, companyName, onClose, seller = fa
               <p className="text-xs text-muted-foreground">Deixe em branco para usar o valor do plano.</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label={chosen.kind === "avulsa" ? "Preço por evento negociado (R$)" : "Mensalidade negociada (R$)"}><Input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder={String(chosen.price)} /></Field>
-                {chosen.kind === "mensal" && <Field label="Eventos por mês"><Input value={events} onChange={(e) => setEvents(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={String(chosen.events_per_month ?? "")} /></Field>}
-                {chosen.kind === "mensal" && <Field label="Preço do evento extra (R$)"><Input value={extra} onChange={(e) => setExtra(e.target.value)} inputMode="decimal" placeholder={String(chosen.extra_event_price ?? "")} /></Field>}
+                {chosen.kind === "mensal" && <Field label={chosen.unit === "contratacoes" ? "Pessoas por mês" : "Eventos por mês"}><Input value={events} onChange={(e) => setEvents(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={String(chosen.events_per_month ?? "")} /></Field>}
+                {chosen.kind === "mensal" && <Field label={chosen.unit === "contratacoes" ? "Preço da pessoa extra (R$)" : "Preço do evento extra (R$)"}><Input value={extra} onChange={(e) => setExtra(e.target.value)} inputMode="decimal" placeholder={String(chosen.extra_event_price ?? "")} /></Field>}
                 {chosen.kind === "mensal" && <Field label="Dia do vencimento (1 a 28)"><Input value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" placeholder={String(current?.due_day ?? new Date().getDate())} /></Field>}
                 {chosen.kind === "mensal" && <Field label="Fidelidade (meses)"><Input value={months} onChange={(e) => setMonths(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={String(chosen.min_months)} /></Field>}
               </div>

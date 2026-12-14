@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lockNote, nextEventNote, planSummary, type PlanStatus } from "./billing";
+import { lockNote, nextEventNote, perPerson, planSummary, type PlanStatus } from "./billing";
 
 const st = (x: Partial<PlanStatus>): PlanStatus => ({
   plan_id: null, plan_name: "Sem plano", kind: "nenhum", price: 0, events: null, extra_price: null, due_day: null, period_start: null,
@@ -14,10 +14,16 @@ describe("billing texts", () => {
     expect(nextEventNote(st({ credits: 2 })).text).toBe("Este evento usa 1 vaga avulsa (você tem 2).");
     expect(nextEventNote(st({})).ok).toBe(false);
     expect(nextEventNote(st({ avulsa_price: null })).text).toMatch(/fale com a GiraJob/);
+    expect(nextEventNote(st({ kind: "mensal", unit: "contratacoes", events: 100, used: 37, extra_price: 5.5 })).text).toMatch(/Já entraram 37 de 100 pessoas/);
+    expect(nextEventNote(st({ kind: "mensal", unit: "contratacoes", events: 0, extra_price: 7.9 })).text).toMatch(/R\$\s?7,90 por pessoa que entrar/);
   });
   it("summarises plans and the minimum period", () => {
     expect(planSummary({ kind: "mensal", price: 299, events: 10, extra_price: 35 })).toMatch(/^R\$\s?299,00\/mês · 10 eventos por mês · extra R\$\s?35,00$/);
     expect(planSummary({ kind: "avulsa", price: 49.9, events: null, extra_price: null })).toMatch(/49,90 por evento$/);
+    expect(planSummary({ kind: "mensal", unit: "contratacoes", price: 449, events: 100, extra_price: 5.5 })).toMatch(/^R\$\s?449,00\/mês · até 100 pessoas por mês · extra R\$\s?5,50 por pessoa$/);
+    expect(planSummary({ kind: "mensal", unit: "contratacoes", price: 0, events: 0, extra_price: 7.9 })).toMatch(/^Sem mensalidade · R\$\s?7,90 por pessoa/);
+    expect(perPerson({ price: 449, events: 100 })).toBe(4.49);
+    expect(perPerson({ price: 0, events: 0 })).toBeNull();
     expect(lockNote("2027-03-09T12:00:00Z", new Date("2026-12-09"))).toMatch(/^Fidelidade até/);
     expect(lockNote("2026-01-01T00:00:00Z", new Date("2026-12-09"))).toBeNull();
   });
