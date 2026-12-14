@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { WelcomeCelebration } from "@/components/welcome-celebration";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CompanyLogo, Field, PageHeader, Spinner } from "@/components/gj";
@@ -27,6 +28,7 @@ function Company() {
   const { data: me, isLoading } = useMe();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const [welcome, setWelcome] = useState(false);
   const [f, setF] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [looking, setLooking] = useState(false);
@@ -92,14 +94,20 @@ function Company() {
       : await supabase.from("companies").insert({ ...row, owner_id: me!.user.id });
     setBusy(false);
     if (error) { toast.error(errMsg(error)); return; }
-    toast.success("Empresa salva!");
     const first = !me!.company;
+    if (!first) toast.success("Empresa salva!");
     await qc.invalidateQueries({ queryKey: ["me"] });
-    if (first) navigate({ to: "/contratante" });
+    if (first) setWelcome(true);
   }
 
   return (
     <div className="max-w-2xl">
+      {welcome && (
+        <WelcomeCelebration title="Empresa cadastrada! 🎉" text="Agora é publicar a primeira vaga e chamar a sua equipe." onClose={() => navigate({ to: "/contratante" })}>
+          <Button variant="cta" size="lg" onClick={() => navigate({ to: "/contratante/vagas/nova" })}>Publicar vaga</Button>
+          <Button variant="ghost" onClick={() => navigate({ to: "/contratante" })}>Depois</Button>
+        </WelcomeCelebration>
+      )}
       <PageHeader title={me.company ? "Minha empresa" : "Cadastre sua empresa"} subtitle="Essas informações aparecem nas suas vagas." />
       {me.company && <LogoBlock company={me.company} userId={me.user.id} />}
       <form onSubmit={save} className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">

@@ -1,4 +1,4 @@
-import { MascotPose } from "@/components/mascot-pose";
+import { MascotCelebrate } from "@/components/mascot-pose";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +20,7 @@ export function HiredCelebration() {
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent className="max-w-sm text-center">
-        <MascotPose pose="pular" className="mx-auto w-36" />
+        <MascotCelebrate className="mx-auto -mb-2 w-44" />
         <DialogTitle className="text-2xl font-extrabold">Você foi contratado! 🎉</DialogTitle>
         <DialogDescription>{fresh.length === 1 ? "A empresa escolheu você para este trabalho:" : `A empresa escolheu você para ${fresh.length} trabalhos:`}</DialogDescription>
         <ul className="space-y-2 text-left">

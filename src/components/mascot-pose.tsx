@@ -16,3 +16,14 @@ export function MascotPose({ pose, className }: { pose: MascotPoseName; classNam
     </span>
   );
 }
+
+/** The mascot celebrating (founder's animation: jumps, confetti, thumbs up). The picture has a white background, so it is
+ * multiplied onto the light surface it sits on. Still last frame when the person asked for less motion. Decorative. */
+export function MascotCelebrate({ className }: { className?: string }) {
+  return (
+    <picture aria-hidden="true" className={cn("pointer-events-none inline-block shrink-0 select-none", className)} style={{ aspectRatio: "437 / 388" }}>
+      <source srcSet="/mascote/comemorar-parado.webp" media="(prefers-reduced-motion: reduce)" />
+      <img src="/mascote/comemorar.webp" alt="" decoding="async" className="size-full object-contain mix-blend-multiply" />
+    </picture>
+  );
+}
