@@ -2229,6 +2229,45 @@ export type Database = {
           },
         ]
       }
+      payment_followups: {
+        Row: {
+          admin_alerted_at: string | null
+          company_reminded_at: string | null
+          company_stage: number
+          job_id: string
+          last_nudge_at: string | null
+          last_nudge_by: string | null
+          nudges: number
+        }
+        ComputedFields: never
+        Insert: {
+          admin_alerted_at?: string | null
+          company_reminded_at?: string | null
+          company_stage?: number
+          job_id: string
+          last_nudge_at?: string | null
+          last_nudge_by?: string | null
+          nudges?: number
+        }
+        Update: {
+          admin_alerted_at?: string | null
+          company_reminded_at?: string | null
+          company_stage?: number
+          job_id?: string
+          last_nudge_at?: string | null
+          last_nudge_by?: string | null
+          nudges?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_followups_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_messages: {
         Row: {
           author_id: string
@@ -4219,6 +4258,22 @@ export type Database = {
         }[]
       }
       admin_job_detail: { Args: { _job: string }; Returns: Json }
+      admin_job_payment_people: {
+        Args: { _job: string }
+        Returns: {
+          amount: number
+          booking_id: string
+          dispute_status: string
+          entry_at: string
+          name: string
+          not_received_at: string
+          paid_at: string
+          paid_method: string
+          paid_note: string
+          role_label: string
+          status: string
+        }[]
+      }
       admin_jobs_for_review: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4386,6 +4441,7 @@ export type Database = {
         }[]
       }
       admin_notification_stats: { Args: { _days?: number }; Returns: Json }
+      admin_nudge_company_payment: { Args: { _job: string }; Returns: number }
       admin_open_pro_fees: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4418,6 +4474,30 @@ export type Database = {
           payment_id: string
           status: string
           worker: string
+        }[]
+      }
+      admin_payment_followup: {
+        Args: { _filter?: string }
+        Returns: {
+          company_id: string
+          company_name: string
+          company_reminded_at: string
+          days_after: number
+          ends_at: string
+          job_id: string
+          last_nudge_at: string
+          last_paid_at: string
+          methods: Json
+          not_received: number
+          nudges: number
+          owner_name: string
+          owner_phone: string
+          paid: number
+          starts_at: string
+          title: string
+          to_pay: number
+          to_pay_amount: number
+          worked: number
         }[]
       }
       admin_pending_professionals: {
@@ -5838,9 +5918,33 @@ export type Database = {
       }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
+      payment_followup_rows: {
+        Args: { _now?: string }
+        Returns: {
+          company_id: string
+          company_name: string
+          days_after: number
+          ends_at: string
+          job_id: string
+          last_paid_at: string
+          methods: Json
+          not_received: number
+          owner_id: string
+          paid: number
+          starts_at: string
+          title: string
+          to_pay: number
+          to_pay_amount: number
+          worked: number
+        }[]
+      }
       payment_for_booking: { Args: { _booking: string }; Returns: string }
       payment_instructions: { Args: { _payment: string }; Returns: Json }
       payment_party: { Args: { _payment: string }; Returns: string }
+      payment_reminder_text: {
+        Args: { _days: number; _title: string; _to_pay: number }
+        Returns: string
+      }
       payment_thread: { Args: { _payment: string }; Returns: Json }
       portaria_board: {
         Args: { _job: string }
@@ -6018,6 +6122,7 @@ export type Database = {
         Args: { _job?: string; _now: string }
         Returns: number
       }
+      process_payment_followup: { Args: { _now?: string }; Returns: number }
       process_presence_and_waitlist: {
         Args: { _job?: string; _now?: string }
         Returns: Json
