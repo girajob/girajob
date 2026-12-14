@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /** The mascot's other poses (one picture each, from the founder's sheet), each with its own small motion. Decorative. */
 export type MascotPoseName = "pular" | "celular" | "ideia" | "pensando" | "concluido";
-const RATIO: Record<MascotPoseName, string> = { pular: "383 / 474", celular: "325 / 461", ideia: "361 / 497", pensando: "316 / 461", concluido: "373 / 484" };
+const RATIO: Record<MascotPoseName, string> = { pular: "369 / 412", celular: "295 / 394", ideia: "304 / 443", pensando: "242 / 389", concluido: "351 / 394" };
 
 export function MascotPose({ pose, className }: { pose: MascotPoseName; className?: string }) {
   const [tapped, setTapped] = useState(0);
