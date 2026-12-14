@@ -211,6 +211,67 @@ export type Database = {
           },
         ]
       }
+      booking_kit: {
+        Row: {
+          amount: number | null
+          booking_id: string
+          delivered_at: string
+          delivered_by: string | null
+          id: string
+          item_id: string
+          note: string | null
+          received_at: string | null
+          return_note: string | null
+          returned_amount: number | null
+          returned_at: string | null
+          returned_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          booking_id: string
+          delivered_at?: string
+          delivered_by?: string | null
+          id?: string
+          item_id: string
+          note?: string | null
+          received_at?: string | null
+          return_note?: string | null
+          returned_amount?: number | null
+          returned_at?: string | null
+          returned_by?: string | null
+        }
+        Update: {
+          amount?: number | null
+          booking_id?: string
+          delivered_at?: string
+          delivered_by?: string | null
+          id?: string
+          item_id?: string
+          note?: string | null
+          received_at?: string | null
+          return_note?: string | null
+          returned_amount?: number | null
+          returned_at?: string | null
+          returned_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_kit_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_kit_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "job_kit_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           application_id: string
@@ -1555,6 +1616,55 @@ export type Database = {
             columns: ["professional_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_kit_items: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          job_id: string
+          job_role_id: string
+          kind: string
+          label: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          job_id: string
+          job_role_id: string
+          kind?: string
+          label: string
+          position?: number
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          job_id?: string
+          job_role_id?: string
+          kind?: string
+          label?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_kit_items_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_kit_items_job_role_id_fkey"
+            columns: ["job_role_id"]
+            isOneToOne: false
+            referencedRelation: "job_roles"
             referencedColumns: ["id"]
           },
         ]
@@ -4904,6 +5014,7 @@ export type Database = {
         }[]
       }
       confirm_hire: { Args: { _app: string }; Returns: string }
+      confirm_kit: { Args: { _booking: string }; Returns: number }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
       confirm_sales_import: { Args: { _import: string }; Returns: undefined }
       contractor_events_report: {
@@ -4964,6 +5075,7 @@ export type Database = {
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
       delete_my_face: { Args: Record<PropertyKey, never>; Returns: undefined }
+      deliver_kit: { Args: { _booking: string; _items: Json }; Returns: number }
       dismiss_booking: {
         Args: { _booking: string; _reason: string }
         Returns: undefined
@@ -5148,6 +5260,33 @@ export type Database = {
         }[]
       }
       job_fee_waived: { Args: { _job: string }; Returns: boolean }
+      job_kit: {
+        Args: { _job: string }
+        Returns: {
+          id: string
+          item_order: number
+          job_role_id: string
+          kind: string
+          label: string
+          role_label: string
+        }[]
+      }
+      job_kit_board: {
+        Args: { _job: string }
+        Returns: {
+          amount: number
+          booking_id: string
+          delivered_at: string
+          item_id: string
+          kind: string
+          label: string
+          note: string
+          received_at: string
+          return_note: string
+          returned_amount: number
+          returned_at: string
+        }[]
+      }
       job_leave_requests: {
         Args: { _job: string }
         Returns: {
@@ -5399,6 +5538,7 @@ export type Database = {
         }[]
       }
       join_substitute_link: { Args: { _token: string }; Returns: string }
+      kit_gate_ok: { Args: { _booking: string }; Returns: boolean }
       link_sales_line: {
         Args: {
           _booking?: string
@@ -5535,6 +5675,27 @@ export type Database = {
           pay_amount: number
           role_label: string
           starts_at: string
+        }[]
+      }
+      my_kit: {
+        Args: { _booking: string }
+        Returns: {
+          amount: number
+          delivered_at: string
+          item_id: string
+          kind: string
+          label: string
+          note: string
+          received_at: string
+          returned_amount: number
+          returned_at: string
+        }[]
+      }
+      my_kit_pending: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          booking_id: string
+          items: number
         }[]
       }
       my_member_scope: {
@@ -5942,6 +6103,7 @@ export type Database = {
         Args: { _job: string; _role?: string }
         Returns: number
       }
+      return_kit: { Args: { _booking: string; _items: Json }; Returns: Json }
       review_opens_at: {
         Args: {
           _b: Omit<
@@ -6086,6 +6248,7 @@ export type Database = {
         Returns: undefined
       }
       set_referrer: { Args: { _code: string }; Returns: boolean }
+      set_role_kit: { Args: { _items: Json; _role: string }; Returns: number }
       set_user_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user: string }
         Returns: undefined
