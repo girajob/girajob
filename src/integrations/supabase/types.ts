@@ -4121,10 +4121,6 @@ export type Database = {
       }
     }
     Functions: {
-      public_plans: {
-        Args: never
-        Returns: { description: string | null; extra_price: number | null; id: string; included: number | null; min_months: number; name: string; price: number }[]
-      }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
@@ -4249,7 +4245,6 @@ export type Database = {
           plan_id: string
           plan_name: string
           price: number
-          unit: string
         }[]
       }
       admin_company_ratings_access: {
@@ -4627,7 +4622,6 @@ export type Database = {
           name: string
           price: number
           public: boolean
-          unit: string
         }[]
       }
       admin_pro_open_fee_rows: {
