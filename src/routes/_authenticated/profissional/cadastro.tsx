@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Check, ChevronDown, Crosshair, FileCheck2, RefreshCw, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { WelcomeCelebration } from "@/components/welcome-celebration";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -51,6 +52,7 @@ function Wizard() {
   const consents = useQuery(myConsentsQuery);
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const [welcome, setWelcome] = useState(false);
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
@@ -128,8 +130,8 @@ function Wizard() {
       if (step === 4) {
         await qc.invalidateQueries({ queryKey: ["me"] });
         await qc.invalidateQueries({ queryKey: ["my-consents"] });
-        toast.success(editing ? "Cadastro atualizado" : "Cadastro enviado! A GiraJob confere e libera a sua conta.");
-        navigate({ to: "/profissional" });
+        if (editing) { toast.success("Cadastro atualizado"); navigate({ to: "/profissional" }); }
+        else setWelcome(true);
       } else setStep(step + 1);
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   }
@@ -206,6 +208,11 @@ function Wizard() {
 
   return (
     <div className="mx-auto max-w-xl">
+      {welcome && (
+        <WelcomeCelebration title="Cadastro enviado! 🎉" text="A GiraJob confere seus dados e libera a sua conta. Você recebe um aviso assim que estiver tudo certo." onClose={() => navigate({ to: "/profissional" })}>
+          <Button variant="cta" size="lg" onClick={() => navigate({ to: "/profissional" })}>Continuar</Button>
+        </WelcomeCelebration>
+      )}
       <p className="text-sm font-semibold text-muted-foreground">Passo {step} de 4</p>
       <h1 className="text-2xl font-extrabold">{STEPS[step - 1]}</h1>
       <Progress value={(step / 4) * 100} className="mt-3" />
