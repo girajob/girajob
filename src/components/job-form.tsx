@@ -3,6 +3,7 @@ import { LATE_TOLERANCE_MIN, retimeRoles, teamArrival } from "@/lib/arrival";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { GIRAJOB_PAYS_ENABLED } from "@/lib/payments";
 import { toast } from "sonner";
 import { ImagePlus, MapPin, Moon, Plus, Repeat, Tags, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,7 +66,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
   const navigate = useNavigate();
   const [f, setF] = useState<JobFormInput>(job ? fromJob(job) : copyFrom ? duplicateForm(fromJob(copyFrom)) : fromJob(null));
   const market = useQuery(marketPayQuery(f.city, f.state));
-  const [payer, setPayer] = useState<"company" | "girajob">(source?.payer === "girajob" ? "girajob" : "company");
+  const [payer, setPayer] = useState<"company" | "girajob">(source?.payer === "girajob" && (GIRAJOB_PAYS_ENABLED || job?.payer === "girajob") ? "girajob" : "company");
   const [banner, setBanner] = useState<string | null>(job?.banner_url ?? null);
   const [roles, setRoles] = useState<RoleInput[]>([]);
   const [arriveSet, setArriveSet] = useState("");
@@ -80,6 +81,8 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
     },
   });
   const payerLocked = !!job?.id && (hires.data ?? 0) > 0;
+  // "A GiraJob paga por mim" is still being built (Mercado Pago): only jobs that already use it keep it.
+  const girajobPaysOff = !GIRAJOB_PAYS_ENABLED && job?.payer !== "girajob";
   const existingRoles = useQuery({
     queryKey: ["job-roles", source?.id],
     enabled: !!source?.id,
@@ -549,9 +552,9 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             <span className="block font-bold">Minha empresa paga diretamente</span>
             <span className="mt-1 block text-xs text-muted-foreground">Você acerta o valor com cada profissional por conta própria.</span>
           </button>
-          <button type="button" onClick={() => setPayer("girajob")} disabled={payerLocked} aria-pressed={payer === "girajob"}
-            className={`rounded-xl border-2 p-4 text-left text-sm transition disabled:cursor-not-allowed ${payer === "girajob" ? "border-primary bg-primary-soft" : "border-border bg-card"} ${payerLocked && payer !== "girajob" ? "opacity-50" : ""}`}>
-            <span className="block font-bold">A GiraJob paga por mim</span>
+          <button type="button" onClick={() => setPayer("girajob")} disabled={payerLocked || girajobPaysOff} aria-pressed={payer === "girajob"}
+            className={`rounded-xl border-2 p-4 text-left text-sm transition disabled:cursor-not-allowed ${payer === "girajob" ? "border-primary bg-primary-soft" : "border-border bg-card"} ${(payerLocked || girajobPaysOff) && payer !== "girajob" ? "opacity-50" : ""}`}>
+            <span className="flex flex-wrap items-center gap-2 font-bold">A GiraJob paga por mim{girajobPaysOff && <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Em desenvolvimento</span>}</span>
             <span className="mt-1 block text-xs text-muted-foreground">Você transfere o valor total à GiraJob (Pix ou boleto) e nós pagamos os contratados.</span>
           </button>
         </div>

@@ -1121,6 +1121,13 @@
       "when": 1797272307836,
       "tag": "0159_apply_pending_0158",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1797272308836,
+      "tag": "0160_mercadopago_pix",
+      "breakpoints": true
     }
   ]
 }

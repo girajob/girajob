@@ -93,6 +93,7 @@ import { Route as AuthenticatedProfissionalReservaIdRouteImport } from './routes
 import { Route as AuthenticatedProfissionalSubstitutoIdRouteImport } from './routes/_authenticated/profissional/substituto.$id'
 import { Route as AuthenticatedProfissionalTreinamentoIdRouteImport } from './routes/_authenticated/profissional/treinamento.$id'
 import { Route as AuthenticatedProfissionalVagasIdRouteImport } from './routes/_authenticated/profissional/vagas.$id'
+import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago/webhook'
 import { Route as ApiPublicNotificationsSendRouteImport } from './routes/api/public/notifications/send'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as AuthenticatedContratanteVagasIdAvaliarRouteImport } from './routes/_authenticated/contratante/vagas.$id_.avaliar'
@@ -589,6 +590,12 @@ const AuthenticatedProfissionalVagasIdRoute =
     path: '/vagas/$id',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const ApiPublicMercadopagoWebhookRoute =
+  ApiPublicMercadopagoWebhookRouteImport.update({
+    id: '/api/public/mercadopago/webhook',
+    path: '/api/public/mercadopago/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicNotificationsSendRoute =
   ApiPublicNotificationsSendRouteImport.update({
     id: '/api/public/notifications/send',
@@ -719,6 +726,7 @@ export interface FileRoutesByFullPath {
   '/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
   '/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
+  '/api/public/mercadopago/webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/admin/eventos/': typeof AuthenticatedAdminEventosIndexRoute
@@ -807,6 +815,7 @@ export interface FileRoutesByTo {
   '/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
   '/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
   '/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
+  '/api/public/mercadopago/webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/admin/eventos': typeof AuthenticatedAdminEventosIndexRoute
@@ -902,6 +911,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
   '/_authenticated/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
   '/_authenticated/profissional/vagas/$id': typeof AuthenticatedProfissionalVagasIdRoute
+  '/api/public/mercadopago/webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/notifications/send': typeof ApiPublicNotificationsSendRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/_authenticated/admin/eventos/': typeof AuthenticatedAdminEventosIndexRoute
@@ -997,6 +1007,7 @@ export interface FileRouteTypes {
     | '/profissional/substituto/$id'
     | '/profissional/treinamento/$id'
     | '/profissional/vagas/$id'
+    | '/api/public/mercadopago/webhook'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/admin/eventos/'
@@ -1085,6 +1096,7 @@ export interface FileRouteTypes {
     | '/profissional/substituto/$id'
     | '/profissional/treinamento/$id'
     | '/profissional/vagas/$id'
+    | '/api/public/mercadopago/webhook'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/admin/eventos'
@@ -1179,6 +1191,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/substituto/$id'
     | '/_authenticated/profissional/treinamento/$id'
     | '/_authenticated/profissional/vagas/$id'
+    | '/api/public/mercadopago/webhook'
     | '/api/public/notifications/send'
     | '/api/public/whatsapp/webhook'
     | '/_authenticated/admin/eventos/'
@@ -1204,6 +1217,7 @@ export interface RootRouteChildren {
   ConviteVendedorTokenRoute: typeof ConviteVendedorTokenRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
   VagaIdRoute: typeof VagaIdRoute
+  ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicNotificationsSendRoute: typeof ApiPublicNotificationsSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   ApiTilesZXYRoute: typeof ApiTilesZXYRoute
@@ -1799,6 +1813,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalVagasIdRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/api/public/mercadopago/webhook': {
+      id: '/api/public/mercadopago/webhook'
+      path: '/api/public/mercadopago/webhook'
+      fullPath: '/api/public/mercadopago/webhook'
+      preLoaderRoute: typeof ApiPublicMercadopagoWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/notifications/send': {
       id: '/api/public/notifications/send'
       path: '/api/public/notifications/send'
@@ -2122,6 +2143,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConviteVendedorTokenRoute: ConviteVendedorTokenRoute,
   ConviteTokenRoute: ConviteTokenRoute,
   VagaIdRoute: VagaIdRoute,
+  ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
   ApiPublicNotificationsSendRoute: ApiPublicNotificationsSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   ApiTilesZXYRoute: ApiTilesZXYRoute,

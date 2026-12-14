@@ -58,3 +58,6 @@ export function proPayLabel(p: { status: string; paid_method: string | null; pai
   const how = p.paid_method === "pix" ? " · Pix" : p.paid_method === "dinheiro" ? " · Dinheiro" : "";
   return `Pago pela empresa${how}${day}`;
 }
+
+/** "A GiraJob paga por mim" (Mercado Pago) is still being built: new jobs can't pick it. The database refuses it too (0160). */
+export const GIRAJOB_PAYS_ENABLED = false;

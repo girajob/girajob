@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { PixPayDialog } from "@/components/pix-pay";
+import { startProFeePix } from "@/lib/mercadopago.functions";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { Copy, Receipt } from "lucide-react";
+import { Copy, QrCode, Receipt } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { brl, fmtDate } from "@/lib/format";
@@ -26,7 +29,12 @@ export const myOpenFeesQuery = {
  */
 export function ProOpenFees({ className }: { className?: string }) {
   const q = useQuery(myOpenFeesQuery);
+  const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const start = useServerFn(startProFeePix);
+  const startPix = useCallback(() => start(), [start]);
+  const onPaid = useCallback(() => { void qc.invalidateQueries({ queryKey: ["my-open-fees"] }); }, [qc]);
   const f = q.data;
   if (!f || f.count === 0) return null;
   const copy = async () => {
@@ -42,7 +50,8 @@ export function ProOpenFees({ className }: { className?: string }) {
             {f.blocked ? "Pague para voltar a se candidatar e para a sua entrada ser liberada nos próximos trabalhos." : f.limit > 0 ? `Com ${f.limit} em atraso, as candidaturas ficam bloqueadas.` : "Pague pelo Pix da GiraJob. Com taxa em atraso, a entrada nos trabalhos não é liberada."}
           </span>
         </p>
-        <Button size="sm" variant={f.blocked ? "cta" : "outline"} onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Fechar" : "Como pagar"}</Button>
+        <Button size="sm" variant="cta" onClick={() => setPaying(true)}><QrCode /> Pagar com Pix</Button>
+        <Button size="sm" variant="ghost" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Fechar" : "Outra forma"}</Button>
       </div>
       {open && (
         <div className="mt-3 space-y-2 border-t pt-3 text-sm">
@@ -58,6 +67,7 @@ export function ProOpenFees({ className }: { className?: string }) {
           </ul>
         </div>
       )}
+      {paying && <PixPayDialog title="Pagar taxas de uso" start={startPix} onPaid={onPaid} onClose={() => setPaying(false)} />}
     </section>
   );
 }

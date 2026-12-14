@@ -2,8 +2,11 @@ import { MascotPose } from "@/components/mascot-pose";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChevronDown, Copy, Wallet } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { PixPayDialog } from "@/components/pix-pay";
+import { startCompanyPix } from "@/lib/mercadopago.functions";
+import { CheckCircle2, ChevronDown, Copy, QrCode, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -238,6 +241,11 @@ function Payments() {
 
 function ChargeCard({ charge, people, gross }: { charge: Charge; people: number; gross: number }) {
   const received = charge.status === "paid";
+  const qc = useQueryClient();
+  const [paying, setPaying] = useState(false);
+  const startCompany = useServerFn(startCompanyPix);
+  const startPix = useCallback(() => startCompany({ data: { payment: charge.payment_id } }), [startCompany, charge.payment_id]);
+  const onPaid = useCallback(() => { void qc.invalidateQueries({ queryKey: ["payment-board"] }); }, [qc]);
   const fee = Math.max(0, Number(charge.amount) - gross);
   const code = charge.pix_key
     ? pixCopyPaste({ key: charge.pix_key, name: "GiraJob", city: null, amount: Number(charge.amount), txid: charge.reference })
@@ -260,7 +268,8 @@ function ChargeCard({ charge, people, gross }: { charge: Charge; people: number;
           <p className="text-sm">Recebemos seu pagamento. A GiraJob paga cada pessoa e a linha dela fica verde.</p>
         ) : charge.pix_key ? (
           <>
-            <div className="text-sm opacity-80">Chave Pix da GiraJob</div>
+            <Button variant="cta" className="mb-3 w-full" onClick={() => setPaying(true)}><QrCode /> Pagar com Pix</Button>
+            <div className="text-sm opacity-80">Ou pela chave Pix da GiraJob</div>
             <div className="mt-1.5 flex items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-xl bg-sidebar px-3 py-2.5 text-sm text-sidebar-foreground">{charge.pix_key}</code>
               <Button variant="cta" onClick={() => copy(charge.pix_key, "Chave Pix copiada")}><Copy /> Copiar</Button>
@@ -278,6 +287,7 @@ function ChargeCard({ charge, people, gross }: { charge: Charge; people: number;
           <p className="text-sm">{charge.boleto || "A chave Pix da GiraJob ainda não foi informada. Fale com o suporte GiraJob para pagar."}</p>
         )}
       </div>
+      {paying && <PixPayDialog title="Pagar a equipe pela GiraJob" start={startPix} onPaid={onPaid} onClose={() => setPaying(false)} />}
     </section>
   );
 }
