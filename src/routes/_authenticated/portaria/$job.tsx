@@ -1,3 +1,5 @@
+import { KitDialog, KitPill, useJobKitBoard } from "@/components/job-kit";
+import type { KitLine } from "@/lib/kit";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -58,6 +60,8 @@ function Gate() {
     },
   });
   const training = useJobTraining(job);
+  const kitBoard = useJobKitBoard(job);
+  const [kitFor, setKitFor] = useState<Row | null>(null);
   const leaveRequests = useQuery({
     queryKey: ["job-leave-requests", job],
     queryFn: async () => {
@@ -195,7 +199,7 @@ function Gate() {
       </div>
 
       <ul className="divide-y rounded-2xl border bg-card">
-        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} training={training.data?.find((t) => t.booking_id === r.booking_id)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
+        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} training={training.data?.find((t) => t.booking_id === r.booking_id)} kit={kitBoard.data?.get(r.booking_id)} onKit={() => setKitFor(r)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
         {!list.length && <li className="p-4 text-sm text-muted-foreground">Ninguém neste filtro.</li>}
       </ul>
 
@@ -204,6 +208,7 @@ function Gate() {
       {faceScan && <FaceScanner job={job} onClose={() => setFaceScan(false)} onFound={(f) => { setFaceScan(false); setFound(f); }} />}
       {scan && <Scanner onClose={() => setScan(false)} onRead={(v) => { setScan(false); void identify(v); }} />}
       {found && <ConfirmPerson found={found} busy={busy} onYes={() => void confirmEntry()} onNo={() => void refuse()} onClose={() => setFound(null)} />}
+      {kitFor && <KitDialog jobId={job} person={kitFor} lines={kitBoard.data?.get(kitFor.booking_id) ?? []} onClose={() => setKitFor(null)} />}
       {leaving && <ExitDialog bookingId={leaving.booking_id} name={leaving.name} jobId={job} onClose={() => { setLeaving(null); refresh(); void qc.invalidateQueries({ queryKey: ["job-leave-requests", job] }); }} />}
       {manual && <ManualEntry row={manual} onClose={() => setManual(null)} onDone={() => { setOk({ name: manual.name, at: new Date().toISOString() }); setManual(null); refresh(); }} />}
     </div>
@@ -219,7 +224,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
   );
 }
 
-function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined }) {
+function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, kit, onKit }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined; kit?: KitLine[] | undefined; onKit: () => void }) {
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   return (
@@ -232,6 +237,7 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training }
           {r.role_label ?? "Equipe"}
           {r.checked_in_at ? ` · entrou ${fmtTime(r.checked_in_at)}${r.validated_by_name ? ` por ${r.validated_by_name.split(" ")[0]}` : ""}` : r.arrived_at ? ` · chegou ${fmtTime(r.arrived_at)}, validar entrada` : ` · chegar até ${fmtTime(r.starts_at)}`}
         </div>
+        {kit?.length ? <div className="mt-1"><KitPill lines={kit} onClick={canGate ? onKit : undefined} /></div> : null}
         {training && !r.checked_in_at && (training.open_questions > 0 || training.opened === 0) && (
           <div className="mt-1 rounded-lg bg-cta-soft px-2 py-1 text-xs font-bold text-cta-ink">Treinamento: {trainingStatus(training).text}{training.first_time ? " · 1ª vez com vocês" : ""}</div>
         )}
@@ -241,6 +247,7 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training }
       <span className={cn("rounded-lg px-2 py-1 text-xs font-bold", TONE[st.tone])}>{st.label}</span>
       {canGate && !r.checked_in_at && <Button size="sm" variant="outline" onClick={onManual}>Entrada manual</Button>}
       {canGate && r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" onClick={onOut} aria-label={`Registrar saída de ${r.name}`}><Exit /> Saída</Button>}
+      {canGate && kit?.length && (r.checked_in_at || r.arrived_at) ? <button type="button" onClick={onKit} className="text-xs font-semibold text-primary underline">Kit</button> : null}
       {canGate && r.checked_in_at && !r.checked_out_at && <button type="button" onClick={onEarly} className={cn("text-xs font-semibold text-destructive underline", leaveNote !== null && "rounded-lg bg-destructive px-2 py-1.5 text-destructive-foreground no-underline")} aria-label={`Saída antes do fim de ${r.name}`}>Antes do fim</button>}
     </li>
   );
