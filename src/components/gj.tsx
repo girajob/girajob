@@ -83,12 +83,12 @@ export function EmptyState({ icon: Icon, title, text, action, mascot }: { icon: 
 
 export function StatCard({ label, value, icon: Icon, hint }: { label: string; value: ReactNode; icon: LucideIcon; hint?: string }) {
   return (
-    <div className="animate-rise rounded-2xl border bg-card p-4 shadow-card">
+    <div className="animate-rise @container min-w-0 rounded-2xl border bg-card p-4 shadow-card">
       <div className="flex items-center justify-between text-muted-foreground">
         <span className="text-xs font-semibold uppercase tracking-wide">{label}</span>
         <Icon className="size-4" />
       </div>
-      <div className="mt-2 font-display text-3xl font-extrabold text-foreground">{value}</div>
+      <div className="mt-2 font-display text-[clamp(1rem,14cqi,1.875rem)] font-extrabold leading-tight text-foreground">{value}</div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
     </div>
   );

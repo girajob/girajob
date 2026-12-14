@@ -45,10 +45,10 @@ function Earnings() {
         <span className="font-bold capitalize">{MONTHS[ym.m]} de {ym.y}</span>
         <Button variant="ghost" size="icon" aria-label="Próximo mês" onClick={() => shift(1)}><ChevronRight /></Button>
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Recebido" value={brl(sum(paid))} tone="bg-success-soft text-success" />
         <Stat label="A receber" value={brl(sum(rows.filter((r) => r.status !== "paid")))} tone="bg-cta-soft text-cta-ink" />
-        <Stat label="Horas" value={`${Math.floor(minutes / 60)}h${String(Math.round(minutes % 60)).padStart(2, "0")}`} tone="bg-card" />
+        <Stat label="Horas" value={`${Math.floor(minutes / 60)}h${String(Math.round(minutes % 60)).padStart(2, "0")}`} tone="bg-card" className="col-span-2 sm:col-span-1" />
       </div>
       {q.isLoading ? <Spinner /> : q.isError ? (
         <p role="alert" className="text-sm text-destructive">Não foi possível carregar seus ganhos agora.</p>
@@ -88,11 +88,11 @@ function Earnings() {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
+function Stat({ label, value, tone, className }: { label: string; value: string; tone: string; className?: string }) {
   return (
-    <div className={cn("rounded-2xl border p-3 shadow-card", tone)}>
+    <div className={cn("@container min-w-0 rounded-2xl border p-3 shadow-card", tone, className)}>
       <div className="text-xs font-semibold opacity-80">{label}</div>
-      <div className="font-display text-xl font-extrabold">{value}</div>
+      <div className="font-display text-[clamp(0.95rem,14cqi,1.25rem)] font-extrabold leading-tight">{value}</div>
     </div>
   );
 }
