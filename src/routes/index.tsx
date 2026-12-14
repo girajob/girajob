@@ -1,4 +1,3 @@
-import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Briefcase, CalendarCheck, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,12 +41,6 @@ function Landing() {
         </div>
         <div className="relative">
           <img src={hero} alt="Bartender e garçonete sorrindo em um evento" width={1280} height={960} className="aspect-[4/3] w-full rounded-3xl object-cover shadow-card" />
-          <div className="absolute -bottom-10 -left-3 flex items-end gap-1 md:-bottom-12 md:-left-10">
-            <Mascot entrance="home" className="w-32 drop-shadow-xl md:w-44" />
-            <p className="giro-fala mb-16 rounded-2xl rounded-bl-sm border bg-card px-3 py-2 text-sm font-bold shadow-card md:mb-24 md:text-base">
-              Oi! Eu sou o Giro. <span className="text-primary">Bora girar?</span>
-            </p>
-          </div>
         </div>
       </section>
       <section className="bg-hero py-14">
