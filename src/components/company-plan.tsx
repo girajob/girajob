@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { CheckCircle2, Copy, CreditCard, Info, Sparkles } from "lucide-react";
+import { useCallback, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { PixPayDialog } from "@/components/pix-pay";
+import { startCompanyPix } from "@/lib/mercadopago.functions";
+import { CheckCircle2, Copy, CreditCard, Info, QrCode, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -41,6 +44,10 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
   const q = useQuery({ ...planStatusQuery(companyId), enabled: !!companyId });
   const [choosing, setChoosing] = useState(false);
   const [buying, setBuying] = useState(false);
+  const [paying, setPaying] = useState<{ id: string; label: string } | null>(null);
+  const startCompany = useServerFn(startCompanyPix);
+  const payingId = paying?.id;
+  const startPix = useCallback(() => startCompany({ data: { payment: payingId! } }), [startCompany, payingId]);
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["company-plan", companyId] }); void qc.invalidateQueries({ queryKey: ["company-finance"] }); };
   const report = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.rpc("report_billing_paid", { _payment: id }); if (error) throw error; },
@@ -91,8 +98,9 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
                   <span className="block text-xs text-muted-foreground">{CHARGE_LABEL[c.kind]}{c.due_date ? ` · vence ${fmtDate(c.due_date)}` : ""} · ref. {c.reference}{c.reported_at ? " · você avisou que pagou" : ""}</span>
                 </span>
                 <strong>{brl(c.amount)}</strong>
-                {code && <Button size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(code); toast.success("Pix copia e cola copiado"); } catch { toast.info(code); } }}><Copy /> Pix</Button>}
-                {!c.reported_at && <Button size="sm" variant="cta" disabled={report.isPending} onClick={() => report.mutate(c.id)}>Já paguei</Button>}
+                <Button size="sm" variant="cta" onClick={() => setPaying({ id: c.id, label: c.description ?? CHARGE_LABEL[c.kind] ?? "Cobrança GiraJob" })}><QrCode /> Pagar com Pix</Button>
+                {code && <Button size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(code); toast.success("Pix copia e cola copiado"); } catch { toast.info(code); } }}><Copy /> Pix manual</Button>}
+                {!c.reported_at && <Button size="sm" variant="ghost" disabled={report.isPending} onClick={() => report.mutate(c.id)}>Já paguei</Button>}
                 {c.kind === "vaga_avulsa" && !c.reported_at && <Button size="sm" variant="ghost" disabled={cancel.isPending} onClick={() => cancel.mutate(c.id)}>Cancelar</Button>}
               </div>
             );
@@ -100,6 +108,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
           {!s.pix_key && <p className="text-xs text-muted-foreground">A chave Pix da GiraJob ainda não foi configurada. Fale com a GiraJob.</p>}
         </div>
       )}
+      {paying && <PixPayDialog title={paying.label} start={startPix} onPaid={refresh} onClose={() => setPaying(null)} />}
       {choosing && <ChoosePlanDialog s={s} companyId={companyId} onClose={() => setChoosing(false)} onDone={refresh} />}
       {buying && <BuyDialog s={s} companyId={companyId} onClose={() => setBuying(false)} onDone={refresh} name={me?.company?.name ?? ""} />}
     </section>
