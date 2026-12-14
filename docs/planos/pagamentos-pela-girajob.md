@@ -40,8 +40,14 @@ Status: em análise com o Paulo (14/12/2026). Implementar só depois de fechar o
 - Chave Pix tem que ser do CPF da pessoa (ou do CNPJ da empresa na devolução).
 - Chave de idempotência por pagamento (nunca sai duas vezes); auditoria de quem aprovou, quando e quanto.
 
+## Configuração feita (14/12/2026)
+- Aplicação Mercado Pago criada: Checkout Transparente, API de Orders (conta no CPF do Paulo — só para testes).
+- Segredo no Supabase: `MERCADOPAGO_ACCESS_TOKEN` = Access Token **de teste**. Nunca no código nem no chat.
+- Plugin oficial do Mercado Pago adicionado (conexão da conta pelo chat não disponível nesta sessão; não é necessária).
+- Falta na implementação: `MERCADOPAGO_WEBHOOK_SECRET` (ao configurar webhooks).
+
 ## Pendências fora do código
-- Conta Mercado Pago empresarial com Payouts liberado, tarifa por Pix enviado e prazo máximo de estorno de Pix; credenciais de teste.
+- Conta Mercado Pago no CNPJ da GiraJob (a atual é no CPF) com Payouts liberado, tarifa por Pix enviado e prazo máximo de estorno de Pix; credenciais de teste.
 - Contador: repasse/saldo de terceiros não é faturamento da GiraJob.
 - Volume grande: avaliar regras de instituição de pagamento (Banco Central) ou modelo de subcontas/marketplace.
 - Alternativas de provedor com Pix por API: Asaas, Efí, Banco do Brasil.
