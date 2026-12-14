@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { GIRAJOB_PAYS_ENABLED } from "@/lib/payments";
 import { toast } from "sonner";
-import { ImagePlus, MapPin, Moon, Plus, Repeat, Tags, Trash2 } from "lucide-react";
+import { CalendarRange, ImagePlus, MapPin, Moon, Plus, Repeat, Tags, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { RoleIcon } from "@/components/role-icon";
@@ -17,7 +17,7 @@ import { Field, JobCard } from "@/components/gj";
 import { FunctionPicker, normalizeText } from "@/components/function-picker";
 import { marketPayQuery, PayHint } from "@/components/pay-hint";
 import { categoriesQuery } from "@/lib/pro-queries";
-import { buildShift, validateJob, type JobFormInput } from "@/lib/jobs";
+import { buildShift, multiDayShifts, validateJob, type JobFormInput } from "@/lib/jobs";
 import { brl, errMsg, toDateInput, toTimeInput } from "@/lib/format";
 import { priceCatalogQuery } from "@/lib/price-catalog";
 import { roleFromCatalog, staffingTotals, type StaffRole } from "@/lib/staffing";
@@ -166,6 +166,25 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
   const savedSeries = useQuery(jobSeriesQuery(job?.series_id));
   const teams = useQuery({ ...teamsQuery(me?.company?.id ?? ""), enabled: !!me?.company?.id });
   const [repeat, setRepeat] = useState(false);
+  // Several-day event (fair, festival): one job, one hire, a shift per day (0164).
+  const savedDays = useQuery({
+    queryKey: ["job-days", job?.id],
+    enabled: !!job?.id,
+    queryFn: async () => {
+      const { data } = await supabase.from("job_days").select("day_no, starts_at, ends_at").eq("job_id", job!.id).order("day_no");
+      return data ?? [];
+    },
+  });
+  const [multiDay, setMultiDay] = useState(false);
+  const [lastDay, setLastDay] = useState("");
+  useEffect(() => {
+    const d = savedDays.data;
+    if (d && d.length > 1) {
+      setMultiDay(true);
+      const last = new Date(d[d.length - 1]!.starts_at);
+      setLastDay(`${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`);
+    }
+  }, [savedDays.data]);
   const [weekdays, setWeekdays] = useState<number[]>([]);
   const [endMode, setEndMode] = useState<"weeks" | "until">("weeks");
   const [until, setUntil] = useState("");
@@ -237,6 +256,8 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       if (problem) { toast.error(problem); return; }
     }
     const s = buildShift(f.date, f.start_time, f.end_time);
+    const plan = multiDay ? multiDayShifts(f.date, f.start_time, f.end_time, lastDay) : null;
+    if (plan?.problem) { toast.error(plan.problem); return; }
     const row = {
       title: f.title.trim(), category_id: eventForm.category_id || null, description: f.description.trim(),
       venue_name: eventForm.venue_name.trim(), positions: eventForm.positions, address: f.address.trim() || null,
@@ -259,6 +280,10 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
     }));
     const { error: rErr } = await supabase.rpc("sync_job_roles", { _job: jobId, _roles: roleRows });
     if (rErr) { setBusy(false); toast.error(errMsg(rErr)); return; }
+    if (multiDay || (savedDays.data?.length ?? 0) > 1) {
+      const { error: dErr } = await supabase.rpc("set_job_days", { _job: jobId, _days: plan?.days ?? [] });
+      if (dErr) { setBusy(false); toast.error(`A vaga foi salva, mas os dias não: ${errMsg(dErr)}`); return; }
+    }
     // The position never blocks saving: without it the job is saved and stays off the map.
     const point = pin ?? (f.address.trim() ? await locate(true) : null);
     let located = !f.address.trim() || !!point;
@@ -358,7 +383,28 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             <Moon className="size-4" /> O serviço termina no dia seguinte.
           </p>
         )}
-        {seriesMember ? (
+        {!seriesMember && !repeat && (
+          <div className="space-y-3 rounded-xl border p-3">
+            <label className="flex items-center gap-2 font-semibold">
+              <input type="checkbox" className="size-4" checked={multiDay} onChange={(e) => setMultiDay(e.target.checked)} />
+              <CalendarRange className="size-4 text-primary" /> Evento de vários dias
+            </label>
+            {multiDay && (
+              <>
+                <Field label="Último dia *" hint="Mesmo horário todos os dias. A pessoa é contratada uma vez para o período e registra entrada e saída em cada dia.">
+                  <Input type="date" value={lastDay} min={f.date || undefined} onChange={(e) => setLastDay(e.target.value)} className="sm:w-56" />
+                </Field>
+                <p className="text-sm text-muted-foreground" aria-live="polite">
+                  {(() => {
+                    const r = multiDayShifts(f.date, f.start_time, f.end_time, lastDay);
+                    return r.problem ?? `${r.days.length} dias de trabalho. O pagamento soma a diária de cada dia em que a pessoa entrou. Hospedagem, alimentação e transporte: escreva em Detalhes › Benefícios.`;
+                  })()}
+                </p>
+              </>
+            )}
+          </div>
+        )}
+        {multiDay ? null : seriesMember ? (
           <p className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2 text-sm font-semibold text-muted-foreground"><Repeat className="size-4" /> Esta vaga foi criada por uma repetição. Para mudar a repetição, abra a primeira vaga.</p>
         ) : (
           <div className="space-y-3 rounded-xl border p-3">

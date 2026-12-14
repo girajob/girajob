@@ -1,4 +1,5 @@
 import { JobKitSetup } from "@/components/job-kit";
+import { JobDaysBoard } from "@/components/job-days-board";
 import { CancelEventButton } from "@/components/cancel-event";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -223,6 +224,7 @@ function ManageJob() {
       {j.status !== "draft" && <JobTimeHistory jobId={id} />}
       {j.status !== "draft" && (canVagas || canGate) && <SubstituteCalls jobId={id} canClose={canVagas} />}
       {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} />}
+      <JobDaysBoard jobId={id} />
       {(canVagas || canGate) && <TeamTraining jobId={id} companyId={j.company_id} canEdit={canVagas && j.status !== "closed"} />}
       {(canVagas || canGate) && <JobKitSetup jobId={id} canEdit={canVagas && j.status !== "closed"} />}
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}

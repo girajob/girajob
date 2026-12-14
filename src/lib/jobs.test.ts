@@ -39,3 +39,22 @@ describe("job rules", () => {
     expect(validateJob(base, { publishing: true, now: new Date("2030-01-01") })).toEqual({});
   });
 });
+
+import { multiDayShifts } from "./jobs";
+describe("evento de vários dias", () => {
+  it("gera um turno por dia com o mesmo horário", () => {
+    const r = multiDayShifts("2027-01-10", "16:00", "23:00", "2027-01-19");
+    expect(r.problem).toBeNull();
+    expect(r.days).toHaveLength(10);
+    expect(new Date(r.days[9]!.starts_at).getDate()).toBe(19);
+    expect(new Date(r.days[0]!.ends_at).getHours()).toBe(23);
+  });
+  it("turno que vira a noite termina no dia seguinte", () => {
+    const r = multiDayShifts("2027-01-10", "22:00", "04:00", "2027-01-11");
+    expect(new Date(r.days[0]!.ends_at).getDate()).toBe(11);
+  });
+  it("recusa datas erradas", () => {
+    expect(multiDayShifts("2027-01-10", "16:00", "23:00", "2027-01-10").problem).toMatch(/depois do primeiro/);
+    expect(multiDayShifts("2027-01-01", "16:00", "23:00", "2027-02-15").problem).toMatch(/31 dias/);
+  });
+});
