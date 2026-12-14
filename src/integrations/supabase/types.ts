@@ -155,6 +155,43 @@ export type Database = {
           },
         ]
       }
+      billing_usage_alerts: {
+        Row: {
+          company_id: string
+          created_at: string
+          level: number
+          period_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          level: number
+          period_start: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          level?: number
+          period_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_usage_alerts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billing_usage_alerts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_bonuses: {
         Row: {
           amount: number
@@ -2568,6 +2605,7 @@ export type Database = {
           name: string
           price: number
           public: boolean
+          unit: string
         }
         ComputedFields: never
         Insert: {
@@ -2582,6 +2620,7 @@ export type Database = {
           name: string
           price?: number
           public?: boolean
+          unit?: string
         }
         Update: {
           active?: boolean
@@ -2595,6 +2634,7 @@ export type Database = {
           name?: string
           price?: number
           public?: boolean
+          unit?: string
         }
         Relationships: []
       }
@@ -4245,6 +4285,7 @@ export type Database = {
           plan_id: string
           plan_name: string
           price: number
+          unit: string
         }[]
       }
       admin_company_ratings_access: {
@@ -4622,6 +4663,7 @@ export type Database = {
           name: string
           price: number
           public: boolean
+          unit: string
         }[]
       }
       admin_pro_open_fee_rows: {
@@ -4923,6 +4965,10 @@ export type Database = {
           role_label: string
         }[]
       }
+      billing_charge_extra_hires: {
+        Args: { _company: string }
+        Returns: string
+      }
       billing_ensure_monthly: { Args: { _company: string }; Returns: string }
       billing_mark_paid_internal: {
         Args: { _by: string; _note: string; _payment: string }
@@ -4946,9 +4992,11 @@ export type Database = {
           plan_id: string
           plan_name: string
           price: number
+          unit: string
           used: number
         }[]
       }
+      billing_usage_alert: { Args: { _company: string }; Returns: undefined }
       block_professional: {
         Args: { _company: string; _pro: string; _reason?: string }
         Returns: Json
@@ -5296,6 +5344,10 @@ export type Database = {
           _role: string
         }
         Returns: Json
+      }
+      hires_used: {
+        Args: { _company: string; _from: string; _to: string }
+        Returns: number
       }
       invite_info: { Args: { _token: string }; Returns: Json }
       invite_internal: {
@@ -6276,6 +6328,18 @@ export type Database = {
       }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
       public_job: { Args: { _job: string }; Returns: Json }
+      public_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          extra_price: number
+          id: string
+          included: number
+          min_months: number
+          name: string
+          price: number
+        }[]
+      }
       rating_badges: {
         Args: { _company: string; _pros: string[] }
         Returns: {
