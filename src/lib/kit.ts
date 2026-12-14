@@ -25,7 +25,7 @@ export type KitState =
 export const KIT_STATE_LABEL: Record<KitState, string> = {
   sem_kit: "",
   a_entregar: "Kit a entregar",
-  aguardando_confirmacao: "Kit entregue · falta a pessoa confirmar",
+  aguardando_confirmacao: "Kit: falta a pessoa confirmar",
   com_a_pessoa: "Kit com a pessoa",
   devolvido: "Kit devolvido",
   devolvido_com_falta: "Kit devolvido com falta",
