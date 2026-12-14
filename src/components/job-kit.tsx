@@ -305,14 +305,20 @@ export function KitDialog({
 }) {
   const qc = useQueryClient();
   const delivered = lines.filter((l) => l.delivered_at);
-  const returning = delivered.length > 0 && delivered.some((l) => !l.returned_at);
-  const pending = returning ? delivered.filter((l) => !l.returned_at) : lines;
+  const withPerson = delivered.filter((l) => !l.returned_at);
+  const notYet = lines.filter((l) => !l.delivered_at);
+  const [mode, setMode] = useState<"entregar" | "devolver">(
+    withPerson.length ? "devolver" : "entregar",
+  );
+  const returning = mode === "devolver";
+  const pending = returning ? withPerson : notYet;
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [values, setValues] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    setPicked(Object.fromEntries(pending.map((l) => [l.item_id, true])));
+    // Delivery starts blank: the gate ticks only what it really hands over. Return lists only what is with the person.
+    setPicked(Object.fromEntries(pending.map((l) => [l.item_id, returning])));
     setValues(
       Object.fromEntries(
         pending.map((l) => [
@@ -322,7 +328,7 @@ export function KitDialog({
       ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [person.booking_id, returning]);
+  }, [person.booking_id, mode]);
   async function send() {
     const chosen = pending.filter((l) => picked[l.item_id]);
     if (!chosen.length) {
@@ -389,9 +395,42 @@ export function KitDialog({
           <DialogDescription>
             {returning
               ? "Marque o que voltou. No troco, digite quanto voltou."
-              : "Marque o que você está entregando. A pessoa confirma no app."}
+              : "Marque só o que você está entregando agora. O que não marcar fica para depois, e na devolução só aparece o que foi entregue."}
           </DialogDescription>
         </DialogHeader>
+        {withPerson.length > 0 && (
+          <p className="rounded-xl bg-muted p-3 text-sm">
+            <span className="font-semibold">Com a pessoa:</span>{" "}
+            {withPerson
+              .map((l) =>
+                l.kind === "valor"
+                  ? `${l.label} R$ ${Number(l.amount ?? 0)
+                      .toFixed(2)
+                      .replace(".", ",")}`
+                  : `${l.label}${l.note ? ` nº ${l.note}` : ""}`,
+              )
+              .join(" · ")}
+          </p>
+        )}
+        {withPerson.length > 0 && notYet.length > 0 && (
+          <div role="tablist" className="flex rounded-lg border p-0.5 text-sm font-semibold">
+            {(["devolver", "entregar"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={mode === m}
+                onClick={() => setMode(m)}
+                className={cn(
+                  "flex-1 rounded-md px-2 py-1.5",
+                  mode === m && "bg-primary text-primary-foreground",
+                )}
+              >
+                {m === "devolver" ? "Registrar devolução" : `Entregar mais (${notYet.length})`}
+              </button>
+            ))}
+          </div>
+        )}
         {!pending.length ? (
           <p className="rounded-xl bg-success-soft p-3 text-sm font-semibold text-success">
             Tudo devolvido.
