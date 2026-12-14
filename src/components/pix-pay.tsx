@@ -53,7 +53,7 @@ export function PixPayDialog({ title, start, onPaid, onClose }: { title: string;
           <DialogTitle>{paid ? "Pagamento confirmado ✓" : title}</DialogTitle>
           <DialogDescription>
             {paid ? "O Mercado Pago confirmou o seu Pix. Pode fechar esta janela."
-              : charge?.ok ? `${charge.description} · ${brl(charge.amount)}`
+              : charge?.ok ? "Escaneie o QR Code ou copie o código e pague no app do seu banco."
               : "Gerando o Pix…"}
           </DialogDescription>
         </DialogHeader>
@@ -78,8 +78,8 @@ export function PixPayDialog({ title, start, onPaid, onClose }: { title: string;
                 Abrir no Mercado Pago <ExternalLink className="size-3.5" />
               </a>
             )}
-            <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
-              <Loader2 className="size-4 animate-spin" aria-hidden /> Esperando o pagamento… a confirmação é automática.
+            <p className="text-sm text-muted-foreground" role="status">
+              <Loader2 className="mr-1.5 inline size-4 animate-spin align-[-3px]" aria-hidden />Esperando o pagamento… a confirmação é automática.
             </p>
           </div>
         )}
