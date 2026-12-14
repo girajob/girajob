@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, ScanFace, ShieldCheck, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +9,7 @@ import { PageHeader, Spinner } from "@/components/gj";
 import { errMsg, fmtDate } from "@/lib/format";
 import { useMe } from "@/lib/session";
 import { useMediaUrl } from "@/lib/media";
-import { readFaces, readPhoto, useCamera } from "@/lib/face";
+import { faceReaderReady, findFaces, loadFaceApi, readFaces, readPhoto, useCamera } from "@/lib/face";
 import { SAME_AS_PHOTO, averageFace, faceDistance, faceProblem, readsAgree } from "@/lib/face-rules";
 
 export const Route = createFileRoute("/_authenticated/profissional/rosto")({
@@ -21,6 +21,8 @@ function FacePage() {
   const qc = useQueryClient();
   const [camera, setCamera] = useState(false);
   const [consent, setConsent] = useState(false);
+  // Start loading the reader as soon as the page opens, so the camera is quick when the person taps.
+  useEffect(() => { const t = setTimeout(() => void loadFaceApi().catch(() => undefined), 300); return () => clearTimeout(t); }, []);
   const status = useQuery({
     queryKey: ["my-face"],
     queryFn: async () => {
@@ -89,10 +91,12 @@ function Enroll({ onDone, onCancel }: { onDone: () => void; onCancel: () => void
   const { data: me } = useMe();
   const photo = useMediaUrl(me?.profile?.avatar_url);
   const { video, state } = useCamera("user");
-  const [hint, setHint] = useState("Carregando…");
+  const [hint, setHint] = useState("Posicione o rosto dentro do círculo");
   const [progress, setProgress] = useState(0);
   const [saving, setSaving] = useState(false);
   const [round, setRound] = useState(0);
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
 
   useEffect(() => {
     if (state !== "pronta") return;
@@ -103,6 +107,15 @@ function Enroll({ onDone, onCancel }: { onDone: () => void; onCancel: () => void
     const tick = async () => {
       if (stop || !video.current) return;
       try {
+        // While the full reader is still loading (first time only), the small detector already guides the framing.
+        if (!faceReaderReady()) {
+          void loadFaceApi().catch(() => undefined);
+          const found = await findFaces(video.current);
+          if (stop) return;
+          setHint(faceProblem(found, { minShare: 0.25 }) ?? "Isso! Preparando o leitor (só na primeira vez)…");
+          timer = setTimeout(() => void tick(), 250);
+          return;
+        }
         const faces = await readFaces(video.current);
         if (stop) return;
         const problem = faceProblem(faces, { minShare: 0.25 });
@@ -117,7 +130,7 @@ function Enroll({ onDone, onCancel }: { onDone: () => void; onCancel: () => void
         setHint("Não foi possível carregar o leitor. Confira a internet e tente de novo.");
         return;
       }
-      timer = setTimeout(() => void tick(), 350);
+      timer = setTimeout(() => void tick(), 120);
     };
     timer = setTimeout(() => void tick(), round ? 1200 : 0);
     return () => { stop = true; clearTimeout(timer); };
@@ -125,12 +138,14 @@ function Enroll({ onDone, onCancel }: { onDone: () => void; onCancel: () => void
   }, [state, round]);
 
   async function finish(list: number[][]) {
+    if (!alive.current) return;
     if (!readsAgree(list)) { retry("Você se mexeu muito. Vamos de novo, olhando para a câmera."); return; }
     const face = averageFace(list);
     setSaving(true);
     if (photo) {
       try {
         const ref = await readPhoto(photo);
+        if (!alive.current) return;
         if (ref && faceDistance(ref, face) > SAME_AS_PHOTO) {
           setSaving(false);
           retry("O rosto não parece com a foto do seu cadastro. Se mudou de visual, atualize a foto em Editar cadastro.");
@@ -138,6 +153,7 @@ function Enroll({ onDone, onCancel }: { onDone: () => void; onCancel: () => void
         }
       } catch { /* photo unreadable: the gate still sees the photo and confirms */ }
     }
+    if (!alive.current) return;
     const { error } = await supabase.rpc("set_my_face", { _descriptor: face, _consent: true });
     setSaving(false);
     if (error) { retry(errMsg(error)); return; }
@@ -166,7 +182,7 @@ function Enroll({ onDone, onCancel }: { onDone: () => void; onCancel: () => void
         {[0, 1, 2, 3, 4].map((i) => <span key={i} className={`size-2.5 rounded-full ${i < progress ? "bg-success" : "bg-muted"}`} />)}
       </div>
       <p className="text-center text-xs text-muted-foreground">Tire óculos escuros e boné. Luz de frente ajuda.</p>
-      <Button variant="ghost" className="w-full" onClick={onCancel}>Cancelar</Button>
+      <Button variant="outline" className="h-11 w-full" onClick={() => { alive.current = false; onCancel(); }}>Cancelar</Button>
     </section>
   );
 }
