@@ -85,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "9nKHcm0sQMZwHVs1Eqi7mtaebZhJJ-IuF-3izGz6En4" },
       { title: "GiraJob — trabalhos em eventos, bares e restaurantes" },
       { name: "description", content: "Encontre e contrate profissionais para eventos, festas, bares e restaurantes." },
       { property: "og:type", content: "website" },

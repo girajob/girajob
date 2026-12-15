@@ -1,3 +1,8 @@
+# Google Search Console
+- [x] Conferir a conexão e as propriedades acessíveis; preparar identificação e sitemap do domínio principal.
+- [ ] Publicar com aprovação e confirmar a identificação e o sitemap no site publicado.
+- [ ] Verificar a propriedade no Google, adicioná-la à conta e enviar o sitemap.
+
 # Botão Contratar e conflito de horários
 - [x] Preservar a regra atual na lista por cargo e na contratação, chamada e aceite da reserva, sem alterar registros existentes.
 - [x] Conferir Contratar habilitado na vaga real sem efetuar contratação; testar leitura das duas listas e a regra de saída/intervalo.
