@@ -16,5 +16,5 @@ export function retimeRoles<T extends { entry_time: string }>(roles: T[], from: 
 
 /** Worker-facing line: "Chegue até 17:00 · evento das 18:00 às 23:00". */
 export function arrivalText(arrive: string, start: string, end: string) {
-  return arrive && arrive !== start ? `Chegue até ${arrive} · evento das ${start} às ${end}` : `Chegue até ${start} · até ${end}`;
+  return arrive && arrive !== start ? `Chegue até ${arrive} · evento das ${start} às ${end}` : `Chegue até ${start} · termina às ${end}`;
 }
