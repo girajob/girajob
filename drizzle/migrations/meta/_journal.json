@@ -1226,6 +1226,13 @@
       "when": 1797301777463,
       "tag": "0174_apply_pending_0173",
       "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1797301778463,
+      "tag": "0175_uso_e_avisos",
+      "breakpoints": true
     }
   ]
 }
