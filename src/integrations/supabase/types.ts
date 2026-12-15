@@ -6307,15 +6307,6 @@ export type Database = {
           returned_at: string
         }[]
       }
-      accept_girajob_invite: { Args: { _token: string }; Returns: string }
-      admin_cancel_team_invite: { Args: { _invite: string }; Returns: undefined }
-      admin_girajob_team: { Args: Record<PropertyKey, never>; Returns: Json }
-      admin_invite_team: { Args: { _access: string; _email: string; _name: string }; Returns: string }
-      admin_set_team_access: { Args: { _access: string | null; _user: string }; Returns: string }
-      can_see_partner_panel: { Args: Record<PropertyKey, never>; Returns: boolean }
-      girajob_invite_info: { Args: { _token: string }; Returns: Json }
-      my_girajob_access: { Args: Record<PropertyKey, never>; Returns: string }
-      partner_overview: { Args: { _months?: number }; Returns: Json }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {
