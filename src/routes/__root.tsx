@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { entryScripts, hasNewVersion } from "@/lib/app-update";
 
 import { supabase } from "@/integrations/supabase/client";
 import { clearRef, pendingRef, readRef, saveRef } from "@/lib/share";
@@ -140,6 +141,28 @@ function RootComponent() {
     void registerNoticesWorker().catch(() => {});
   }, []);
   useEffect(() => { captureInstallPrompt(); }, []);
+  // The installed app can stay in memory for days: when it comes back to the screen, reload if a new version was published.
+  useEffect(() => {
+    let last = 0;
+    const current = () => [...document.querySelectorAll<HTMLScriptElement>('script[src*="/assets/"]')].map((s) => new URL(s.src).pathname).sort();
+    const check = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 60_000) return;
+      last = Date.now();
+      try {
+        const html = await (await fetch("/", { cache: "no-store", credentials: "same-origin" })).text();
+        if (!hasNewVersion(current(), entryScripts(html))) return;
+        const busy = document.querySelector('[role="dialog"]') || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+        let lastReload = 0;
+        try { lastReload = Number(sessionStorage.getItem("gj-update-reload") || 0); } catch { /* private mode */ }
+        if (busy || Date.now() - lastReload < 10 * 60_000) return;
+        try { sessionStorage.setItem("gj-update-reload", String(Date.now())); } catch { /* private mode */ }
+        window.location.reload();
+      } catch { /* offline: try again next time */ }
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => { document.removeEventListener("visibilitychange", check); window.removeEventListener("focus", check); };
+  }, []);
   // Referral code from any link (?ref=ABC234), used once after sign-in.
   useEffect(() => {
     const r = readRef(window.location.search);
