@@ -30,3 +30,12 @@ describe("Mercado Pago", () => {
     expect(sig).toHaveLength(64);
   });
 });
+
+describe("modo do Mercado Pago escrito de outros jeitos", () => {
+  it("aceita acento, maiúscula e espaço", () => {
+    expect(mpMode("produção")).toBe("producao");
+    expect(mpMode(" PRODUCAO ")).toBe("producao");
+    expect(mpMode("\"producao\"")).toBe("producao");
+    expect(mpMode("teste")).toBe("teste");
+  });
+});
