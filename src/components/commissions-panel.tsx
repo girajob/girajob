@@ -14,6 +14,7 @@ const pctText = (p: number) => `${String(Number(p)).replace(".", ",")}%`;
 
 /** Payments: sales by person (typed by payment method, or imported) and the commission they give. */
 export function CommissionsPanel({ jobId }: { jobId: string }) {
+  // Lives inside "Vendas do evento" on the job page (RegisterSetup).
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["job-commissions", jobId],
@@ -52,21 +53,20 @@ export function CommissionsPanel({ jobId }: { jobId: string }) {
     void qc.invalidateQueries({ queryKey: ["payment-board"] });
   }
   return (
-    <section className="rounded-2xl border bg-card p-4 shadow-card">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-extrabold">
-          <Percent className="size-5 text-primary" /> Vendas e comissões
-        </h2>
+    <div className="mt-4 border-t pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 font-bold">
+          <Percent className="size-4 text-primary" /> Quem vende e comissões
+        </h3>
         <Button asChild size="sm" variant="outline">
           <Link to="/contratante/vagas/$id/vendas" params={{ id: jobId }}><FileUp /> Importar arquivo</Link>
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">
-        Lance quanto cada caixa ou garçom vendeu em Débito, Crédito, Dinheiro e Pix, ou importe o arquivo do seu sistema.
-        A pessoa confere no app, e a comissão entra no pagamento junto com a diária. Total de comissões:{" "}
-        <strong className="text-foreground">{brl(total)}</strong>
+        Lance as vendas de cada pessoa por forma de pagamento ou importe o arquivo do seu sistema. A comissão entra no
+        pagamento junto com a diária. Total de comissões: <strong className="text-foreground">{brl(total)}</strong>
       </p>
-      {!rows.length && <p className="mt-2 text-sm">Ninguém vende neste evento. Marque um comissionado abaixo ou ligue "Fecha caixa" no cargo, na página da vaga.</p>}
+      {!rows.length && <p className="mt-2 text-sm">Ninguém vende neste evento ainda. Ligue "Fecha caixa" no cargo acima ou marque um comissionado abaixo.</p>}
       <ul className="mt-3 divide-y">
         {rows.map((r) => {
           const c = lastClosing(r.booking_id);
@@ -178,6 +178,31 @@ export function CommissionsPanel({ jobId }: { jobId: string }) {
       {typing && reg.data && (
         <CloseRegisterDialog jobId={jobId} person={typing} reg={reg.data} onClose={() => setTyping(null)} />
       )}
-    </section>
+    </div>
+  );
+}
+
+/** Payments: just the result, with a way to the sales on the job page. */
+export function CommissionsSummary({ jobId }: { jobId: string }) {
+  const q = useQuery({
+    queryKey: ["job-commissions", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_commissions", { _job: jobId });
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+  const rows = (q.data ?? []).filter((r) => r.commission_pct != null || Number(r.sales) > 0);
+  if (!rows.length) return null;
+  const total = rows.reduce((s, r) => s + Number(r.commission ?? 0), 0);
+  const sold = rows.reduce((s, r) => s + Number(r.sales ?? 0), 0);
+  return (
+    <Link to="/contratante/vagas/$id" params={{ id: jobId }} hash="vendas"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3 text-sm shadow-card hover:bg-muted/50">
+      <span className="flex items-center gap-2"><Percent className="size-4 text-primary" />
+        Comissões do evento: <strong>{brl(total)}</strong>
+        <span className="text-muted-foreground">· vendas {brl(sold)}</span></span>
+      <span className="font-semibold text-primary">Ver vendas →</span>
+    </Link>
   );
 }

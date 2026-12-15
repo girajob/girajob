@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { PixPayDialog } from "@/components/pix-pay";
-import { CommissionsPanel } from "@/components/commissions-panel";
+import { CommissionsSummary } from "@/components/commissions-panel";
 import { startCompanyPix } from "@/lib/mercadopago.functions";
 import { CheckCircle2, ChevronDown, Copy, QrCode, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -180,7 +180,7 @@ function Payments() {
           ) : (
             <>
               {data.charge && <ChargeCard charge={data.charge} people={rows.length} gross={totals.total} />}
-              <CommissionsPanel jobId={jobId} />
+              <CommissionsSummary jobId={jobId} />
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-2xl border bg-card p-4 shadow-card">

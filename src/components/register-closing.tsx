@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { errMsg } from "@/lib/format";
+import { CommissionsPanel } from "@/components/commissions-panel";
 import { cn } from "@/lib/utils";
 import {
   cleanMethods, CLOSING_STATUS, parseMoney, closingTotals, differenceText, money, totalsByMethod,
@@ -31,7 +32,7 @@ export function useJobRegister(jobId: string, enabled = true) {
 }
 
 /** Company job page: which roles close a register, the payment methods, and what was closed. */
-export function RegisterSetup({ jobId, canEdit }: { jobId: string; canEdit: boolean }) {
+export function RegisterSetup({ jobId, canEdit, canMoney }: { jobId: string; canEdit: boolean; canMoney: boolean }) {
   const qc = useQueryClient();
   const reg = useJobRegister(jobId);
   const roles = useQuery({
@@ -46,7 +47,7 @@ export function RegisterSetup({ jobId, canEdit }: { jobId: string; canEdit: bool
   if (!roles.data?.length || !reg.data) return null;
   const r = reg.data;
   const on = new Set(r.roles);
-  if (!canEdit && on.size === 0) return null;
+  if (!canEdit && !canMoney && on.size === 0) return null;
 
   async function toggle(role: string, value: boolean) {
     setBusy(role);
@@ -59,11 +60,11 @@ export function RegisterSetup({ jobId, canEdit }: { jobId: string; canEdit: bool
   const byMethod = totalsByMethod(r.methods, r.closings);
   const grand = byMethod.reduce((s, l) => s + l.amount, 0);
   return (
-    <section className="rounded-2xl border bg-card p-4 shadow-card">
-      <h2 className="flex items-center gap-2 font-extrabold"><Calculator className="size-5 text-primary" /> Fechamento de caixa</h2>
+    <section id="vendas" className="scroll-mt-20 rounded-2xl border bg-card p-4 shadow-card">
+      <h2 className="flex items-center gap-2 font-extrabold"><Calculator className="size-5 text-primary" /> Vendas do evento</h2>
       <p className="mb-3 text-sm text-muted-foreground">
-        Na saída, quem tem a permissão <b>Fechar caixa</b> digita quanto a pessoa vendeu em cada forma de pagamento. O sistema soma,
-        confere o dinheiro com o troco entregue no kit e a pessoa aceita no app. O total vira a base da comissão.
+        Ligue "Fecha caixa" nos cargos que vendem. Na saída, quem tem a permissão <b>Fechar caixa</b> lança quanto a pessoa vendeu
+        em cada forma de pagamento; o sistema soma, confere o dinheiro com o troco do kit e a pessoa aceita no app.
       </p>
       <ul className="divide-y">
         {roles.data.map((role) => (
@@ -103,6 +104,7 @@ export function RegisterSetup({ jobId, canEdit }: { jobId: string; canEdit: bool
           </ul>
         </div>
       )}
+      {canMoney && <CommissionsPanel jobId={jobId} />}
       {editMethods && <MethodsEditor jobId={jobId} methods={r.methods} onClose={() => setEditMethods(false)} />}
     </section>
   );
