@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { moneyNumber } from "@/lib/masks";
+import { MoneyInput } from "@/components/money-input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Gift, Medal as MedalIcon, Trophy } from "lucide-react";
@@ -98,7 +100,7 @@ function RewardDialog({ row, onClose }: { row: RankRow; onClose: () => void }) {
     setBusy(true);
     const { error } = await supabase.rpc("admin_give_reward", {
       _pro: row.professional_id, _kind: kind, _title: title.trim(),
-      ...(kind === "dinheiro" ? { _amount: Number(amount.replace(",", ".")) } : {}), ...(note.trim() ? { _note: note.trim() } : {}),
+      ...(kind === "dinheiro" ? { _amount: moneyNumber(amount) } : {}), ...(note.trim() ? { _note: note.trim() } : {}),
     });
     setBusy(false);
     if (error) { toast.error(errMsg(error)); return; }
@@ -116,7 +118,7 @@ function RewardDialog({ row, onClose }: { row: RankRow; onClose: () => void }) {
         <div className="space-y-3">
           <Field label="Tipo"><select className={`${sel} w-full`} value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map((k) => <option key={k.v} value={k.v}>{k.l}</option>)}</select></Field>
           <Field label="O que ela vai ganhar"><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Ex.: Camiseta GiraJob, Destaque do mês, Bônus de fim de ano" /></Field>
-          {kind === "dinheiro" && <Field label="Valor (R$)"><Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0,00" className="w-36" /></Field>}
+          {kind === "dinheiro" && <Field label="Valor (R$)"><MoneyInput value={amount} onValueChange={setAmount} className="w-36" /></Field>}
           <Field label="Anotação interna (opcional)"><Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} placeholder="Ex.: Pix enviado em 10/12" /></Field>
           {!!history.data?.length && (
             <div className="rounded-xl bg-muted p-3 text-sm">

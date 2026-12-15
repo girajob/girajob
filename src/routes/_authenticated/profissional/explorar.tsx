@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { MoneyInput } from "@/components/money-input";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { List, LocateFixed, Map as MapIcon, SearchX, SlidersHorizontal } from "lucide-react";
@@ -80,7 +81,7 @@ function Explore() {
         </Field>
         <Field label="Cidade"><Input value={f.city} onChange={set("city")} placeholder="Qualquer" /></Field>
         <Field label="Data"><Input type="date" value={f.date} onChange={set("date")} /></Field>
-        <Field label="Pagamento mín."><Input type="number" min={0} value={f.minPay} onChange={set("minPay")} placeholder="R$" /></Field>
+        <Field label="Pagamento mín."><MoneyInput value={f.minPay} onValueChange={(v) => setF({ ...f, minPay: v })} /></Field>
         <Field label="Distância máx." hint={!origin ? "Ative a localização no perfil" : undefined}>
           <Input type="number" min={1} value={f.maxKm} onChange={set("maxKm")} placeholder="km" disabled={!origin} />
         </Field>

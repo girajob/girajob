@@ -1,4 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { moneyNumber, moneyText } from "@/lib/masks";
+import { MoneyInput } from "@/components/money-input";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +14,7 @@ import { planSummary } from "@/lib/billing";
 
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 const num = (v: string) => (v.trim() ? Number(v.replace(",", ".")) : undefined);
+const money = (v: string) => (v.trim() ? moneyNumber(v) : undefined);
 
 export function useCompanyPlans() {
   return useQuery({
@@ -40,8 +43,8 @@ export function CompanyPlanDialog({ companyId, companyName, onClose, seller = fa
     setBusy(true);
     const { error } = await supabase.rpc("admin_set_company_plan", {
       _company: companyId, _plan: chosen.id, _charge_now: charge,
-      ...(num(price) !== undefined ? { _custom_price: num(price)! } : {}), ...(num(events) !== undefined ? { _custom_events: num(events)! } : {}),
-      ...(num(extra) !== undefined ? { _custom_extra: num(extra)! } : {}), ...(num(day) !== undefined ? { _due_day: num(day)! } : {}),
+      ...(money(price) !== undefined ? { _custom_price: money(price)! } : {}), ...(num(events) !== undefined ? { _custom_events: num(events)! } : {}),
+      ...(money(extra) !== undefined ? { _custom_extra: money(extra)! } : {}), ...(num(day) !== undefined ? { _due_day: num(day)! } : {}),
       ...(num(months) !== undefined ? { _min_months: num(months)! } : {}),
     });
     setBusy(false);
@@ -69,9 +72,9 @@ export function CompanyPlanDialog({ companyId, companyName, onClose, seller = fa
             <>
               <p className="text-xs text-muted-foreground">Deixe em branco para usar o valor do plano.</p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={chosen.kind === "avulsa" ? "Preço por evento negociado (R$)" : "Mensalidade negociada (R$)"}><Input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder={String(chosen.price)} /></Field>
+                <Field label={chosen.kind === "avulsa" ? "Preço por evento negociado (R$)" : "Mensalidade negociada (R$)"}><MoneyInput value={price} onValueChange={setPrice} placeholder={moneyText(chosen.price)} /></Field>
                 {chosen.kind === "mensal" && <Field label={chosen.unit === "contratacoes" ? "Pessoas por mês" : "Eventos por mês"}><Input value={events} onChange={(e) => setEvents(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={String(chosen.events_per_month ?? "")} /></Field>}
-                {chosen.kind === "mensal" && <Field label={chosen.unit === "contratacoes" ? "Preço da pessoa extra (R$)" : "Preço do evento extra (R$)"}><Input value={extra} onChange={(e) => setExtra(e.target.value)} inputMode="decimal" placeholder={String(chosen.extra_event_price ?? "")} /></Field>}
+                {chosen.kind === "mensal" && <Field label={chosen.unit === "contratacoes" ? "Preço da pessoa extra (R$)" : "Preço do evento extra (R$)"}><MoneyInput value={extra} onValueChange={setExtra} placeholder={moneyText(chosen.extra_event_price)} /></Field>}
                 {chosen.kind === "mensal" && <Field label="Dia do vencimento (1 a 28)"><Input value={day} onChange={(e) => setDay(e.target.value.replace(/\D/g, "").slice(0, 2))} inputMode="numeric" placeholder={String(current?.due_day ?? new Date().getDate())} /></Field>}
                 {chosen.kind === "mensal" && <Field label="Fidelidade (meses)"><Input value={months} onChange={(e) => setMonths(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={String(chosen.min_months)} /></Field>}
               </div>

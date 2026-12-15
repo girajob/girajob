@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { moneyNumber, moneyText } from "@/lib/masks";
+import { MoneyInput } from "@/components/money-input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { BadgePercent, CircleDollarSign, CreditCard, RefreshCcw } from "lucide-react";
@@ -89,7 +91,7 @@ function Financeiro() {
 
   // Worker fee: a percentage of the daily pay or a fixed amount per worked day. Companies pay no per-person fee.
   async function saveWorkerFee(m: "percent" | "fixed", raw: string) {
-    const v = Number(raw.replace(",", "."));
+    const v = m === "fixed" ? moneyNumber(raw) : Number(raw.replace(",", "."));
     if (!Number.isFinite(v) || v < 0 || (m === "percent" && v > 100)) { toast.error(m === "percent" ? "Informe um percentual entre 0 e 100" : "Informe um valor em reais"); return; }
     const calls = [
       supabase.rpc("set_platform_setting", { _key: "service_fee_mode", _value: m }),
@@ -221,8 +223,8 @@ function WorkerFeeForm({ current, mode, setMode, value, setValue, onSave }: {
           ))}
         </div>
         <Field label={m === "percent" ? "Percentual da diária (%)" : "Valor por diária (R$)"}>
-          <Input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" className="w-36"
-            placeholder={m === "percent" ? String(current.pct) : current.fixed ? String(current.fixed).replace(".", ",") : "0,00"} />
+          {m === "fixed" ? <MoneyInput value={value} onValueChange={setValue} className="w-36" placeholder={current.fixed ? moneyText(current.fixed) : "0,00"} />
+            : <Input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" className="w-36" placeholder={String(current.pct)} />}
         </Field>
         <Button variant="cta" disabled={!value.trim()}>Salvar</Button>
       </div>

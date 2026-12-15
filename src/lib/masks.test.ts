@@ -45,3 +45,27 @@ describe("maskCpfOrCnpj", () => {
     expect(maskCpfOrCnpj("123456780001909")).toBe("12.345.678/0001-90");
   });
 });
+
+import { maskMoney, moneyNumber, moneyText } from "./masks";
+describe("money", () => {
+  it("formata enquanto digita", () => {
+    expect(maskMoney("1")).toBe("0,01");
+    expect(maskMoney("100000")).toBe("1.000,00");
+    expect(maskMoney("1.000,005")).toBe("10.000,05");
+    expect(maskMoney("")).toBe("");
+    expect(maskMoney("000")).toBe("");
+  });
+  it("mostra números guardados", () => {
+    expect(moneyText(179.9)).toBe("179,90");
+    expect(moneyText("2990")).toBe("2.990,00");
+    expect(moneyText(1234567.5)).toBe("1.234.567,50");
+    expect(moneyText(null)).toBe("");
+    expect(maskMoney(moneyText(179.9) + "5")).toBe("1.799,05");
+  });
+  it("lê de volta", () => {
+    expect(moneyNumber("1.000,00")).toBe(1000);
+    expect(moneyNumber("12,5")).toBe(12.5);
+    expect(moneyNumber("179.9")).toBe(179.9);
+    expect(Number.isNaN(moneyNumber(""))).toBe(true);
+  });
+});

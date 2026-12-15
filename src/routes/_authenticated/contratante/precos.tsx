@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { moneyNumber, moneyText } from "@/lib/masks";
+import { MoneyInput } from "@/components/money-input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Eye, EyeOff, Pencil, Plus, Save, Tags, Trash2, X } from "lucide-react";
@@ -41,7 +43,7 @@ function Precos() {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!companyId) { toast.error("Cadastre sua empresa primeiro"); return; }
-    const value = Number(amount.replace(",", "."));
+    const value = moneyNumber(amount);
     if (!name.trim()) { toast.error("Informe o nome do item"); return; }
     if (!Number.isFinite(value) || value < 0) { toast.error("Informe um valor válido"); return; }
     setBusy(true);
@@ -83,7 +85,7 @@ function Precos() {
       <form onSubmit={add} className="space-y-4 rounded-2xl border bg-card p-5 shadow-card">
         <div className="grid gap-4 sm:grid-cols-[1fr_160px]">
           <Field label="Cargo ou serviço *"><Input aria-label="Cargo ou serviço" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="Ex.: Garçom, Caixa, Faxineiro" /></Field>
-          <Field label="Valor (R$) *"><Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0,00" /></Field>
+          <Field label="Valor (R$) *"><MoneyInput value={amount} onValueChange={setAmount} /></Field>
         </div>
         <Field label="Descrição"><Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={2} placeholder="Detalhes do que está incluído, condições negociadas…" /></Field>
         <div className="flex flex-wrap gap-2">
@@ -107,7 +109,7 @@ function Precos() {
                 <p className="mt-1 font-display text-xl font-extrabold" style={{ color: c.main }}>{brl(it.amount)}<span className="ml-1 text-xs font-semibold text-muted-foreground">/ diária</span></p>
                 {it.description && <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{it.description}</p>}
                 <div className="mt-auto flex items-center gap-1 pt-3">
-                  <Button variant="outline" size="sm" className="flex-1" aria-label={`Editar ${it.name}`} onClick={() => { setEditingId(it.id); setName(it.name); setDescription(it.description ?? ""); setAmount(String(it.amount)); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil className="size-4" /> Editar</Button>
+                  <Button variant="outline" size="sm" className="flex-1" aria-label={`Editar ${it.name}`} onClick={() => { setEditingId(it.id); setName(it.name); setDescription(it.description ?? ""); setAmount(moneyText(it.amount)); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil className="size-4" /> Editar</Button>
                   <Button variant="ghost" size="icon" className="size-8" aria-label={it.active ? `Desativar ${it.name}` : `Ativar ${it.name}`} title={it.active ? "Desativar" : "Ativar"} onClick={() => toggle(it.id, it.active)}>{it.active ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button>
                   <Button variant="ghost" size="icon" className="size-8" aria-label={`Excluir ${it.name}`} title="Excluir" onClick={() => remove(it.id)}><Trash2 className="size-4 text-destructive" /></Button>
                 </div>
