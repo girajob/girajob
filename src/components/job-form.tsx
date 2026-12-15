@@ -263,7 +263,10 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       title: f.title.trim(), category_id: eventForm.category_id || null, description: f.description.trim(),
       venue_name: eventForm.venue_name.trim(), positions: eventForm.positions, address: f.address.trim() || null,
       city: f.city.trim(), state: f.state.trim().toUpperCase(), starts_at: s.starts_at.toISOString(),
-      ends_at: s.ends_at.toISOString(), pay_amount: eventForm.pay_amount, requirements: f.requirements.trim() || null,
+      // A several-day event already saved keeps its whole span (first start → last end): sending only day 1 would look
+      // like a time change to the people already hired.
+      ends_at: plan && (savedDays.data?.length ?? 0) > 1 && plan.days.length ? plan.days[plan.days.length - 1]!.ends_at : s.ends_at.toISOString(),
+      pay_amount: eventForm.pay_amount, requirements: f.requirements.trim() || null,
       benefits: f.benefits.trim() || null, banner_url: banner, payer, checkin_radius_m: radius,
       application_deadline: f.deadline_date ? new Date(`${f.deadline_date}T${f.deadline_time || "23:59"}:00`).toISOString() : null,
       ...(publish ? { status: "published" as const } : {}),
@@ -282,7 +285,11 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
     }));
     const { error: rErr } = await supabase.rpc("sync_job_roles", { _job: jobId, _roles: roleRows });
     if (rErr) { setBusy(false); toast.error(errMsg(rErr)); return; }
-    if (multiDay || (savedDays.data?.length ?? 0) > 1) {
+    // Only when the days changed: a saved event that already started can't change its days, but can still be edited.
+    const sameDays = !!plan && (savedDays.data?.length ?? 0) === plan.days.length
+      && plan.days.every((d, i) => new Date(d.starts_at).getTime() === new Date(savedDays.data![i]!.starts_at).getTime()
+        && new Date(d.ends_at).getTime() === new Date(savedDays.data![i]!.ends_at).getTime());
+    if ((multiDay || (savedDays.data?.length ?? 0) > 1) && !sameDays) {
       const { error: dErr } = await supabase.rpc("set_job_days", { _job: jobId, _days: plan?.days ?? [] });
       if (dErr) { setBusy(false); toast.error(`A vaga foi salva, mas os dias não: ${errMsg(dErr)}`); return; }
     }

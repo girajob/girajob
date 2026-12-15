@@ -80,8 +80,8 @@ export function JobKitSetup({ jobId, canEdit }: { jobId: string; canEdit: boolea
         <Package className="size-5 text-primary" /> Kit de entrega
       </h2>
       <p className="mb-3 text-sm text-muted-foreground">
-        Máquina, troco, crachá, rádio: a portaria marca o que entregou, a pessoa confirma no app e,
-        na saída, a portaria marca o que voltou.
+        Cadastre os itens que você vai entregar ao profissional, como máquina de cartão, troco, crachá ou rádio. Na portaria você marca o que entregou,
+        ele confirma no app que recebeu e, na saída, você registra a devolução.
       </p>
       <ul className="divide-y">
         {roles.data.map((r) => {
@@ -104,7 +104,7 @@ export function JobKitSetup({ jobId, canEdit }: { jobId: string; canEdit: boolea
                   variant={items.length ? "outline" : "secondary"}
                   onClick={() => setEditing(r)}
                 >
-                  {items.length ? "Editar kit" : "Teremos kit"}
+                  {items.length ? "Editar kit" : "Cadastrar itens"}
                 </Button>
               )}
             </li>
@@ -184,12 +184,13 @@ function KitEditor({
         <DialogHeader>
           <DialogTitle>Kit de entrega · {role.label}</DialogTitle>
           <DialogDescription>
-            “Marcar” é para objetos (pode anotar o número da máquina na entrega). “Valor” pede o
-            valor entregue e o devolvido, como o troco.
+            Cadastre os itens que você vai entregar a quem trabalhar como {role.label}. O profissional confirma no app
+            que recebeu. Use “Marcar” para objetos (dá para anotar o número da máquina) e “Valor” para dinheiro, como o
+            troco: você digita quanto entregou e quanto voltou.
           </DialogDescription>
         </DialogHeader>
         <label className="flex items-center justify-between gap-3 rounded-xl border p-3 text-sm font-semibold">
-          Teremos kit de entrega para {role.label}
+          Entregar itens para {role.label}
           <Switch checked={on} onCheckedChange={setOn} />
         </label>
         {on && (
