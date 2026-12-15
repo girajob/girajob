@@ -228,7 +228,7 @@ function ManageJob() {
       <JobDaysBoard jobId={id} />
       {(canVagas || canGate) && <TeamTraining jobId={id} companyId={j.company_id} canEdit={canVagas && j.status !== "closed"} />}
       {(canVagas || canGate) && <JobKitSetup jobId={id} canEdit={canVagas && j.status !== "closed"} />}
-      {(canVagas || canGate) && <RegisterSetup jobId={id} canEdit={canVagas && j.status !== "closed"} />}
+      {(canVagas || canGate || canMoney) && <RegisterSetup jobId={id} canEdit={canVagas && j.status !== "closed"} canMoney={canMoney} />}
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>
