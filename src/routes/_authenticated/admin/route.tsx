@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, ReceiptText, Tag, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users, Megaphone, CalendarSearch, Wallet } from "lucide-react";
+import { BadgePercent, Bell, ReceiptText, Tag, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users, Megaphone, CalendarSearch, Wallet, Gauge } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
@@ -36,6 +36,7 @@ function AdminLayout() {
     { group: "Visualização", to: "/admin/ranking", label: "Ranking de profissionais", icon: Trophy },
     { group: "Visualização", to: "/admin/mercado", label: "Mercado", icon: MapIcon },
     { group: "Visualização", to: "/admin/relatorios", label: "Relatórios", icon: ChartColumn },
+    { group: "Visualização", to: "/admin/uso", label: "Uso das funções", icon: Gauge },
     { group: "Contratação", to: "/admin/empresas", label: "Empresas para aprovar", icon: Building, count: c?.companies_review },
     { group: "Contratação", to: "/admin/vagas", label: "Vagas para aprovar", icon: ClipboardCheck, count: c?.jobs_review, alert: (c?.jobs_review_late ?? 0) > 0, mobile: true },
     { group: "Contratação", to: "/admin/cadastros", label: "Cadastros", icon: UserPlus, count: c?.professionals, mobile: true },
