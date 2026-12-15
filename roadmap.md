@@ -1,3 +1,7 @@
+# Prazo da taxa (0192)
+- [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
+- [x] Confirmar prazo padrão de 3 dias, candidaturas bloqueadas somente por taxas vencidas, vencimentos em my_open_fees e aviso com data; entrada mantém a regra anterior.
+
 # Avisos por e-mail e análise de vagas (0187 e 0189)
 - [x] Aplicar as migrações nesta ordem, sem alterar os arquivos originais.
 - [x] Regenerar types.ts e confirmar preferências de e-mail, gatilhos e validações da análise de vagas.

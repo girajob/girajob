@@ -7106,6 +7106,7 @@ export type Database = {
         Args: { _company: string; _event_at: string; _gross: number }
         Returns: number
       }
+      pro_fee_grace_days: { Args: Record<PropertyKey, never>; Returns: number }
       pro_open_fee_rows: {
         Args: { _user: string }
         Returns: {

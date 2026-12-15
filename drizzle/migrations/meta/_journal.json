@@ -1352,6 +1352,13 @@
       "when": 1797369879484,
       "tag": "0192_prazo_da_taxa",
       "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1797372262623,
+      "tag": "0193_apply_pending_0192",
+      "breakpoints": true
     }
   ]
 }
