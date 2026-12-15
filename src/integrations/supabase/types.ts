@@ -1011,6 +1011,198 @@ export type Database = {
           },
         ]
       }
+      company_credit_alerts: {
+        Row: {
+          company_id: string
+          low_at: string | null
+          out_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          low_at?: string | null
+          out_at?: string | null
+        }
+        Update: {
+          company_id?: string
+          low_at?: string | null
+          out_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_credit_alerts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_alerts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_credit_lots: {
+        Row: {
+          absorbed: number
+          activated_at: string | null
+          company_id: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          note: string | null
+          package_id: string | null
+          payment_id: string | null
+          people: number
+          remaining: number
+          source: string
+          status: string
+          unit_price: number
+          warned_expiry_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          absorbed?: number
+          activated_at?: string | null
+          company_id: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          note?: string | null
+          package_id?: string | null
+          payment_id?: string | null
+          people: number
+          remaining: number
+          source: string
+          status?: string
+          unit_price?: number
+          warned_expiry_at?: string | null
+        }
+        Update: {
+          absorbed?: number
+          activated_at?: string | null
+          company_id?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          note?: string | null
+          package_id?: string | null
+          payment_id?: string | null
+          people?: number
+          remaining?: number
+          source?: string
+          status?: string
+          unit_price?: number
+          warned_expiry_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_credit_lots_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_lots_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_lots_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "person_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_lots_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_credit_usage: {
+        Row: {
+          booking_id: string
+          charge_id: string | null
+          company_id: string
+          job_id: string
+          lot_id: string | null
+          unit_price: number
+          used_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          charge_id?: string | null
+          company_id: string
+          job_id: string
+          lot_id?: string | null
+          unit_price?: number
+          used_at?: string
+        }
+        Update: {
+          booking_id?: string
+          charge_id?: string | null
+          company_id?: string
+          job_id?: string
+          lot_id?: string | null
+          unit_price?: number
+          used_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_credit_usage_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_usage_charge_id_fkey"
+            columns: ["charge_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_usage_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_usage_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_usage_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_credit_usage_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "company_credit_lots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_face_access: {
         Row: {
           company_id: string
@@ -2873,6 +3065,77 @@ export type Database = {
           },
         ]
       }
+      person_extra_charges: {
+        Row: {
+          company_id: string
+          job_id: string
+          leftover: number
+          package_id: string | null
+          payment_id: string
+          people: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          job_id: string
+          leftover?: number
+          package_id?: string | null
+          payment_id: string
+          people: number
+        }
+        Update: {
+          company_id?: string
+          job_id?: string
+          leftover?: number
+          package_id?: string | null
+          payment_id?: string
+          people?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "person_extra_charges_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "person_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "person_extra_charges_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: true
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      person_packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          people: number
+          price: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          people: number
+          price: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          people?: number
+          price?: number
+        }
+        Relationships: []
+      }
       plans: {
         Row: {
           active: boolean
@@ -4718,6 +4981,10 @@ export type Database = {
         }
         Returns: string
       }
+      admin_grant_people: {
+        Args: { _company: string; _note: string; _people: number }
+        Returns: undefined
+      }
       admin_home: { Args: { _from: string; _to: string }; Returns: Json }
       admin_identity_checks: {
         Args: { _ids: string[] }
@@ -5029,6 +5296,7 @@ export type Database = {
           submitted_at: string
         }[]
       }
+      admin_person_packages: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_plan_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5127,6 +5395,16 @@ export type Database = {
       admin_review_professional: {
         Args: { _approve: boolean; _pro: string; _reason?: string }
         Returns: undefined
+      }
+      admin_save_person_package: {
+        Args: {
+          _active: boolean
+          _id: string
+          _name: string
+          _people: number
+          _price: number
+        }
+        Returns: string
       }
       admin_save_plan: { Args: { _data: Json; _id?: string }; Returns: string }
       admin_seller_invites: {
@@ -5433,6 +5711,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      buy_person_package: {
+        Args: { _company: string; _package: string }
+        Returns: string
+      }
       buy_single_events: {
         Args: { _company: string; _qty?: number }
         Returns: string
@@ -5481,6 +5763,7 @@ export type Database = {
       cancel_single_events: { Args: { _payment: string }; Returns: undefined }
       category_key: { Args: { _text: string }; Returns: string }
       category_slug: { Args: { _text: string }; Returns: string }
+      charge_event_extras: { Args: { _job: string }; Returns: string }
       check_in_booking: {
         Args: { _token: string }
         Returns: {
@@ -5549,6 +5832,7 @@ export type Database = {
           total: number
         }[]
       }
+      company_balance: { Args: { _company: string }; Returns: number }
       company_blocked_list: {
         Args: { _company: string }
         Returns: {
@@ -5619,6 +5903,7 @@ export type Database = {
           status: string
         }[]
       }
+      company_packages_status: { Args: { _company: string }; Returns: Json }
       company_payment_overview: {
         Args: { _company: string }
         Returns: {
@@ -5654,6 +5939,7 @@ export type Database = {
           url: string
         }[]
       }
+      company_uses_packages: { Args: { _company: string }; Returns: boolean }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_kit: { Args: { _booking: string }; Returns: number }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
@@ -6442,12 +6728,6 @@ export type Database = {
           returned_at: string
         }[]
       }
-      admin_grant_people: { Args: { _company: string; _note: string; _people: number }; Returns: undefined }
-      admin_person_packages: { Args: Record<PropertyKey, never>; Returns: Json }
-      admin_save_person_package: { Args: { _active: boolean; _id: string | null; _name: string; _people: number; _price: number }; Returns: string }
-      buy_person_package: { Args: { _company: string; _package: string }; Returns: string }
-      company_packages_status: { Args: { _company: string }; Returns: Json }
-      public_packages: { Args: Record<PropertyKey, never>; Returns: Json }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6620,6 +6900,8 @@ export type Database = {
       }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
+      packages_on: { Args: Record<PropertyKey, never>; Returns: boolean }
+      packages_on_paid: { Args: { _payment: string }; Returns: undefined }
       partner_overview: { Args: { _months?: number }; Returns: Json }
       pay_days: { Args: { _booking: string }; Returns: number }
       payment_followup_rows: {
@@ -6650,6 +6932,7 @@ export type Database = {
         Returns: string
       }
       payment_thread: { Args: { _payment: string }; Returns: Json }
+      person_extra_price: { Args: { _company: string }; Returns: number }
       plan_start_internal: {
         Args: { _by: string; _company: string; _plan: string }
         Returns: undefined
@@ -6835,6 +7118,7 @@ export type Database = {
         Returns: number
       }
       process_payment_followup: { Args: { _now?: string }; Returns: number }
+      process_person_packages: { Args: { _now?: string }; Returns: undefined }
       process_presence_and_waitlist: {
         Args: { _job?: string; _now?: string }
         Returns: Json
@@ -6849,6 +7133,7 @@ export type Database = {
       }
       process_whatsapp_events: { Args: { _limit?: number }; Returns: number }
       public_job: { Args: { _job: string }; Returns: Json }
+      public_packages: { Args: Record<PropertyKey, never>; Returns: Json }
       public_plans: {
         Args: Record<PropertyKey, never>
         Returns: {
