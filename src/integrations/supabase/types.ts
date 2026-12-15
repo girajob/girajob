@@ -1011,6 +1011,40 @@ export type Database = {
           },
         ]
       }
+      company_face_access: {
+        Row: {
+          company_id: string
+          granted_at: string
+          granted_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          granted_at?: string
+          granted_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          granted_at?: string
+          granted_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_face_access_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_face_access_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_favorites: {
         Row: {
           company_id: string
@@ -4485,6 +4519,12 @@ export type Database = {
           submitted_at: string
         }[]
       }
+      admin_company_face_access: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_id: string
+        }[]
+      }
       admin_company_plans: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5022,6 +5062,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_company_face: {
+        Args: { _company: string; _on: boolean }
+        Returns: boolean
+      }
       admin_set_company_plan: {
         Args: {
           _charge_now?: boolean
@@ -5226,6 +5270,7 @@ export type Database = {
       blocked_by_company: { Args: { _company: string }; Returns: boolean }
       booking_commission_pct: { Args: { _booking: string }; Returns: number }
       booking_sales_total: { Args: { _booking: string }; Returns: number }
+      booking_sells: { Args: { _booking: string }; Returns: boolean }
       booking_training: {
         Args: { _booking: string }
         Returns: {
@@ -5395,6 +5440,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      company_face_on: { Args: { _company: string }; Returns: boolean }
       company_finance: {
         Args: { _company: string; _month: string }
         Returns: Json
@@ -5545,12 +5591,17 @@ export type Database = {
         Args: { _booking: string; _note?: string; _outcome: string }
         Returns: Json
       }
+      events_plans_on: { Args: Record<PropertyKey, never>; Returns: boolean }
       expand_job_role: {
         Args: { _ask_referral?: boolean; _extra: number; _job_role: string }
         Returns: Json
       }
       face_descriptor_ok: { Args: { _d: number[] }; Returns: boolean }
       face_distance: { Args: { a: number[]; b: number[] }; Returns: number }
+      face_entry_available: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       fee_waived: {
         Args: { _company: string; _event_at: string }
         Returns: boolean
@@ -5754,6 +5805,7 @@ export type Database = {
           exit_set_at: string
         }[]
       }
+      job_face_enabled: { Args: { _job: string }; Returns: boolean }
       job_fee_waived: { Args: { _job: string }; Returns: boolean }
       job_is_multiday: { Args: { _job: string }; Returns: boolean }
       job_kit: {

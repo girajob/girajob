@@ -1219,6 +1219,13 @@
       "when": 1797299951960,
       "tag": "0173_rosto_vendas_planos",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1797301777463,
+      "tag": "0174_apply_pending_0173",
+      "breakpoints": true
     }
   ]
 }
