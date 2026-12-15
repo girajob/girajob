@@ -53,7 +53,8 @@ function Team() {
 
   async function applyChange() {
     if (!change) return;
-    const { error } = await supabase.rpc("admin_set_team_access", { _user: change.m.user_id, _access: change.to });
+    // SQL accepts NULL to remove access; generated RPC argument types omit nullability.
+    const { error } = await supabase.rpc("admin_set_team_access", { _user: change.m.user_id, _access: change.to as string });
     setChange(null);
     if (error) { toast.error(errMsg(error)); return; }
     toast.success(change.to ? "Acesso alterado" : "Acesso removido");

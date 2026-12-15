@@ -1527,6 +1527,68 @@ export type Database = {
           },
         ]
       }
+      girajob_partners: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      girajob_team_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          access: string
+          cancelled_at: string | null
+          created_at: string
+          created_by: string
+          email: string
+          expires_at: string
+          id: string
+          name: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          access: string
+          cancelled_at?: string | null
+          created_at?: string
+          created_by: string
+          email: string
+          expires_at?: string
+          id?: string
+          name?: string | null
+          token?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          access?: string
+          cancelled_at?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          name?: string | null
+          token?: string
+        }
+        Relationships: []
+      }
       identity_checks: {
         Row: {
           checked_at: string
@@ -4410,6 +4472,7 @@ export type Database = {
     }
     Functions: {
       accept_company_invite: { Args: { _token: string }; Returns: string }
+      accept_girajob_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
       accept_waitlist_call: { Args: { _waitlist: string }; Returns: string }
@@ -4464,6 +4527,10 @@ export type Database = {
       admin_cancel_billing: { Args: { _payment: string }; Returns: undefined }
       admin_cancel_seller_invite: {
         Args: { _token: string }
+        Returns: undefined
+      }
+      admin_cancel_team_invite: {
+        Args: { _invite: string }
         Returns: undefined
       }
       admin_category_requests: {
@@ -4596,6 +4663,7 @@ export type Database = {
       }
       admin_financial_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_girajob_payouts: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_girajob_team: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_give_reward: {
         Args: {
           _amount?: number
@@ -4649,6 +4717,10 @@ export type Database = {
           suspend_days: number
           suspended_until: string
         }[]
+      }
+      admin_invite_team: {
+        Args: { _access: string; _email: string; _name: string }
+        Returns: string
       }
       admin_job_detail: { Args: { _job: string }; Returns: Json }
       admin_job_payment_people: {
@@ -5127,6 +5199,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_team_access: {
+        Args: { _access: string; _user: string }
+        Returns: string
+      }
       admin_settle_pro_fees: {
         Args: { _note?: string; _professional: string }
         Returns: number
@@ -5344,6 +5420,10 @@ export type Database = {
         Returns: boolean
       }
       can_read_training_file: { Args: { _name: string }; Returns: boolean }
+      can_see_partner_panel: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       cancel_job: { Args: { _job: string; _reason: string }; Returns: Json }
       cancel_seller_withdrawal: { Args: { _id: string }; Returns: undefined }
       cancel_single_events: { Args: { _payment: string }; Returns: undefined }
@@ -5618,6 +5698,7 @@ export type Database = {
       }
       generate_payment_list: { Args: { _job: string }; Returns: number }
       get_booking_qr: { Args: { _booking: string }; Returns: string }
+      girajob_invite_info: { Args: { _token: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -5658,6 +5739,7 @@ export type Database = {
         Returns: Json
       }
       is_adult: { Args: { _birth: string }; Returns: boolean }
+      is_girajob_partner: { Args: { _user: string }; Returns: boolean }
       is_valid_cpf: { Args: { _v: string }; Returns: boolean }
       job_applicant_track_record: {
         Args: { _job: string }
@@ -6256,6 +6338,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      my_girajob_access: { Args: Record<PropertyKey, never>; Returns: string }
       my_incidents: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6478,6 +6561,7 @@ export type Database = {
       }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
+      partner_overview: { Args: { _months?: number }; Returns: Json }
       pay_days: { Args: { _booking: string }; Returns: number }
       payment_followup_rows: {
         Args: { _now?: string }
