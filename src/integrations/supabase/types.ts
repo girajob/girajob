@@ -1801,7 +1801,6 @@ export type Database = {
       }
       job_roles: {
         Row: {
-          commission_pct: number | null
           category_id: string | null
           created_at: string
           entry_time: string | null
@@ -1813,7 +1812,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          commission_pct?: number | null
           category_id?: string | null
           created_at?: string
           entry_time?: string | null
@@ -1824,7 +1822,6 @@ export type Database = {
           positions?: number
         }
         Update: {
-          commission_pct?: number | null
           category_id?: string | null
           created_at?: string
           entry_time?: string | null
@@ -4257,11 +4254,6 @@ export type Database = {
       }
     }
     Functions: {
-      job_commissions: {
-        Args: { _job: string }
-        Returns: { booking_id: string; commission: number | null; commission_pct: number; manual: boolean; name: string | null; role_label: string | null; sales: number; typed: number | null }[]
-      }
-      set_booking_sales: { Args: { _amount: number; _booking: string }; Returns: number }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
