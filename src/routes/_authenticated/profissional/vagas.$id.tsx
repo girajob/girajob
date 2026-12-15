@@ -238,17 +238,23 @@ function JobDetail() {
       {!accepting && !app && <p role="status" className="rounded-2xl bg-muted p-4 text-sm font-semibold">Esta vaga não está mais aceitando candidaturas.</p>}
       {(roles.isError || categories.isError || availability.isError || mine.isError) && <p role="alert" className="text-sm text-destructive">Não foi possível carregar os cargos ou suas candidaturas. <Button variant="ghost" onClick={() => { void roles.refetch(); void categories.refetch(); void availability.refetch(); void mine.refetch(); }}>Tentar novamente</Button></p>}
       {!!roles.data?.length && (
-        <section className="space-y-4">
+        <section className="space-y-3">
           <div>
-            <h2 className="text-xl font-bold">Para você</h2>
-            <p className="mb-3 text-sm text-muted-foreground">Cargos que combinam com o seu perfil. Escolha um.</p>
-            {categories.isLoading ? <Spinner /> : !categories.isError && !grouped.recommended.length ? <p className="text-sm text-muted-foreground">Nenhum cargo corresponde às suas categorias neste evento.</p> : null}
-            <div className="space-y-3">{grouped.recommended.map(renderRole)}</div>
+            <h2 className="text-xl font-bold">Cargos deste evento <span className="text-base font-semibold text-muted-foreground">({roles.data.length})</span></h2>
+            <p className="text-sm text-muted-foreground">
+              {categories.isLoading ? "Escolha um cargo." : grouped.recommended.length
+                ? "Os que combinam com as funções do seu perfil vêm primeiro. Escolha um."
+                : "Nenhum combina com as funções do seu perfil, mas você pode se candidatar a qualquer um."}
+            </p>
           </div>
-          {!!grouped.others.length && <details className="border-y py-3">
-            <summary className="cursor-pointer text-sm font-semibold">Outros cargos neste evento <span className="text-muted-foreground">({grouped.others.length})</span></summary>
-            <div className="mt-3 space-y-3">{grouped.others.map(renderRole)}</div>
-          </details>}
+          {!!grouped.recommended.length && <>
+            <p className="pt-1 text-xs font-bold uppercase tracking-wider text-primary">Combinam com você</p>
+            <div className="space-y-3">{grouped.recommended.map(renderRole)}</div>
+          </>}
+          {!!grouped.others.length && <>
+            {!!grouped.recommended.length && <p className="pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Outros cargos</p>}
+            <div className="space-y-3">{grouped.others.map(renderRole)}</div>
+          </>}
         </section>
       )}
       {[["Descrição", j.description], ["Requisitos", j.requirements], ["Benefícios", j.benefits]].map(([t, v]) => v ? (
