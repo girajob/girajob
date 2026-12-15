@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { PixPayDialog } from "@/components/pix-pay";
@@ -52,6 +53,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
   const owner = useCan("dono");
   const q = useQuery({ ...planStatusQuery(companyId), enabled: !!companyId });
   const [choosing, setChoosing] = useState(false);
+  const planReq = useQuery({ ...planRequestQuery(companyId), enabled: !!companyId });
   const [buying, setBuying] = useState(false);
   const [paying, setPaying] = useState<{ id: string; label: string } | null>(null);
   const startCompany = useServerFn(startCompanyPix);
@@ -91,6 +93,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
   if (!q.data) return null;
   const s = q.data;
   const lock = lockNote(s.locked_until);
+  const requested = s.kind === "nenhum" ? planReq.data : null;
   return (
     <section
       aria-labelledby="plano-titulo"
@@ -108,6 +111,11 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
             {planSummary(s)}
             {s.kind === "mensal" && s.due_day ? ` · vence todo dia ${s.due_day}` : ""}
           </p>
+          {requested && (
+            <p className="mt-1 text-sm font-semibold text-primary">
+              Escolhido: {requested.name}. Começa quando a GiraJob aprovar o seu cadastro.
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {owner && !!s.plans.length && (
@@ -288,19 +296,6 @@ function ChoosePlanDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [busy, setBusy] = useState<string | null>(null);
-  async function choose(id: string) {
-    setBusy(id);
-    const { error } = await supabase.rpc("choose_plan", { _company: companyId, _plan: id });
-    setBusy(null);
-    if (error) {
-      toast.error(errMsg(error));
-      return;
-    }
-    toast.success("Plano trocado. A primeira mensalidade já aparece em Financeiro.");
-    onDone();
-    onClose();
-  }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
@@ -311,44 +306,7 @@ function ChoosePlanDialog({
             {lockNote(s.locked_until) ?? ""}
           </DialogDescription>
         </DialogHeader>
-        <ul className="space-y-2">
-          {s.plans.map((p) => {
-            const current = p.id === s.plan_id;
-            return (
-              <li
-                key={p.id}
-                className={`rounded-2xl border p-4 ${current ? "border-primary bg-primary-soft/40" : ""}`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="font-extrabold">{p.name}</p>
-                    <p className="text-sm">{planSummary(p)}</p>
-                    {p.min_months > 0 && (
-                      <p className="text-xs text-muted-foreground">
-                        Fidelidade de {p.min_months} {p.min_months === 1 ? "mês" : "meses"}
-                      </p>
-                    )}
-                    {p.description && (
-                      <p className="text-xs text-muted-foreground">{p.description}</p>
-                    )}
-                  </div>
-                  {current ? (
-                    <span className="text-sm font-bold text-primary">Seu plano</span>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="cta"
-                      disabled={!!busy}
-                      onClick={() => void choose(p.id)}
-                    >
-                      {busy === p.id ? "Trocando…" : "Escolher"}
-                    </Button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <PlanOptions s={s} companyId={companyId} onChosen={() => { onDone(); onClose(); }} />
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             Fechar
@@ -359,6 +317,93 @@ function ChoosePlanDialog({
   );
 }
 
+export const planRequestQuery = (companyId: string) => ({
+  queryKey: ["company-plan-request", companyId],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("my_plan_request", { _company: companyId });
+    if (error) return null;
+    return data as unknown as { plan_id: string; name: string; requested_at: string } | null;
+  },
+});
+
+/** The plans the company can pick. While the sign-up is in review the choice is kept and starts on approval. */
+export function PlanOptions({ s, companyId, onChosen }: { s: PlanStatus; companyId: string; onChosen?: () => void }) {
+  const qc = useQueryClient();
+  const { data: me } = useMe();
+  const pending = me?.company?.approval !== "aprovada";
+  const req = useQuery({ ...planRequestQuery(companyId), enabled: !!companyId });
+  const [busy, setBusy] = useState<string | null>(null);
+  async function choose(id: string) {
+    setBusy(id);
+    const { error } = await supabase.rpc("choose_plan", { _company: companyId, _plan: id });
+    setBusy(null);
+    if (error) {
+      toast.error(errMsg(error));
+      return;
+    }
+    toast.success(pending ? "Plano escolhido. Ele começa quando a GiraJob aprovar o seu cadastro." : "Plano escolhido. A primeira mensalidade já aparece em Financeiro.");
+    void qc.invalidateQueries({ queryKey: ["company-plan", companyId] });
+    void qc.invalidateQueries({ queryKey: ["company-plan-request", companyId] });
+    onChosen?.();
+  }
+  if (!s.plans.length) return <p className="text-sm text-muted-foreground">Os planos ainda não estão disponíveis. A GiraJob vai falar com você.</p>;
+  return (
+    <ul className="space-y-2">
+      {s.plans.map((p) => {
+        const current = pending ? req.data?.plan_id === p.id : p.id === s.plan_id;
+        return (
+          <li key={p.id} className={`rounded-2xl border p-4 ${current ? "border-primary bg-primary-soft/40" : ""}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-extrabold">{p.name}</p>
+                <p className="text-sm">{planSummary(p)}</p>
+                {p.min_months > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Fidelidade de {p.min_months} {p.min_months === 1 ? "mês" : "meses"}
+                  </p>
+                )}
+                {p.description && <p className="text-xs text-muted-foreground">{p.description}</p>}
+              </div>
+              {current ? (
+                <span className="text-sm font-bold text-primary">{pending ? "Escolhido" : "Seu plano"}</span>
+              ) : (
+                <Button size="sm" variant="cta" disabled={!!busy} onClick={() => void choose(p.id)}>
+                  {busy === p.id ? "Salvando…" : "Escolher"}
+                </Button>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Company home: nudge to pick a plan, or the plan picked while the sign-up is in review. */
+export function PlanNudge({ companyId }: { companyId: string }) {
+  const owner = useCan("dono");
+  const q = useQuery({ ...planStatusQuery(companyId), enabled: !!companyId && owner });
+  const req = useQuery({ ...planRequestQuery(companyId), enabled: !!companyId && owner });
+  if (!owner || !q.data || q.data.kind !== "nenhum") return null;
+  if (req.data) {
+    return (
+      <p className="flex items-start gap-2 rounded-2xl border bg-card p-4 text-sm shadow-card">
+        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
+        <span>Plano escolhido: <strong>{req.data.name}</strong>. Ele começa quando a GiraJob aprovar o seu cadastro. <Link to="/contratante/plano" className="font-semibold text-primary underline">Trocar</Link></span>
+      </p>
+    );
+  }
+  if (!q.data.plans.length) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-primary/30 bg-primary-soft/40 p-4">
+      <div>
+        <p className="font-extrabold">Escolha o seu plano</p>
+        <p className="text-sm text-muted-foreground">Veja quanto custa por pessoa contratada e escolha o que combina com o seu movimento.</p>
+      </div>
+      <Button asChild variant="cta"><Link to="/contratante/plano"><Sparkles /> Ver planos</Link></Button>
+    </div>
+  );
+}
 function BuyDialog({
   s,
   companyId,

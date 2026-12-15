@@ -6390,6 +6390,8 @@ export type Database = {
           returned_at: string
         }[]
       }
+      admin_plan_requests: { Args: Record<PropertyKey, never>; Returns: { company_id: string; plan_name: string; requested_at: string }[] }
+      my_plan_request: { Args: { _company: string }; Returns: Json }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {

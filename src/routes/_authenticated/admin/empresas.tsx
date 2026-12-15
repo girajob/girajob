@@ -33,6 +33,14 @@ function CompanyReview() {
     },
     refetchInterval: 60_000,
   });
+  const planReqs = useQuery({
+    queryKey: ["admin-plan-requests"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_plan_requests");
+      if (error) return new Map<string, string>();
+      return new Map((data ?? []).map((r) => [r.company_id, r.plan_name]));
+    },
+  });
 
   async function decide(id: string, approve: boolean) {
     setBusy(id);
@@ -60,6 +68,7 @@ function CompanyReview() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-lg font-extrabold">{c.name}</p>
+                    {planReqs.data?.get(c.company_id) && <p className="text-sm font-semibold text-primary">Plano escolhido: {planReqs.data.get(c.company_id)} (começa ao aprovar)</p>}
                     <p className="text-sm"><strong>{docLabel(c.document)}</strong>{docKindOf(c.document) === "cpf" && c.document ? " · pessoa física" : ""}</p>
                     {docKindOf(c.document) === "cnpj" && c.document && <CnpjStatus cnpj={c.document} name={c.name} />}
                   </div>
