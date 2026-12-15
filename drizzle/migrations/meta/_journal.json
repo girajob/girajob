@@ -1198,6 +1198,13 @@
       "when": 1797298236602,
       "tag": "0170_apply_pending_0169",
       "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1797298237602,
+      "tag": "0171_fechamento_caixa",
+      "breakpoints": true
     }
   ]
 }

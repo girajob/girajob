@@ -1,4 +1,5 @@
 import { JobKitSetup } from "@/components/job-kit";
+import { RegisterSetup } from "@/components/register-closing";
 import { JobDaysBoard } from "@/components/job-days-board";
 import { CancelEventButton } from "@/components/cancel-event";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -227,6 +228,7 @@ function ManageJob() {
       <JobDaysBoard jobId={id} />
       {(canVagas || canGate) && <TeamTraining jobId={id} companyId={j.company_id} canEdit={canVagas && j.status !== "closed"} />}
       {(canVagas || canGate) && <JobKitSetup jobId={id} canEdit={canVagas && j.status !== "closed"} />}
+      {(canVagas || canGate) && <RegisterSetup jobId={id} canEdit={canVagas && j.status !== "closed"} />}
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>

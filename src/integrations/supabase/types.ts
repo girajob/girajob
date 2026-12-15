@@ -6143,6 +6143,44 @@ export type Database = {
           returned_at: string
         }[]
       }
+      answer_register_closing: {
+        Args: { _accept: boolean; _closing: string; _note?: string }
+        Returns: string
+      }
+      close_register: {
+        Args: { _amounts: Json; _booking: string; _cash_counted?: number; _note?: string }
+        Returns: Json
+      }
+      job_register: { Args: { _job: string }; Returns: Json }
+      my_register_closings: {
+        Args: { _booking: string }
+        Returns: {
+          amounts: Json
+          answer_note: string
+          cash_counted: number
+          cash_sales: number
+          change_given: number
+          closed_at: string
+          day_no: number
+          difference: number
+          id: string
+          note: string
+          status: string
+          total: number
+        }[]
+      }
+      my_register_pending: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          booking_id: string
+          closings: number
+        }[]
+      }
+      set_job_register_methods: {
+        Args: { _job: string; _methods: string[] }
+        Returns: string[]
+      }
+      set_role_register: { Args: { _on: boolean; _role: string }; Returns: boolean }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {

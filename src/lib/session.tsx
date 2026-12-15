@@ -50,7 +50,7 @@ export function useMe() {
 }
 
 type Membership = { member_id: string; company_id: string; company: string; logo_url: string | null; perms: string[] };
-const ALL_PERMS = ["portaria", "listas", "vagas", "financeiro", "ocorrencias"];
+const ALL_PERMS = ["portaria", "listas", "vagas", "financeiro", "ocorrencias", "caixa"];
 /** Permissions that open the company portal; 'portaria' alone uses /portaria. */
 export const PORTAL_PERMS = ["vagas", "financeiro", "ocorrencias", "listas"];
 
