@@ -248,6 +248,63 @@ export type Database = {
           },
         ]
       }
+      booking_days: {
+        Row: {
+          arrived_at: string | null
+          auto_checkout: boolean
+          booking_id: string
+          checked_in_at: string | null
+          checked_out_at: string | null
+          checkins: NonNullable<Json>
+          day_no: number
+          ends_at: string
+          exit_fee_waived: boolean
+          exit_outcome: string | null
+          late_minutes: number | null
+          starts_at: string
+          stored_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          arrived_at?: string | null
+          auto_checkout?: boolean
+          booking_id: string
+          checked_in_at?: string | null
+          checked_out_at?: string | null
+          checkins?: NonNullable<Json>
+          day_no: number
+          ends_at: string
+          exit_fee_waived?: boolean
+          exit_outcome?: string | null
+          late_minutes?: number | null
+          starts_at: string
+          stored_at?: string
+        }
+        Update: {
+          arrived_at?: string | null
+          auto_checkout?: boolean
+          booking_id?: string
+          checked_in_at?: string | null
+          checked_out_at?: string | null
+          checkins?: NonNullable<Json>
+          day_no?: number
+          ends_at?: string
+          exit_fee_waived?: boolean
+          exit_outcome?: string | null
+          late_minutes?: number | null
+          starts_at?: string
+          stored_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_days_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_kit: {
         Row: {
           amount: number | null
@@ -324,6 +381,8 @@ export type Database = {
           confirm_reminded_at: string | null
           confirmed_at: string | null
           created_at: string
+          day_ends_at: string | null
+          day_no: number | null
           ends_at: string
           entry_code: string | null
           exit_fee_waived: boolean
@@ -365,6 +424,8 @@ export type Database = {
           confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
+          day_ends_at?: string | null
+          day_no?: number | null
           ends_at: string
           entry_code?: string | null
           exit_fee_waived?: boolean
@@ -404,6 +465,8 @@ export type Database = {
           confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
+          day_ends_at?: string | null
+          day_no?: number | null
           ends_at?: string
           entry_code?: string | null
           exit_fee_waived?: boolean
@@ -1585,6 +1648,36 @@ export type Database = {
             foreignKeyName: "job_checkin_points_job_id_fkey"
             columns: ["job_id"]
             isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_days: {
+        Row: {
+          day_no: number
+          ends_at: string
+          job_id: string
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          day_no: number
+          ends_at: string
+          job_id: string
+          starts_at: string
+        }
+        Update: {
+          day_no?: number
+          ends_at?: string
+          job_id?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_days_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
@@ -5478,6 +5571,25 @@ export type Database = {
           role_label: string
         }[]
       }
+      job_days_board: {
+        Args: { _job: string }
+        Returns: {
+          arrived_at: string
+          auto_checkout: boolean
+          booking_id: string
+          checked_in_at: string
+          checked_out_at: string
+          day_no: number
+          ends_at: string
+          exit_outcome: string
+          late_minutes: number
+          name: string
+          pay_amount: number
+          role_label: string
+          starts_at: string
+          state: string
+        }[]
+      }
       job_exit_outcomes: {
         Args: { _job: string }
         Returns: {
@@ -5488,6 +5600,7 @@ export type Database = {
         }[]
       }
       job_fee_waived: { Args: { _job: string }; Returns: boolean }
+      job_is_multiday: { Args: { _job: string }; Returns: boolean }
       job_kit: {
         Args: { _job: string }
         Returns: {
@@ -5864,6 +5977,11 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      multiday_finalize: {
+        Args: { _booking: string; _now: string }
+        Returns: undefined
+      }
+      multiday_store_day: { Args: { _booking: string }; Returns: undefined }
       my_booking_payments: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6109,6 +6227,7 @@ export type Database = {
       }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
+      pay_days: { Args: { _booking: string }; Returns: number }
       payment_followup_rows: {
         Args: { _now?: string }
         Returns: {
@@ -6306,6 +6425,10 @@ export type Database = {
         Returns: Json
       }
       process_late_checkins: {
+        Args: { _job?: string; _now?: string }
+        Returns: number
+      }
+      process_multiday: {
         Args: { _job?: string; _now?: string }
         Returns: number
       }
@@ -6537,6 +6660,7 @@ export type Database = {
         Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined
       }
+      set_job_days: { Args: { _days: Json; _job: string }; Returns: number }
       set_job_location: {
         Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined
