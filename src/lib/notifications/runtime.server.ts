@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { dispatchNotice, type DispatchDeps, type Notice } from "./dispatch";
 import { sendWebPush, vapidKeys } from "./webpush.server";
 import { NOTIFICATION_APP_URL } from "./delivery-request";
+import { EMAIL_FROM_DEFAULT } from "./email";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/whatsapp";
 // Account events after which Meta no longer lets this connection send.
@@ -38,12 +39,41 @@ async function whatsappSender(): Promise<DispatchDeps["whatsapp"]> {
   };
 }
 
+function emailSender(): NonNullable<DispatchDeps["email"]> | null {
+  const key = process.env["RESEND_API_KEY"];
+  if (!key) return null;
+  const from = process.env["EMAIL_FROM"] || EMAIL_FROM_DEFAULT;
+  return {
+    async send(to, subject, html, text) {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [to], subject, html, text }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const body = await response.text();
+      if (!response.ok) throw new Error(`E-mail [${response.status}]: ${body.slice(0, 300)}`);
+      const id = (JSON.parse(body) as { id?: string }).id;
+      return { id: id ?? "" };
+    },
+  };
+}
+
 export async function buildDeps(appUrl: string): Promise<DispatchDeps> {
   const seed = process.env["VAPID_PRIVATE_KEY"];
   const keys = seed ? await vapidKeys(seed) : null;
   return {
     appUrl,
     whatsapp: await whatsappSender(),
+    email: emailSender(),
+    async emailRecipient(userId) {
+      const [{ data: prof }, { data: user }] = await Promise.all([
+        supabaseAdmin.from("profiles").select("full_name, email_notices").eq("id", userId).maybeSingle(),
+        supabaseAdmin.auth.admin.getUserById(userId),
+      ]);
+      const p = prof as { full_name?: string | null; email_notices?: boolean | null } | null;
+      return { email: user?.user?.email ?? null, name: p?.full_name ?? null, on: p?.email_notices !== false };
+    },
     async prefs(userId, kind) {
       if (!kind) return { push: true, whatsapp: true };
       const { data } = await supabaseAdmin.from("notification_preferences").select("push, whatsapp").eq("user_id", userId).eq("kind", kind).maybeSingle();
@@ -78,10 +108,11 @@ export async function buildDeps(appUrl: string): Promise<DispatchDeps> {
 /** Marks the notice as taken (only once, even with repeated calls) and delivers it. */
 async function claimAndSend(id: string, deps: DispatchDeps) {
   const { data, error } = await supabaseAdmin.from("notifications").update({ dispatched_at: new Date().toISOString() })
-    .eq("id", id).is("dispatched_at", null).select("id, user_id, title, body, link, kind, urgent, data").maybeSingle();
+    .eq("id", id).is("dispatched_at", null)// "email" (0187) is read untyped until types.ts is regenerated.
+    .select(("id, user_id, title, body, link, kind, urgent, data, email" as unknown) as "id, user_id, title, body, link, kind, urgent, data").maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return false;
-  await dispatchNotice({ ...data, data: (data.data ?? {}) as Notice["data"] }, deps);
+  await dispatchNotice({ ...data, data: (data.data ?? {}) as Notice["data"], email: (data as { email?: boolean }).email === true }, deps);
   return true;
 }
 
