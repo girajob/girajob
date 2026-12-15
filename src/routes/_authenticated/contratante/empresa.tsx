@@ -103,8 +103,9 @@ function Company() {
   return (
     <div className="max-w-2xl">
       {welcome && (
-        <WelcomeCelebration title="Empresa cadastrada! 🎉" text="Agora é publicar a primeira vaga e chamar a sua equipe." onClose={() => navigate({ to: "/contratante" })}>
-          <Button variant="cta" size="lg" onClick={() => navigate({ to: "/contratante/vagas/nova" })}>Publicar vaga</Button>
+        <WelcomeCelebration title="Empresa cadastrada! 🎉" text="A GiraJob vai conferir o cadastro. Enquanto isso, escolha o seu plano e prepare a primeira vaga." onClose={() => navigate({ to: "/contratante" })}>
+          <Button variant="cta" size="lg" onClick={() => navigate({ to: "/contratante/plano" })}>Escolher meu plano</Button>
+          <Button variant="outline" onClick={() => navigate({ to: "/contratante/vagas/nova" })}>Publicar vaga</Button>
           <Button variant="ghost" onClick={() => navigate({ to: "/contratante" })}>Depois</Button>
         </WelcomeCelebration>
       )}

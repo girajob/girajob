@@ -7,6 +7,7 @@ import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/compone
 import { jobPill } from "@/lib/job-approval";
 import { EnableNoticesCard } from "@/components/notices";
 import { CompanyAttention } from "@/components/company-attention";
+import { PlanNudge } from "@/components/company-plan";
 import { HowItWorksCard } from "@/components/how-it-works";
 import { InstallAppCard } from "@/components/install-app";
 import { useMe, useCan } from "@/lib/session";
@@ -46,6 +47,7 @@ function Dashboard() {
       <EnableNoticesCard />
       <HowItWorksCard audience="company" />
       <InstallAppCard audience="company" />
+      {cid && <PlanNudge companyId={cid} />}
       {cid && <CompanyAttention companyId={cid} />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Publicadas" value={published.length} icon={Briefcase} />

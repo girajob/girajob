@@ -62,6 +62,7 @@ import { Route as AuthenticatedContratanteEquipeRouteImport } from './routes/_au
 import { Route as AuthenticatedContratanteFinanceiroRouteImport } from './routes/_authenticated/contratante/financeiro'
 import { Route as AuthenticatedContratanteOcorrenciasRouteImport } from './routes/_authenticated/contratante/ocorrencias'
 import { Route as AuthenticatedContratantePagamentosRouteImport } from './routes/_authenticated/contratante/pagamentos'
+import { Route as AuthenticatedContratantePlanoRouteImport } from './routes/_authenticated/contratante/plano'
 import { Route as AuthenticatedContratantePrecosRouteImport } from './routes/_authenticated/contratante/precos'
 import { Route as AuthenticatedContratanteQrRouteImport } from './routes/_authenticated/contratante/qr'
 import { Route as AuthenticatedContratanteRelatoriosRouteImport } from './routes/_authenticated/contratante/relatorios'
@@ -407,6 +408,12 @@ const AuthenticatedContratantePagamentosRoute =
     path: '/pagamentos',
     getParentRoute: () => AuthenticatedContratanteRouteRoute,
   } as any)
+const AuthenticatedContratantePlanoRoute =
+  AuthenticatedContratantePlanoRouteImport.update({
+    id: '/plano',
+    path: '/plano',
+    getParentRoute: () => AuthenticatedContratanteRouteRoute,
+  } as any)
 const AuthenticatedContratantePrecosRoute =
   AuthenticatedContratantePrecosRouteImport.update({
     id: '/precos',
@@ -732,6 +739,7 @@ export interface FileRoutesByFullPath {
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
   '/contratante/ocorrencias': typeof AuthenticatedContratanteOcorrenciasRoute
   '/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
+  '/contratante/plano': typeof AuthenticatedContratantePlanoRoute
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
@@ -826,6 +834,7 @@ export interface FileRoutesByTo {
   '/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
   '/contratante/ocorrencias': typeof AuthenticatedContratanteOcorrenciasRoute
   '/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
+  '/contratante/plano': typeof AuthenticatedContratantePlanoRoute
   '/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
@@ -928,6 +937,7 @@ export interface FileRoutesById {
   '/_authenticated/contratante/financeiro': typeof AuthenticatedContratanteFinanceiroRoute
   '/_authenticated/contratante/ocorrencias': typeof AuthenticatedContratanteOcorrenciasRoute
   '/_authenticated/contratante/pagamentos': typeof AuthenticatedContratantePagamentosRoute
+  '/_authenticated/contratante/plano': typeof AuthenticatedContratantePlanoRoute
   '/_authenticated/contratante/precos': typeof AuthenticatedContratantePrecosRoute
   '/_authenticated/contratante/qr': typeof AuthenticatedContratanteQrRoute
   '/_authenticated/contratante/relatorios': typeof AuthenticatedContratanteRelatoriosRoute
@@ -1030,6 +1040,7 @@ export interface FileRouteTypes {
     | '/contratante/financeiro'
     | '/contratante/ocorrencias'
     | '/contratante/pagamentos'
+    | '/contratante/plano'
     | '/contratante/precos'
     | '/contratante/qr'
     | '/contratante/relatorios'
@@ -1124,6 +1135,7 @@ export interface FileRouteTypes {
     | '/contratante/financeiro'
     | '/contratante/ocorrencias'
     | '/contratante/pagamentos'
+    | '/contratante/plano'
     | '/contratante/precos'
     | '/contratante/qr'
     | '/contratante/relatorios'
@@ -1225,6 +1237,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante/financeiro'
     | '/_authenticated/contratante/ocorrencias'
     | '/_authenticated/contratante/pagamentos'
+    | '/_authenticated/contratante/plano'
     | '/_authenticated/contratante/precos'
     | '/_authenticated/contratante/qr'
     | '/_authenticated/contratante/relatorios'
@@ -1668,6 +1681,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContratantePagamentosRouteImport
       parentRoute: typeof AuthenticatedContratanteRouteRoute
     }
+    '/_authenticated/contratante/plano': {
+      id: '/_authenticated/contratante/plano'
+      path: '/plano'
+      fullPath: '/contratante/plano'
+      preLoaderRoute: typeof AuthenticatedContratantePlanoRouteImport
+      parentRoute: typeof AuthenticatedContratanteRouteRoute
+    }
     '/_authenticated/contratante/precos': {
       id: '/_authenticated/contratante/precos'
       path: '/precos'
@@ -2065,6 +2085,7 @@ interface AuthenticatedContratanteRouteRouteChildren {
   AuthenticatedContratanteFinanceiroRoute: typeof AuthenticatedContratanteFinanceiroRoute
   AuthenticatedContratanteOcorrenciasRoute: typeof AuthenticatedContratanteOcorrenciasRoute
   AuthenticatedContratantePagamentosRoute: typeof AuthenticatedContratantePagamentosRoute
+  AuthenticatedContratantePlanoRoute: typeof AuthenticatedContratantePlanoRoute
   AuthenticatedContratantePrecosRoute: typeof AuthenticatedContratantePrecosRoute
   AuthenticatedContratanteQrRoute: typeof AuthenticatedContratanteQrRoute
   AuthenticatedContratanteRelatoriosRoute: typeof AuthenticatedContratanteRelatoriosRoute
@@ -2094,6 +2115,7 @@ const AuthenticatedContratanteRouteRouteChildren: AuthenticatedContratanteRouteR
       AuthenticatedContratanteOcorrenciasRoute,
     AuthenticatedContratantePagamentosRoute:
       AuthenticatedContratantePagamentosRoute,
+    AuthenticatedContratantePlanoRoute: AuthenticatedContratantePlanoRoute,
     AuthenticatedContratantePrecosRoute: AuthenticatedContratantePrecosRoute,
     AuthenticatedContratanteQrRoute: AuthenticatedContratanteQrRoute,
     AuthenticatedContratanteRelatoriosRoute:
