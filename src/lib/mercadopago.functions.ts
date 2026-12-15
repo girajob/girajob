@@ -48,14 +48,16 @@ export async function syncOrder(orderId: string) {
 async function createPix(started: Started, name: string | null): Promise<PixCharge> {
   const mode = mpMode(process.env["MERCADOPAGO_MODE"]);
   const base = { id: started.id, amount: Number(started.amount), description: started.description, test: mode === "teste" };
-  if (started.reuse && started.qr_code) {
+  // A code made while the server still had a test account (receiver "TESTUSER…") is never shown again in production.
+  const staleTest = mode === "producao" && /^TESTUSER/i.test(readBrCode(started.qr_code).name ?? "");
+  if (started.reuse && started.qr_code && !staleTest) {
     return { ok: true, ...base, qrCode: started.qr_code, qrBase64: started.qr_base64 ?? null, ticketUrl: started.ticket_url ?? null, expiresAt: started.expires_at ?? null };
   }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   try {
     const order = readOrder(await mpFetch("/v1/orders", {
       method: "POST",
-      idempotency: started.id,
+      idempotency: staleTest ? `${started.id}-producao` : started.id,
       body: JSON.stringify(pixOrderBody({ reference: started.id, amount: Number(started.amount), description: started.description, email: started.email, name, mode })),
     }));
     if (!order.id || !order.qrCode) throw new Error("Pedido sem Pix");
