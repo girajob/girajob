@@ -25,24 +25,28 @@ function ContractorShell() {
   // Each item shows only to whoever may use it (the database checks again on every call).
   const items: (NavItem & { need?: string[] })[] = [
     { to: "/contratante", label: "Painel", icon: LayoutDashboard, exact: true },
-    { to: "/contratante/vagas", label: "Vagas", icon: Briefcase, exact: true, need: ["vagas"] },
+    { to: "/contratante/vagas", label: "Vagas", icon: Briefcase, exact: true, need: ["vagas"], group: "Vagas e equipe" },
     { to: "/contratante/vagas/nova", label: "Publicar", icon: PlusCircle, need: ["vagas"] },
     { to: "/contratante/equipe", label: "Minha equipe", icon: UsersRound, need: ["vagas"] },
     { to: "/contratante/treinamentos", label: "Treinamentos", icon: GraduationCap, need: ["vagas"] },
     { to: "/contratante/acessos", label: "Acessos da equipe", icon: KeyRound, need: ["dono"] },
-    { to: "/portaria", label: "Portaria", icon: QrCode, need: ["portaria", "listas"] },
-    { to: "/contratante/pagamentos", label: "Pagamentos", icon: Wallet, need: ["financeiro"] },
+    { to: "/portaria", label: "Portaria", icon: QrCode, need: ["portaria", "listas"], group: "No evento" },
     { to: "/contratante/ocorrencias", label: "Ocorrências", icon: ShieldAlert, need: ["ocorrencias"] },
+    { to: "/contratante/pagamentos", label: "Pagamentos", icon: Wallet, need: ["financeiro"], group: "Dinheiro" },
     { to: "/contratante/financeiro", label: "Financeiro", icon: CircleDollarSign, need: ["financeiro"] },
     { to: "/contratante/precos", label: "Meus preços", icon: Tags, need: ["vagas"] },
     { to: "/contratante/relatorios", label: "Relatórios", icon: ChartColumn, need: ["financeiro"] },
-    { to: "/contratante/empresa", label: "Empresa", icon: Building2, need: ["dono"] },
+    { to: "/contratante/empresa", label: "Empresa", icon: Building2, need: ["dono"], group: "Empresa e ajuda" },
     { to: "/contratante/como-funciona", label: "Como funciona", icon: Sparkles },
     { to: "/contratante/ajuda", label: "Fale com a GiraJob", icon: LifeBuoy },
   ];
   const nav: NavItem[] = items
     .filter((i) => !i.need || i.need.some((n) => (n === "dono" ? owner : perms.includes(n))))
     .map(({ need: _need, ...i }) => i);
+  // Phone tab bar: the first four of these that the person can use; the rest stay in "Menu".
+  const TAB_ORDER = ["/contratante", "/contratante/vagas", "/contratante/vagas/nova", "/contratante/financeiro", "/portaria", "/contratante/pagamentos"];
+  const tabs = new Set(TAB_ORDER.filter((to) => nav.some((n) => n.to === to)).slice(0, 4));
+  for (const n of nav) if (tabs.has(n.to)) n.mobile = true;
   return (
     <AppShell
       badge={owner ? "Contratante" : "Equipe"}
