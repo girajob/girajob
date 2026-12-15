@@ -1205,6 +1205,13 @@
       "when": 1797298237602,
       "tag": "0171_fechamento_caixa",
       "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1797299950960,
+      "tag": "0172_apply_pending_0171",
+      "breakpoints": true
     }
   ]
 }

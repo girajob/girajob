@@ -1841,6 +1841,7 @@ export type Database = {
       job_roles: {
         Row: {
           category_id: string | null
+          closes_register: boolean
           commission_pct: number | null
           created_at: string
           entry_time: string | null
@@ -1853,6 +1854,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category_id?: string | null
+          closes_register?: boolean
           commission_pct?: number | null
           created_at?: string
           entry_time?: string | null
@@ -1864,6 +1866,7 @@ export type Database = {
         }
         Update: {
           category_id?: string | null
+          closes_register?: boolean
           commission_pct?: number | null
           created_at?: string
           entry_time?: string | null
@@ -2117,6 +2120,7 @@ export type Database = {
           payer: string
           positions: number
           published_at: string | null
+          register_methods: string[]
           requirements: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -2165,6 +2169,7 @@ export type Database = {
           payer?: string
           positions?: number
           published_at?: string | null
+          register_methods?: string[]
           requirements?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -2207,6 +2212,7 @@ export type Database = {
           payer?: string
           positions?: number
           published_at?: string | null
+          register_methods?: string[]
           requirements?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -3138,6 +3144,79 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      register_closings: {
+        Row: {
+          amounts: NonNullable<Json>
+          answer_note: string | null
+          answered_at: string | null
+          booking_id: string
+          cash_counted: number | null
+          cash_sales: number
+          change_given: number
+          closed_at: string
+          closed_by: string | null
+          day_no: number
+          difference: number | null
+          id: string
+          job_id: string
+          note: string | null
+          status: string
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          amounts: NonNullable<Json>
+          answer_note?: string | null
+          answered_at?: string | null
+          booking_id: string
+          cash_counted?: number | null
+          cash_sales?: number
+          change_given?: number
+          closed_at?: string
+          closed_by?: string | null
+          day_no?: number
+          difference?: number | null
+          id?: string
+          job_id: string
+          note?: string | null
+          status?: string
+          total: number
+        }
+        Update: {
+          amounts?: NonNullable<Json>
+          answer_note?: string | null
+          answered_at?: string | null
+          booking_id?: string
+          cash_counted?: number | null
+          cash_sales?: number
+          change_given?: number
+          closed_at?: string
+          closed_by?: string | null
+          day_no?: number
+          difference?: number | null
+          id?: string
+          job_id?: string
+          note?: string | null
+          status?: string
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "register_closings_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "register_closings_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reviews: {
         Row: {
@@ -5031,6 +5110,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      answer_register_closing: {
+        Args: { _accept: boolean; _closing: string; _note?: string }
+        Returns: string
+      }
       answer_substitute_call: {
         Args: { _accept: boolean; _call: string }
         Returns: Json
@@ -5246,6 +5329,15 @@ export type Database = {
       city_position: {
         Args: { _city: string; _state: string }
         Returns: Record<string, unknown>
+      }
+      close_register: {
+        Args: {
+          _amounts: Json
+          _booking: string
+          _cash_counted?: number
+          _note?: string
+        }
+        Returns: Json
       }
       close_substitute_call: { Args: { _call: string }; Returns: undefined }
       close_support: { Args: { _request: string }; Returns: undefined }
@@ -5774,6 +5866,7 @@ export type Database = {
           starts_at: string
         }[]
       }
+      job_register: { Args: { _job: string }; Returns: Json }
       job_review_board: {
         Args: { _job: string }
         Returns: {
@@ -6181,6 +6274,30 @@ export type Database = {
           worked: boolean
         }[]
       }
+      my_register_closings: {
+        Args: { _booking: string }
+        Returns: {
+          amounts: Json
+          answer_note: string
+          cash_counted: number
+          cash_sales: number
+          change_given: number
+          closed_at: string
+          day_no: number
+          difference: number
+          id: string
+          note: string
+          status: string
+          total: number
+        }[]
+      }
+      my_register_pending: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          booking_id: string
+          closings: number
+        }[]
+      }
       my_rewards: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6539,6 +6656,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      register_is_cash: { Args: { _method: string }; Returns: boolean }
+      register_ok: { Args: { _booking: string }; Returns: boolean }
       release_booking_internal: {
         Args: { _booking: string; _now: string; _reason: string }
         Returns: undefined
@@ -6736,6 +6855,10 @@ export type Database = {
         Args: { _job: string; _lat: number; _lng: number }
         Returns: undefined
       }
+      set_job_register_methods: {
+        Args: { _job: string; _methods: string[] }
+        Returns: string[]
+      }
       set_member_scope: {
         Args: { _categories: string[]; _jobs?: string[]; _member: string }
         Returns: undefined
@@ -6752,6 +6875,10 @@ export type Database = {
       }
       set_referrer: { Args: { _code: string }; Returns: boolean }
       set_role_kit: { Args: { _items: Json; _role: string }; Returns: number }
+      set_role_register: {
+        Args: { _on: boolean; _role: string }
+        Returns: boolean
+      }
       set_user_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user: string }
         Returns: undefined
