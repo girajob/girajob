@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { Gauge, LayoutDashboard } from "lucide-react";
+import { ArrowLeft, Gauge, LayoutDashboard } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell, type NavItem } from "@/components/shell";
 import { meQuery } from "@/lib/session";
 
@@ -9,8 +10,15 @@ export const Route = createFileRoute("/_authenticated/socio")({
     const me = await context.queryClient.ensureQueryData(meQuery);
     if (!me || !(me.girajobAccess === "socio" || me.roles.includes("admin"))) throw redirect({ to: "/inicio" });
   },
-  component: () => <AppShell badge="Sócio" nav={nav}><Outlet /></AppShell>,
+  component: PartnerShell,
 });
+
+function PartnerShell() {
+  const { data: me } = useQuery(meQuery);
+  // An admin opening the partner view gets a way back to the admin panel (first tab on the phone).
+  const items: NavItem[] = me?.roles.includes("admin") ? [{ to: "/admin", label: "Voltar ao Admin", icon: ArrowLeft, exact: true, mobile: true }, ...nav] : nav;
+  return <AppShell badge="Sócio" nav={items}><Outlet /></AppShell>;
+}
 
 const nav: NavItem[] = [
   { to: "/socio", label: "Painel", icon: LayoutDashboard, exact: true, mobile: true },
