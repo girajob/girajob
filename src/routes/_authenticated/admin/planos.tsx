@@ -39,6 +39,16 @@ function Plans() {
     queryKey: ["admin-plans"],
     queryFn: async () => { const { data, error } = await supabase.rpc("admin_plans"); if (error) throw error; return (data ?? []) as Plan[]; },
   });
+  const perEvent = useQuery({
+    queryKey: ["events-plans-on"],
+    queryFn: async () => (await supabase.rpc("events_plans_on")).data === true,
+  });
+  async function setPerEvent(on: boolean) {
+    const { error } = await supabase.rpc("set_platform_setting", { _key: "planos_por_evento", _value: on });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(on ? "Planos por evento e vaga avulsa voltaram a aparecer para as empresas" : "Planos por evento e vaga avulsa escondidos");
+    void qc.invalidateQueries({ queryKey: ["events-plans-on"] });
+  }
   const edit = (p?: Plan) => setForm(p ? { id: p.id, name: p.name, kind: p.kind, unit: p.unit ?? "eventos", price: String(p.price), events: String(p.events_per_month ?? ""), extra: String(p.extra_event_price ?? ""), min_months: String(p.min_months), public: p.public, active: p.active, description: p.description ?? "" }
     : { id: null, name: "", kind: "mensal", unit: "contratacoes", price: "", events: "100", extra: "", min_months: "3", public: true, active: true, description: "" });
   async function save() {
@@ -58,6 +68,11 @@ function Plans() {
     <div className="space-y-6">
       <PageHeader title="Planos" subtitle="O que as empresas pagam para publicar. Planos marcados como visíveis aparecem para a empresa escolher; os outros você aplica em Clientes."
         action={<Button variant="cta" onClick={() => edit()}><Plus /> Novo plano</Button>} />
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4 text-sm shadow-card">
+        <Switch className="mt-0.5" checked={perEvent.data ?? false} disabled={perEvent.isLoading} onCheckedChange={(v) => void setPerEvent(v)} />
+        <span><strong className="block">Oferecer planos por evento e vaga avulsa</strong>
+          <span className="text-muted-foreground">Desligado: as empresas só veem os planos por pessoa contratada. Os planos por evento continuam valendo para quem já tem.</span></span>
+      </label>
       {q.isLoading ? <Spinner /> : !q.data?.length ? <EmptyState icon={Tag} title="Nenhum plano" text="Crie o primeiro plano." /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {q.data.map((p) => (

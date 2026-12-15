@@ -64,6 +64,10 @@ function Wizard() {
   const [selfie, setSelfie] = useState<Selfie | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [useFace, setUseFace] = useState(true);
+  const faceOffer = useQuery({
+    queryKey: ["face-entry-available"],
+    queryFn: async () => (await supabase.rpc("face_entry_available")).data === true,
+  });
   const [picked, setPicked] = useState<string[]>([]);
   const [docFile, setDocFile] = useState<File | null>(null);
   const [hasDoc, setHasDoc] = useState(false);
@@ -157,7 +161,7 @@ function Wizard() {
     } else if (selfie || docFile) {
       await identityRpc("set_identity_check", { _distance: null });
     }
-    if (selfie?.descriptor && useFace) {
+    if (selfie?.descriptor && useFace && faceOffer.data) {
       await supabase.rpc("set_my_face", { _descriptor: selfie.descriptor, _consent: true });
     }
     setSelfie(null);
@@ -270,7 +274,7 @@ function Wizard() {
                 </div>
               )}
             </div>
-            {selfie?.descriptor && (
+            {selfie?.descriptor && faceOffer.data && (
               <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm">
                 <Checkbox className="mt-0.5" checked={useFace} onCheckedChange={(v) => setUseFace(v === true)} />
                 <span><strong>Usar meu rosto para entrar nos eventos</strong> (opcional). Guardamos só uma assinatura em números, não a foto. Dá para apagar em Perfil.</span>
