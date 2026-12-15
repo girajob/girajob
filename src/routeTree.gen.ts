@@ -22,9 +22,11 @@ import { Route as AuthenticatedEscolherPerfilRouteImport } from './routes/_authe
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedPortariaRouteRouteImport } from './routes/_authenticated/portaria/route'
 import { Route as AuthenticatedProfissionalRouteRouteImport } from './routes/_authenticated/profissional/route'
+import { Route as AuthenticatedSocioRouteRouteImport } from './routes/_authenticated/socio/route'
 import { Route as AuthenticatedVendedorRouteRouteImport } from './routes/_authenticated/vendedor/route'
 import { Route as AtivarEmpresaTokenRouteImport } from './routes/ativar-empresa.$token'
 import { Route as ChamadoTokenRouteImport } from './routes/chamado.$token'
+import { Route as ConviteEquipeTokenRouteImport } from './routes/convite-equipe.$token'
 import { Route as ConviteVendedorTokenRouteImport } from './routes/convite-vendedor.$token'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as VagaIdRouteImport } from './routes/vaga.$id'
@@ -39,6 +41,7 @@ import { Route as AuthenticatedAdminCampanhasRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin/categorias'
 import { Route as AuthenticatedAdminCobrancasRouteImport } from './routes/_authenticated/admin/cobrancas'
 import { Route as AuthenticatedAdminEmpresasRouteImport } from './routes/_authenticated/admin/empresas'
+import { Route as AuthenticatedAdminEquipeRouteImport } from './routes/_authenticated/admin/equipe'
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin/financeiro'
 import { Route as AuthenticatedAdminMercadoRouteImport } from './routes/_authenticated/admin/mercado'
 import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_authenticated/admin/ocorrencias'
@@ -78,6 +81,8 @@ import { Route as AuthenticatedProfissionalOcorrenciasRouteImport } from './rout
 import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_authenticated/profissional/perfil'
 import { Route as AuthenticatedProfissionalRostoRouteImport } from './routes/_authenticated/profissional/rosto'
 import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_authenticated/profissional/termos'
+import { Route as AuthenticatedSocioIndexRouteImport } from './routes/_authenticated/socio/index'
+import { Route as AuthenticatedSocioUsoRouteImport } from './routes/_authenticated/socio/uso'
 import { Route as AuthenticatedVendedorIndexRouteImport } from './routes/_authenticated/vendedor/index'
 import { Route as AuthenticatedVendedorDadosRouteImport } from './routes/_authenticated/vendedor/dados'
 import { Route as AuthenticatedVendedorGanhosRouteImport } from './routes/_authenticated/vendedor/ganhos'
@@ -172,6 +177,11 @@ const AuthenticatedProfissionalRouteRoute =
     path: '/profissional',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSocioRouteRoute = AuthenticatedSocioRouteRouteImport.update({
+  id: '/socio',
+  path: '/socio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVendedorRouteRoute =
   AuthenticatedVendedorRouteRouteImport.update({
     id: '/vendedor',
@@ -186,6 +196,11 @@ const AtivarEmpresaTokenRoute = AtivarEmpresaTokenRouteImport.update({
 const ChamadoTokenRoute = ChamadoTokenRouteImport.update({
   id: '/chamado/$token',
   path: '/chamado/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConviteEquipeTokenRoute = ConviteEquipeTokenRouteImport.update({
+  id: '/convite-equipe/$token',
+  path: '/convite-equipe/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConviteVendedorTokenRoute = ConviteVendedorTokenRouteImport.update({
@@ -266,6 +281,12 @@ const AuthenticatedAdminEmpresasRoute =
   AuthenticatedAdminEmpresasRouteImport.update({
     id: '/empresas',
     path: '/empresas',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminEquipeRoute =
+  AuthenticatedAdminEquipeRouteImport.update({
+    id: '/equipe',
+    path: '/equipe',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminFinanceiroRoute =
@@ -500,6 +521,16 @@ const AuthenticatedProfissionalTermosRoute =
     path: '/termos',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const AuthenticatedSocioIndexRoute = AuthenticatedSocioIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedSocioRouteRoute,
+} as any)
+const AuthenticatedSocioUsoRoute = AuthenticatedSocioUsoRouteImport.update({
+  id: '/uso',
+  path: '/uso',
+  getParentRoute: () => AuthenticatedSocioRouteRoute,
+} as any)
 const AuthenticatedVendedorIndexRoute =
   AuthenticatedVendedorIndexRouteImport.update({
     id: '/',
@@ -661,11 +692,13 @@ export interface FileRoutesByFullPath {
   '/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
   '/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
   '/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
+  '/socio': typeof AuthenticatedSocioRouteRouteWithChildren
   '/vendedor': typeof AuthenticatedVendedorRouteRouteWithChildren
   '/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/chamado/$token': typeof ChamadoTokenRoute
+  '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite-vendedor/$token': typeof ConviteVendedorTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/vaga/$id': typeof VagaIdRoute
@@ -679,6 +712,7 @@ export interface FileRoutesByFullPath {
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/cobrancas': typeof AuthenticatedAdminCobrancasRoute
   '/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
+  '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
@@ -715,6 +749,7 @@ export interface FileRoutesByFullPath {
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/socio/uso': typeof AuthenticatedSocioUsoRoute
   '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
@@ -722,6 +757,7 @@ export interface FileRoutesByFullPath {
   '/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/profissional/': typeof AuthenticatedProfissionalIndexRoute
+  '/socio/': typeof AuthenticatedSocioIndexRoute
   '/vendedor/': typeof AuthenticatedVendedorIndexRoute
   '/admin/eventos/$id': typeof AuthenticatedAdminEventosIdRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
@@ -756,6 +792,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/chamado/$token': typeof ChamadoTokenRoute
+  '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite-vendedor/$token': typeof ConviteVendedorTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/vaga/$id': typeof VagaIdRoute
@@ -769,6 +806,7 @@ export interface FileRoutesByTo {
   '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/admin/cobrancas': typeof AuthenticatedAdminCobrancasRoute
   '/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
+  '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
@@ -805,6 +843,7 @@ export interface FileRoutesByTo {
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/socio/uso': typeof AuthenticatedSocioUsoRoute
   '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
@@ -812,6 +851,7 @@ export interface FileRoutesByTo {
   '/contratante': typeof AuthenticatedContratanteIndexRoute
   '/portaria': typeof AuthenticatedPortariaIndexRoute
   '/profissional': typeof AuthenticatedProfissionalIndexRoute
+  '/socio': typeof AuthenticatedSocioIndexRoute
   '/vendedor': typeof AuthenticatedVendedorIndexRoute
   '/admin/eventos/$id': typeof AuthenticatedAdminEventosIdRoute
   '/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
@@ -848,11 +888,13 @@ export interface FileRoutesById {
   '/_authenticated/contratante': typeof AuthenticatedContratanteRouteRouteWithChildren
   '/_authenticated/portaria': typeof AuthenticatedPortariaRouteRouteWithChildren
   '/_authenticated/profissional': typeof AuthenticatedProfissionalRouteRouteWithChildren
+  '/_authenticated/socio': typeof AuthenticatedSocioRouteRouteWithChildren
   '/_authenticated/vendedor': typeof AuthenticatedVendedorRouteRouteWithChildren
   '/_authenticated/escolher-perfil': typeof AuthenticatedEscolherPerfilRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/ativar-empresa/$token': typeof AtivarEmpresaTokenRoute
   '/chamado/$token': typeof ChamadoTokenRoute
+  '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite-vendedor/$token': typeof ConviteVendedorTokenRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/vaga/$id': typeof VagaIdRoute
@@ -866,6 +908,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
   '/_authenticated/admin/cobrancas': typeof AuthenticatedAdminCobrancasRoute
   '/_authenticated/admin/empresas': typeof AuthenticatedAdminEmpresasRoute
+  '/_authenticated/admin/equipe': typeof AuthenticatedAdminEquipeRoute
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/_authenticated/admin/mercado': typeof AuthenticatedAdminMercadoRoute
   '/_authenticated/admin/ocorrencias': typeof AuthenticatedAdminOcorrenciasRoute
@@ -902,6 +945,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
   '/_authenticated/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
+  '/_authenticated/socio/uso': typeof AuthenticatedSocioUsoRoute
   '/_authenticated/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/_authenticated/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/_authenticated/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
@@ -909,6 +953,7 @@ export interface FileRoutesById {
   '/_authenticated/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/_authenticated/portaria/': typeof AuthenticatedPortariaIndexRoute
   '/_authenticated/profissional/': typeof AuthenticatedProfissionalIndexRoute
+  '/_authenticated/socio/': typeof AuthenticatedSocioIndexRoute
   '/_authenticated/vendedor/': typeof AuthenticatedVendedorIndexRoute
   '/_authenticated/admin/eventos/$id': typeof AuthenticatedAdminEventosIdRoute
   '/_authenticated/contratante/vagas/$id': typeof AuthenticatedContratanteVagasIdRoute
@@ -945,11 +990,13 @@ export interface FileRouteTypes {
     | '/contratante'
     | '/portaria'
     | '/profissional'
+    | '/socio'
     | '/vendedor'
     | '/escolher-perfil'
     | '/inicio'
     | '/ativar-empresa/$token'
     | '/chamado/$token'
+    | '/convite-equipe/$token'
     | '/convite-vendedor/$token'
     | '/convite/$token'
     | '/vaga/$id'
@@ -963,6 +1010,7 @@ export interface FileRouteTypes {
     | '/admin/categorias'
     | '/admin/cobrancas'
     | '/admin/empresas'
+    | '/admin/equipe'
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
@@ -999,6 +1047,7 @@ export interface FileRouteTypes {
     | '/profissional/perfil'
     | '/profissional/rosto'
     | '/profissional/termos'
+    | '/socio/uso'
     | '/vendedor/dados'
     | '/vendedor/ganhos'
     | '/vendedor/nova'
@@ -1006,6 +1055,7 @@ export interface FileRouteTypes {
     | '/contratante/'
     | '/portaria/'
     | '/profissional/'
+    | '/socio/'
     | '/vendedor/'
     | '/admin/eventos/$id'
     | '/contratante/vagas/$id'
@@ -1040,6 +1090,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/ativar-empresa/$token'
     | '/chamado/$token'
+    | '/convite-equipe/$token'
     | '/convite-vendedor/$token'
     | '/convite/$token'
     | '/vaga/$id'
@@ -1053,6 +1104,7 @@ export interface FileRouteTypes {
     | '/admin/categorias'
     | '/admin/cobrancas'
     | '/admin/empresas'
+    | '/admin/equipe'
     | '/admin/financeiro'
     | '/admin/mercado'
     | '/admin/ocorrencias'
@@ -1089,6 +1141,7 @@ export interface FileRouteTypes {
     | '/profissional/perfil'
     | '/profissional/rosto'
     | '/profissional/termos'
+    | '/socio/uso'
     | '/vendedor/dados'
     | '/vendedor/ganhos'
     | '/vendedor/nova'
@@ -1096,6 +1149,7 @@ export interface FileRouteTypes {
     | '/contratante'
     | '/portaria'
     | '/profissional'
+    | '/socio'
     | '/vendedor'
     | '/admin/eventos/$id'
     | '/contratante/vagas/$id'
@@ -1131,11 +1185,13 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante'
     | '/_authenticated/portaria'
     | '/_authenticated/profissional'
+    | '/_authenticated/socio'
     | '/_authenticated/vendedor'
     | '/_authenticated/escolher-perfil'
     | '/_authenticated/inicio'
     | '/ativar-empresa/$token'
     | '/chamado/$token'
+    | '/convite-equipe/$token'
     | '/convite-vendedor/$token'
     | '/convite/$token'
     | '/vaga/$id'
@@ -1149,6 +1205,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/categorias'
     | '/_authenticated/admin/cobrancas'
     | '/_authenticated/admin/empresas'
+    | '/_authenticated/admin/equipe'
     | '/_authenticated/admin/financeiro'
     | '/_authenticated/admin/mercado'
     | '/_authenticated/admin/ocorrencias'
@@ -1185,6 +1242,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/perfil'
     | '/_authenticated/profissional/rosto'
     | '/_authenticated/profissional/termos'
+    | '/_authenticated/socio/uso'
     | '/_authenticated/vendedor/dados'
     | '/_authenticated/vendedor/ganhos'
     | '/_authenticated/vendedor/nova'
@@ -1192,6 +1250,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contratante/'
     | '/_authenticated/portaria/'
     | '/_authenticated/profissional/'
+    | '/_authenticated/socio/'
     | '/_authenticated/vendedor/'
     | '/_authenticated/admin/eventos/$id'
     | '/_authenticated/contratante/vagas/$id'
@@ -1226,6 +1285,7 @@ export interface RootRouteChildren {
   TrabalharRoute: typeof TrabalharRoute
   AtivarEmpresaTokenRoute: typeof AtivarEmpresaTokenRoute
   ChamadoTokenRoute: typeof ChamadoTokenRoute
+  ConviteEquipeTokenRoute: typeof ConviteEquipeTokenRoute
   ConviteVendedorTokenRoute: typeof ConviteVendedorTokenRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
   VagaIdRoute: typeof VagaIdRoute
@@ -1328,6 +1388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/socio': {
+      id: '/_authenticated/socio'
+      path: '/socio'
+      fullPath: '/socio'
+      preLoaderRoute: typeof AuthenticatedSocioRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vendedor': {
       id: '/_authenticated/vendedor'
       path: '/vendedor'
@@ -1347,6 +1414,13 @@ declare module '@tanstack/react-router' {
       path: '/chamado/$token'
       fullPath: '/chamado/$token'
       preLoaderRoute: typeof ChamadoTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/convite-equipe/$token': {
+      id: '/convite-equipe/$token'
+      path: '/convite-equipe/$token'
+      fullPath: '/convite-equipe/$token'
+      preLoaderRoute: typeof ConviteEquipeTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/convite-vendedor/$token': {
@@ -1445,6 +1519,13 @@ declare module '@tanstack/react-router' {
       path: '/empresas'
       fullPath: '/admin/empresas'
       preLoaderRoute: typeof AuthenticatedAdminEmpresasRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/equipe': {
+      id: '/_authenticated/admin/equipe'
+      path: '/equipe'
+      fullPath: '/admin/equipe'
+      preLoaderRoute: typeof AuthenticatedAdminEquipeRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/financeiro': {
@@ -1720,6 +1801,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalTermosRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/_authenticated/socio/': {
+      id: '/_authenticated/socio/'
+      path: '/'
+      fullPath: '/socio/'
+      preLoaderRoute: typeof AuthenticatedSocioIndexRouteImport
+      parentRoute: typeof AuthenticatedSocioRouteRoute
+    }
+    '/_authenticated/socio/uso': {
+      id: '/_authenticated/socio/uso'
+      path: '/uso'
+      fullPath: '/socio/uso'
+      preLoaderRoute: typeof AuthenticatedSocioUsoRouteImport
+      parentRoute: typeof AuthenticatedSocioRouteRoute
+    }
     '/_authenticated/vendedor/': {
       id: '/_authenticated/vendedor/'
       path: '/'
@@ -1909,6 +2004,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminCategoriasRoute: typeof AuthenticatedAdminCategoriasRoute
   AuthenticatedAdminCobrancasRoute: typeof AuthenticatedAdminCobrancasRoute
   AuthenticatedAdminEmpresasRoute: typeof AuthenticatedAdminEmpresasRoute
+  AuthenticatedAdminEquipeRoute: typeof AuthenticatedAdminEquipeRoute
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
   AuthenticatedAdminMercadoRoute: typeof AuthenticatedAdminMercadoRoute
   AuthenticatedAdminOcorrenciasRoute: typeof AuthenticatedAdminOcorrenciasRoute
@@ -1937,6 +2033,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminCategoriasRoute: AuthenticatedAdminCategoriasRoute,
     AuthenticatedAdminCobrancasRoute: AuthenticatedAdminCobrancasRoute,
     AuthenticatedAdminEmpresasRoute: AuthenticatedAdminEmpresasRoute,
+    AuthenticatedAdminEquipeRoute: AuthenticatedAdminEquipeRoute,
     AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
     AuthenticatedAdminMercadoRoute: AuthenticatedAdminMercadoRoute,
     AuthenticatedAdminOcorrenciasRoute: AuthenticatedAdminOcorrenciasRoute,
@@ -2106,6 +2203,22 @@ const AuthenticatedProfissionalRouteRouteWithChildren =
     AuthenticatedProfissionalRouteRouteChildren,
   )
 
+interface AuthenticatedSocioRouteRouteChildren {
+  AuthenticatedSocioUsoRoute: typeof AuthenticatedSocioUsoRoute
+  AuthenticatedSocioIndexRoute: typeof AuthenticatedSocioIndexRoute
+}
+
+const AuthenticatedSocioRouteRouteChildren: AuthenticatedSocioRouteRouteChildren =
+  {
+    AuthenticatedSocioUsoRoute: AuthenticatedSocioUsoRoute,
+    AuthenticatedSocioIndexRoute: AuthenticatedSocioIndexRoute,
+  }
+
+const AuthenticatedSocioRouteRouteWithChildren =
+  AuthenticatedSocioRouteRoute._addFileChildren(
+    AuthenticatedSocioRouteRouteChildren,
+  )
+
 interface AuthenticatedVendedorRouteRouteChildren {
   AuthenticatedVendedorDadosRoute: typeof AuthenticatedVendedorDadosRoute
   AuthenticatedVendedorGanhosRoute: typeof AuthenticatedVendedorGanhosRoute
@@ -2131,6 +2244,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedContratanteRouteRoute: typeof AuthenticatedContratanteRouteRouteWithChildren
   AuthenticatedPortariaRouteRoute: typeof AuthenticatedPortariaRouteRouteWithChildren
   AuthenticatedProfissionalRouteRoute: typeof AuthenticatedProfissionalRouteRouteWithChildren
+  AuthenticatedSocioRouteRoute: typeof AuthenticatedSocioRouteRouteWithChildren
   AuthenticatedVendedorRouteRoute: typeof AuthenticatedVendedorRouteRouteWithChildren
   AuthenticatedEscolherPerfilRoute: typeof AuthenticatedEscolherPerfilRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
@@ -2143,6 +2257,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPortariaRouteRoute: AuthenticatedPortariaRouteRouteWithChildren,
   AuthenticatedProfissionalRouteRoute:
     AuthenticatedProfissionalRouteRouteWithChildren,
+  AuthenticatedSocioRouteRoute: AuthenticatedSocioRouteRouteWithChildren,
   AuthenticatedVendedorRouteRoute: AuthenticatedVendedorRouteRouteWithChildren,
   AuthenticatedEscolherPerfilRoute: AuthenticatedEscolherPerfilRoute,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
@@ -2161,6 +2276,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrabalharRoute: TrabalharRoute,
   AtivarEmpresaTokenRoute: AtivarEmpresaTokenRoute,
   ChamadoTokenRoute: ChamadoTokenRoute,
+  ConviteEquipeTokenRoute: ConviteEquipeTokenRoute,
   ConviteVendedorTokenRoute: ConviteVendedorTokenRoute,
   ConviteTokenRoute: ConviteTokenRoute,
   VagaIdRoute: VagaIdRoute,

@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { pendingInvite } from "@/lib/team-access";
 import { pendingOwnerInvite, pendingSellerInvite } from "@/lib/seller";
+import { pendingTeamInvite } from "@/lib/girajob-team";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type AppRole = Database["public"]["Enums"]["app_role"];
@@ -12,13 +13,15 @@ export const meQuery = queryOptions({
   queryFn: async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return null;
-    const [{ data: profile }, { data: roles }, { data: owned }, { data: memberships }, { data: scopes }] = await Promise.all([
+    const [{ data: profile }, { data: roles }, { data: owned }, { data: memberships }, { data: scopes }, { data: gjAccess }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", u.user.id),
       supabase.from("companies").select("*").eq("owner_id", u.user.id).limit(1).maybeSingle(),
       // Companies this person works for with their own login (team access). A failure only hides it.
       supabase.rpc("my_memberships"),
       supabase.rpc("my_member_scope"),
+      // GiraJob's own team: 'admin' or 'socio' (read-only partner panel). A failure only hides the partner panel.
+      supabase.rpc("my_girajob_access"),
     ]);
     const list = (memberships ?? []) as Membership[];
     // Owner of a company, or a team member who works in the company portal (any permission beyond the gate).
@@ -41,6 +44,7 @@ export const meQuery = queryOptions({
       /** Area manager limited to some events: their ids and titles (null = every event). */
       areaJobs: owned || !portal ? null : (((scopes ?? []) as { company_id: string; jobs: string[] | null; job_titles: string[] | null }[]).find((s) => s.company_id === portal.company_id) ?? null),
       memberships: list,
+      girajobAccess: (gjAccess ?? null) as "admin" | "socio" | null,
     };
   },
 });
@@ -62,8 +66,10 @@ export function useCan(perm: "portaria" | "listas" | "vagas" | "financeiro" | "o
   return perm === "dono" ? me.isOwner : me.perms.includes(perm);
 }
 
-export function homeFor(me: { profile: Profile | null; roles: AppRole[]; company: unknown; isOwner?: boolean; memberships?: { perms: string[] }[] } | null) {
+export function homeFor(me: { profile: Profile | null; roles: AppRole[]; company: unknown; isOwner?: boolean; memberships?: { perms: string[] }[]; girajobAccess?: string | null } | null) {
   if (!me) return "/auth";
+  const teamInvite = pendingTeamInvite();
+  if (teamInvite) return `/convite-equipe/${teamInvite}`;
   // Someone who opened a team invite before signing in goes back to it.
   const invite = pendingInvite();
   if (invite) return `/convite/${invite}`;
@@ -72,6 +78,7 @@ export function homeFor(me: { profile: Profile | null; roles: AppRole[]; company
   const ownerInvite = pendingOwnerInvite();
   if (ownerInvite && !me.company) return `/ativar-empresa/${ownerInvite}`;
   if (me.roles.includes("admin")) return "/admin";
+  if (me.girajobAccess === "socio" && !me.company && !me.profile?.account_type) return "/socio";
   if (me.roles.includes("seller") && !me.company) return "/vendedor";
   // Team members (e.g. the gate person) with no account of their own go straight to the gate.
   if (!me.profile?.account_type) {

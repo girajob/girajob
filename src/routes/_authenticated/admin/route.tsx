@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgePercent, Bell, ReceiptText, Tag, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users, Megaphone, CalendarSearch, Wallet, Gauge } from "lucide-react";
+import { BadgePercent, Bell, ReceiptText, Tag, Inbox, Trophy, Building, ChartColumn, ClipboardCheck, Map as MapIcon, Radio, ShieldAlert, CircleDollarSign, LayoutDashboard, Palette, Building2, Tags, UserPlus, Users, Megaphone, CalendarSearch, Wallet, Gauge, ShieldCheck } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/session";
@@ -53,6 +53,7 @@ function AdminLayout() {
     { group: "Divulgação", to: "/admin/campanhas", label: "Campanhas", icon: Megaphone },
     { group: "Divulgação", to: "/admin/avisos", label: "Avisos", icon: Bell },
     { group: "Sistema", to: "/admin/aparencia", label: "Aparência", icon: Palette },
+    { group: "Sistema", to: "/admin/equipe", label: "Equipe GiraJob", icon: ShieldCheck },
   ];
   return (
     <AppShell badge="Administrador" nav={nav}>
