@@ -1303,6 +1303,13 @@
       "when": 1797343950060,
       "tag": "0185_horarios_por_dia",
       "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1797344373332,
+      "tag": "0186_apply_pending_0185",
+      "breakpoints": true
     }
   ]
 }

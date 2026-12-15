@@ -2170,6 +2170,36 @@ export type Database = {
           },
         ]
       }
+      job_role_days: {
+        Row: {
+          day_no: number
+          ends_at: string
+          job_role_id: string
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          day_no: number
+          ends_at: string
+          job_role_id: string
+          starts_at: string
+        }
+        Update: {
+          day_no?: number
+          ends_at?: string
+          job_role_id?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_role_days_job_role_id_fkey"
+            columns: ["job_role_id"]
+            isOneToOne: false
+            referencedRelation: "job_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_roles: {
         Row: {
           category_id: string | null
@@ -7361,6 +7391,10 @@ export type Database = {
       set_job_register_methods: {
         Args: { _job: string; _methods: string[] }
         Returns: string[]
+      }
+      set_job_role_days: {
+        Args: { _days: Json; _role: string }
+        Returns: number
       }
       set_member_scope: {
         Args: { _categories: string[]; _jobs?: string[]; _member: string }

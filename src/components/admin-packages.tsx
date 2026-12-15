@@ -40,7 +40,8 @@ export function AdminPackages() {
     if (!edit) return;
     const people = Number(edit.people), price = moneyNumber(edit.price);
     if (!edit.name.trim() || !(people > 0) || !(price > 0)) { toast.error("Preencha nome, pessoas e preço"); return; }
-    const { error } = await supabase.rpc("admin_save_person_package", { _id: edit.id, _name: edit.name, _people: people, _price: price, _active: edit.active });
+    // SQL accepts NULL to create a package; generated RPC types omit nullability.
+    const { error } = await supabase.rpc("admin_save_person_package", { _id: edit.id as string, _name: edit.name, _people: people, _price: price, _active: edit.active });
     if (error) { toast.error(errMsg(error)); return; }
     setEdit(null);
     refresh();
