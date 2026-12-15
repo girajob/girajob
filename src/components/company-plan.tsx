@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { PixPayDialog } from "@/components/pix-pay";
+import { PackagesPublishNote, PackagesSummary, usePackages } from "@/components/person-packages";
 import { startCompanyPix } from "@/lib/mercadopago.functions";
 import { CheckCircle2, Copy, CreditCard, Info, QrCode, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -35,6 +36,8 @@ export const planStatusQuery = (companyId: string) => ({
 /** One-line note shown before publishing: what this event uses (plan, extra or single credit). */
 export function PublishPlanNote({ companyId }: { companyId: string }) {
   const q = useQuery({ ...planStatusQuery(companyId), enabled: !!companyId });
+  const pk = usePackages(companyId);
+  if (pk.data?.on) return <PackagesPublishNote companyId={companyId} />;
   if (!q.data) return null;
   const note = nextEventNote(q.data);
   return (
@@ -54,6 +57,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
   const q = useQuery({ ...planStatusQuery(companyId), enabled: !!companyId });
   const [choosing, setChoosing] = useState(false);
   const planReq = useQuery({ ...planRequestQuery(companyId), enabled: !!companyId });
+  const pk = usePackages(companyId);
   const [buying, setBuying] = useState(false);
   const [paying, setPaying] = useState<{ id: string; label: string } | null>(null);
   const startCompany = useServerFn(startCompanyPix);
@@ -99,6 +103,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
       aria-labelledby="plano-titulo"
       className="space-y-4 rounded-2xl border bg-card p-5 shadow-card"
     >
+      {pk.data?.on ? <PackagesSummary companyId={companyId} /> : (<>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
@@ -161,6 +166,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
         </p>
       )}
       {lock && <p className="text-xs text-muted-foreground">{lock}</p>}
+      </>)}
 
       {!!s.open.length && (
         <div className="space-y-2">
@@ -384,6 +390,19 @@ export function PlanNudge({ companyId }: { companyId: string }) {
   const owner = useCan("dono");
   const q = useQuery({ ...planStatusQuery(companyId), enabled: !!companyId && owner });
   const req = useQuery({ ...planRequestQuery(companyId), enabled: !!companyId && owner });
+  const pk = usePackages(owner ? companyId : undefined);
+  if (pk.data?.on) {
+    if (!owner || pk.data.total > 0 || pk.data.lots.length) return null;
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-primary/30 bg-primary-soft/40 p-4">
+        <div>
+          <p className="font-extrabold">Pacotes de pessoas</p>
+          <p className="text-sm text-muted-foreground">Você paga só por quem entrar nos seus eventos. Com um pacote, cada pessoa sai mais barato. Sem pacote, é {brl(pk.data.extra_price)} por pessoa, cobrado depois do evento.</p>
+        </div>
+        <Button asChild variant="cta"><Link to="/contratante/plano"><Sparkles /> Ver pacotes</Link></Button>
+      </div>
+    );
+  }
   if (!owner || !q.data || q.data.kind !== "nenhum") return null;
   if (req.data) {
     return (

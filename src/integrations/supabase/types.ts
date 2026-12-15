@@ -6442,6 +6442,12 @@ export type Database = {
           returned_at: string
         }[]
       }
+      admin_grant_people: { Args: { _company: string; _note: string; _people: number }; Returns: undefined }
+      admin_person_packages: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_save_person_package: { Args: { _active: boolean; _id: string | null; _name: string; _people: number; _price: number }; Returns: string }
+      buy_person_package: { Args: { _company: string; _package: string }; Returns: string }
+      company_packages_status: { Args: { _company: string }; Returns: Json }
+      public_packages: { Args: Record<PropertyKey, never>; Returns: Json }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {
