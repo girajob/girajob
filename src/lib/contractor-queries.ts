@@ -11,7 +11,7 @@ export const companyJobsQuery = (companyId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("jobs")
-        .select("*, professional_categories(name), applications(id, status), bookings(id, status)")
+        .select("*, professional_categories(name), applications(id, status), bookings(id, status, confirmed_at, closed_at)")
         .eq("company_id", companyId)
         .order("starts_at", { ascending: false });
       if (error) throw error;

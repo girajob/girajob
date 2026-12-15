@@ -12,6 +12,7 @@ import { HowItWorksCard } from "@/components/how-it-works";
 import { InstallAppCard } from "@/components/install-app";
 import { useMe, useCan } from "@/lib/session";
 import { companyEventsQuery, companyJobsQuery } from "@/lib/contractor-queries";
+import { conversionText, upcomingStats } from "@/lib/dashboard";
 import { fillRate } from "@/lib/jobs";
 import { fmtShift } from "@/lib/format";
 
@@ -32,9 +33,8 @@ function Dashboard() {
   const published = list.filter((j) => j.status !== "draft");
   const open = list.filter((j) => j.status === "published");
   const apps = list.flatMap((j) => j.applications);
-  const selected = apps.filter((a) => a.status === "approved").length;
   const hired = list.flatMap((j) => j.bookings).filter((b) => b.status !== "cancelled").length;
-  const goal = published.reduce((s, j) => s + j.positions, 0);
+  const next = upcomingStats(list);
   const views = events.data?.filter((e) => e.event_type === "view").length ?? 0;
   const clicks = events.data?.filter((e) => e.event_type === "click" || e.event_type === "apply_started").length ?? 0;
   const upcoming = list.filter((j) => j.status !== "draft" && j.status !== "closed" && new Date(j.starts_at) > new Date())
@@ -53,10 +53,10 @@ function Dashboard() {
         <StatCard label="Publicadas" value={published.length} icon={Briefcase} />
         <StatCard label="Abertas" value={open.length} icon={CheckCircle2} />
         <StatCard label="Candidaturas" value={apps.length} icon={Users} />
-        <StatCard label="Selecionados" value={selected} icon={UserCheck} />
-        <StatCard label="Contratações" value={hired} icon={CalendarDays} />
-        <StatCard label="Preenchimento" value={`${fillRate(hired, goal)}%`} icon={Target} hint={`${hired} de ${goal} vagas`} />
-        <StatCard label="Visualizações" value={views} icon={Eye} hint="Únicas por pessoa/dia" />
+        <StatCard label="Confirmaram presença" value={next.hired ? `${next.confirmed} de ${next.hired}` : "—"} icon={UserCheck} hint="Contratados dos próximos eventos" />
+        <StatCard label="Contratações" value={hired} icon={CalendarDays} hint="Desde o começo" />
+        <StatCard label="Preenchimento" value={next.goal ? `${fillRate(next.hired, next.goal)}%` : "—"} icon={Target} hint={next.goal ? `${next.hired} de ${next.goal} vagas dos próximos eventos` : "Sem eventos pela frente"} />
+        <StatCard label="Visualizações" value={views} icon={Eye} hint={conversionText(apps.length, views)} />
         <StatCard label="Cliques" value={clicks} icon={MousePointerClick} />
       </div>
       <section>
