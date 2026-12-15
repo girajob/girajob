@@ -4575,6 +4575,16 @@ export type Database = {
           worker_name: string
         }[]
       }
+      admin_event_process: { Args: { _days?: number }; Returns: Json }
+      admin_feature_usage: {
+        Args: { _days?: number }
+        Returns: {
+          companies: number
+          feature: string
+          last_at: string
+          uses: number
+        }[]
+      }
       admin_fee_waivers: {
         Args: Record<PropertyKey, never>
         Returns: {
