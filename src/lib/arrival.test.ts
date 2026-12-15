@@ -13,6 +13,6 @@ describe("team arrival", () => {
   });
   it("tells the worker when to arrive", () => {
     expect(arrivalText("17:00", "18:00", "23:00")).toBe("Chegue até 17:00 · evento das 18:00 às 23:00");
-    expect(arrivalText("18:00", "18:00", "23:00")).toBe("Chegue até 18:00 · até 23:00");
+    expect(arrivalText("18:00", "18:00", "23:00")).toBe("Chegue até 18:00 · termina às 23:00");
   });
 });

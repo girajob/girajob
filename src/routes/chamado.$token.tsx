@@ -54,7 +54,7 @@ function CallLink() {
             </div>
             <div className="grid gap-2 text-sm">
               <span className="flex items-center gap-2"><Building2 className="size-4 text-primary" />{c.company_name}</span>
-              <span className="flex items-center gap-2 font-bold"><Clock className="size-4 text-primary" />Chegar até {fmtTime(c.arrive_by)} · até {fmtTime(c.ends_at)}</span>
+              <span className="flex items-center gap-2 font-bold"><Clock className="size-4 text-primary" />Chegar até {fmtTime(c.arrive_by)} · termina às {fmtTime(c.ends_at)}</span>
               <span className="flex items-center gap-2"><MapPin className="size-4 text-primary" />{c.city}/{c.state} · endereço depois de aceitar</span>
             </div>
             {c.open && <p className="text-sm font-semibold text-cta-ink">{c.spots_left} {c.spots_left === 1 ? "vaga" : "vagas"} · quem aceitar primeiro fica.</p>}
