@@ -6236,11 +6236,6 @@ export type Database = {
           returned_at: string
         }[]
       }
-      admin_company_face_access: { Args: Record<PropertyKey, never>; Returns: { company_id: string }[] }
-      admin_set_company_face: { Args: { _company: string; _on: boolean }; Returns: boolean }
-      events_plans_on: { Args: Record<PropertyKey, never>; Returns: boolean }
-      face_entry_available: { Args: Record<PropertyKey, never>; Returns: boolean }
-      job_face_enabled: { Args: { _job: string }; Returns: boolean }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {
