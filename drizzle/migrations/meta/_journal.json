@@ -1163,6 +1163,13 @@
       "when": 1797293553600,
       "tag": "0165_apply_pending_0164",
       "breakpoints": true
+    },
+    {
+      "idx": 166,
+      "version": "7",
+      "when": 1797294708774,
+      "tag": "0166_job_days_read_visible_jobs",
+      "breakpoints": true
     }
   ]
 }
