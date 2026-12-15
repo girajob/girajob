@@ -12,7 +12,14 @@ export type PipelineRow = {
   checked_in_at: string | null; checked_out_at: string | null; paid_at: string | null; cancel_reason: string | null;
   /** From job_exit_outcomes when the person left before the end (0126); unpaid ones never "falta pagar". */
   exit_outcome?: string | null;
+  /** From job_cancel_info (0177): when a hire was cancelled and whether it was under 24 h before the start. */
+  cancelled_at?: string | null;
+  late_cancellation?: boolean | null;
 };
+
+/** The worker gave up after being hired (not the company, not a role change inside the same event). */
+export const isDropout = (r: PipelineRow) =>
+  r.stage === "cancelado" && (r.cancel_reason == null || ["desistiu", "recusou", "sem_resposta", "nao_pode_chamado"].includes(r.cancel_reason));
 
 export type Tone = "ok" | "wait" | "alert" | "off";
 
@@ -30,7 +37,7 @@ export const FUNNEL: { id: string; label: string; stages: Stage[] }[] = [
 export const HIRED_STAGES: string[] = ["contratado", "aguardando_confirmacao", "confirmado", "entrou", "saiu", "pago", "faltou"];
 
 /** Filters of the list: one per current stage group. */
-export const FILTERS: { id: string; label: string; stages: Stage[] | null }[] = [
+export const FILTERS: { id: string; label: string; stages: Stage[] | null; match?: (r: PipelineRow) => boolean }[] = [
   { id: "todos", label: "Todos", stages: null },
   { id: "analise", label: "Para analisar", stages: ["candidatou", "aprovado"] },
   { id: "sem_confirmar", label: "Sem confirmar", stages: ["contratado", "aguardando_confirmacao"] },
@@ -38,6 +45,7 @@ export const FILTERS: { id: string; label: string; stages: Stage[] | null }[] = 
   { id: "entrou", label: "No evento", stages: ["entrou"] },
   { id: "saiu", label: "Saíram", stages: ["saiu"] },
   { id: "pago", label: "Pagos", stages: ["pago"] },
+  { id: "desistiram", label: "Desistiram", stages: ["cancelado"], match: isDropout },
   { id: "fora", label: "Fora", stages: ["recusado", "desistiu", "cancelado", "faltou"] },
 ];
 
@@ -60,7 +68,7 @@ export function onePerPerson<T extends PipelineRow>(rows: T[], now = new Date())
     const current = newest.find((r) => !OUT_STAGES.includes(r.stage)) ?? newest[0]!;
     const counts = new Map<string, number>();
     for (const r of newest) if (r !== current) { const t = pendency(r, now).text; counts.set(t, (counts.get(t) ?? 0) + 1); }
-    out.push({ ...current, history: [...counts].map(([t, n]) => `${t} ${n}×`) });
+    out.push({ ...current, history: [...counts].map(([t, n]) => (n > 1 ? `${t} ${n}×` : t)) });
   }
   return out.sort((a, b) => a.applied_at.localeCompare(b.applied_at));
 }
@@ -72,7 +80,7 @@ export function funnelCounts(rows: PipelineRow[]) {
 export function filterRows<T extends PipelineRow>(rows: T[], filter: string): T[] {
   const f = FILTERS.find((x) => x.id === filter);
   if (!f?.stages) return rows.filter((r) => r.stage !== "desistiu");
-  return rows.filter((r) => (f.stages as string[]).includes(r.stage));
+  return rows.filter((r) => (f.stages as string[]).includes(r.stage) && (!f.match || f.match(r)));
 }
 
 export function filterCount(rows: PipelineRow[], filter: string) {
@@ -113,13 +121,23 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
     }
     case "pago": return { text: r.paid_at ? `Pago em ${fmtDate(r.paid_at)}` : "Pago", tone: "ok" };
     case "recusado": return { text: "Candidatura recusada", tone: "off" };
-    case "desistiu": return { text: "Desistiu da vaga", tone: "off" };
+    case "desistiu": return { text: "Retirou a candidatura", tone: "off" };
     case "faltou": return { text: "Não compareceu", tone: "alert" };
-    case "cancelado":
-      return {
-        text: r.cancel_reason === "recusou" ? "Recusou a presença" : r.cancel_reason === "sem_resposta" ? "Perdeu a vaga por não confirmar a tempo" : r.cancel_reason === "dispensado" ? "Dispensado pela empresa" : r.cancel_reason === "evento_cancelado" ? "Evento cancelado pela empresa" : "Contratação cancelada",
-        tone: "off",
-      };
+    case "cancelado": {
+      const when = r.cancelled_at ? at(r.cancelled_at) : null;
+      switch (r.cancel_reason) {
+        case "trocou_cargo": return { text: `Trocou de cargo neste evento (saiu de ${r.role_label ?? "outro cargo"})`, tone: "off" };
+        case "sem_resposta": return { text: "Perdeu a vaga por não confirmar a tempo", tone: "off" };
+        case "dispensado": return { text: "Dispensado pela empresa", tone: "off" };
+        case "evento_cancelado": return { text: "Evento cancelado pela empresa", tone: "off" };
+        case "nao_pode_chamado": return { text: "Não pôde atender ao chamado", tone: "off" };
+        default: {
+          const what = r.cancel_reason === "recusou" ? "Avisou que não vai" : "Desistiu";
+          if (r.late_cancellation) return { text: `${what} em cima da hora${when ? ` · ${when}` : ""}`, tone: "alert" };
+          return { text: when ? `${what} em ${when}` : r.cancel_reason === "recusou" ? "Recusou a presença" : "Desistiu da vaga", tone: "wait" };
+        }
+      }
+    }
     default: return { text: r.stage, tone: "off" };
   }
 }
