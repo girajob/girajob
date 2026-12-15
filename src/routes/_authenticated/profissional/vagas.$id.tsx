@@ -23,7 +23,7 @@ import { useHere } from "@/lib/here";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { rolesForProfile, roleIsFull } from "@/lib/role-candidates";
 import { EventDaysCard, useEventDays } from "@/components/event-days";
-import { dayLines, daysSummary, payPerDayText } from "@/lib/event-days";
+import { dayLines, daysSummary, hoursText, payPerDayText } from "@/lib/event-days";
 import { conflictSummary, findDayConflict, isLateCancellation, parseDayConflict, type DayConflict } from "@/lib/day-conflict";
 
 export const Route = createFileRoute("/_authenticated/profissional/vagas/$id")({
@@ -158,7 +158,7 @@ function JobDetail() {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg font-bold leading-tight">{r.label}</h3>
-          <p className="mt-0.5 text-sm font-semibold text-foreground/80">{arrivalText(r.entry_time?.slice(0, 5) ?? "", fmtTime(j?.starts_at ?? ""), fmtTime(j?.ends_at ?? ""))}</p>
+          <p className="mt-0.5 text-sm font-semibold text-foreground/80">{arrivalText(r.entry_time?.slice(0, 5) ?? "", fmtTime(j?.starts_at ?? ""), fmtTime(j?.ends_at ?? ""))}{!eventDays.multi && j ? ` · ${hoursText(j.starts_at, j.ends_at)}` : ""}</p>
         </div>
         <div className="text-right">
           <div className="font-display text-2xl font-extrabold leading-none">{brl(r.pay_amount)}</div>
@@ -224,7 +224,7 @@ function JobDetail() {
       </div>
       <div className="grid grid-cols-2 gap-4 rounded-2xl border bg-card p-4 shadow-card">
         <Info icon={CalendarDays} label="Quando" value={daysSummary(eventDays.days) ?? fmtDate(j.starts_at)} />
-        <Info icon={Clock} label="Horário do evento" value={eventDays.multi ? "Veja cada dia abaixo" : `${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)}`} />
+        <Info icon={Clock} label="Horário do evento" value={eventDays.multi ? "Veja cada dia abaixo" : `${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)} · ${hoursText(j.starts_at, j.ends_at)}`} />
         <Info icon={MapPin} label="Onde" value={`${j.city}/${j.state}`} />
         <Info icon={Wallet} label={eventDays.multi ? "Diária (por dia)" : roles.data && roles.data.length > 1 ? "Diárias" : "Diária"} value={payText} />
       </div>
@@ -312,7 +312,7 @@ function JobDetail() {
               </div>
             ) : (<>
               <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Quando</div><div className="font-bold">{fmtDate(j.starts_at)}</div></div>
-              <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Chegue até</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)}</div><div className="text-xs text-muted-foreground">termina às {fmtTime(j.ends_at)}</div></div>
+              <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Chegue até</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)}</div><div className="text-xs text-muted-foreground">termina às {fmtTime(j.ends_at)} · {hoursText(j.starts_at, j.ends_at)}</div></div>
             </>)}
             <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Onde</div><div className="font-bold break-words">{j.city}/{j.state}</div></div>
             <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{payPerDayText(Number(chosenRole?.pay_amount ?? j.pay_amount), eventDays.multi ? eventDays.days.length : 1, brl)}</div></div>
