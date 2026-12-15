@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CompanyLogo, Logo, Spinner } from "@/components/gj";
 import { brl, fmtDate, fmtTime } from "@/lib/format";
+import { daysSummary, type EventDay } from "@/lib/event-days";
+import { EventDaysCard } from "@/components/event-days";
 import { jobShareText, jobShareUrl, pendingRef, readRef, saveRef, savePendingJob, shareLink } from "@/lib/share";
 
 export const Route = createFileRoute("/vaga/$id")({
@@ -18,7 +20,7 @@ type Role = { label: string; pay: number; positions: number; filled: number };
 type Job = {
   id: string; title: string; company: string; logo_url: string | null; venue_name: string | null; city: string; state: string;
   starts_at: string; ends_at: string; pay_amount: number; description: string; requirements: string | null; benefits: string | null;
-  open: boolean; roles: Role[];
+  open: boolean; roles: Role[]; days?: EventDay[];
 };
 
 function PublicJob() {
@@ -65,11 +67,12 @@ function PublicJob() {
           </div>
           <h1 className="font-display text-3xl font-extrabold leading-tight">{j.title}</h1>
           <div className="grid grid-cols-2 gap-4 rounded-2xl border bg-card p-4 shadow-card text-sm">
-            <p className="flex gap-2"><CalendarDays className="size-5 text-primary" />{fmtDate(j.starts_at)}</p>
-            <p className="flex gap-2"><Clock className="size-5 text-primary" />{fmtTime(j.starts_at)} às {fmtTime(j.ends_at)}</p>
+            <p className="flex gap-2"><CalendarDays className="size-5 text-primary" />{daysSummary(j.days ?? []) ?? fmtDate(j.starts_at)}</p>
+            <p className="flex gap-2"><Clock className="size-5 text-primary" />{(j.days?.length ?? 0) > 1 ? "Horário de cada dia abaixo" : `${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)}`}</p>
             <p className="flex gap-2"><MapPin className="size-5 text-primary" />{j.city}/{j.state}</p>
-            {pay && <p className="flex gap-2 font-bold"><Wallet className="size-5 text-primary" />{pay}</p>}
+            {pay && <p className="flex gap-2 font-bold"><Wallet className="size-5 text-primary" />{pay}{(j.days?.length ?? 0) > 1 ? " por dia" : ""}</p>}
           </div>
+          {(j.days?.length ?? 0) > 1 && <EventDaysCard days={j.days!} pay={pays.length && Math.min(...pays) === Math.max(...pays) ? pays[0] : null} />}
           {!!j.roles.length && (
             <ul className="divide-y rounded-2xl border bg-card shadow-card">
               {j.roles.map((r, i) => {

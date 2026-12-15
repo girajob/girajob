@@ -20,6 +20,7 @@ import { FunctionPicker, normalizeText } from "@/components/function-picker";
 import { marketPayQuery, PayHint } from "@/components/pay-hint";
 import { categoriesQuery } from "@/lib/pro-queries";
 import { buildShift, multiDayShifts, validateJob, type JobFormInput } from "@/lib/jobs";
+import { timeOf } from "@/lib/event-days";
 import { brl, errMsg, toDateInput, toTimeInput } from "@/lib/format";
 import { priceCatalogQuery } from "@/lib/price-catalog";
 import { roleFromCatalog, staffingTotals, type StaffRole } from "@/lib/staffing";
@@ -180,12 +181,15 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
   });
   const [multiDay, setMultiDay] = useState(false);
   const [lastDay, setLastDay] = useState("");
+  // Hours of each day when they differ from the main hours (index = day - 1).
+  const [dayTimes, setDayTimes] = useState<({ start: string; end: string } | undefined)[]>([]);
   useEffect(() => {
     const d = savedDays.data;
     if (d && d.length > 1) {
       setMultiDay(true);
       const last = new Date(d[d.length - 1]!.starts_at);
       setLastDay(`${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}-${String(last.getDate()).padStart(2, "0")}`);
+      setDayTimes(d.map((x) => ({ start: timeOf(x.starts_at), end: timeOf(x.ends_at) })));
     }
   }, [savedDays.data]);
   const [weekdays, setWeekdays] = useState<number[]>([]);
@@ -259,7 +263,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       if (problem) { toast.error(problem); return; }
     }
     const s = buildShift(f.date, f.start_time, f.end_time);
-    const plan = multiDay ? multiDayShifts(f.date, f.start_time, f.end_time, lastDay) : null;
+    const plan = multiDay ? multiDayShifts(f.date, f.start_time, f.end_time, lastDay, dayTimes) : null;
     if (plan?.problem) { toast.error(plan.problem); return; }
     const row = {
       title: f.title.trim(), category_id: eventForm.category_id || null, description: f.description.trim(),
@@ -402,15 +406,36 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             </label>
             {multiDay && (
               <>
-                <Field label="Último dia *" hint="Mesmo horário todos os dias. A pessoa é contratada uma vez para o período e registra entrada e saída em cada dia.">
+                <Field label="Último dia *" hint="A pessoa é contratada uma vez para o período e registra entrada e saída em cada dia. Cada dia pode ter o seu horário.">
                   <Input type="date" value={lastDay} min={f.date || undefined} onChange={(e) => setLastDay(e.target.value)} className="sm:w-56" />
                 </Field>
-                <p className="text-sm text-muted-foreground" aria-live="polite">
-                  {(() => {
-                    const r = multiDayShifts(f.date, f.start_time, f.end_time, lastDay);
-                    return r.problem ?? `${r.days.length} dias de trabalho. O pagamento soma a diária de cada dia em que a pessoa entrou. Hospedagem, alimentação e transporte: escreva em Detalhes › Benefícios.`;
-                  })()}
-                </p>
+                {(() => {
+                  const r = multiDayShifts(f.date, f.start_time, f.end_time, lastDay, dayTimes);
+                  if (r.problem) return <p className="text-sm text-muted-foreground" aria-live="polite">{r.problem}</p>;
+                  const setDay = (i: number, k: "start" | "end", v: string) => {
+                    const next = [...dayTimes];
+                    next[i] = { start: next[i]?.start ?? f.start_time, end: next[i]?.end ?? f.end_time, [k]: v };
+                    setDayTimes(next);
+                  };
+                  return (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold">Horário de cada dia</p>
+                      <ul className="space-y-1.5">
+                        {r.days.map((d, i) => (
+                          <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
+                            <span className="w-28 font-semibold">Dia {i + 1} · {new Date(d.starts_at).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "")}</span>
+                            <Input type="time" aria-label={`Início do dia ${i + 1}`} className="w-28" value={dayTimes[i]?.start ?? f.start_time} onChange={(e) => setDay(i, "start", e.target.value)} />
+                            <span>às</span>
+                            <Input type="time" aria-label={`Fim do dia ${i + 1}`} className="w-28" value={dayTimes[i]?.end ?? f.end_time} onChange={(e) => setDay(i, "end", e.target.value)} />
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-xs text-muted-foreground" aria-live="polite">
+                        {r.days.length} dias de trabalho. Fim menor que o início = termina no dia seguinte. O pagamento soma a diária de cada dia em que a pessoa entrou. Depois de salvar, dá para ajustar o horário de cada cargo em cada dia, na página da vaga. Hospedagem, alimentação e transporte: escreva em Detalhes › Benefícios.
+                      </p>
+                    </div>
+                  );
+                })()}
               </>
             )}
           </div>

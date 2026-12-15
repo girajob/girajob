@@ -1,5 +1,6 @@
 import { JobKitSetup } from "@/components/job-kit";
 import { RegisterSetup } from "@/components/register-closing";
+import { RoleDaysEditor } from "@/components/event-days";
 import { JobDaysBoard } from "@/components/job-days-board";
 import { CancelEventButton } from "@/components/cancel-event";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -226,6 +227,7 @@ function ManageJob() {
       {j.status !== "draft" && (canVagas || canGate) && <SubstituteCalls jobId={id} canClose={canVagas} />}
       {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} />}
       <JobDaysBoard jobId={id} />
+      {(canVagas || canGate) && <RoleDaysEditor jobId={id} roles={(roles.data ?? []).map((r) => ({ id: r.id, label: r.label }))} canEdit={canVagas && j.status !== "closed"} />}
       {(canVagas || canGate) && <TeamTraining jobId={id} companyId={j.company_id} canEdit={canVagas && j.status !== "closed"} />}
       {(canVagas || canGate) && <JobKitSetup jobId={id} canEdit={canVagas && j.status !== "closed"} />}
       {(canVagas || canGate || canMoney) && <RegisterSetup jobId={id} canEdit={canVagas && j.status !== "closed"} canMoney={canMoney} />}
