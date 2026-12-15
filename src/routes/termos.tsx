@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { TERMS_FULL, TERMS_SUMMARY } from "@/lib/terms";
+import { COMPANY_TERMS, TERMS_FULL, TERMS_SUMMARY } from "@/lib/terms";
 import { TERMS_VERSION } from "@/lib/consents";
 
 export const Route = createFileRoute("/termos")({
@@ -25,6 +25,15 @@ function TermsPage() {
       {TERMS_FULL.map((c) => (
         <section key={c.title} className="space-y-2">
           <h2 className="text-lg font-bold">{c.title}</h2>
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm">
+            {c.items.map((t) => <li key={t}>{t}</li>)}
+          </ol>
+        </section>
+      ))}
+      <h2 id="empresas" className="border-t pt-6 text-2xl font-extrabold">Para empresas</h2>
+      {COMPANY_TERMS.map((c) => (
+        <section key={c.title} className="space-y-2">
+          <h3 className="text-lg font-bold">{c.title}</h3>
           <ol className="list-decimal space-y-1.5 pl-5 text-sm">
             {c.items.map((t) => <li key={t}>{t}</li>)}
           </ol>

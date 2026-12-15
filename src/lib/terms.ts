@@ -83,3 +83,20 @@ export const TERMS_FULL: { title: string; items: string[] }[] = [
     "Estes termos seguem a lei brasileira. Quando a lei garantir, vale o foro do seu domicílio.",
   ] },
 ];
+
+/** Terms for companies: how GiraJob charges (packages of people, 0183). Shown on /termos under "Para empresas". */
+export const COMPANY_TERMS: { title: string; items: string[] }[] = [
+  {
+    title: "Como a GiraJob cobra a empresa",
+    items: [
+      "A empresa paga pelas pessoas que trabalharem nos seus eventos. Conta como uma pessoa quem teve a entrada registrada no evento. Quem faltou não conta, e quem trabalha vários dias no mesmo evento conta uma vez.",
+      "A empresa pode comprar pacotes de pessoas antes, pagos por Pix. O pacote vira um saldo, usado a cada pessoa que entra, sempre do saldo que vence primeiro.",
+      "O saldo vale 12 meses a partir do pagamento e não é devolvido em dinheiro. A GiraJob avisa 60 dias antes de uma parte do saldo vencer.",
+      "Sem saldo, ou quando o saldo acaba durante um evento, o evento continua normalmente. As pessoas a mais são cobradas depois do evento, pelo menor valor: o preço por pessoa do último pacote comprado (ou o preço sem pacote, se nunca comprou), ou um pacote, se sair mais barato. Nesse caso, o que sobrar do pacote vira saldo.",
+      "A cobrança das pessoas a mais vence em 5 dias. Se não for paga em até 7 dias depois do vencimento, a empresa não consegue publicar novas vagas até pagar.",
+      "Ao comprar um pacote, ele quita primeiro as pessoas que estiverem em aberto. O restante entra no saldo.",
+      "O pagamento das diárias aos profissionais é feito pela empresa, diretamente a cada um, e não faz parte do pacote.",
+      "Os preços podem mudar para as próximas compras. O que já foi comprado mantém o valor pago.",
+    ],
+  },
+];

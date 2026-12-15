@@ -13,7 +13,7 @@ export type PlanStatus = {
 };
 
 export const CHARGE_LABEL: Record<string, string> = {
-  plano_mensal: "Mensalidade", vaga_avulsa: "Vagas avulsas", excedente: "Além do plano", deposito: "Depósito para a GiraJob pagar a equipe", taxa: "Taxa GiraJob",
+  plano_mensal: "Mensalidade", vaga_avulsa: "Vagas avulsas", excedente: "Além do plano", deposito: "Depósito para a GiraJob pagar a equipe", taxa: "Taxa GiraJob", pacote_pessoas: "Pacote de pessoas", pessoas_extras: "Pessoas além do saldo",
 };
 
 const n = (v: unknown) => Number(v ?? 0) || 0;

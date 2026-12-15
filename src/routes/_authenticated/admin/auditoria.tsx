@@ -1,3 +1,4 @@
+import { GrantPeopleButton } from "@/components/admin-packages";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -209,6 +210,7 @@ function Auditoria() {
                           onCheckedChange={(v) => void setFace(c.company_id, v)} />
                         Entrada pelo rosto
                       </label>
+                      <GrantPeopleButton companyId={c.company_id} name={c.company_name} />
                       {c.blocked ? (
                         <Button variant="outline" size="sm" disabled={busy} onClick={() => setBlocked(c.company_id, false)}>
                           <CircleCheck className="size-4" /> Desbloquear cliente
