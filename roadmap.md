@@ -1,3 +1,7 @@
+# Avisos por e-mail e análise de vagas (0187 e 0189)
+- [x] Aplicar as migrações nesta ordem, sem alterar os arquivos originais.
+- [x] Regenerar types.ts e confirmar preferências de e-mail, gatilhos e validações da análise de vagas.
+
 # Pacotes de pessoas (0183)
 - [x] Aplicar a migração pendente sem alterar o arquivo original.
 - [x] Regenerar types.ts e conferir os objetos no banco (concluído junto com 0185).

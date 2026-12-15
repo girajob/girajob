@@ -2812,6 +2812,7 @@ export type Database = {
           created_at: string
           data: NonNullable<Json>
           dispatched_at: string | null
+          email: boolean
           id: string
           kind: string | null
           link: string | null
@@ -2826,6 +2827,7 @@ export type Database = {
           created_at?: string
           data?: NonNullable<Json>
           dispatched_at?: string | null
+          email?: boolean
           id?: string
           kind?: string | null
           link?: string | null
@@ -2839,6 +2841,7 @@ export type Database = {
           created_at?: string
           data?: NonNullable<Json>
           dispatched_at?: string | null
+          email?: boolean
           id?: string
           kind?: string | null
           link?: string | null
@@ -3448,6 +3451,7 @@ export type Database = {
           city: string | null
           cpf: string | null
           created_at: string
+          email_notices: boolean
           experience_years: number | null
           full_name: string | null
           id: string
@@ -3482,6 +3486,7 @@ export type Database = {
           city?: string | null
           cpf?: string | null
           created_at?: string
+          email_notices?: boolean
           experience_years?: number | null
           full_name?: string | null
           id: string
@@ -3515,6 +3520,7 @@ export type Database = {
           city?: string | null
           cpf?: string | null
           created_at?: string
+          email_notices?: boolean
           experience_years?: number | null
           full_name?: string | null
           id?: string
@@ -6904,6 +6910,7 @@ export type Database = {
         }[]
       }
       new_invite_token: { Args: Record<PropertyKey, never>; Returns: string }
+      notice_wants_email: { Args: { _title: string }; Returns: boolean }
       notify: {
         Args: {
           _body: string
@@ -7400,6 +7407,7 @@ export type Database = {
         Args: { _categories: string[]; _jobs?: string[]; _member: string }
         Returns: undefined
       }
+      set_my_email_notices: { Args: { _on: boolean }; Returns: undefined }
       set_my_face: {
         Args: { _consent: boolean; _descriptor: number[] }
         Returns: string
