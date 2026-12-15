@@ -412,6 +412,7 @@ export type Database = {
           checked_in_at: string | null
           checked_out_at: string | null
           closed_at: string | null
+          commission_pct: number | null
           company_id: string
           confirm_deadline: string | null
           confirm_reminded_at: string | null
@@ -455,6 +456,7 @@ export type Database = {
           checked_in_at?: string | null
           checked_out_at?: string | null
           closed_at?: string | null
+          commission_pct?: number | null
           company_id: string
           confirm_deadline?: string | null
           confirm_reminded_at?: string | null
@@ -496,6 +498,7 @@ export type Database = {
           checked_in_at?: string | null
           checked_out_at?: string | null
           closed_at?: string | null
+          commission_pct?: number | null
           company_id?: string
           confirm_deadline?: string | null
           confirm_reminded_at?: string | null
@@ -5138,6 +5141,7 @@ export type Database = {
         Returns: Json
       }
       blocked_by_company: { Args: { _company: string }; Returns: boolean }
+      booking_commission_pct: { Args: { _booking: string }; Returns: number }
       booking_sales_total: { Args: { _booking: string }; Returns: number }
       booking_training: {
         Args: { _booking: string }
@@ -5599,6 +5603,8 @@ export type Database = {
           booking_id: string
           commission: number
           commission_pct: number
+          entered: boolean
+          from_role: boolean
           manual: boolean
           name: string
           role_label: string
@@ -6702,6 +6708,10 @@ export type Database = {
           _note?: string
           _pct?: number
         }
+        Returns: undefined
+      }
+      set_booking_commission: {
+        Args: { _booking: string; _pct: number }
         Returns: undefined
       }
       set_booking_sales: {
