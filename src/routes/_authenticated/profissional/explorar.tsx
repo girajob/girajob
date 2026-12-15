@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MoneyInput } from "@/components/money-input";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { List, LocateFixed, Map as MapIcon, SearchX, SlidersHorizontal } from "lucide-react";
+import { citiesWithJobs, cityKey } from "@/lib/city-search";
+import { List, LocateFixed, Map as MapIcon, Search, SearchX, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Field, JobCard, PageHeader, Spinner } from "@/components/gj";
@@ -35,7 +36,8 @@ function Explore() {
   const device = picked ?? here;
   const [showFilters, setShowFilters] = useState(false);
   const [everywhere, setEverywhere] = useState(false);
-  const activeFilters = [f.cat, f.city, f.date, f.minPay].filter(Boolean).length;
+  const otherFilters = [f.cat, isMap ? f.city : "", f.date, f.minPay, f.maxKm].filter(Boolean).length;
+  const cities = useMemo(() => citiesWithJobs(jobs.data ?? []), [jobs.data]);
   const p = me?.profile;
   const profilePos = useMemo<Pos | null>(
     () => (p?.approx_lat != null && p.approx_lng != null ? { lat: Number(p.approx_lat), lng: Number(p.approx_lng) } : null),
@@ -67,20 +69,41 @@ function Explore() {
         </Link>
       </div>} />
       <ProOpenFees className="mb-4" />
-      {isMap && (
-        <Button type="button" variant="outline" size="sm" className="mb-3" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
-          <SlidersHorizontal /> Filtros{activeFilters ? ` (${activeFilters})` : ""}
-        </Button>
+      <datalist id="cidades-com-vagas">{cities.map((c) => <option key={c.city + c.state} value={c.city} />)}</datalist>
+      {!isMap && (
+        <div className="mb-3 space-y-2">
+          <label className="relative block">
+            <span className="sr-only">Buscar cidade</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input className="pl-9" value={f.city} onChange={set("city")} placeholder="Buscar cidade (ex.: Belém, Natal)" list="cidades-com-vagas" />
+          </label>
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Cidades com vagas">
+            <button type="button" onClick={() => { setF({ ...f, city: "" }); setEverywhere(false); }}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${!f.city && nearOnly ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>Perto de mim</button>
+            {cities.map((c) => {
+              const on = !!f.city && cityKey(f.city) === cityKey(c.city);
+              return (
+                <button key={c.city + c.state} type="button" aria-pressed={on} onClick={() => setF({ ...f, city: on ? "" : c.city })}
+                  className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
+                  {c.city}{c.state ? `/${c.state}` : ""} <span className={on ? "opacity-80" : "text-muted-foreground"}>· {c.count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
-      <div className={`mb-6 gap-3 rounded-2xl border bg-card p-4 shadow-card sm:grid-cols-3 lg:grid-cols-6 ${isMap && !showFilters ? "hidden" : "grid"}`}>
+      <Button type="button" variant="outline" size="sm" className="mb-3" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+        <SlidersHorizontal /> {showFilters ? "Fechar filtros" : "Mais filtros"}{otherFilters ? ` (${otherFilters})` : ""}
+      </Button>
+      <div className={`mb-6 gap-3 rounded-2xl border bg-card p-4 shadow-card sm:grid-cols-3 lg:grid-cols-6 [&>*]:min-w-0 ${!showFilters ? "hidden" : "grid"}`}>
         <Field label="Categoria">
           <select className={sel} value={f.cat} onChange={set("cat")}>
             <option value="">Todas</option>
             {cats.data?.filter((c) => c.active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
-        <Field label="Cidade"><Input value={f.city} onChange={set("city")} placeholder="Qualquer" /></Field>
-        <Field label="Data"><Input type="date" value={f.date} onChange={set("date")} /></Field>
+        {isMap && <Field label="Cidade"><Input value={f.city} onChange={set("city")} placeholder="Qualquer" list="cidades-com-vagas" /></Field>}
+        <Field label="Data"><Input type="date" className="w-full min-w-0 appearance-none" value={f.date} onChange={set("date")} /></Field>
         <Field label="Pagamento mín."><MoneyInput value={f.minPay} onValueChange={(v) => setF({ ...f, minPay: v })} /></Field>
         <Field label="Distância máx." hint={!origin ? "Ative a localização no perfil" : undefined}>
           <Input type="number" min={1} value={f.maxKm} onChange={set("maxKm")} placeholder="km" disabled={!origin} />
@@ -90,7 +113,7 @@ function Explore() {
       {!isMap && (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-muted p-3 text-sm">
           {nearOnly ? <span>Vagas até <strong>{radius} km</strong> {usingPhone ? "de onde você está agora" : `do seu endereço${p?.city ? ` (${p.city})` : ""}`}.{farCount > 0 && ` Mais ${farCount} em outras cidades.`}</span>
-            : <span>Mostrando vagas de todas as cidades.</span>}
+            : <span>{f.city ? <>Vagas em <strong>{f.city}</strong> ({rows.length}).</> : "Mostrando vagas de todas as cidades."}</span>}
           {!usingPhone && <Button size="sm" variant="cta" disabled={hereState === "locating"} onClick={locate}><LocateFixed /> {hereState === "locating" ? "Localizando…" : "Usar onde estou agora"}</Button>}
           {hereState === "denied" && !usingPhone && <span className="text-xs text-destructive">Libere a localização no navegador para usar onde você está.</span>}
           <Button size="sm" variant="outline" onClick={() => setEverywhere(nearOnly)}>{nearOnly ? "Mostrar todas" : `Só até ${radius} km`}</Button>
@@ -102,7 +125,7 @@ function Explore() {
         <ExploreMap filters={f} onFilters={setF} profilePos={profilePos} device={device} onDevice={setDevice}
           city={p?.city ?? null} state={p?.state ?? null} myCategories={myCats.data ?? []} />
       ) : jobs.isLoading ? <Spinner /> : !rows.length ? (
-        <EmptyState mascot icon={SearchX} title={nearOnly ? `Nenhuma vaga até ${radius} km agora` : "Nenhuma vaga com esses filtros"} text={nearOnly && farCount ? "Toque em “Mostrar todas” ou veja outras cidades no mapa." : "Tente ampliar a busca."} />
+        <EmptyState mascot icon={SearchX} title={nearOnly ? `Nenhuma vaga até ${radius} km agora` : f.city ? `Nenhuma vaga em “${f.city}” agora` : "Nenhuma vaga com esses filtros"} text={nearOnly && farCount ? "Toque em “Mostrar todas” ou veja outras cidades no mapa." : "Tente ampliar a busca."} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(({ j, km }) => <JobCard key={j.id} job={j} distanceKm={km} />)}
