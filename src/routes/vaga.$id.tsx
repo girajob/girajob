@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CompanyLogo, Logo, Spinner } from "@/components/gj";
 import { brl, fmtDate, fmtTime } from "@/lib/format";
-import { daysSummary, type EventDay } from "@/lib/event-days";
+import { daysSummary, hoursText, type EventDay } from "@/lib/event-days";
 import { EventDaysCard } from "@/components/event-days";
 import { jobShareText, jobShareUrl, pendingRef, readRef, saveRef, savePendingJob, shareLink } from "@/lib/share";
 
@@ -68,7 +68,7 @@ function PublicJob() {
           <h1 className="font-display text-3xl font-extrabold leading-tight">{j.title}</h1>
           <div className="grid grid-cols-2 gap-4 rounded-2xl border bg-card p-4 shadow-card text-sm">
             <p className="flex gap-2"><CalendarDays className="size-5 text-primary" />{daysSummary(j.days ?? []) ?? fmtDate(j.starts_at)}</p>
-            <p className="flex gap-2"><Clock className="size-5 text-primary" />{(j.days?.length ?? 0) > 1 ? "Horário de cada dia abaixo" : `${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)}`}</p>
+            <p className="flex gap-2"><Clock className="size-5 text-primary" />{(j.days?.length ?? 0) > 1 ? "Horário de cada dia abaixo" : `${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)} · ${hoursText(j.starts_at, j.ends_at)}`}</p>
             <p className="flex gap-2"><MapPin className="size-5 text-primary" />{j.city}/{j.state}</p>
             {pay && <p className="flex gap-2 font-bold"><Wallet className="size-5 text-primary" />{pay}{(j.days?.length ?? 0) > 1 ? " por dia" : ""}</p>}
           </div>

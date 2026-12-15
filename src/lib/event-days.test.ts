@@ -14,8 +14,8 @@ describe("vários dias", () => {
   });
   it("mostra o horário do cargo quando ele tem", () => {
     const lines = dayLines(D, [{ job_role_id: "r", day_no: 2, starts_at: "2026-12-19T18:00:00Z", ends_at: "2026-12-20T01:00:00Z" }], "r");
-    expect(lines[0]!.text).toBe("Dia 1 · sex 18/12 · 17:00–04:00");
-    expect(lines[1]).toMatchObject({ text: "Dia 2 · sáb 19/12 · 15:00–22:00", own: true });
+    expect(lines[0]!.text).toBe("Dia 1 · sex 18/12 · 17:00–04:00 · 11 h");
+    expect(lines[1]).toMatchObject({ text: "Dia 2 · sáb 19/12 · 15:00–22:00 · 7 h", own: true });
   });
   it("diária por dia e total", () => {
     const brl = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`;
@@ -36,5 +36,13 @@ describe("horário do cargo dentro do dia", () => {
   it("depois da meia-noite cai no dia seguinte", () => {
     expect(timeInDay(day, "18:00")).toBe("2026-12-18T21:00:00.000Z");
     expect(timeInDay(day, "02:00")).toBe("2026-12-19T05:00:00.000Z");
+  });
+});
+
+import { hoursText } from "./event-days";
+describe("carga horária", () => {
+  it("horas do dia", () => {
+    expect(hoursText("2026-12-18T20:00:00Z", "2026-12-19T07:00:00Z")).toBe("11 h");
+    expect(hoursText("2026-12-18T20:00:00Z", "2026-12-19T04:30:00Z")).toBe("8 h 30");
   });
 });
