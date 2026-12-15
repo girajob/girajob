@@ -16,7 +16,8 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(async () => (await caches.match("/offline.html")) || Response.error()));
+    // no-cache: always ask the server (a quick 304 when nothing changed), so a published update shows on the next open.
+    event.respondWith(fetch(req, { cache: "no-cache" }).catch(() => fetch(req)).catch(async () => (await caches.match("/offline.html")) || Response.error()));
     return;
   }
   // Face reading models never change: keep them after the first download so the next selfie/gate opens fast.
