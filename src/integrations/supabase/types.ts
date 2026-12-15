@@ -4293,7 +4293,6 @@ export type Database = {
       }
     }
     Functions: {
-      set_booking_commission: { Args: { _booking: string; _pct: number }; Returns: undefined }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
@@ -5596,7 +5595,16 @@ export type Database = {
       }
       job_commissions: {
         Args: { _job: string }
-        Returns: { booking_id: string; commission: number | null; commission_pct: number | null; entered: boolean; from_role: boolean; manual: boolean; name: string | null; role_label: string | null; sales: number; typed: number | null }[]
+        Returns: {
+          booking_id: string
+          commission: number
+          commission_pct: number
+          manual: boolean
+          name: string
+          role_label: string
+          sales: number
+          typed: number
+        }[]
       }
       job_confirmations: {
         Args: { _job: string }
