@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, Field, PageHeader, Spinner, StatCard, StatusPill } from "@/components/gj";
 import { AdminOpenFees } from "@/components/admin-open-fees";
+import { MpDiagnostics } from "@/components/mp-diagnostics";
 import { AdminEarlyExits } from "@/components/admin-early-exits";
 import { AdminPaymentDisputes } from "@/components/admin-payment-disputes";
 import { brl, errMsg, fmtDate } from "@/lib/format";
@@ -144,6 +145,7 @@ function Financeiro() {
       )}
       <GirajobPayouts />
       <AdminPaymentDisputes />
+      <MpDiagnostics />
       <AdminOpenFees />
       <AdminEarlyExits />
       <section>

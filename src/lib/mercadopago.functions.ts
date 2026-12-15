@@ -109,3 +109,33 @@ export const checkPix = createServerFn({ method: "POST" })
       return { status: c.status };
     }
   });
+
+/** Admin: what the server sees of the Mercado Pago settings (never the token itself). */
+export const mpDiagnostics = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) throw new Error("Sem permissão");
+    const rawMode = process.env["MERCADOPAGO_MODE"];
+    const token = process.env["MERCADOPAGO_ACCESS_TOKEN"] ?? "";
+    // Names of other settings that look like the mode, to catch a typo in the secret's name (names only, never values).
+    const lookalikes = Object.keys(process.env).filter((k) => /MERCADO|_MODE$|^MODE$|MP_/i.test(k) && k !== "MERCADOPAGO_MODE" && k !== "MERCADOPAGO_ACCESS_TOKEN");
+    let account: { testUser: boolean; site: string | null } | null = null;
+    let accountError: string | null = null;
+    if (token) {
+      try {
+        const res = await fetch(`${API}/users/me`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+        const me = (await res.json()) as { nickname?: string; site_id?: string; tags?: string[] };
+        if (!res.ok) accountError = `Mercado Pago respondeu ${res.status}`;
+        else account = { testUser: /^TEST/i.test(me.nickname ?? "") || (me.tags ?? []).includes("test_user"), site: me.site_id ?? null };
+      } catch (e) { accountError = e instanceof Error ? e.message : String(e); }
+    }
+    return {
+      modeSet: rawMode !== undefined,
+      modeValue: rawMode === undefined ? null : rawMode.slice(0, 20),
+      mode: mpMode(rawMode),
+      tokenSet: !!token,
+      tokenKind: token.startsWith("TEST-") ? "TEST" : token.startsWith("APP_USR-") ? "APP_USR" : token ? "outro" : null,
+      account, accountError, lookalikes,
+    };
+  });
