@@ -339,12 +339,16 @@ function ExitChecklist({ name, pending, onCash, onKit, onExit, onClose }: { name
   );
 }
 
-/** Camera reader. Falls back to the typed code if the browser has no camera or permission is refused. */
+/** Camera reader. Phone: back camera; notebook: the webcam (or any camera picked). Says why when the camera cannot open. */
 function Scanner({ onRead, onClose }: { onRead: (v: string) => void; onClose: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const read = useRef(onRead);
   read.current = onRead;
+  const scanner = useRef<{ setCamera(id: string): Promise<void> } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [cams, setCams] = useState<{ id: string; label: string }[]>([]);
+  const [cam, setCam] = useState("");
+  const [typed, setTyped] = useState("");
   useEffect(() => {
     let stop = () => {};
     let done = false;
@@ -352,28 +356,60 @@ function Scanner({ onRead, onClose }: { onRead: (v: string) => void; onClose: ()
       try {
         const { default: QrScanner } = await import("qr-scanner");
         if (!video.current) return;
+        if (!(await QrScanner.hasCamera())) { setErr(cameraError({ name: "NotFoundError" })); return; }
         const s = new QrScanner(video.current, (res) => {
           if (done) return;
           done = true;
           s.stop();
           read.current(res.data);
-        }, { preferredCamera: "environment", highlightScanRegion: true, returnDetailedScanResult: true });
+        }, { preferredCamera: "environment", highlightScanRegion: true, returnDetailedScanResult: true, maxScansPerSecond: 10 });
         stop = () => { s.stop(); s.destroy(); };
+        scanner.current = s;
         await s.start();
-      } catch {
-        setErr("Não foi possível abrir a câmera. Permita o uso da câmera ou digite o código de 6 números.");
+        // Labels only show after permission: list the cameras now (a notebook may have more than one).
+        const list = await QrScanner.listCameras(true).catch(() => []);
+        setCams(list.map((c, i) => ({ id: c.id, label: c.label || `Câmera ${i + 1}` })));
+      } catch (e) {
+        setErr(cameraError(e));
       }
     })();
     return () => stop();
   }, []);
+  async function pick(id: string) {
+    setCam(id);
+    try { await scanner.current?.setCamera(id); } catch (e) { setErr(cameraError(e)); }
+  }
+  const code = typed.replace(/\D/g, "");
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md p-3">
         <DialogHeader><DialogTitle>Aponte para o QR do trabalhador</DialogTitle></DialogHeader>
         {err ? <p role="alert" className="text-sm text-destructive">{err}</p> : <video ref={video} className="aspect-square w-full rounded-xl bg-black object-cover" muted playsInline />}
+        {!err && <p className="text-xs text-muted-foreground">No notebook, segure o celular com o QR a uns 20 cm da câmera, com o brilho da tela no máximo.</p>}
+        {cams.length > 1 && (
+          <select aria-label="Câmera" className="h-10 w-full rounded-lg border bg-card px-3 text-sm" value={cam} onChange={(e) => void pick(e.target.value)}>
+            <option value="">Trocar de câmera…</option>
+            {cams.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+        )}
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (code.length === 6) read.current(code); }}>
+          <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Ou digite o código de 6 números" inputMode="numeric" maxLength={7} aria-label="Código de 6 números" />
+          <Button type="submit" disabled={code.length !== 6}>Usar</Button>
+        </form>
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Why the camera did not open, in words the gate person can act on. */
+function cameraError(e: unknown): string {
+  const name = (e as { name?: string } | null)?.name ?? (typeof e === "string" ? e : "");
+  if (/NotAllowed|Permission|denied/i.test(name)) return "A câmera foi bloqueada. Clique no cadeado ao lado do endereço do site, permita a Câmera e abra o leitor de novo. Ou digite o código de 6 números abaixo.";
+  if (/NotFound|no camera|Camera not found/i.test(name)) return "Nenhuma câmera encontrada neste aparelho. Digite o código de 6 números abaixo.";
+  if (/NotReadable|TrackStart|Could not start/i.test(name)) return "A câmera está sendo usada por outro programa (Meet, Zoom, Teams). Feche-o e abra o leitor de novo, ou digite o código abaixo.";
+  if (/Overconstrained/i.test(name)) return "Esta câmera não aceitou o modo de leitura. Abra o leitor de novo ou digite o código de 6 números abaixo.";
+  if (/Secure|insecure/i.test(name)) return "A câmera só abre com o site em https. Abra pelo girajob.com.br.";
+  return "Não foi possível abrir a câmera. Permita o uso da câmera ou digite o código de 6 números abaixo.";
 }
 
 /** Back camera reads faces; the server compares only with the team of this event. */
