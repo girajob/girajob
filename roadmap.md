@@ -1,3 +1,7 @@
+# Retirada de Pix pendente (0196)
+- [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
+- [x] Confirmar 1 cobrança substituída, nenhuma em criação/aguardando e 16 pagas preservadas; compilação e 8 testes existentes passaram.
+
 # Leitura de QR na portaria (0194)
 - [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
 - [x] Confirmar portaria_identify e attendance_list como VOLATILE, com permissões preservadas; compilação e 7 testes existentes passaram.

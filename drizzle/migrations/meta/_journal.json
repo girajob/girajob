@@ -1380,6 +1380,13 @@
       "when": 1797374122604,
       "tag": "0196_pix_teste_fora",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1797375171689,
+      "tag": "0197_apply_pending_0196",
+      "breakpoints": true
     }
   ]
 }
