@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, Clock, MapPin, Tag, Wallet , Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { trackJob } from "@/lib/track";
 import { Button } from "@/components/ui/button";
 import { JobTimeHistory } from "@/components/job-time-changes";
 import { jobShareText, jobShareUrl, shareLink } from "@/lib/share";
@@ -69,7 +70,7 @@ function JobDetail() {
   const [conflict, setConflict] = useState<DayConflict | null>(null);
   const [confirming, setConfirming] = useState(false);
 
-  useEffect(() => { supabase.rpc("track_job_event", { _job: id, _type: "view" }); }, [id]);
+  useEffect(() => { trackJob(id, "view"); }, [id]);
 
   if (job.isLoading) return <Spinner />;
   const j = job.data;
@@ -174,7 +175,7 @@ function JobDetail() {
       {chosen ? (
         <div className="mt-3 flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="size-4 text-success" /> Você se candidatou a este cargo <StatusPill status={app.status} /></div>
       ) : canApply ? (
-        <Button variant="cta" className="mt-3 w-full" aria-label={`Candidatar a ${r.label}`} onClick={() => { startApply(r.id); supabase.rpc("track_job_event", { _job: id, _type: "apply_started" }); }}>Quero este cargo</Button>
+        <Button variant="cta" className="mt-3 w-full" aria-label={`Candidatar a ${r.label}`} onClick={() => { startApply(r.id); trackJob(id, "apply_started"); }}>Quero este cargo</Button>
       ) : null}
     </article>;
   }
@@ -288,7 +289,7 @@ function JobDetail() {
           </div>)
         ) : !roles.data?.length && accepting ? (
           <Button variant="cta" size="lg" className="w-full" disabled={roles.isLoading || roles.isError || mine.isLoading || mine.isError || availability.isLoading || availability.isError}
-            onClick={() => { startApply(""); supabase.rpc("track_job_event", { _job: id, _type: "apply_started" }); }}>
+            onClick={() => { startApply(""); trackJob(id, "apply_started"); }}>
             Quero esta vaga
           </Button>
         ) : null}
