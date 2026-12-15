@@ -39,3 +39,17 @@ describe("modo do Mercado Pago escrito de outros jeitos", () => {
     expect(mpMode("teste")).toBe("teste");
   });
 });
+
+import { readBrCode } from "./mercadopago";
+describe("código Pix copia e cola", () => {
+  it("lê recebedor, cidade, valor e endereço", () => {
+    const f = (id: string, v: string) => id + String(v.length).padStart(2, "0") + v;
+    const code = f("00", "01") + f("01", "12") + f("26", f("00", "br.gov.bcb.pix") + f("25", "pix-qr.mercadopago.com/instore/o/v2/abc")) +
+      f("52", "0000") + f("53", "986") + f("54", "5.00") + f("58", "BR") + f("59", "PAULO VIANA") + f("60", "BELO HORIZONTE") + f("62", f("05", "***")) + "6304ABCD";
+    const r = readBrCode(code);
+    expect(r.name).toBe("PAULO VIANA");
+    expect(r.city).toBe("BELO HORIZONTE");
+    expect(r.amount).toBe("5.00");
+    expect(r.url).toContain("mercadopago.com");
+  });
+});

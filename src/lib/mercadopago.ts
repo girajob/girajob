@@ -68,3 +68,30 @@ export function signatureParts(header: string | null) {
 /** Text Mercado Pago signs: id (lower case), request id and timestamp. */
 export const signatureManifest = (dataId: string, requestId: string | null, ts: string) =>
   `id:${dataId.toLowerCase()};${requestId ? `request-id:${requestId};` : ""}ts:${ts};`;
+
+/** Reads the parts of a Pix "copia e cola" (EMV BR Code) that tell who receives it and from which environment. */
+export function readBrCode(code: string | null | undefined) {
+  const out: { name: string | null; city: string | null; url: string | null; key: string | null; amount: string | null; valid: boolean } =
+    { name: null, city: null, url: null, key: null, amount: null, valid: false };
+  const s = (code ?? "").trim();
+  if (!s.startsWith("000201")) return out;
+  const fields = (t: string) => {
+    const m = new Map<string, string>();
+    let i = 0;
+    while (i + 4 <= t.length) {
+      const id = t.slice(i, i + 2); const len = Number(t.slice(i + 2, i + 4));
+      if (!Number.isFinite(len)) break;
+      m.set(id, t.slice(i + 4, i + 4 + len)); i += 4 + len;
+    }
+    return m;
+  };
+  const top = fields(s);
+  const acct = fields(top.get("26") ?? "");
+  out.key = acct.get("01") ?? null;
+  out.url = acct.get("25") ?? null;
+  out.name = top.get("59") ?? null;
+  out.city = top.get("60") ?? null;
+  out.amount = top.get("54") ?? null;
+  out.valid = !!(out.name && (out.key || out.url));
+  return out;
+}
