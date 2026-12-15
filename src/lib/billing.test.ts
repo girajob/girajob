@@ -28,3 +28,12 @@ describe("billing texts", () => {
     expect(lockNote("2026-01-01T00:00:00Z", new Date("2026-12-09"))).toBeNull();
   });
 });
+
+import { chargeText } from "./billing";
+describe("texto da cobrança", () => {
+  it("sem repetir o tipo e com o nome novo", () => {
+    expect(chargeText("Evento além do plano: Teste 10")).toBe("Teste 10");
+    expect(chargeText("5 vagas avulsas")).toBe("5 publicações avulsas");
+    expect(chargeText(null)).toBeNull();
+  });
+});

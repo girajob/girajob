@@ -213,7 +213,7 @@ function WorkerFeeForm({ current, mode, setMode, value, setValue, onSave }: {
     <form onSubmit={(e) => { e.preventDefault(); onSave(m, value); }} className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
       <div>
         <p className="font-bold">Taxa de uso do trabalhador</p>
-        <p className="text-sm text-muted-foreground">Cobrada só de quem trabalhou. A empresa não paga taxa por pessoa: ela paga o plano ou a vaga avulsa. Atual: <strong className="text-foreground">{now}</strong>.</p>
+        <p className="text-sm text-muted-foreground">Cobrada só de quem trabalhou. A empresa não paga taxa por pessoa: ela paga o plano ou a publicação avulsa. Atual: <strong className="text-foreground">{now}</strong>.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="inline-flex rounded-xl border p-1" role="radiogroup" aria-label="Forma de cobrança">

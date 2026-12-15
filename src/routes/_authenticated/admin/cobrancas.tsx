@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
-import { CHARGE_LABEL } from "@/lib/billing";
+import { CHARGE_LABEL, chargeText } from "@/lib/billing";
 
 export const Route = createFileRoute("/_authenticated/admin/cobrancas")({
   head: () => ({ meta: [{ title: "Cobranças das empresas — GiraJob" }] }),
@@ -35,7 +35,7 @@ function Billing() {
   }
   return (
     <div className="space-y-6">
-      <PageHeader title="Cobranças das empresas" subtitle="Mensalidades, vagas avulsas e eventos extras. Confira o Pix pela referência e confirme aqui: vagas avulsas são liberadas e o bloqueio por atraso sai sozinho." />
+      <PageHeader title="Cobranças das empresas" subtitle="Mensalidades, publicações avulsas e publicações extras. Confira o Pix pela referência e confirme aqui: publicações avulsas são liberadas e o bloqueio por atraso sai sozinho." />
       <div className="flex flex-wrap gap-2">{FILTERS.map((f) => <Button key={f.v} size="sm" variant={filter === f.v ? "cta" : "outline"} onClick={() => setFilter(f.v)}>{f.l}</Button>)}</div>
       {q.isLoading ? <Spinner /> : q.isError ? <p role="alert" className="text-destructive">Não foi possível carregar.</p> : !q.data?.length ? (
         <EmptyState icon={ReceiptText} title="Nada por aqui" text="Mude o filtro para ver outras cobranças." />
@@ -45,7 +45,7 @@ function Billing() {
             <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{c.company}{c.plan_name ? <span className="font-normal text-muted-foreground"> · {c.plan_name}</span> : null}</span>
-                <span className="block text-sm">{CHARGE_LABEL[c.kind] ?? c.kind}{c.description ? ` · ${c.description}` : ""}</span>
+                <span className="block text-sm">{CHARGE_LABEL[c.kind] ?? c.kind}{c.description ? ` · ${chargeText(c.description)}` : ""}</span>
                 <span className="block text-xs text-muted-foreground">Ref. {c.reference}{c.due_date ? ` · vence ${fmtDate(c.due_date)}` : ""}{c.reported_at ? ` · empresa avisou em ${fmtDate(c.reported_at)}` : ""}{c.paid_at ? ` · pago em ${fmtDate(c.paid_at)}` : ""}</span>
               </span>
               <strong>{brl(c.amount)}</strong>

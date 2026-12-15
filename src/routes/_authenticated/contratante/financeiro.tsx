@@ -8,7 +8,8 @@ import { EmptyState, PageHeader, Spinner, StatCard, StatusPill } from "@/compone
 import { CompanyPlanCard } from "@/components/company-plan";
 import { useMe } from "@/lib/session";
 import { brl, fmtDate } from "@/lib/format";
-import { chargeLabel, eventSituation, girajobCharges, monthName, monthParam, monthSummary, type Finance } from "@/lib/finance";
+import { chargeText } from "@/lib/billing";
+import { chargeDateLabel, chargeLabel, eventSituation, girajobCharges, monthName, monthParam, monthSummary, type Finance } from "@/lib/finance";
 
 export const Route = createFileRoute("/_authenticated/contratante/financeiro")({
   head: () => ({ meta: [{ title: "Financeiro — GiraJob" }] }),
@@ -66,7 +67,7 @@ function Financeiro() {
 
           <section>
             <h2 className="mb-1 text-lg font-extrabold">Com a GiraJob</h2>
-            <p className="mb-3 text-sm text-muted-foreground">Mensalidade do plano, vagas avulsas e eventos além do plano.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Mensalidade do plano, publicações avulsas e publicações extras.</p>
             {!openCharges.length && !paidCharges.length ? (
               <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Nada a pagar para a GiraJob neste mês.</p>
             ) : (
@@ -77,8 +78,8 @@ function Financeiro() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{chargeLabel(c)}</span>
                       <span className="block text-sm text-muted-foreground">
-                        {c.job_id ? <Link to="/contratante/vagas/$id" params={{ id: c.job_id }} className="underline-offset-2 hover:underline">{c.title}</Link> : c.title}
-                        {c.date ? ` · evento em ${fmtDate(c.date)}` : ""}
+                        {c.job_id ? <Link to="/contratante/vagas/$id" params={{ id: c.job_id }} className="underline-offset-2 hover:underline">{chargeText(c.title)}</Link> : chargeText(c.title)}
+                        {c.date ? ` · ${chargeDateLabel(c)} ${fmtDate(c.date)}` : ""}
                         {c.paid_at ? ` · pago em ${fmtDate(c.paid_at)}` : ""}
                       </span>
                     </span>
