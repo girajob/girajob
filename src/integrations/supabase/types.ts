@@ -6298,6 +6298,10 @@ export type Database = {
           returned_at: string
         }[]
       }
+      job_cancel_info: {
+        Args: { _job: string }
+        Returns: { booking_id: string; cancel_reason: string; cancelled_at: string; late_cancellation: boolean }[]
+      }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {

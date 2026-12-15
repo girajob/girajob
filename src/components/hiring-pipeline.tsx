@@ -42,8 +42,17 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
     queryKey: ["job-exit-outcomes", jobId, "map"],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("job_exit_outcomes", { _job: jobId });
+
       if (error) return new Map<string, string>();
       return new Map((data ?? []).map((x) => [x.booking_id, x.exit_outcome]));
+    },
+  });
+  const cancels = useQuery({
+    queryKey: ["job-cancel-info", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("job_cancel_info", { _job: jobId });
+      if (error) return new Map<string, { cancelled_at: string | null; late_cancellation: boolean }>();
+      return new Map((data ?? []).map((x) => [x.booking_id, { cancelled_at: x.cancelled_at, late_cancellation: x.late_cancellation }]));
     },
   });
   const remind = useMutation({
@@ -57,7 +66,10 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
   });
 
   if (q.isLoading || q.isError || !q.data?.length) return null;
-  const rows = onePerPerson(q.data.map((r) => ({ ...r, exit_outcome: r.booking_id ? exits.data?.get(r.booking_id) ?? null : null })));
+  const rows = onePerPerson(q.data.map((r) => {
+    const c = r.booking_id ? cancels.data?.get(r.booking_id) : undefined;
+    return { ...r, exit_outcome: r.booking_id ? exits.data?.get(r.booking_id) ?? null : null, cancelled_at: c?.cancelled_at ?? null, late_cancellation: c?.late_cancellation ?? null };
+  }));
   const funnel = funnelCounts(rows);
   const shown = filterRows(rows, filter);
   const remindable = rows.filter((r) => canRemind(r));

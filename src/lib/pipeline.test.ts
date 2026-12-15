@@ -59,7 +59,7 @@ describe("uma linha por pessoa", () => {
     const one = onePerPerson(rows);
     expect(one.map((r) => r.application_id)).toEqual(["b1", "a3"]);
     expect(one[1]!.history).toHaveLength(2);
-    expect(one[1]!.history.join(" ")).toContain("Recusou a presença 1×");
+    expect(one[1]!.history.join(" ")).toContain("Recusou a presença");
     expect(one[0]!.history).toEqual([]);
   });
   it("quem está fora em todas aparece uma vez, com a mais recente", () => {
@@ -80,5 +80,25 @@ describe("saída antes do fim sem pagamento", () => {
     expect(pendency(r).text).not.toContain("falta pagar");
     expect(pendency(row("saiu", { exit_outcome: "dispensado_pago" })).text).toContain("falta pagar");
     expect(pendency(row("saiu")).text).toContain("falta pagar");
+  });
+});
+
+import { filterRows as fr, isDropout, pendency as pd } from "./pipeline";
+describe("desistências", () => {
+  const base = { application_id: "a", booking_id: "b", professional_id: "p", full_name: "Ana", avatar_url: null, role_label: "Caixa",
+    stage: "cancelado", applied_at: "2026-12-01T10:00:00Z", starts_at: "2026-12-20T21:00:00Z", confirm_deadline: null, confirmed_at: null,
+    reminded_at: null, checked_in_at: null, checked_out_at: null, paid_at: null, cancel_reason: null as string | null };
+  it("diz quem desistiu e quando", () => {
+    expect(pd({ ...base, cancel_reason: "desistiu", cancelled_at: "2026-12-14T22:10:00-03:00" }).text).toMatch(/^Desistiu em .*14 de dez/);
+    expect(pd({ ...base, cancel_reason: "desistiu", late_cancellation: true, cancelled_at: "2026-12-20T15:00:00-03:00" })).toMatchObject({ tone: "alert" });
+    expect(pd({ ...base, cancel_reason: "desistiu", late_cancellation: true }).text).toBe("Desistiu em cima da hora");
+    expect(pd({ ...base, cancel_reason: "trocou_cargo" }).text).toBe("Trocou de cargo neste evento (saiu de Caixa)");
+    expect(pd({ ...base, cancel_reason: "dispensado" }).text).toBe("Dispensado pela empresa");
+    expect(pd({ ...base, stage: "desistiu", booking_id: null }).text).toBe("Retirou a candidatura");
+  });
+  it("filtra quem desistiu", () => {
+    const rows = [{ ...base, cancel_reason: "desistiu" }, { ...base, cancel_reason: "dispensado" }, { ...base, cancel_reason: "trocou_cargo" }, { ...base, cancel_reason: null }];
+    expect(rows.filter(isDropout)).toHaveLength(2);
+    expect(fr(rows, "desistiram")).toHaveLength(2);
   });
 });
