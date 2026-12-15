@@ -1,3 +1,7 @@
+# Pacotes de pessoas (0183)
+- [x] Aplicar a migração pendente sem alterar o arquivo original.
+- [ ] Regenerar types.ts e conferir os objetos no banco: aguardando o fim da manutenção do serviço, previsto para 15/12/2026 às 15:00 UTC.
+
 # Google Search Console
 - [x] Conferir a conexão e as propriedades acessíveis; preparar identificação e sitemap do domínio principal.
 - [x] Publicar com aprovação e confirmar a identificação e o sitemap no site publicado.
