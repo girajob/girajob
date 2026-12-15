@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PageHeader, Spinner } from "@/components/gj";
 import { Button } from "@/components/ui/button";
-import { PlanOptions, planStatusQuery } from "@/components/company-plan";
+import { CompanyPlanCard, PlanOptions, planStatusQuery } from "@/components/company-plan";
 import { BuyPackageDialog, PackagesSummary, usePackages } from "@/components/person-packages";
 import { brl } from "@/lib/format";
 import { unitPrice } from "@/lib/packages";
@@ -11,7 +11,7 @@ import { useMe } from "@/lib/session";
 
 /** "Escolha seu plano": right after the sign-up and from the home nudge. In review, the choice starts on approval. */
 export const Route = createFileRoute("/_authenticated/contratante/plano")({
-  head: () => ({ meta: [{ title: "Escolha seu plano — GiraJob" }] }),
+  head: () => ({ meta: [{ title: "Meu plano — GiraJob" }] }),
   component: ChoosePlan,
 });
 
@@ -48,6 +48,23 @@ function ChoosePlan() {
         <p className="text-sm text-muted-foreground">Passou do saldo? O evento não para: quem passar é cobrado depois, pelo menor valor (se um pacote sair mais barato, cobramos como pacote e o que sobrar vira saldo).</p>
         <Button asChild variant="ghost"><Link to="/contratante">Decidir depois</Link></Button>
         {buy && <BuyPackageDialog companyId={cid} s={s} onClose={() => setBuy(false)} />}
+      </div>
+    );
+  }
+  const hasPlan = !!q.data && q.data.kind !== "nenhum";
+  if (hasPlan) {
+    // Company already on a plan: show it (usage, charges, Pix) and offer the public plans only as a change.
+    return (
+      <div className="mx-auto max-w-2xl space-y-5">
+        <PageHeader title="Meu plano" subtitle="O seu plano com a GiraJob, o uso do período e as cobranças." />
+        <CompanyPlanCard companyId={cid} />
+        {me?.isOwner && !!q.data!.plans.length && (
+          <section className="space-y-3">
+            <h2 className="text-lg font-extrabold">Trocar de plano</h2>
+            <PlanOptions s={q.data!} companyId={cid} />
+          </section>
+        )}
+        <p className="text-sm text-muted-foreground">Precisa de outro plano ou de mais de 2.000 pessoas por mês? Fale com a GiraJob em Ajuda.</p>
       </div>
     );
   }
