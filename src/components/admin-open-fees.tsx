@@ -103,11 +103,12 @@ export function AdminOpenFees() {
           <p className="text-sm text-muted-foreground">Quando a empresa paga direto, a taxa de uso fica com o profissional. {rows.length ? `${rows.length} pessoa(s) · ${brl(total)} a receber.` : ""}</p>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); void saveLimit(); }} className="flex items-end gap-2">
-          <Field label="Bloquear candidaturas com" hint={`Atual: ${current.data ?? 2} taxa(s) em aberto · 0 desliga`}>
+          <Field label="Bloquear candidaturas com" hint={`Atual: ${current.data ?? 2} taxa(s) em atraso (depois do prazo) · 0 desliga`}>
             <Input value={limit} onChange={(e) => setLimit(e.target.value)} placeholder={String(current.data ?? 2)} className="w-24" inputMode="numeric" />
           </Field>
           <Button variant="cta" disabled={!limit.trim()}>Salvar</Button>
         </form>
+        <GraceDays />
         <label className="flex max-w-xs items-start gap-2 text-sm">
           <Switch checked={!!blocksCheckin.data} disabled={blocksCheckin.isLoading} onCheckedChange={(v) => void setBlocksCheckin(v)} className="mt-0.5" />
           <span><strong>Bloquear a entrada no trabalho</strong> de quem tem taxa em atraso. A empresa ainda pode liberar pela portaria conferindo o documento.</span>
@@ -143,5 +144,37 @@ export function AdminOpenFees() {
         </div>
       )}
     </section>
+  );
+}
+
+/** Days the worker has to pay the fee after the company marks the daily pay as paid (platform_settings 'taxa_prazo_dias'). */
+function GraceDays() {
+  const qc = useQueryClient();
+  const [v, setV] = useState("");
+  const cur = useQuery({
+    queryKey: ["taxa-prazo-dias"],
+    queryFn: async () => {
+      const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+      const { data, error } = await rpc("pro_fee_grace_days");
+      if (error) throw error;
+      return Number(data);
+    },
+  });
+  async function save() {
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 0 || n > 30) { toast.error("Use um número de 0 a 30 dias"); return; }
+    const { error } = await supabase.rpc("set_platform_setting", { _key: "taxa_prazo_dias", _value: n });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(n === 0 ? "A taxa vence assim que a empresa marca como paga" : `A taxa vence ${n} dia(s) depois do pagamento da diária`);
+    setV("");
+    void qc.invalidateQueries({ queryKey: ["taxa-prazo-dias"] });
+  }
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); void save(); }} className="flex items-end gap-2">
+      <Field label="Prazo para pagar a taxa" hint={`Atual: ${cur.data ?? 3} dia(s) depois que a empresa marca a diária como paga`}>
+        <Input value={v} onChange={(e) => setV(e.target.value)} placeholder={String(cur.data ?? 3)} className="w-24" inputMode="numeric" />
+      </Field>
+      <Button variant="cta" disabled={!v.trim()}>Salvar</Button>
+    </form>
   );
 }

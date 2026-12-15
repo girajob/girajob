@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { brl, fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type OpenFees = { count: number; amount: number; limit: number; blocked: boolean; pix_key: string; items: { payment_id: string; title: string; starts_at: string; amount: number }[] };
+type OpenFees = { count: number; amount: number; limit: number; blocked: boolean; pix_key: string; overdue?: number; next_due?: string | null; grace_days?: number;
+  items: { payment_id: string; title: string; starts_at: string; amount: number; due_at?: string; overdue?: boolean }[] };
 
 export const myOpenFeesQuery = {
   queryKey: ["my-open-fees"],
@@ -37,18 +38,25 @@ export function ProOpenFees({ className }: { className?: string }) {
   const onPaid = useCallback(() => { void qc.invalidateQueries({ queryKey: ["my-open-fees"] }); }, [qc]);
   const f = q.data;
   if (!f || f.count === 0) return null;
+  // Older servers (before 0192) have no due date: every open fee counts as late.
+  const overdue = f.overdue ?? f.count;
+  const late = overdue > 0;
   const copy = async () => {
     try { await navigator.clipboard.writeText(f.pix_key); toast.success("Chave Pix copiada"); } catch { toast.error("Não foi possível copiar"); }
   };
   return (
-    <section className={cn("rounded-2xl border border-l-4 bg-card p-3 shadow-card", f.blocked ? "border-l-destructive" : "border-l-warning", className)} aria-live="polite">
+    <section className={cn("rounded-2xl border border-l-4 bg-card p-3 shadow-card", late ? "border-l-destructive" : "border-l-warning", className)} aria-live="polite">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-3">
-        <Receipt className={cn("mt-0.5 size-5 shrink-0", f.blocked ? "text-destructive" : "text-cta-ink")} aria-hidden />
+        <Receipt className={cn("mt-0.5 size-5 shrink-0", late ? "text-destructive" : "text-cta-ink")} aria-hidden />
         <p className="min-w-0 flex-1 text-sm">
-          <strong>Você tem {f.count} {f.count === 1 ? "taxa" : "taxas"} de uso em atraso</strong> · {brl(f.amount)}
+          {late
+            ? <strong>Você tem {overdue} {overdue === 1 ? "taxa" : "taxas"} de uso em atraso</strong>
+            : <strong>Taxa de uso a pagar{f.next_due ? ` até ${fmtDate(f.next_due)}` : ""}</strong>} · {brl(f.amount)}
           <span className="block text-muted-foreground">
-            {f.blocked ? "Pague para voltar a se candidatar e para a sua entrada ser liberada nos próximos trabalhos." : f.limit > 0 ? `Com ${f.limit} em atraso, as candidaturas ficam bloqueadas.` : "Pague pelo Pix da GiraJob. Com taxa em atraso, a entrada nos trabalhos não é liberada."}
+            {f.blocked ? "Pague para voltar a se candidatar e para a sua entrada ser liberada nos próximos trabalhos."
+              : late ? "Pague pelo Pix da GiraJob. Com taxa em atraso, a entrada nos trabalhos não é liberada."
+              : "Pague até essa data para continuar se candidatando. Para entrar no próximo trabalho, a taxa precisa estar paga."}
           </span>
         </p>
         </div>
@@ -67,7 +75,7 @@ export function ProOpenFees({ className }: { className?: string }) {
             </div>
           )}
           <ul className="space-y-1">
-            {f.items.map((i) => <li key={i.payment_id} className="flex justify-between gap-3"><span>{i.title} · {fmtDate(i.starts_at)}</span><strong>{brl(i.amount)}</strong></li>)}
+            {f.items.map((i) => <li key={i.payment_id} className="flex justify-between gap-3"><span>{i.title} · {fmtDate(i.starts_at)}{i.due_at ? (i.overdue ? " · em atraso" : ` · pagar até ${fmtDate(i.due_at)}`) : ""}</span><strong>{brl(i.amount)}</strong></li>)}
           </ul>
         </div>
       )}
