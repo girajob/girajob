@@ -39,7 +39,7 @@ import { jobSeriesQuery } from "@/components/job-series";
 import type { Database } from "@/integrations/supabase/types";
 
 type Job = Omit<Database["public"]["Tables"]["jobs"]["Row"], Database["public"]["Tables"]["jobs"]["ComputedFields"]>;
-type RoleInput = StaffRole & { id?: string };
+type RoleInput = StaffRole & { id?: string; commission_pct?: number };
 const sel = "h-10 w-full rounded-xl border border-input bg-card px-3 text-sm";
 
 function fromJob(j?: Job | null): JobFormInput {
@@ -98,6 +98,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       setRoles(job ? existingRoles.data.map((r) => ({
         id: r.id, category_id: r.category_id ?? "", label: r.label, positions: r.positions,
         pay_amount: Number(r.pay_amount), entry_time: r.entry_time ?? "",
+        commission_pct: (r as { commission_pct?: number | null }).commission_pct ? Number((r as { commission_pct?: number | null }).commission_pct) : 0,
       })) : duplicateRoles(existingRoles.data));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -277,6 +278,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
       ...(r.id ? { id: r.id } : {}),
       job_id: jobId, category_id: r.category_id || null, label: r.label.trim(),
       positions: r.positions || 1, pay_amount: r.pay_amount || 0, entry_time: r.entry_time || null,
+      commission_pct: r.commission_pct && r.commission_pct > 0 ? Math.min(50, r.commission_pct) : null,
     }));
     const { error: rErr } = await supabase.rpc("sync_job_roles", { _job: jobId, _roles: roleRows });
     if (rErr) { setBusy(false); toast.error(errMsg(rErr)); return; }
@@ -566,6 +568,10 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
                     <Field label="Pessoas"><Stepper label={name} value={r.positions} min={1} onChange={(v) => updRole(i, { positions: v })} /></Field>
                     <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" inputMode="decimal" min={0} step="0.01" placeholder="0,00" value={r.pay_amount || ""} onChange={(e) => updRole(i, { pay_amount: e.target.value === "" ? 0 : Number(e.target.value) })} /></Field>
                     <Field label="Chega até"><Input aria-label={`${name} chega até`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
+                    <Field label="Comissão (%)" hint="Opcional: % sobre as vendas da pessoa, pago junto com a diária">
+                      <Input aria-label={`Comissão de ${name} em porcentagem`} type="number" inputMode="decimal" min={0} max={50} step="0.5" placeholder="Ex.: 10"
+                        value={r.commission_pct || ""} onChange={(e) => updRole(i, { commission_pct: e.target.value === "" ? 0 : Math.max(0, Math.min(50, Number(e.target.value))) })} />
+                    </Field>
                   </div>
                   <PayHint name={fnName || "esta função"} pay={r.pay_amount || 0} ready={!!r.category_id && !!market.data}
                     market={market.data?.find((m) => m.category_id === r.category_id)} onUse={(v) => updRole(i, { pay_amount: v })} />

@@ -1170,6 +1170,13 @@
       "when": 1797294708774,
       "tag": "0166_job_days_read_visible_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 167,
+      "version": "7",
+      "when": 1797294709774,
+      "tag": "0167_comissao_por_cargo",
+      "breakpoints": true
     }
   ]
 }

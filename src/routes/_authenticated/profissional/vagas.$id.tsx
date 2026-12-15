@@ -159,6 +159,7 @@ function JobDetail() {
         <div className="text-right">
           <div className="font-display text-2xl font-extrabold leading-none">{brl(r.pay_amount)}</div>
           <div className="text-xs text-muted-foreground">a diária</div>
+          {(r as { commission_pct?: number | null }).commission_pct ? <div className="text-xs font-bold text-success">+ {String((r as { commission_pct?: number | null }).commission_pct).replace(".", ",").replace(/,00$/, "")}% das suas vendas</div> : null}
         </div>
       </div>
       <div className="mt-3 flex items-center gap-3">
