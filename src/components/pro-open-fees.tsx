@@ -43,15 +43,19 @@ export function ProOpenFees({ className }: { className?: string }) {
   return (
     <section className={cn("rounded-2xl border border-l-4 bg-card p-3 shadow-card", f.blocked ? "border-l-destructive" : "border-l-warning", className)} aria-live="polite">
       <div className="flex flex-wrap items-center gap-3">
-        <Receipt className={cn("size-5 shrink-0", f.blocked ? "text-destructive" : "text-cta-ink")} aria-hidden />
+        <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-3">
+        <Receipt className={cn("mt-0.5 size-5 shrink-0", f.blocked ? "text-destructive" : "text-cta-ink")} aria-hidden />
         <p className="min-w-0 flex-1 text-sm">
           <strong>Você tem {f.count} {f.count === 1 ? "taxa" : "taxas"} de uso em atraso</strong> · {brl(f.amount)}
           <span className="block text-muted-foreground">
             {f.blocked ? "Pague para voltar a se candidatar e para a sua entrada ser liberada nos próximos trabalhos." : f.limit > 0 ? `Com ${f.limit} em atraso, as candidaturas ficam bloqueadas.` : "Pague pelo Pix da GiraJob. Com taxa em atraso, a entrada nos trabalhos não é liberada."}
           </span>
         </p>
-        <Button size="sm" variant="cta" onClick={() => setPaying(true)}><QrCode /> Pagar com Pix</Button>
-        <Button size="sm" variant="ghost" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Fechar" : "Outra forma"}</Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="cta" onClick={() => setPaying(true)}><QrCode /> Pagar com Pix</Button>
+          <Button size="sm" variant="ghost" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Fechar" : "Outra forma"}</Button>
+        </div>
       </div>
       {open && (
         <div className="mt-3 space-y-2 border-t pt-3 text-sm">
