@@ -2,7 +2,8 @@
 // webhook signature. Used by the server functions and the webhook route; tested in mercadopago.test.ts.
 
 export type MpMode = "teste" | "producao";
-export const mpMode = (v: string | undefined): MpMode => (v?.trim().toLowerCase() === "producao" ? "producao" : "teste");
+export const mpMode = (v: string | undefined): MpMode =>
+  ((v ?? "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "") === "producao" ? "producao" : "teste");
 
 /** Body of POST /v1/orders for one Pix payment. In test mode the payer is named APRO so the sandbox approves it. */
 export function pixOrderBody(o: { reference: string; amount: number; description: string; email: string | null; name: string | null; mode: MpMode }) {

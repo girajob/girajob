@@ -1373,6 +1373,13 @@
       "when": 1797374121604,
       "tag": "0195_apply_pending_0194",
       "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1797374122604,
+      "tag": "0196_pix_teste_fora",
+      "breakpoints": true
     }
   ]
 }
