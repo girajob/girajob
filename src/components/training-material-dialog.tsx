@@ -21,7 +21,7 @@ type SaveTrainingArgs = Omit<Database["public"]["Functions"]["save_training_mate
   _url: string | null;
   _job: string | null;
 };
-const trainingRpc = supabase.rpc as unknown as (
+const trainingRpc = supabase.rpc.bind(supabase) as unknown as (
   name: "save_training_material", args: SaveTrainingArgs,
 ) => ReturnType<typeof supabase.rpc<"save_training_material">>;
 
