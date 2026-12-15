@@ -100,7 +100,8 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
 }
 
 /** Days of a several-day event: same hours every day, from `date` to `lastDate` (inclusive). Max 31 days. */
-export function multiDayShifts(date: string, start: string, end: string, lastDate: string) {
+/** Days of a several-day event. perDay[i] (optional) gives day i its own start/end ("HH:MM"); missing = the main hours. */
+export function multiDayShifts(date: string, start: string, end: string, lastDate: string, perDay: ({ start: string; end: string } | undefined)[] = []) {
   if (!date || !start || !end || !lastDate) return { days: [] as { starts_at: string; ends_at: string }[], problem: "Informe o primeiro e o último dia" };
   const first = new Date(`${date}T12:00:00`), last = new Date(`${lastDate}T12:00:00`);
   const count = Math.round((last.getTime() - first.getTime()) / 86_400_000) + 1;
@@ -109,7 +110,8 @@ export function multiDayShifts(date: string, start: string, end: string, lastDat
   const days = Array.from({ length: count }, (_, i) => {
     const d = new Date(first.getTime() + i * 86_400_000);
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const s = buildShift(iso, start, end);
+    const own = perDay[i];
+    const s = buildShift(iso, own?.start || start, own?.end || end);
     return { starts_at: s.starts_at.toISOString(), ends_at: s.ends_at.toISOString() };
   });
   return { days, problem: null as string | null };

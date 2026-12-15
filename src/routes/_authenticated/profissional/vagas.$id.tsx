@@ -21,6 +21,8 @@ import { kmBetween, kmText, needsTravel, parseOutsideRadius, radiusOf } from "@/
 import { useHere } from "@/lib/here";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { rolesForProfile, roleIsFull } from "@/lib/role-candidates";
+import { EventDaysCard, useEventDays } from "@/components/event-days";
+import { daysSummary } from "@/lib/event-days";
 import { conflictSummary, findDayConflict, isLateCancellation, parseDayConflict, type DayConflict } from "@/lib/day-conflict";
 
 export const Route = createFileRoute("/_authenticated/profissional/vagas/$id")({
@@ -63,6 +65,7 @@ function JobDetail() {
   const [forceTravel, setForceTravel] = useState<{ km: number; radius: number } | null>(null);
   const [roleId, setRoleId] = useState("");
   const selectedRole = roles.data?.find((r) => r.id === roleId);
+  const eventDays = useEventDays(id, (roles.data ?? []).map((r) => r.id));
   const [conflict, setConflict] = useState<DayConflict | null>(null);
   const [confirming, setConfirming] = useState(false);
 
@@ -219,11 +222,16 @@ function JobDetail() {
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4 rounded-2xl border bg-card p-4 shadow-card">
-        <Info icon={CalendarDays} label="Quando" value={fmtDate(j.starts_at)} />
-        <Info icon={Clock} label="Horário do evento" value={`${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)}`} />
+        <Info icon={CalendarDays} label="Quando" value={daysSummary(eventDays.days) ?? fmtDate(j.starts_at)} />
+        <Info icon={Clock} label="Horário do evento" value={eventDays.multi ? "Veja cada dia abaixo" : `${fmtTime(j.starts_at)} às ${fmtTime(j.ends_at)}`} />
         <Info icon={MapPin} label="Onde" value={`${j.city}/${j.state}`} />
-        <Info icon={Wallet} label={roles.data && roles.data.length > 1 ? "Diárias" : "Diária"} value={payText} />
+        <Info icon={Wallet} label={eventDays.multi ? "Diária (por dia)" : roles.data && roles.data.length > 1 ? "Diárias" : "Diária"} value={payText} />
       </div>
+      {eventDays.multi && (
+        <EventDaysCard days={eventDays.days} roleDays={eventDays.roleDays} roleId={selectedRole?.id ?? (roles.data?.length === 1 ? roles.data[0]!.id : null)}
+          roleLabel={selectedRole?.label ?? null}
+          pay={selectedRole ? Number(selectedRole.pay_amount) : pays.length && Math.min(...pays) === Math.max(...pays) ? pays[0] : null} />
+      )}
       {noFee.data && <p className="rounded-2xl bg-success-soft px-4 py-2.5 text-sm font-bold text-success">Sem taxa da GiraJob neste evento: a diária é toda sua.</p>}
       {app && <JobTimeHistory jobId={j.id} />}
       {!accepting && !app && <p role="status" className="rounded-2xl bg-muted p-4 text-sm font-semibold">Esta vaga não está mais aceitando candidaturas.</p>}
