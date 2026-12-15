@@ -6288,11 +6288,6 @@ export type Database = {
           returned_at: string
         }[]
       }
-      admin_event_process: { Args: { _days?: number }; Returns: Json }
-      admin_feature_usage: {
-        Args: { _days?: number }
-        Returns: { companies: number; feature: string; last_at: string; uses: number }[]
-      }
       my_kit_pending: {
         Args: Record<PropertyKey, never>
         Returns: {
