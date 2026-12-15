@@ -1,10 +1,11 @@
 import { KitDialog, KitPill, useJobKitBoard } from "@/components/job-kit";
+import { CloseRegisterDialog, useJobRegister } from "@/components/register-closing";
 import type { KitLine } from "@/lib/kit";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Package, Printer, ScanFace, ScanLine, X } from "lucide-react";
+import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Package, Printer, ScanFace, ScanLine, X, Calculator } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ExitDialog } from "@/components/early-exit";
 import { useJobTraining } from "@/components/team-training";
@@ -73,6 +74,15 @@ function Gate() {
     return { n: cur.day_no, total: d.length, label: new Date(cur.starts_at).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }) };
   })();
   const [kitFor, setKitFor] = useState<Row | null>(null);
+  const register = useJobRegister(job);
+  const [cashFor, setCashFor] = useState<Row | null>(null);
+  /** null = this person does not close a register here (or this user cannot); "none" = not closed today yet. */
+  const registerStatus = (booking: string): string | null => {
+    const reg = register.data;
+    const person = reg?.can_close ? reg.people.find((p) => p.booking_id === booking) : undefined;
+    if (!reg || !person) return null;
+    return reg.closings.find((c) => c.booking_id === booking && c.day_no === person.day_no)?.status ?? "none";
+  };
   const leaveRequests = useQuery({
     queryKey: ["job-leave-requests", job],
     queryFn: async () => {
@@ -211,7 +221,7 @@ function Gate() {
       </div>
 
       <ul className="divide-y rounded-2xl border bg-card">
-        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} training={training.data?.find((t) => t.booking_id === r.booking_id)} kit={kitBoard.data?.get(r.booking_id)} onKit={() => setKitFor(r)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
+        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => void checkOut(r)} onEarly={() => setLeaving(r)} training={training.data?.find((t) => t.booking_id === r.booking_id)} kit={kitBoard.data?.get(r.booking_id)} onKit={() => setKitFor(r)} register={registerStatus(r.booking_id)} onCash={() => setCashFor(r)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
         {!list.length && <li className="p-4 text-sm text-muted-foreground">Ninguém neste filtro.</li>}
       </ul>
 
@@ -220,6 +230,11 @@ function Gate() {
       {faceScan && <FaceScanner job={job} onClose={() => setFaceScan(false)} onFound={(f) => { setFaceScan(false); setFound(f); }} />}
       {scan && <Scanner onClose={() => setScan(false)} onRead={(v) => { setScan(false); void identify(v); }} />}
       {found && <ConfirmPerson found={found} busy={busy} onYes={() => void confirmEntry()} onNo={() => void refuse()} onClose={() => setFound(null)} />}
+      {cashFor && register.data && (() => {
+        const person = register.data.people.find((p) => p.booking_id === cashFor.booking_id);
+        const change = (kitBoard.data?.get(cashFor.booking_id) ?? []).filter((l) => l.kind === "valor").reduce((s, l) => s + Number(l.amount ?? 0), 0);
+        return person ? <CloseRegisterDialog jobId={job} person={person} reg={register.data} change={change} onClose={() => setCashFor(null)} /> : null;
+      })()}
       {kitFor && <KitDialog jobId={job} person={kitFor} lines={kitBoard.data?.get(kitFor.booking_id) ?? []} onClose={() => setKitFor(null)} />}
       {leaving && <ExitDialog bookingId={leaving.booking_id} name={leaving.name} jobId={job} onClose={() => { setLeaving(null); refresh(); void qc.invalidateQueries({ queryKey: ["job-leave-requests", job] }); }} />}
       {manual && <ManualEntry row={manual} onClose={() => setManual(null)} onDone={() => { setOk({ name: manual.name, at: new Date().toISOString() }); setManual(null); refresh(); }} />}
@@ -236,7 +251,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
   );
 }
 
-function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, kit, onKit }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined; kit?: KitLine[] | undefined; onKit: () => void }) {
+function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, kit, onKit, register, onCash }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined; kit?: KitLine[] | undefined; onKit: () => void; register: string | null; onCash: () => void }) {
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   return (
@@ -263,6 +278,7 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
         <div className="flex w-full flex-wrap items-center justify-end gap-2 empty:hidden">
           {!r.checked_in_at && <Button size="sm" variant="outline" onClick={onManual}>Entrada manual</Button>}
           {kit?.length && (r.checked_in_at || r.arrived_at) ? <Button size="sm" variant="outline" onClick={onKit} aria-label={`Kit de ${r.name}`}><Package /> Kit</Button> : null}
+          {register && r.checked_in_at ? <Button size="sm" variant={register === "none" || register === "contestado" ? "outline" : "ghost"} onClick={onCash} aria-label={`Fechar caixa de ${r.name}`}><Calculator /> {register === "none" ? "Caixa" : register === "contestado" ? "Caixa contestado" : register === "aceito" ? "Caixa aceito" : "Caixa fechado"}</Button> : null}
           {r.checked_in_at && !r.checked_out_at && <Button size="sm" variant="ghost" onClick={onOut} aria-label={`Registrar saída de ${r.name}`}><Exit /> Saída</Button>}
           {r.checked_in_at && !r.checked_out_at && <button type="button" onClick={onEarly} className={cn("min-h-9 px-1 text-xs font-semibold text-destructive underline", leaveNote !== null && "rounded-lg bg-destructive px-2 py-1.5 text-destructive-foreground no-underline")} aria-label={`Saída antes do fim de ${r.name}`}>Antes do fim</button>}
         </div>

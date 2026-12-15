@@ -1,4 +1,5 @@
 import { MyKitButton, useMyKitPending } from "@/components/my-kit";
+import { MyRegisterButton, useMyRegisterPending } from "@/components/register-closing";
 import { bookingDone } from "@/lib/hired";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -56,6 +57,7 @@ function Agenda() {
     },
   });
   const kitPending = useMyKitPending();
+  const registerPending = useMyRegisterPending();
   const calls = useQuery({ ...myWaitlistQuery, refetchInterval: 60_000 });
   const openCalls = (calls.data ?? []).filter((w) => w.status === "chamado" && w.expires_at && new Date(w.expires_at) > new Date());
   async function showQr(id: string) {
@@ -115,6 +117,7 @@ function Agenda() {
                       </Link>
                     )}
                     {kitPending.data?.get(b.id) ? <MyKitButton bookingId={b.id} pending={kitPending.data.get(b.id)!} /> : null}
+                    {registerPending.data?.get(b.id) ? <MyRegisterButton bookingId={b.id} /> : null}
                     <ProCheckin booking={b} />
                     {b.status === "confirmed" && !b.checked_in_at && !b.arrived_at && <CannotGoButton booking={{ id: b.id, starts_at: b.starts_at, ends_at: b.ends_at, title: b.jobs?.title ?? "Trabalho" }} />}
                     {["confirmed", "completed"].includes(b.status) && new Date(b.starts_at) <= now && (

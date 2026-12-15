@@ -1,6 +1,6 @@
 // Company team access and the gate (portaria): pure helpers (tested).
 
-export type Perm = "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias";
+export type Perm = "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "caixa";
 
 export const PERMS: { id: Perm; label: string; what: string; soon?: boolean }[] = [
   { id: "portaria", label: "Check-in e portaria", what: "Ler QR ou código, conferir a foto, entrada e saída, imprimir a lista" },
@@ -8,10 +8,12 @@ export const PERMS: { id: Perm; label: string; what: string; soon?: boolean }[] 
   { id: "vagas", label: "Criar e editar vagas", what: "Publicar, contratar e chamar reserva" },
   { id: "financeiro", label: "Financeiro", what: "Diárias, pagamentos, bônus e vendas do evento" },
   { id: "ocorrencias", label: "Ocorrências", what: "Registrar e responder ocorrências e elogios" },
+  { id: "caixa", label: "Fechar caixa", what: "Na saída, digitar quanto cada caixa vendeu por forma de pagamento (use junto com Check-in e portaria)" },
 ];
 
 export const PRESETS: { id: string; label: string; hint: string; perms: Perm[] }[] = [
   { id: "portaria", label: "Portaria", hint: "Check-in", perms: ["portaria"] },
+  { id: "portaria_caixa", label: "Portaria e caixa", hint: "Check-in e fechamento de caixa", perms: ["portaria", "caixa"] },
   { id: "gerente", label: "Gerente", hint: "Tudo, menos financeiro", perms: ["portaria", "listas", "vagas", "ocorrencias"] },
   { id: "financeiro", label: "Financeiro", hint: "Pagamentos e listas", perms: ["listas", "financeiro"] },
 ];
