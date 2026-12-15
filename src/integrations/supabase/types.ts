@@ -1251,6 +1251,50 @@ export type Database = {
           },
         ]
       }
+      company_plan_requests: {
+        Row: {
+          company_id: string
+          plan_id: string
+          requested_at: string
+          requested_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          plan_id: string
+          requested_at?: string
+          requested_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          plan_id?: string
+          requested_at?: string
+          requested_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_plan_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_plan_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_plan_requests_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_rating_access: {
         Row: {
           company_id: string
@@ -4985,6 +5029,14 @@ export type Database = {
           submitted_at: string
         }[]
       }
+      admin_plan_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_id: string
+          plan_name: string
+          requested_at: string
+        }[]
+      }
       admin_plans: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6418,6 +6470,7 @@ export type Database = {
         }[]
       }
       my_open_fees: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_plan_request: { Args: { _company: string }; Returns: Json }
       my_referral_code: { Args: Record<PropertyKey, never>; Returns: string }
       my_referrals: {
         Args: Record<PropertyKey, never>
@@ -6591,6 +6644,10 @@ export type Database = {
         Returns: string
       }
       payment_thread: { Args: { _payment: string }; Returns: Json }
+      plan_start_internal: {
+        Args: { _by: string; _company: string; _plan: string }
+        Returns: undefined
+      }
       portaria_board: {
         Args: { _job: string }
         Returns: {
