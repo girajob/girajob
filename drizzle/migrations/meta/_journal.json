@@ -1310,6 +1310,13 @@
       "when": 1797344373332,
       "tag": "0186_apply_pending_0185",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1797344374332,
+      "tag": "0187_avisos_por_email",
+      "breakpoints": true
     }
   ]
 }

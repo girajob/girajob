@@ -151,6 +151,8 @@ export function NoticeSettings({ audience }: { audience: "pro" | "company" | "ad
       </div>
       {kinds.includes("empresa_desistencia") && <p className="mt-2 text-xs text-muted-foreground">Desistências só vão para o WhatsApp quando faltar menos de 24 horas para o evento.</p>}
 
+      {audience !== "admin" && <EmailNotices on={(me.profile as { email_notices?: boolean | null } | null)?.email_notices !== false} email={me.user.email ?? null} />}
+
       <div className="mt-5 space-y-3 rounded-xl bg-muted p-4">
         <Field label="Número do WhatsApp" hint="Com DDD. Usamos o mesmo celular do seu cadastro.">
           <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" maxLength={20} inputMode="tel" />
@@ -167,5 +169,29 @@ export function NoticeSettings({ audience }: { audience: "pro" | "company" | "ad
       )}
       {pushState && pushState !== "on" && pushState !== "unsupported" && <div className="mt-4"><EnableNoticesCard /></div>}
     </section>
+  );
+}
+
+/** Important notices (approval, plan, payments, fees) also by e-mail; one switch for all of them. */
+function EmailNotices({ on, email }: { on: boolean; email: string | null }) {
+  const qc = useQueryClient();
+  const [value, setValue] = useState(on);
+  useEffect(() => setValue(on), [on]);
+  async function change(v: boolean) {
+    setValue(v);
+    const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+    const { error } = await rpc("set_my_email_notices", { _on: v });
+    if (error) { setValue(!v); toast.error(errMsg(error)); return; }
+    await qc.invalidateQueries({ queryKey: ["me"] });
+    toast.success(v ? "Avisos importantes também por e-mail" : "E-mails desligados");
+  }
+  return (
+    <div className="mt-5 flex items-start justify-between gap-4 rounded-xl border p-4">
+      <div className="min-w-0">
+        <p className="font-semibold">Avisos importantes por e-mail</p>
+        <p className="text-sm text-muted-foreground">Aprovação do cadastro, plano, pagamentos, cobranças e taxas{email ? `, para ${email}` : ""}.</p>
+      </div>
+      <Switch checked={value} onCheckedChange={change} aria-label="Avisos importantes por e-mail" />
+    </div>
   );
 }

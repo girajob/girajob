@@ -1,13 +1,14 @@
 import { whatsappNumber, whatsappTemplateFor } from "./kinds";
 import { notificationLink } from "./delivery-request";
+import { emailContent, validEmail } from "./email";
 
 export type Notice = {
   id: string; user_id: string; title: string; body: string | null; link: string | null;
-  kind: string | null; urgent: boolean; data: Record<string, unknown>;
+  kind: string | null; urgent: boolean; data: Record<string, unknown>; email?: boolean;
 };
 export type Subscription = { id: string; endpoint: string; p256dh: string; auth: string };
 export type Delivery = {
-  notification_id: string; channel: "push" | "whatsapp"; status: "enviado" | "falhou" | "sem_inscricao";
+  notification_id: string; channel: "push" | "whatsapp" | "email"; status: "enviado" | "falhou" | "sem_inscricao";
   error?: string | null; provider_message_id?: string | null; provider_status?: string | null;
 };
 export type PushPayload = { id: string; title: string; body: string; link: string; urgent: boolean };
@@ -22,6 +23,10 @@ export type DispatchDeps = {
   whatsapp: null | { send(to: string, template: string, params: string[]): Promise<{ messageId: string }> };
   record(row: Delivery): Promise<void>;
   appUrl: string;
+  /** Address and choice for the important notices by e-mail. Absent in old callers: no e-mail. */
+  emailRecipient?(userId: string): Promise<{ email: string | null; name: string | null; on: boolean }>;
+  /** null while the e-mail service is not configured. */
+  email?: null | { send(to: string, subject: string, html: string, text: string): Promise<{ id: string }> };
 };
 
 const text = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 500);
@@ -68,12 +73,24 @@ async function whatsapp(n: Notice, deps: DispatchDeps): Promise<Delivery | null>
   return { ...base, status: "enviado", provider_message_id: messageId, provider_status: "accepted" };
 }
 
+async function email(n: Notice, deps: DispatchDeps): Promise<Delivery | null> {
+  if (!n.email || !deps.emailRecipient) return null;
+  const base = { notification_id: n.id, channel: "email" as const };
+  const who = await deps.emailRecipient(n.user_id);
+  if (!who.on) return null;
+  if (!deps.email) return { ...base, status: "sem_inscricao", error: "E-mail ainda não configurado" };
+  if (!validEmail(who.email)) return { ...base, status: "sem_inscricao", error: "Sem e-mail válido" };
+  const c = emailContent(n, notificationLink(n.link, deps.appUrl), who.name);
+  const { id } = await deps.email.send(who.email!, c.subject, c.html, c.text);
+  return { ...base, status: "enviado", provider_message_id: id, provider_status: "accepted" };
+}
+
 /** Delivers one notice to every allowed channel. A failure in one channel never blocks the other. */
 export async function dispatchNotice(n: Notice, deps: DispatchDeps): Promise<Delivery[]> {
   const out: Delivery[] = [];
   let prefs = { push: true, whatsapp: true };
   try { prefs = await deps.prefs(n.user_id, n.kind); } catch { /* defaults: everything on */ }
-  const run = async (channel: "push" | "whatsapp", on: boolean, fn: () => Promise<Delivery | null>) => {
+  const run = async (channel: Delivery["channel"], on: boolean, fn: () => Promise<Delivery | null>) => {
     if (!on) return;
     let row: Delivery | null;
     try { row = await fn(); } catch (e) { row = { notification_id: n.id, channel, status: "falhou", error: text(e) }; }
@@ -83,5 +100,6 @@ export async function dispatchNotice(n: Notice, deps: DispatchDeps): Promise<Del
   };
   await run("push", prefs.push, () => push(n, deps));
   await run("whatsapp", prefs.whatsapp, () => whatsapp(n, deps));
+  await run("email", true, () => email(n, deps));
   return out;
 }
