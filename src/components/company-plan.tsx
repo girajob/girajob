@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 import { pixCopyPaste } from "@/lib/pix";
-import { CHARGE_LABEL, lockNote, nextEventNote, planSummary, type PlanStatus } from "@/lib/billing";
+import { CHARGE_LABEL, chargeText, lockNote, nextEventNote, planSummary, type PlanStatus } from "@/lib/billing";
 import { useCan, useMe } from "@/lib/session";
 
 export const planStatusQuery = (companyId: string) => ({
@@ -130,7 +130,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
           )}
           {s.kind !== "cortesia" && !!s.avulsa_price && (
             <Button variant="cta" size="sm" onClick={() => setBuying(true)}>
-              <CreditCard /> Comprar vaga avulsa
+              <CreditCard /> Comprar publicação avulsa
             </Button>
           )}
         </div>
@@ -156,13 +156,13 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
       {Number(s.credits) > 0 && (
         <p className="flex items-center gap-2 text-sm font-semibold text-primary">
           <CheckCircle2 className="size-4" /> {s.credits}{" "}
-          {Number(s.credits) === 1 ? "vaga avulsa disponível" : "vagas avulsas disponíveis"} para
+          {Number(s.credits) === 1 ? "publicação avulsa disponível" : "publicações avulsas disponíveis"} para
           publicar
         </p>
       )}
       {s.kind === "nenhum" && (
         <p className="rounded-xl bg-cta-soft p-3 text-sm font-semibold text-cta-ink">
-          Você ainda não tem plano. Para publicar, escolha um plano{s.avulsa_price ? " ou compre uma vaga avulsa" : ""}.
+          Você ainda não tem plano. Para publicar, escolha um plano{s.avulsa_price ? " ou compre uma publicação avulsa" : ""}.
         </p>
       )}
       {lock && <p className="text-xs text-muted-foreground">{lock}</p>}
@@ -186,12 +186,11 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
                 <div className="flex items-start gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">
-                      {c.description ?? CHARGE_LABEL[c.kind]}
+                      {CHARGE_LABEL[c.kind] ?? "Cobrança GiraJob"}
                     </span>
                     <span className="block text-xs text-muted-foreground">
                       {[
-                        // The kind is already in the title ("Evento além do plano: X"): don't repeat it.
-                        c.description?.startsWith(CHARGE_LABEL[c.kind] ?? "\u0000") ? null : CHARGE_LABEL[c.kind],
+                        chargeText(c.description),
                         c.due_date ? `vence ${fmtDate(c.due_date)}` : null,
                         `ref. ${c.reference}`,
                       ]
@@ -209,7 +208,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
                     onClick={() =>
                       setPaying({
                         id: c.id,
-                        label: c.description ?? CHARGE_LABEL[c.kind] ?? "Cobrança GiraJob",
+                        label: [CHARGE_LABEL[c.kind], chargeText(c.description)].filter(Boolean).join(": ") || "Cobrança GiraJob",
                       })
                     }
                   >
@@ -454,9 +453,9 @@ function BuyDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Comprar vagas avulsas</DialogTitle>
+          <DialogTitle>Comprar publicações avulsas</DialogTitle>
           <DialogDescription>
-            Cada vaga avulsa permite publicar 1 evento. Elas ficam liberadas assim que a GiraJob
+            Cada publicação avulsa permite publicar 1 evento. Elas ficam liberadas assim que a GiraJob
             confirmar o Pix.
           </DialogDescription>
         </DialogHeader>

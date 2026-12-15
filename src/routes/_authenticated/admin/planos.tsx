@@ -50,7 +50,7 @@ function Plans() {
   async function setPerEvent(on: boolean) {
     const { error } = await supabase.rpc("set_platform_setting", { _key: "planos_por_evento", _value: on });
     if (error) { toast.error(errMsg(error)); return; }
-    toast.success(on ? "Planos por evento e vaga avulsa voltaram a aparecer para as empresas" : "Planos por evento e vaga avulsa escondidos");
+    toast.success(on ? "Planos por evento e publicação avulsa voltaram a aparecer para as empresas" : "Planos por evento e publicação avulsa escondidos");
     void qc.invalidateQueries({ queryKey: ["events-plans-on"] });
   }
   const edit = (p?: Plan) => setForm(p ? { id: p.id, name: p.name, kind: p.kind, unit: p.unit ?? "eventos", price: moneyText(p.price), events: String(p.events_per_month ?? ""), extra: moneyText(p.extra_event_price), min_months: String(p.min_months), public: p.public, active: p.active, description: p.description ?? "" }
@@ -74,7 +74,7 @@ function Plans() {
         action={<Button variant="cta" onClick={() => edit()}><Plus /> Novo plano</Button>} />
       <label className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-card p-4 text-sm shadow-card">
         <Switch className="mt-0.5" checked={perEvent.data ?? false} disabled={perEvent.isLoading} onCheckedChange={(v) => void setPerEvent(v)} />
-        <span><strong className="block">Oferecer planos por evento e vaga avulsa</strong>
+        <span><strong className="block">Oferecer planos por evento e publicação avulsa</strong>
           <span className="text-muted-foreground">Desligado: as empresas só veem os planos por pessoa contratada. Os planos por evento continuam valendo para quem já tem.</span></span>
       </label>
       <AdminPackages />

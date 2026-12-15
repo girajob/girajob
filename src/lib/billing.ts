@@ -13,7 +13,7 @@ export type PlanStatus = {
 };
 
 export const CHARGE_LABEL: Record<string, string> = {
-  plano_mensal: "Mensalidade", vaga_avulsa: "Vagas avulsas", excedente: "Além do plano", deposito: "Depósito para a GiraJob pagar a equipe", taxa: "Taxa GiraJob", pacote_pessoas: "Pacote de pessoas", pessoas_extras: "Pessoas além do saldo",
+  plano_mensal: "Mensalidade", vaga_avulsa: "Publicações avulsas", excedente: "Publicação extra", deposito: "Depósito para a GiraJob pagar a equipe", taxa: "Taxa GiraJob", pacote_pessoas: "Pacote de pessoas", pessoas_extras: "Pessoas além do saldo",
 };
 
 const n = (v: unknown) => Number(v ?? 0) || 0;
@@ -56,4 +56,13 @@ export function lockNote(lockedUntil: string | null, now = new Date()) {
 /** Price per person inside the plan (monthly fee ÷ people included); null when nothing is included. */
 export function perPerson(p: { price: number; events: number | null }) {
   return n(p.events) > 0 ? Math.round((n(p.price) / n(p.events)) * 100) / 100 : null;
+}
+
+/** Charge description without the kind repeated, in today's words: "Evento além do plano: Feira" → "Feira"; "5 vagas avulsas" → "5 publicações avulsas". */
+export function chargeText(description: string | null | undefined): string | null {
+  if (!description) return null;
+  return description
+    .replace(/^Evento além do plano:\s*/i, "")
+    .replace(/\b(\d+) vagas avulsas\b/i, "$1 publicações avulsas")
+    .replace(/\b1 vaga avulsa\b/i, "1 publicação avulsa");
 }
