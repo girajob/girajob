@@ -5714,6 +5714,15 @@ export type Database = {
         }[]
       }
       job_applicants_with_role: { Args: { _job: string }; Returns: Json[] }
+      job_cancel_info: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          cancel_reason: string
+          cancelled_at: string
+          late_cancellation: boolean
+        }[]
+      }
       job_checkin_board: {
         Args: { _job: string; _now?: string }
         Returns: {
