@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { mpMode, pixOrderBody, readOrder, type MpOrder } from "./mercadopago";
+import { mpMode, pixOrderBody, readBrCode, readOrder, type MpOrder } from "./mercadopago";
 
 // Pix paid TO GiraJob through Mercado Pago. The amount always comes from the database (RPC run as the signed-in person),
 // the token never leaves the server, and "paid" is only ever decided by reading the order back from Mercado Pago.
@@ -130,7 +130,17 @@ export const mpDiagnostics = createServerFn({ method: "POST" })
         else account = { testUser: /^TEST/i.test(me.nickname ?? "") || (me.tags ?? []).includes("test_user"), site: me.site_id ?? null };
       } catch (e) { accountError = e instanceof Error ? e.message : String(e); }
     }
+    // The last Pix code made, read back (who receives it, from which environment) and its order status at Mercado Pago.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: lastRow } = await supabaseAdmin.from("mp_charges").select("created_at, status, mp_order_id, mp_status, qr_code, ticket_url, amount, error")
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const last = lastRow ? {
+      at: lastRow.created_at, status: lastRow.status, mpStatus: lastRow.mp_status, amount: Number(lastRow.amount), error: lastRow.error,
+      code: readBrCode(lastRow.qr_code), ticketHost: lastRow.ticket_url ? new URL(lastRow.ticket_url).host : null,
+      sandbox: /sandbox|test/i.test(`${lastRow.ticket_url ?? ""} ${lastRow.qr_code ?? ""}`),
+    } : null;
     return {
+      last,
       modeSet: rawMode !== undefined,
       modeValue: rawMode === undefined ? null : rawMode.slice(0, 20),
       mode: mpMode(rawMode),
