@@ -201,6 +201,8 @@ export type Database = {
           created_by: string
           note: string | null
           pct: number | null
+          sales_amount: number | null
+          source: string
           updated_at: string
         }
         ComputedFields: never
@@ -212,6 +214,8 @@ export type Database = {
           created_by?: string
           note?: string | null
           pct?: number | null
+          sales_amount?: number | null
+          source?: string
           updated_at?: string
         }
         Update: {
@@ -222,6 +226,8 @@ export type Database = {
           created_by?: string
           note?: string | null
           pct?: number | null
+          sales_amount?: number | null
+          source?: string
           updated_at?: string
         }
         Relationships: [
@@ -362,6 +368,36 @@ export type Database = {
             columns: ["item_id"]
             isOneToOne: false
             referencedRelation: "job_kit_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_sales: {
+        Row: {
+          amount: number
+          booking_id: string
+          set_at: string
+          set_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          booking_id: string
+          set_at?: string
+          set_by?: string | null
+        }
+        Update: {
+          amount?: number
+          booking_id?: string
+          set_at?: string
+          set_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_sales_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
             referencedColumns: ["id"]
           },
         ]
@@ -1802,6 +1838,7 @@ export type Database = {
       job_roles: {
         Row: {
           category_id: string | null
+          commission_pct: number | null
           created_at: string
           entry_time: string | null
           id: string
@@ -1813,6 +1850,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category_id?: string | null
+          commission_pct?: number | null
           created_at?: string
           entry_time?: string | null
           id?: string
@@ -1823,6 +1861,7 @@ export type Database = {
         }
         Update: {
           category_id?: string | null
+          commission_pct?: number | null
           created_at?: string
           entry_time?: string | null
           id?: string
@@ -5008,6 +5047,10 @@ export type Database = {
         Args: { _exclude?: string; _job: string; _pro: string }
         Returns: Json
       }
+      apply_commissions: {
+        Args: { _booking?: string; _job: string }
+        Returns: number
+      }
       apply_to_job: {
         Args: { _job: string; _message?: string }
         Returns: string
@@ -5095,6 +5138,7 @@ export type Database = {
         Returns: Json
       }
       blocked_by_company: { Args: { _company: string }; Returns: boolean }
+      booking_sales_total: { Args: { _booking: string }; Returns: number }
       booking_training: {
         Args: { _booking: string }
         Returns: {
@@ -5547,6 +5591,19 @@ export type Database = {
           role_label: string
           starts_at: string
           status: string
+        }[]
+      }
+      job_commissions: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          commission: number
+          commission_pct: number
+          manual: boolean
+          name: string
+          role_label: string
+          sales: number
+          typed: number
         }[]
       }
       job_confirmations: {
@@ -6646,6 +6703,10 @@ export type Database = {
           _pct?: number
         }
         Returns: undefined
+      }
+      set_booking_sales: {
+        Args: { _amount: number; _booking: string }
+        Returns: number
       }
       set_company_blocked: {
         Args: { _blocked: boolean; _company: string; _reason?: string }

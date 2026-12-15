@@ -1177,6 +1177,13 @@
       "when": 1797294709774,
       "tag": "0167_comissao_por_cargo",
       "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "7",
+      "when": 1797296454112,
+      "tag": "0168_apply_pending_0167",
+      "breakpoints": true
     }
   ]
 }
