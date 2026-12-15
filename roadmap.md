@@ -1,3 +1,7 @@
+# Leitura de QR na portaria (0194)
+- [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
+- [x] Confirmar portaria_identify e attendance_list como VOLATILE, com permissões preservadas; compilação e 7 testes existentes passaram.
+
 # Prazo da taxa (0192)
 - [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
 - [x] Confirmar prazo padrão de 3 dias, candidaturas bloqueadas somente por taxas vencidas, vencimentos em my_open_fees e aviso com data; entrada mantém a regra anterior.

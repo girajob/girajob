@@ -1366,6 +1366,13 @@
       "when": 1797372263623,
       "tag": "0194_portaria_ler_qr",
       "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1797374121604,
+      "tag": "0195_apply_pending_0194",
+      "breakpoints": true
     }
   ]
 }
