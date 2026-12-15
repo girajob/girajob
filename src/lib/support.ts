@@ -45,7 +45,7 @@ export const FAQ: Record<Audience, { q: string; a: string }[]> = {
   company: [
     { q: "Por que minha vaga está em análise?", a: "A GiraJob confere as vagas novas em até 12 horas antes de entrarem no ar. Você recebe um aviso quando for aprovada." },
     { q: "Como dou acesso para minha equipe?", a: "Em Acessos da equipe você cria um login para cada pessoa e escolhe o que ela pode fazer (portaria, listas, vagas, financeiro, ocorrências)." },
-    { q: "Como pago a equipe?", a: "Em Pagamentos você vê quem trabalhou, copia o Pix de cada pessoa e marca como pago. Nos eventos pagos pela GiraJob, você faz um depósito só." },
+    { q: "Como pago a equipe?", a: "Em Pagamentos você vê quem trabalhou, copia o Pix de cada pessoa e marca como pago." },
   ],
 };
 

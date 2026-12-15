@@ -19,8 +19,8 @@ export type Closing = {
   status: "aguardando" | "aceito" | "contestado";
   answer_note: string | null;
 };
-export type RegisterPerson = { booking_id: string; name: string; role_label: string; checked_in_at: string | null; day_no: number };
-export type JobRegister = { methods: string[]; can_close: boolean; roles: string[]; people: RegisterPerson[]; closings: Closing[] };
+export type RegisterPerson = { booking_id: string; name: string; role_label: string; checked_in_at: string | null; day_no: number; change?: number };
+export type JobRegister = { methods: string[]; can_close: boolean; can_type?: boolean; roles: string[]; people: RegisterPerson[]; closings: Closing[] };
 
 const CASH = ["dinheiro", "especie", "em especie", "dinheiro em especie"];
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();

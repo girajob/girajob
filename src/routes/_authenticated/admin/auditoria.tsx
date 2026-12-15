@@ -68,6 +68,20 @@ function Auditoria() {
     toast.success(on ? "Esta empresa passa a ver a nota exata dos profissionais" : "Esta empresa volta a ver só o selo");
     void qc.invalidateQueries({ queryKey: ["admin-company-ratings-access"] });
   }
+  const faceAccess = useQuery({
+    queryKey: ["admin-company-face-access"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_company_face_access");
+      if (error) throw error;
+      return new Set((data ?? []).map((x) => x.company_id));
+    },
+  });
+  async function setFace(companyId: string, on: boolean) {
+    const { error } = await supabase.rpc("admin_set_company_face", { _company: companyId, _on: on });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(on ? "Esta empresa pode usar a entrada pelo rosto" : "Entrada pelo rosto desligada (saiu dos eventos abertos)");
+    void qc.invalidateQueries({ queryKey: ["admin-company-face-access"] });
+  }
   const [planFor, setPlanFor] = useState<{ id: string; name: string } | null>(null);
   const trusted = useQuery({
     queryKey: ["admin-trusted-companies"],
@@ -189,6 +203,11 @@ function Auditoria() {
                         <Switch checked={ratingAccess.data?.has(c.company_id) ?? false} disabled={!ratingAccess.data}
                           onCheckedChange={(v) => void setRatings(c.company_id, v)} />
                         Vê a nota exata dos profissionais
+                      </label>
+                      <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                        <Switch checked={faceAccess.data?.has(c.company_id) ?? false} disabled={!faceAccess.data}
+                          onCheckedChange={(v) => void setFace(c.company_id, v)} />
+                        Entrada pelo rosto
                       </label>
                       {c.blocked ? (
                         <Button variant="outline" size="sm" disabled={busy} onClick={() => setBlocked(c.company_id, false)}>

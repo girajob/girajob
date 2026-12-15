@@ -169,10 +169,11 @@ function MethodsEditor({ jobId, methods, onClose }: { jobId: string; methods: st
 }
 
 /** Gate: type one person's closing for today. */
-export function CloseRegisterDialog({ jobId, person, reg, change, onClose }: {
-  jobId: string; person: RegisterPerson; reg: JobRegister; change: number; onClose: () => void;
+export function CloseRegisterDialog({ jobId, person, reg, change: changeProp, onClose }: {
+  jobId: string; person: RegisterPerson; reg: JobRegister; change?: number; onClose: () => void;
 }) {
   const qc = useQueryClient();
+  const change = Number(changeProp ?? person.change ?? 0);
   const prev = reg.closings.filter((c) => c.booking_id === person.booking_id && c.day_no === person.day_no)[0];
   const [typed, setTyped] = useState<Record<string, string>>(() =>
     Object.fromEntries((prev?.amounts ?? []).filter((l) => Number(l.amount) > 0).map((l) => [l.method, String(l.amount).replace(".", ",")])));
@@ -195,8 +196,9 @@ export function CloseRegisterDialog({ jobId, person, reg, change, onClose }: {
     });
     setBusy(false);
     if (error) { toast.error(errMsg(error)); return; }
-    toast.success(`Caixa de ${person.name.split(" ")[0]} fechado: ${money(t.total)}. Ele vai aceitar no app.`);
-    void qc.invalidateQueries({ queryKey: ["job-register", jobId] });
+    toast.success(`Vendas de ${person.name.split(" ")[0]}: ${money(t.total)}. A pessoa confere no app.`);
+    for (const key of ["job-register", "job-commissions"]) void qc.invalidateQueries({ queryKey: [key, jobId] });
+    void qc.invalidateQueries({ queryKey: ["payment-board"] });
     onClose();
   }
 

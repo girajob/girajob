@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +16,15 @@ export function CheckinMethods({ jobId, methods, gate }: { jobId: string; method
   const qc = useQueryClient();
   const [on, setOn] = useState<string[]>(methods);
   const [gateOn, setGateOn] = useState(gate);
+  // Face entry is offered only to companies the GiraJob admin turned it on for.
+  const face = useQuery({
+    queryKey: ["job-face-enabled", jobId],
+    queryFn: async () => {
+      const { data } = await supabase.rpc("job_face_enabled", { _job: jobId });
+      return data === true;
+    },
+  });
+  const options = OPTIONS.filter((o) => o.id !== "rosto" || face.data);
   async function flipGate() {
     const next = !gateOn;
     setGateOn(next);
@@ -39,8 +48,8 @@ export function CheckinMethods({ jobId, methods, gate }: { jobId: string; method
           <span className="text-muted-foreground">{gateOn ? "O \"Cheguei\" do celular só marca a chegada (e o horário, para o atraso). A entrada para trabalhar é confirmada na portaria." : "Sem portaria: o \"Cheguei\" do celular já vale como entrada."}</span></span>
       </label>
       <p className="text-sm text-muted-foreground">Entrada manual com RG ou CNH fica sempre disponível para a portaria.</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        {OPTIONS.map((o) => {
+      <div className={cn("mt-3 grid gap-2", options.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+        {options.map((o) => {
           const active = on.includes(o.id);
           return (
             <label key={o.id} className={cn("flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border-2 p-3", active ? "border-primary bg-primary-soft" : "border-border")}>

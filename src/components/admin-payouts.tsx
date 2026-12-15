@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { HandCoins } from "lucide-react";
 import { toast } from "sonner";
+import { GIRAJOB_PAYS_ENABLED } from "@/lib/payments";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Spinner } from "@/components/gj";
@@ -39,6 +40,8 @@ export function GirajobPayouts() {
     for (const key of ["admin-girajob-payouts", "admin-payments", "admin-fin"]) qc.invalidateQueries({ queryKey: [key] });
   }
 
+  // "A GiraJob paga por mim" is hidden while it is not offered: the section shows only if some event still uses it.
+  if (!GIRAJOB_PAYS_ENABLED && !q.isLoading && !q.data?.length) return null;
   return (
     <section>
       <h2 className="mb-3 text-lg font-extrabold">Vagas pagas pela GiraJob</h2>

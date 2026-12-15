@@ -39,6 +39,7 @@ function Financeiro() {
   const f = q.data;
   const s = f ? monthSummary(f) : null;
   const own = f ? girajobCharges(f) : [];
+  const anyGirajob = !!f?.events.some((e) => e.payer === "girajob");
   const openCharges = own.filter((c) => c.status !== "paid");
   const paidCharges = own.filter((c) => c.status === "paid");
 
@@ -104,7 +105,7 @@ function Financeiro() {
               <div className="overflow-x-auto rounded-2xl border bg-card shadow-card">
                 <table className="w-full text-sm">
                   <thead className="bg-muted text-left text-xs uppercase text-muted-foreground">
-                    <tr><th className="p-3">Evento</th><th className="p-3">Quem paga</th><th className="p-3 text-right">Pessoas</th><th className="p-3 text-right">Custo</th><th className="p-3 text-right">Pago</th><th className="p-3">Situação</th></tr>
+                    <tr><th className="p-3">Evento</th>{anyGirajob && <th className="p-3">Quem paga</th>}<th className="p-3 text-right">Pessoas</th><th className="p-3 text-right">Custo</th><th className="p-3 text-right">Pago</th><th className="p-3">Situação</th></tr>
                   </thead>
                   <tbody>
                     {f.events.map((e) => {
@@ -115,7 +116,7 @@ function Financeiro() {
                             <Link to="/contratante/vagas/$id" params={{ id: e.job_id }} className="font-semibold hover:underline">{e.title}</Link>
                             <span className="block text-xs text-muted-foreground">{fmtDate(e.starts_at)}</span>
                           </td>
-                          <td className="p-3">{e.payer === "girajob" ? "GiraJob" : "Empresa"}</td>
+                          {anyGirajob && <td className="p-3">{e.payer === "girajob" ? "GiraJob" : "Empresa"}</td>}
                           <td className="p-3 text-right tabular-nums">{e.people}</td>
                           <td className="p-3 text-right font-semibold tabular-nums">{brl(e.cost)}</td>
                           <td className="p-3 text-right tabular-nums">{brl(e.paid)}</td>

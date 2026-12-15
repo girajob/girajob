@@ -149,7 +149,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
       )}
       {s.kind === "nenhum" && (
         <p className="rounded-xl bg-cta-soft p-3 text-sm font-semibold text-cta-ink">
-          Você ainda não tem plano. Para publicar, escolha um plano ou compre uma vaga avulsa.
+          Você ainda não tem plano. Para publicar, escolha um plano{s.avulsa_price ? " ou compre uma vaga avulsa" : ""}.
         </p>
       )}
       {lock && <p className="text-xs text-muted-foreground">{lock}</p>}

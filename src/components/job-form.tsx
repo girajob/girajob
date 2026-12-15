@@ -604,7 +604,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
         )}
       </Section>
 
-      <Section n={5} title="Quem paga os contratados?">
+      {!girajobPaysOff && <Section n={5} title="Quem paga os contratados?">
         <div className="grid gap-3 sm:grid-cols-2">
           <button type="button" onClick={() => setPayer("company")} disabled={payerLocked} aria-pressed={payer === "company"}
             className={`rounded-xl border-2 p-4 text-left text-sm transition disabled:cursor-not-allowed ${payer === "company" ? "border-primary bg-primary-soft" : "border-border bg-card"} ${payerLocked && payer !== "company" ? "opacity-50" : ""}`}>
@@ -626,9 +626,9 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             Após as contratações, a cobrança aparece na tela Pagamentos, com a chave Pix para transferir o valor à GiraJob.
           </p>
         )}
-      </Section>
+      </Section>}
 
-      <Section n={6} title="Detalhes" hint="Opcional, mas ajuda a atrair as pessoas certas.">
+      <Section n={girajobPaysOff ? 5 : 6} title="Detalhes" hint="Opcional, mas ajuda a atrair as pessoas certas.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Requisitos"><Textarea value={f.requirements} onChange={set("requirements")} maxLength={2000} placeholder="Ex.: experiência em festas grandes, roupa preta." /></Field>
           <Field label="Benefícios"><Textarea value={f.benefits} onChange={set("benefits")} maxLength={2000} placeholder="Ex.: alimentação no local, transporte na volta." /></Field>
