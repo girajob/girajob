@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { moneyNumber } from "@/lib/masks";
+import { MoneyInput } from "@/components/money-input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChartColumn, CircleDollarSign, LogIn, Plus, Trash2, TrendingDown, TrendingUp, Users } from "lucide-react";
@@ -49,7 +51,7 @@ function Relatorios() {
 
   async function addRevenue(e: React.FormEvent) {
     e.preventDefault();
-    const value = Number(amount.replace(",", "."));
+    const value = moneyNumber(amount);
     const { error } = await supabase.rpc("add_event_revenue", { _job: open!, _description: desc, _amount: value });
     if (error) { toast.error(errMsg(error)); return; }
     toast.success("Receita registrada");
@@ -129,7 +131,7 @@ function Relatorios() {
                     )}
                     <form onSubmit={addRevenue} className="flex flex-wrap items-end gap-2">
                       <Field label="Descrição"><Input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Bilheteria" maxLength={80} /></Field>
-                      <Field label="Valor (R$)"><Input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" inputMode="decimal" className="w-28" /></Field>
+                      <Field label="Valor (R$)"><MoneyInput value={amount} onValueChange={setAmount} className="w-32" /></Field>
                       <Button variant="cta" disabled={!desc.trim() || !amount.trim()}><Plus /> Adicionar</Button>
                     </form>
                   </div>

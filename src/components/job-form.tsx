@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { moneyNumber, moneyText } from "@/lib/masks";
+import { MoneyInput } from "@/components/money-input";
 import { LATE_TOLERANCE_MIN, retimeRoles, teamArrival } from "@/lib/arrival";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -573,7 +575,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
                         }} />
                     </Field>
                     <Field label="Pessoas"><Stepper label={name} value={r.positions} min={1} onChange={(v) => updRole(i, { positions: v })} /></Field>
-                    <Field label="Diária (R$)"><Input aria-label={`Diária de ${name}`} type="number" inputMode="decimal" min={0} step="0.01" placeholder="0,00" value={r.pay_amount || ""} onChange={(e) => updRole(i, { pay_amount: e.target.value === "" ? 0 : Number(e.target.value) })} /></Field>
+                    <Field label="Diária (R$)"><MoneyInput aria-label={`Diária de ${name}`} value={r.pay_amount ? moneyText(r.pay_amount) : ""} onValueChange={(v) => updRole(i, { pay_amount: Number.isNaN(moneyNumber(v)) ? 0 : moneyNumber(v) })} /></Field>
                     <Field label="Chega até"><Input aria-label={`${name} chega até`} type="time" value={r.entry_time} onChange={(e) => updRole(i, { entry_time: e.target.value })} /></Field>
                     <Field label="Comissão (%)" hint="Opcional: % sobre as vendas da pessoa, pago junto com a diária">
                       <Input aria-label={`Comissão de ${name} em porcentagem`} type="number" inputMode="decimal" min={0} max={50} step="0.5" placeholder="Ex.: 10"

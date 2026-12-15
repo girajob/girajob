@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { moneyText } from "@/lib/masks";
+import { MoneyInput } from "@/components/money-input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Calculator, Plus, Trash2 } from "lucide-react";
@@ -178,8 +180,8 @@ export function CloseRegisterDialog({ jobId, person, reg, change: changeProp, on
   const change = Number(changeProp ?? person.change ?? 0);
   const prev = reg.closings.filter((c) => c.booking_id === person.booking_id && c.day_no === person.day_no)[0];
   const [typed, setTyped] = useState<Record<string, string>>(() =>
-    Object.fromEntries((prev?.amounts ?? []).filter((l) => Number(l.amount) > 0).map((l) => [l.method, String(l.amount).replace(".", ",")])));
-  const [counted, setCounted] = useState(prev?.cash_counted != null ? String(prev.cash_counted).replace(".", ",") : "");
+    Object.fromEntries((prev?.amounts ?? []).filter((l) => Number(l.amount) > 0).map((l) => [l.method, moneyText(l.amount)])));
+  const [counted, setCounted] = useState(moneyText(prev?.cash_counted));
   const [note, setNote] = useState(prev?.note ?? "");
   const [busy, setBusy] = useState(false);
   const t = closingTotals(reg.methods, typed, change, counted);
@@ -221,7 +223,7 @@ export function CloseRegisterDialog({ jobId, person, reg, change: changeProp, on
             {reg.methods.map((m) => (
               <label key={m} className="flex items-center gap-3">
                 <span className="w-24 shrink-0 text-sm font-semibold">{m}</span>
-                <Input inputMode="decimal" placeholder="0,00" value={typed[m] ?? ""} onChange={(e) => setTyped({ ...typed, [m]: e.target.value })} className="text-right tabular-nums" />
+                <MoneyInput aria-label={m} value={typed[m] ?? ""} onValueChange={(v) => setTyped({ ...typed, [m]: v })} />
               </label>
             ))}
             <div className="flex justify-between rounded-xl bg-muted p-3 font-extrabold"><span>Total vendido</span><span className="tabular-nums">{money(t.total)}</span></div>
@@ -232,7 +234,7 @@ export function CloseRegisterDialog({ jobId, person, reg, change: changeProp, on
                 <div className="flex justify-between font-bold"><span>Deve voltar em dinheiro</span><span className="tabular-nums">{money(t.expected)}</span></div>
                 <label className="flex items-center gap-3 pt-1">
                   <span className="shrink-0 font-semibold">Dinheiro contado</span>
-                  <Input inputMode="decimal" placeholder="opcional" value={counted} onChange={(e) => setCounted(e.target.value)} className="text-right tabular-nums" />
+                  <MoneyInput aria-label="Dinheiro contado" placeholder="opcional" value={counted} onValueChange={setCounted} />
                 </label>
                 {dif && <div className={cn("rounded-lg px-2 py-1 font-bold", TONE[dif.tone])}>{dif.text}</div>}
               </div>

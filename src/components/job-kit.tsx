@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MoneyInput } from "@/components/money-input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Package, Plus, Trash2 } from "lucide-react";
@@ -465,13 +466,12 @@ export function KitDialog({
                   )}
                 </label>
                 {picked[l.item_id] && l.kind === "valor" && (
-                  <Input
+                  <MoneyInput
                     className="mt-2"
-                    inputMode="decimal"
-                    placeholder={returning ? "Valor devolvido (R$)" : "Valor entregue (R$)"}
+                    placeholder={returning ? "Valor devolvido" : "Valor entregue"}
                     aria-label={`Valor de ${l.label}`}
                     value={values[l.item_id] ?? ""}
-                    onChange={(e) => setValues((v) => ({ ...v, [l.item_id]: e.target.value }))}
+                    onValueChange={(nv) => setValues((v) => ({ ...v, [l.item_id]: nv }))}
                   />
                 )}
                 {picked[l.item_id] && l.kind !== "valor" && !returning && (

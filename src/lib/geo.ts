@@ -1,3 +1,4 @@
+import { moneyNumber } from "./masks";
 // Pure map and distance rules shared by Explorar, the job form and tests.
 import { haversineKm } from "@/lib/jobs";
 import { toDateInput } from "@/lib/format";
@@ -25,7 +26,7 @@ export function matchesFilters(j: Filterable, km: number | null, f: ExploreFilte
     (!f.cat || j.category_id === f.cat || (j.roleCategoryIds ?? []).includes(f.cat)) &&
     (!f.city || j.city.toLowerCase().includes(f.city.toLowerCase())) &&
     (!f.date || toDateInput(j.starts_at) === f.date) &&
-    (!f.minPay || Number(j.pay_amount) >= Number(f.minPay)) &&
+    (!f.minPay || Number(j.pay_amount) >= (moneyNumber(f.minPay) || 0)) &&
     (!f.maxKm || (km != null && km <= Number(f.maxKm)))
   );
 }
