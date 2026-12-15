@@ -22,7 +22,7 @@ import { useHere } from "@/lib/here";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { rolesForProfile, roleIsFull } from "@/lib/role-candidates";
 import { EventDaysCard, useEventDays } from "@/components/event-days";
-import { daysSummary } from "@/lib/event-days";
+import { dayLines, daysSummary, payPerDayText } from "@/lib/event-days";
 import { conflictSummary, findDayConflict, isLateCancellation, parseDayConflict, type DayConflict } from "@/lib/day-conflict";
 
 export const Route = createFileRoute("/_authenticated/profissional/vagas/$id")({
@@ -299,10 +299,16 @@ function JobDetail() {
           {!!roles.data?.length && !chosenRole && <label className="space-y-2 text-sm font-semibold">Cargo<select aria-label="Cargo da candidatura" className="h-11 w-full rounded-lg border border-input bg-card px-3" value={roleId} onChange={(e) => setRoleId(e.target.value)}><option value="">Escolha o cargo…</option>{roles.data.map((r) => <option key={r.id} value={r.id}>{r.label} · {brl(r.pay_amount)}</option>)}</select></label>}
           <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted p-3 text-sm">
             {chosenRole && <div className="col-span-2"><div className="text-xs font-semibold text-muted-foreground">Cargo</div><div className="font-bold">{chosenRole.label}</div></div>}
-            <div><div className="text-xs font-semibold text-muted-foreground">Quando</div><div className="font-bold">{fmtDate(j.starts_at)}</div></div>
-            <div><div className="text-xs font-semibold text-muted-foreground">Chegue até</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)}</div><div className="text-xs text-muted-foreground">evento {fmtTime(j.starts_at)}–{fmtTime(j.ends_at)}</div></div>
-            <div><div className="text-xs font-semibold text-muted-foreground">Onde</div><div className="font-bold">{j.city}/{j.state}</div></div>
-            <div><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{brl(chosenRole?.pay_amount ?? j.pay_amount)}</div></div>
+            {eventDays.multi ? (
+              <div className="col-span-2 min-w-0"><div className="text-xs font-semibold text-muted-foreground">Quando</div><div className="font-bold">{daysSummary(eventDays.days)}</div>
+                <ul className="mt-1 space-y-0.5">{dayLines(eventDays.days, eventDays.roleDays, chosenRole?.id).map((l) => <li key={l.day_no}>{l.text}</li>)}</ul>
+              </div>
+            ) : (<>
+              <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Quando</div><div className="font-bold">{fmtDate(j.starts_at)}</div></div>
+              <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Chegue até</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)}</div><div className="text-xs text-muted-foreground">termina às {fmtTime(j.ends_at)}</div></div>
+            </>)}
+            <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Onde</div><div className="font-bold break-words">{j.city}/{j.state}</div></div>
+            <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{payPerDayText(Number(chosenRole?.pay_amount ?? j.pay_amount), eventDays.multi ? eventDays.days.length : 1, brl)}</div></div>
           </div>
           {travel && (
             <div className="space-y-2 rounded-xl border-2 border-cta bg-cta-soft p-3 text-sm text-cta-ink">
@@ -321,7 +327,7 @@ function JobDetail() {
             <li>2. Se ela escolher você, chega um aviso e o trabalho entra na sua Agenda.</li>
             <li>3. O endereço exato aparece depois da contratação.</li>
           </ul>
-          <DialogFooter><Button variant="cta" size="lg" className="w-full" disabled={busy || mine.isLoading || mine.isError || availability.isLoading || availability.isError || (!!roles.data?.length && (!selectedRole || roleIsFull(availability.data?.find((item) => item.job_role_id === selectedRole.id)?.filled ?? selectedRole.positions, selectedRole.positions)))} onClick={apply}>{busy ? "Enviando…" : travel && !travelOk ? `Confirme que estará em ${j.city}` : "Enviar candidatura"}</Button></DialogFooter>
+          <DialogFooter><Button variant="cta" size="lg" className="h-auto min-h-11 w-full whitespace-normal py-2.5" disabled={busy || mine.isLoading || mine.isError || availability.isLoading || availability.isError || (!!roles.data?.length && (!selectedRole || roleIsFull(availability.data?.find((item) => item.job_role_id === selectedRole.id)?.filled ?? selectedRole.positions, selectedRole.positions)))} onClick={apply}>{busy ? "Enviando…" : travel && !travelOk ? "Marque que estará na cidade" : "Enviar candidatura"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={!!conflict} onOpenChange={(o) => { if (!o && !busy) setConflict(null); }}>
