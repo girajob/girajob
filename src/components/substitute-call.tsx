@@ -240,20 +240,35 @@ export function SubstituteCalls({ jobId, canClose }: { jobId: string; canClose: 
         {q.data.map((c) => {
           const names = (Array.isArray(c.accepted) ? c.accepted : []) as { name: string | null }[];
           return (
-            <li key={c.call_id} className="flex flex-wrap items-center gap-2 rounded-xl border p-3 text-sm">
-              <span className="min-w-0 flex-1">
-                <strong>{c.role_label}</strong> · {c.filled} de {c.spots} {c.spots === 1 ? "vaga" : "vagas"} · chegar até {fmtTime(c.arrive_by)}
-                <span className="block text-xs text-muted-foreground">
-                  {c.invited} chamados{c.declined ? `, ${c.declined} não podem` : ""}{names.length ? ` · aceitaram: ${names.map((n) => n.name ?? "Profissional").join(", ")}` : ""}
+            <li key={c.call_id} className="space-y-2 rounded-xl border p-3 text-sm">
+              <div className="flex items-start justify-between gap-2">
+                <span className="min-w-0">
+                  <strong className="break-words">{c.role_label}</strong>
+                  <span className="block text-muted-foreground">
+                    {c.filled} de {c.spots} {c.spots === 1 ? "vaga" : "vagas"} · chegar até {fmtTime(c.arrive_by)} · criado às {fmtTime(c.created_at)}
+                  </span>
                 </span>
-              </span>
-              <span className={cn("rounded-md px-2 py-0.5 text-xs font-bold", c.open ? "bg-cta-soft text-cta-ink" : "bg-muted text-muted-foreground")}>{c.open ? "Aguardando" : c.filled >= c.spots ? "Completo" : "Encerrado"}</span>
-              {c.open && canClose && <Button size="sm" variant="ghost" onClick={() => void copyLink(c.call_id)}><Link2 /> Link</Button>}
-              {c.open && canClose && <Button size="sm" variant="ghost" onClick={() => void close(c.call_id)}>Encerrar</Button>}
+                <span className={cn("shrink-0 rounded-md px-2 py-0.5 text-xs font-bold", c.open ? "bg-cta-soft text-cta-ink" : "bg-muted text-muted-foreground")}>{c.open ? "Aguardando" : c.filled >= c.spots ? "Completo" : "Encerrado"}</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {calledText(c.invited)}{c.declined ? ` · ${c.declined} não ${c.declined === 1 ? "pode" : "podem"}` : ""}{names.length ? ` · aceitaram: ${names.map((n) => n.name ?? "Profissional").join(", ")}` : ""}
+              </p>
+              {c.open && canClose && (
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => void copyLink(c.call_id)}><Link2 /> Link</Button>
+                  <Button size="sm" variant="ghost" onClick={() => void close(c.call_id)}>Encerrar</Button>
+                </div>
+              )}
             </li>
           );
         })}
       </ul>
     </section>
   );
+}
+
+/** How many people got the call ("Ninguém avisado" tells the company to share the link instead). */
+export function calledText(n: number): string {
+  if (!n) return "Ninguém foi avisado: não há profissional da função disponível por perto. Use o link para divulgar.";
+  return n === 1 ? "1 pessoa avisada" : `${n} pessoas avisadas`;
 }
