@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { Building2, IdCard, PlusCircle, Wallet } from "lucide-react";
+import { Briefcase, Building2, IdCard, PlusCircle, Wallet } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
-import { meQuery } from "@/lib/session";
+import { meQuery, useMe } from "@/lib/session";
 import { sellerProfileQuery } from "@/lib/seller-queries";
 
 export const Route = createFileRoute("/_authenticated/vendedor")({
@@ -25,5 +25,8 @@ const nav: NavItem[] = [
 ];
 
 function SellerShell() {
-  return <AppShell badge="Vendedor" nav={nav}><Outlet /></AppShell>;
+  const { data: me } = useMe();
+  // A seller who also has a company (or works in one) gets a way back to it.
+  const items: NavItem[] = me?.company ? [...nav, { to: "/contratante", label: "Minha empresa", icon: Briefcase, mobile: true }] : nav;
+  return <AppShell badge="Vendedor" nav={items}><Outlet /></AppShell>;
 }

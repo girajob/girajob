@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { Clock, KeyRound, LifeBuoy, Sparkles, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet, GraduationCap, BadgeCheck } from "lucide-react";
+import { Clock, KeyRound, LifeBuoy, Sparkles, Building2, Briefcase, ChartColumn, CircleDollarSign, LayoutDashboard, PlusCircle, QrCode, ShieldAlert, Tags, UsersRound, Wallet, GraduationCap, BadgeCheck, Handshake } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/shell";
 import { CompanyLogo } from "@/components/gj";
 import { meQuery, useMe } from "@/lib/session";
@@ -40,6 +40,8 @@ function ContractorShell() {
     { to: "/contratante/empresa", label: "Empresa", icon: Building2, need: ["dono"], group: "Empresa e ajuda" },
     { to: "/contratante/como-funciona", label: "Como funciona", icon: Sparkles },
     { to: "/contratante/ajuda", label: "Fale com a GiraJob", icon: LifeBuoy },
+    // A seller who also has a company lands here on sign-in: this is the way to the seller area.
+    ...(me?.roles.includes("seller") ? [{ to: "/vendedor", label: "Área do vendedor", icon: Handshake }] : []),
   ];
   const nav: NavItem[] = items
     .filter((i) => !i.need || i.need.some((n) => (n === "dono" ? owner : perms.includes(n))))
