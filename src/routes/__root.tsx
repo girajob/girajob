@@ -151,6 +151,17 @@ function RootComponent() {
     void registerNoticesWorker().catch(() => {});
   }, []);
   useEffect(() => { captureInstallPrompt(); }, []);
+  // A tapped notice (sw.js) asks the open app to show its page.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.serviceWorker) return;
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { type?: string; url?: string } | null;
+      if (d?.type !== "gj-open" || typeof d.url !== "string" || !d.url.startsWith("/") || d.url.startsWith("//")) return;
+      void router.navigate({ href: d.url });
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [router]);
   // Take the opening screen away once the first screen is ready (or failed: the error screen shows instead).
   useEffect(() => {
     if (!router.state.isLoading && router.state.status === "idle") removeBoot();
