@@ -1415,6 +1415,13 @@
       "when": 1797386922622,
       "tag": "0201_apply_pending_0200",
       "breakpoints": true
+    },
+    {
+      "idx": 202,
+      "version": "7",
+      "when": 1797386923622,
+      "tag": "0202_a_pagar_com_bonus",
+      "breakpoints": true
     }
   ]
 }
