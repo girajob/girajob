@@ -14,6 +14,7 @@ import { useMe } from "@/lib/session";
 import { errMsg } from "@/lib/format";
 import { getPushPublicKey } from "@/lib/notifications/push.functions";
 import { ADMIN_KINDS, COMPANY_KINDS, isWhatsappKind, KIND_LABEL, PRO_KINDS, whatsappNumber, type NoticeKind } from "@/lib/notifications/kinds";
+import { isIOSDevice } from "@/lib/install";
 import { disablePush, enablePush, readPushState, refreshPushSubscription, type PushState } from "@/lib/push";
 
 function usePushState() {
@@ -31,6 +32,9 @@ function usePushState() {
 }
 
 /** Shown on the home screens. Permission is only requested after the tap on "Ativar avisos". */
+/** iPhones set to hide previews show a notice with the icon only. */
+const IOS_PREVIEW_TIP = "Se o aviso chegar sem texto, vá em Ajustes › Notificações › GiraJob › Mostrar Pré-visualizações › Sempre.";
+
 export function EnableNoticesCard() {
   const [state, setState] = usePushState();
   const [busy, setBusy] = useState(false);
@@ -42,7 +46,7 @@ export function EnableNoticesCard() {
     try {
       const next = await enablePush(() => getKey());
       setState(next);
-      if (next === "on") toast.success("Avisos ativados neste aparelho");
+      if (next === "on") toast.success("Avisos ativados neste aparelho", isIOSDevice() ? { description: IOS_PREVIEW_TIP, duration: 12000 } : undefined);
     } catch (e) { toast.error(errMsg(e)); }
     finally { setBusy(false); }
   }
@@ -164,6 +168,7 @@ export function NoticeSettings({ audience }: { audience: "pro" | "company" | "ad
         <Button onClick={saveWhatsapp} disabled={saving}>{saving ? "Salvando…" : "Salvar WhatsApp"}</Button>
       </div>
 
+      {pushState === "on" && isIOSDevice() && <p className="mt-3 text-xs text-muted-foreground">{IOS_PREVIEW_TIP}</p>}
       {pushState === "on" && (
         <Button variant="ghost" size="sm" className="mt-3" onClick={turnOff}><BellOff /> Desativar avisos neste aparelho</Button>
       )}
