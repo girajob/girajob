@@ -7,7 +7,9 @@ export const fmtDate = (d: string | Date) =>
 export const fmtTime = (d: string | Date) =>
   new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
-export const fmtShift = (s: string, e: string) => `${fmtDate(s)} · ${fmtTime(s)}–${fmtTime(e)}`;
+/** "ter., 15 de dez. · 12:00–18:00", or with the end day when it ends another day: "… · 12:00 – qua., 16 de dez. 10:00". */
+export const fmtShift = (s: string, e: string) =>
+  fmtDate(s) === fmtDate(e) ? `${fmtDate(s)} · ${fmtTime(s)}–${fmtTime(e)}` : `${fmtDate(s)} · ${fmtTime(s)} – ${fmtDate(e)} ${fmtTime(e)}`;
 
 /** "às 15:00", or "em 31/12 às 15:00" when it is not today. */
 export function whenText(iso: string, now = new Date()) {
