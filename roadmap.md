@@ -1,3 +1,7 @@
+# Valor a pagar com bônus (0202)
+- [ ] Aplicar a migração sem alterar o original: bloqueada por colisão entre os snapshots 0201/0202 e snapshot ausente da 0189. A inspeção do histórico não forneceu um plano de reparo; nenhum SQL da 0202 foi executado.
+- [x] Regenerar types.ts a partir do banco atual.
+
 # Situação de Meus ganhos (0200)
 - [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
 - [x] Confirmar my_earnings com os estados de pagamento, falta, chegada sem entrada e agendamento, valores zerados sem trabalho pago e cálculo dos dias trabalhados; acesso do próprio profissional preservado.
