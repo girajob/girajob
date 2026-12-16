@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lockNote, nextEventNote, perPerson, planSummary, type PlanStatus } from "./billing";
+import { chargeLabel, lockNote, nextEventNote, perPerson, planSummary, type PlanStatus } from "./billing";
 
 const st = (x: Partial<PlanStatus>): PlanStatus => ({
   plan_id: null, plan_name: "Sem plano", kind: "nenhum", price: 0, events: null, extra_price: null, due_day: null, period_start: null,
@@ -36,4 +36,10 @@ describe("texto da cobrança", () => {
     expect(chargeText("5 vagas avulsas")).toBe("5 publicações avulsas");
     expect(chargeText(null)).toBeNull();
   });
+});
+
+describe("chargeLabel", () => {
+  it("pessoas além do plano", () => expect(chargeLabel("excedente", "3 pessoas além do plano · Show")).toBe("Pessoas além do plano"));
+  it("evento além do plano continua publicação extra", () => expect(chargeLabel("excedente", "Evento além do plano: Feira")).toBe("Publicação extra"));
+  it("outros tipos", () => expect(chargeLabel("plano_mensal")).toBe("Mensalidade"));
 });

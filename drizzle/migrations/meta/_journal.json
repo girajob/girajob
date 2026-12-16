@@ -1436,6 +1436,13 @@
       "when": 1797414003611,
       "tag": "0204_apply_pending_0202_0204",
       "breakpoints": true
+    },
+    {
+      "idx": 205,
+      "version": "7",
+      "when": 1797414004611,
+      "tag": "0205_excedente_no_fim_do_evento",
+      "breakpoints": true
     }
   ]
 }
