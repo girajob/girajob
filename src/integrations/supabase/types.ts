@@ -3169,6 +3169,40 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_event_checks: {
+        Row: {
+          checked_at: string
+          job_id: string
+          payment_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          job_id: string
+          payment_id?: string | null
+        }
+        Update: {
+          checked_at?: string
+          job_id?: string
+          payment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_event_checks_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_event_checks_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plans: {
         Row: {
           active: boolean
@@ -5683,6 +5717,7 @@ export type Database = {
           role_label: string
         }[]
       }
+      billing_charge_event_extra: { Args: { _job: string }; Returns: string }
       billing_charge_extra_hires: {
         Args: { _company: string }
         Returns: string
@@ -6060,6 +6095,10 @@ export type Database = {
         Args: { _ask_referral?: boolean; _extra: number; _job_role: string }
         Returns: Json
       }
+      extra_hires_billed: {
+        Args: { _company: string; _period: string }
+        Returns: number
+      }
       face_descriptor_ok: { Args: { _d: number[] }; Returns: boolean }
       face_distance: { Args: { a: number[]; b: number[] }; Returns: number }
       face_entry_available: {
@@ -6095,6 +6134,10 @@ export type Database = {
         Returns: Json
       }
       hires_used: {
+        Args: { _company: string; _from: string; _to: string }
+        Returns: number
+      }
+      hires_used_done: {
         Args: { _company: string; _from: string; _to: string }
         Returns: number
       }
@@ -6935,6 +6978,13 @@ export type Database = {
         Args: { _company?: string; _message: string; _topic: string }
         Returns: string
       }
+      overdue_extra_hires: {
+        Args: { _company: string }
+        Returns: {
+          amount: number
+          due_date: string
+        }[]
+      }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
       packages_on: { Args: Record<PropertyKey, never>; Returns: boolean }
@@ -7157,6 +7207,10 @@ export type Database = {
       }
       process_payment_followup: { Args: { _now?: string }; Returns: number }
       process_person_packages: { Args: { _now?: string }; Returns: undefined }
+      process_plan_event_extras: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       process_presence_and_waitlist: {
         Args: { _job?: string; _now?: string }
         Returns: Json

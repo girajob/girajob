@@ -1,6 +1,7 @@
 # Excedente no fim do evento (0205)
-- [ ] Aplicar a migração sem alterar o original: bloqueada pela colisão dos snapshots 0204/0205 e pelo snapshot ausente de 0189_analise_sem_passado. A inspeção não forneceu um plano de reparo automático; nenhum SQL da 0205 foi executado.
-- [x] Regenerar types.ts a partir do banco atual; plan_event_checks ainda não existe.
+- [x] Aplicar a migração sem alterar o original: histórico corrigido, aplicação confirmada pelo hash idêntico ao arquivo.
+- [x] Regenerar types.ts; confirmar plan_event_checks com RLS e funções internas sem acesso de anon/authenticated.
+- [x] Conferir cobrança por evento no robô, dedução no fechamento mensal, bloqueio de publicação por excedente vencido e contagem ao vivo por dia; 6 testes de cobrança passaram. Telas e execução do robô não testadas nesta etapa.
 
 # Valor a pagar com bônus (0202)
 - [x] Aplicar a migração sem alterar o original: aplicação confirmada no histórico e bônus presentes em company_payment_overview.
