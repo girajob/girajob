@@ -1,3 +1,4 @@
+import { getUserFast } from "@/lib/auth-fast";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -11,7 +12,7 @@ export type AppRole = Database["public"]["Enums"]["app_role"];
 export const meQuery = queryOptions({
   queryKey: ["me"],
   queryFn: async () => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await getUserFast();
     if (!u.user) return null;
     const [{ data: profile }, { data: roles }, { data: owned }, { data: memberships }, { data: scopes }, { data: gjAccess }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle(),

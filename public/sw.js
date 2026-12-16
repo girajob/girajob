@@ -3,6 +3,24 @@
 // only when a page cannot load at all (no connection). It never serves stale pages.
 const OFFLINE = "gj-offline-v1";
 const MODELS = "gj-face-models-v1";
+// App code and styles (/assets/*) have the version in their names and never change: keep them on the phone so the app
+// opens without downloading them again. Fonts the same. Only the newest ASSET_LIMIT files are kept.
+const ASSETS = "gj-assets-v1";
+const ASSET_LIMIT = 120;
+async function cacheFirst(cacheName, req, limit) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok || res.type === "opaque") {
+    await cache.put(req, res.clone()).catch(() => {});
+    if (limit) {
+      const keys = await cache.keys();
+      for (const k of keys.slice(0, Math.max(0, keys.length - limit))) await cache.delete(k);
+    }
+  }
+  return res;
+}
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(caches.open(OFFLINE).then((c) => c.addAll(["/offline.html", "/icon-192.png"])).catch(() => {}));
@@ -18,6 +36,15 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") {
     // no-cache: always ask the server (a quick 304 when nothing changed), so a published update shows on the next open.
     event.respondWith(fetch(req, { cache: "no-cache" }).catch(() => fetch(req)).catch(async () => (await caches.match("/offline.html")) || Response.error()));
+    return;
+  }
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.startsWith("/assets/")) {
+    event.respondWith(cacheFirst(ASSETS, req, ASSET_LIMIT).catch(() => fetch(req)));
+    return;
+  }
+  if (url.hostname === "fonts.gstatic.com") {
+    event.respondWith(cacheFirst(ASSETS, req, ASSET_LIMIT).catch(() => fetch(req)));
     return;
   }
   // Face reading models never change: keep them after the first download so the next selfie/gate opens fast.

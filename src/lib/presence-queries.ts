@@ -1,3 +1,4 @@
+import { getUserFast } from "@/lib/auth-fast";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -26,7 +27,7 @@ export const waitlistCallQuery = (id: string) => queryOptions({
 export const myWaitlistQuery = queryOptions({
   queryKey: ["my-waitlist"],
   queryFn: async () => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await getUserFast();
     const { data, error } = await supabase.from("waitlist").select(CALL_SELECT)
       .eq("professional_id", u.user?.id ?? "").in("status", ["aguardando", "chamado"]).order("created_at");
     if (error) throw error;

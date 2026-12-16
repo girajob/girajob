@@ -247,3 +247,10 @@
 @media (prefers-reduced-motion: reduce) {
   .pose-pular, .pose-celular, .pose-pensando, .pose-concluido, .pose-ideia, .mascot-walk-in, .mascot-tap-once { animation: none; }
 }
+
+/* Opening screen bar (see RootShell). */
+.gj-boot-bar { width: 120px; height: 4px; border-radius: 4px; background: #ece4d8; overflow: hidden; position: relative; }
+.gj-boot-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: 4px; background: #5b12e0; animation: gj-boot 1s ease-in-out infinite; }
+@keyframes gj-boot { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .gj-boot-bar::after { animation: none; width: 100%; } }
+#gj-boot { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #fcf8f2; }
