@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { useMediaUrl } from "@/lib/media";
 import { ProDocuments } from "@/components/admin-pro-documents";
@@ -22,6 +23,7 @@ type Pending = {
   professional_id: string; full_name: string | null; avatar_url: string | null; phone: string | null; email: string | null;
   city: string | null; state: string | null; birth_date: string | null; cpf_end: string | null; bio: string | null;
   experience_years: number | null; functions: string[]; submitted_at: string; created_at: string; referred_by_name: string | null;
+  approved_at?: string;
 };
 
 const TYPE_LABEL: Record<string, string> = { professional: "Profissional", contractor: "Contratante", admin: "Administrador", seller: "Vendedor" };
@@ -35,11 +37,28 @@ function Cadastros() {
     queryKey: ["admin-pending-pros"],
     queryFn: async () => { const { data, error } = await supabase.rpc("admin_pending_professionals"); if (error) throw error; return (data ?? []) as Pending[]; },
   });
+  // Approved on the spot by the sign-up (selfie matches the ID, data checks out): GiraJob still looks at them here.
+  const auto = useQuery({
+    queryKey: ["admin-auto-approved"],
+    queryFn: async () => { const { data, error } = await supabase.rpc("admin_auto_approved_professionals"); if (error) throw error; return (data ?? []) as Pending[]; },
+  });
+  const autoOn = useQuery({
+    queryKey: ["admin-auto-approval-setting"],
+    queryFn: async () => { const { data, error } = await supabase.rpc("admin_auto_approval_setting"); if (error) throw error; return !!data; },
+  });
+  const qc = useQueryClient();
+  async function switchAuto(on: boolean) {
+    const { error } = await supabase.rpc("admin_set_auto_approval", { _on: on });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(on ? "Aprovação automática ligada" : "Aprovação automática desligada: todo cadastro passa pela fila");
+    void qc.invalidateQueries({ queryKey: ["admin-auto-approval-setting"] });
+  }
+  const ids = [...(pending.data ?? []), ...(auto.data ?? [])].map((p) => p.professional_id);
   const checks = useQuery({
-    queryKey: ["admin-identity-checks", pending.data?.map((p) => p.professional_id).join(",")],
-    enabled: !!pending.data?.length,
+    queryKey: ["admin-identity-checks", ids.join(",")],
+    enabled: ids.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_identity_checks", { _ids: pending.data!.map((p) => p.professional_id) });
+      const { data, error } = await supabase.rpc("admin_identity_checks", { _ids: ids });
       if (error) throw error;
       return new Map((data ?? []).map((r) => [r.professional_id, r.selfie_doc_distance] as const));
     },
@@ -59,6 +78,22 @@ function Cadastros() {
           <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Ninguém esperando aprovação agora.</p>
         ) : (
           <ul className="space-y-3">{pending.data.map((p) => <PendingCard key={p.professional_id} p={p} check={checks.data?.get(p.professional_id)} />)}</ul>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold"><CheckCircle2 className="size-5 text-success" /> Aprovados automaticamente: conferir {auto.data?.length ? <span className="rounded-full bg-cta px-2 text-sm text-white">{auto.data.length}</span> : null}</h2>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <Switch checked={autoOn.data ?? true} disabled={autoOn.isLoading} onCheckedChange={(v) => void switchAuto(v)} aria-label="Aprovação automática" />
+            Aprovação automática
+          </label>
+        </div>
+        <p className="text-sm text-muted-foreground">Entram aqui quem mandou selfie e documento com a selfie conferindo com a foto, maior de 18 e CPF válido e não repetido. A pessoa já pode se candidatar; confira a foto e o documento e toque em Conferido, ou recuse com o motivo. Reenvio depois de recusa sempre vai para a fila acima.</p>
+        {auto.isLoading ? <Spinner /> : auto.isError ? <p role="alert" className="text-destructive">Não foi possível carregar a lista.</p> : !auto.data?.length ? (
+          <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Nada para conferir agora.</p>
+        ) : (
+          <ul className="space-y-3">{auto.data.map((p) => <PendingCard key={p.professional_id} p={p} check={checks.data?.get(p.professional_id)} auto />)}</ul>
         )}
       </section>
 
@@ -93,7 +128,7 @@ function Cadastros() {
   );
 }
 
-function PendingCard({ p, check }: { p: Pending; check: number | null | undefined }) {
+function PendingCard({ p, check, auto = false }: { p: Pending; check: number | null | undefined; auto?: boolean }) {
   const qc = useQueryClient();
   const photo = useMediaUrl(p.avatar_url);
   const [refusing, setRefusing] = useState(false);
@@ -106,7 +141,16 @@ function PendingCard({ p, check }: { p: Pending; check: number | null | undefine
     if (error) { toast.error(errMsg(error)); return; }
     toast.success(approve ? `${(p.full_name ?? "Profissional").split(" ")[0]} aprovado(a) e avisado(a)` : "Cadastro recusado. A pessoa recebeu o motivo.");
     void qc.invalidateQueries({ queryKey: ["admin-pending-pros"] });
+    void qc.invalidateQueries({ queryKey: ["admin-auto-approved"] });
     void qc.invalidateQueries({ queryKey: ["admin-nav-counts"] });
+  }
+  async function confirmChecked() {
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_confirm_auto_approval", { _pro: p.professional_id });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success("Cadastro conferido");
+    void qc.invalidateQueries({ queryKey: ["admin-auto-approved"] });
   }
   const years = age(p.birth_date);
   const underAge = years === null || years < 18;
@@ -119,7 +163,7 @@ function PendingCard({ p, check }: { p: Pending; check: number | null | undefine
         <div className="min-w-0 space-y-0.5 text-sm">
           <p className="text-lg font-extrabold">{p.full_name ?? "Sem nome"}{years ? <span className="ml-2 text-sm font-semibold text-muted-foreground">{years} anos</span> : null}</p>
           <p>{[p.city ? `${p.city}/${p.state}` : null, p.phone, p.email].filter(Boolean).join(" · ")}</p>
-          <p className="text-muted-foreground">CPF {p.cpf_end ?? "não informado"} · enviado em {fmtDate(p.submitted_at)}{p.referred_by_name ? ` · indicado por ${p.referred_by_name}` : ""}</p>
+          <p className="text-muted-foreground">CPF {p.cpf_end ?? "não informado"} · {p.approved_at ? `aprovado automaticamente em ${fmtDate(p.approved_at)} ${fmtTime(p.approved_at)}` : `enviado em ${fmtDate(p.submitted_at)}`}{p.referred_by_name ? ` · indicado por ${p.referred_by_name}` : ""}</p>
           {!!p.functions.length && <p><strong>Funções:</strong> {p.functions.join(", ")}{p.experience_years ? ` · ${p.experience_years} anos de experiência` : ""}</p>}
           {p.bio && <p className="text-muted-foreground">{p.bio}</p>}
         </div>
@@ -142,7 +186,9 @@ function PendingCard({ p, check }: { p: Pending; check: number | null | undefine
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="cta" disabled={busy || underAge} onClick={() => void decide(true)}><CheckCircle2 /> Aprovar</Button>
+          {auto
+            ? <Button size="sm" variant="cta" disabled={busy} onClick={() => void confirmChecked()}><CheckCircle2 /> Conferido</Button>
+            : <Button size="sm" variant="cta" disabled={busy || underAge} onClick={() => void decide(true)}><CheckCircle2 /> Aprovar</Button>}
           <Button size="sm" variant="outline" disabled={busy} onClick={() => { setRefusing(true); setReason(""); }}><XCircle /> Recusar</Button>
         </div>
       )}
