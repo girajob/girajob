@@ -1,3 +1,4 @@
+import { getUserFast } from "@/lib/auth-fast";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -28,7 +29,7 @@ export const roleAvailabilityQuery = (id: string) => queryOptions({
 export const myCategoriesQuery = queryOptions({
   queryKey: ["my-categories"],
   queryFn: async () => {
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } = await getUserFast();
     if (authError) throw authError;
     if (!user) throw new Error("Entre para consultar suas categorias");
     const { data, error } = await supabase.from("professional_categories_map").select("category_id").eq("professional_id", user.id);
@@ -71,7 +72,7 @@ export const jobQuery = (id: string) =>
 export const myApplicationsQuery = queryOptions({
   queryKey: ["my-applications"],
   queryFn: async () => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await getUserFast();
     const { data, error } = await supabase
       .from("applications").select(`*, job_roles(label, pay_amount, entry_time), jobs(${JOB_SELECT}), bookings(status, checked_out_at)`)
       .eq("professional_id", u.user?.id ?? "").order("created_at", { ascending: false });
@@ -83,7 +84,7 @@ export const myApplicationsQuery = queryOptions({
 export const myBookingsQuery = queryOptions({
   queryKey: ["my-bookings"],
   queryFn: async () => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await getUserFast();
     const { data, error } = await supabase
       .from("bookings").select(`*, jobs(${JOB_SELECT})`)
       .eq("professional_id", u.user?.id ?? "").order("starts_at");

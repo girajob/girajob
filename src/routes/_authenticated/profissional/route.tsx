@@ -7,6 +7,9 @@ import { missingRequired, myConsentsQuery } from "@/lib/consents";
 
 export const Route = createFileRoute("/_authenticated/profissional")({
   beforeLoad: async ({ context, location }) => {
+    // Terms are read at the same time as the profile, so opening the app waits for one round of requests, not two.
+    const consents = ["/profissional/termos", "/profissional/cadastro"].includes(location.pathname)
+      ? Promise.resolve(null) : context.queryClient.ensureQueryData(myConsentsQuery).catch(() => null);
     const me = await context.queryClient.ensureQueryData(meQuery);
     if (!me?.roles.includes("professional")) throw redirect({ to: "/inicio" });
     const free = ["/profissional/cadastro", "/profissional/perfil"];
@@ -14,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/profissional")({
       throw redirect({ to: "/profissional/cadastro" });
     // Required terms first. If consents can't be read (e.g. the table isn't there yet), let the person in.
     if (!["/profissional/termos", "/profissional/cadastro"].includes(location.pathname)) {
-      const rows = await context.queryClient.ensureQueryData(myConsentsQuery).catch(() => null);
+      const rows = await consents;
       if (rows && missingRequired(rows).length) throw redirect({ to: "/profissional/termos" });
     }
   },

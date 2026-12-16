@@ -1,3 +1,4 @@
+import { getUserFast } from "@/lib/auth-fast";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { TeamPerson, TeamRef } from "./team";
@@ -44,7 +45,7 @@ export const myInvitesQuery = queryOptions({
 export const myInvitedJobsQuery = queryOptions({
   queryKey: ["my-invited-jobs"],
   queryFn: async () => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await getUserFast();
     const { data, error } = await supabase.from("job_invites").select("job_id").eq("professional_id", u.user?.id ?? "");
     if (error) throw error;
     return data.map((i) => i.job_id);
@@ -55,7 +56,7 @@ export const myInvitedJobsQuery = queryOptions({
 export const myReviewsQuery = queryOptions({
   queryKey: ["my-reviews"],
   queryFn: async () => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: u } = await getUserFast();
     const { data, error } = await supabase.from("reviews").select("booking_id, rating").eq("reviewer_id", u.user?.id ?? "");
     if (error) throw error;
     return data;

@@ -119,13 +119,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const BOOT_SCRIPT = `(function(){if(!/^\\/(inicio|profissional|contratante|admin|vendedor|socio|portaria)(\\/|$)/.test(location.pathname))return;var d=document.createElement("div");d.id="gj-boot";d.setAttribute("aria-hidden","true");d.innerHTML='<img src="/icon-192.png" alt="" width="72" height="72" style="border-radius:18px"><div class="gj-boot-bar"></div>';document.body.appendChild(d);setTimeout(function(){d.remove();},20000);})();`;
+
+function removeBoot() {
+  document.getElementById("gj-boot")?.remove();
+}
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body style={{ backgroundColor: "#fcf8f2" }}>
+        {/* Opening screen for the signed-in areas, drawn on the phone only (they would be blank until the app loads).
+            Created by this script, not by React, so hydration never sees it; RootComponent removes it when the first
+            screen is ready. Public pages arrive already drawn and never get it. */}
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         {children}
         <Scripts />
       </body>
@@ -141,6 +151,12 @@ function RootComponent() {
     void registerNoticesWorker().catch(() => {});
   }, []);
   useEffect(() => { captureInstallPrompt(); }, []);
+  // Take the opening screen away once the first screen is ready (or failed: the error screen shows instead).
+  useEffect(() => {
+    if (!router.state.isLoading && router.state.status === "idle") removeBoot();
+    const off = router.subscribe("onResolved", removeBoot);
+    return off;
+  }, [router]);
   // The installed app can stay in memory for days: when it comes back to the screen, reload if a new version was published.
   useEffect(() => {
     let last = 0;
