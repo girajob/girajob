@@ -1,3 +1,7 @@
+# Situação de Meus ganhos (0200)
+- [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
+- [x] Confirmar my_earnings com os estados de pagamento, falta, chegada sem entrada e agendamento, valores zerados sem trabalho pago e cálculo dos dias trabalhados; acesso do próprio profissional preservado.
+
 # Nova retirada de Pix pendente (0198)
 - [x] Aplicar a migração sem alterar o arquivo original e regenerar types.ts.
 - [x] Confirmar a substituição de mais 1 cobrança: 2 substituídas no total, nenhuma em criação/aguardando e 16 pagas preservadas; compilação e 8 testes existentes passaram.
