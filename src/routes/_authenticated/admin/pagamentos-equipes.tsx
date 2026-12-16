@@ -213,23 +213,24 @@ function People({ jobId }: { jobId: string }) {
       {q.data.map((p, i) => (
         <li key={p.booking_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3 text-sm">
           <span className="w-5 text-muted-foreground">{i + 1}.</span>
-          <span className="min-w-0 flex-1">
-            <strong className="block truncate">{p.name ?? "Profissional"}</strong>
-            <span className="text-muted-foreground">
+          {/* On phones the name takes the line and the status goes below it, so names are not cut to "Lu…". */}
+          <span className="min-w-[60%] flex-1">
+            <strong className="block break-words leading-tight">{p.name ?? "Profissional"}</strong>
+            <span className="whitespace-nowrap text-muted-foreground">
               {p.role_label ?? "Equipe"} · {brl(p.amount)}
             </span>
           </span>
           {p.not_received_at ? (
-            <span className="rounded-md bg-destructive px-1.5 py-0.5 text-xs font-bold text-destructive-foreground">
+            <span className="ml-8 rounded-md bg-destructive px-1.5 py-0.5 text-xs font-bold text-destructive-foreground sm:ml-0">
               Não recebi · {fmtDate(p.not_received_at)}
             </span>
           ) : p.status === "pago" ? (
-            <span className="rounded-md bg-success-soft px-1.5 py-0.5 text-xs font-bold text-success">
+            <span className="ml-8 rounded-md bg-success-soft px-1.5 py-0.5 text-xs font-bold text-success sm:ml-0">
               Pago{p.paid_method ? ` · ${methodLabel(p.paid_method)}` : ""}
               {p.paid_at ? ` · ${fmtDate(p.paid_at)} ${fmtTime(p.paid_at)}` : ""}
             </span>
           ) : (
-            <span className="rounded-md bg-cta-soft px-1.5 py-0.5 text-xs font-bold text-cta-ink">
+            <span className="ml-8 rounded-md bg-cta-soft px-1.5 py-0.5 text-xs font-bold text-cta-ink sm:ml-0">
               A pagar
             </span>
           )}
