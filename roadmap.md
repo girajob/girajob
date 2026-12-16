@@ -1,5 +1,9 @@
+# Excedente no fim do evento (0205)
+- [ ] Aplicar a migração sem alterar o original: bloqueada pela colisão dos snapshots 0204/0205 e pelo snapshot ausente de 0189_analise_sem_passado. A inspeção não forneceu um plano de reparo automático; nenhum SQL da 0205 foi executado.
+- [x] Regenerar types.ts a partir do banco atual; plan_event_checks ainda não existe.
+
 # Valor a pagar com bônus (0202)
-- [ ] Aplicar a migração sem alterar o original: bloqueada por colisão entre os snapshots 0201/0202 e snapshot ausente da 0189. A inspeção do histórico não forneceu um plano de reparo; nenhum SQL da 0202 foi executado.
+- [x] Aplicar a migração sem alterar o original: aplicação confirmada no histórico e bônus presentes em company_payment_overview.
 - [x] Regenerar types.ts a partir do banco atual.
 
 # Situação de Meus ganhos (0200)
