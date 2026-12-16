@@ -50,7 +50,18 @@ export function workedHours(entry: string | null, exit: string | null) {
 }
 
 /** What the professional reads about a job's pay. */
+/** Lines of "Meus ganhos" without money to come (0200): they show what happened instead of "A receber". */
+export const NO_PAY_STATUS: Record<string, string> = {
+  sem_pagamento: "Sem pagamento (saiu antes do fim)",
+  faltou: "Não entrou no trabalho",
+  sem_entrada: "Entrada não validada na portaria",
+  agendado: "Agendado",
+  cancelled: "Pagamento cancelado",
+  refunded: "Estornado",
+};
+
 export function proPayLabel(p: { status: string; paid_method: string | null; paid_at: string | null }) {
+  if (NO_PAY_STATUS[p.status]) return NO_PAY_STATUS[p.status]!;
   if (p.status !== "paid") return "A receber";
   if (p.paid_method === "girajob") return "Pago pela GiraJob";
   const d = p.paid_at ? new Date(p.paid_at) : null;

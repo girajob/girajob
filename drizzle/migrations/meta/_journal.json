@@ -1401,6 +1401,13 @@
       "when": 1797375751396,
       "tag": "0199_apply_pending_0198",
       "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1797375752396,
+      "tag": "0200_ganhos_status",
+      "breakpoints": true
     }
   ]
 }

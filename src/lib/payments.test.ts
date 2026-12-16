@@ -54,3 +54,12 @@ describe("quem não entrou", () => {
     expect(rows.filter((r) => matchesPayFilter(r, "sem_entrada")).map((r) => r.booking_id)).toEqual(["x"]);
   });
 });
+
+import { proPayLabel as label2 } from "./payments";
+describe("situação em Meus ganhos", () => {
+  it("não chama de a receber o que não tem pagamento", () => {
+    expect(label2({ status: "sem_pagamento", paid_method: null, paid_at: null })).toBe("Sem pagamento (saiu antes do fim)");
+    expect(label2({ status: "faltou", paid_method: null, paid_at: null })).toBe("Não entrou no trabalho");
+    expect(label2({ status: "pending", paid_method: null, paid_at: null })).toBe("A receber");
+  });
+});
