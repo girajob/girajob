@@ -41,3 +41,12 @@ export const toTimeInput = (d: string | Date) => {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(x.getHours())}:${p(x.getMinutes())}`;
 };
+
+/** "15:00", or "31/12 15:00" when it is not today (São Paulo). */
+export function dayTime(iso: string, now = new Date()) {
+  const opt = { timeZone: "America/Sao_Paulo" } as const;
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString("pt-BR", { ...opt, hour: "2-digit", minute: "2-digit" });
+  const day = d.toLocaleDateString("pt-BR", { ...opt, day: "2-digit", month: "2-digit" });
+  return day === now.toLocaleDateString("pt-BR", { ...opt, day: "2-digit", month: "2-digit" }) ? time : `${day} ${time}`;
+}

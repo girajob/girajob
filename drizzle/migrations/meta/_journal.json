@@ -1422,6 +1422,13 @@
       "when": 1797386923622,
       "tag": "0202_a_pagar_com_bonus",
       "breakpoints": true
+    },
+    {
+      "idx": 203,
+      "version": "7",
+      "when": 1797386924622,
+      "tag": "0204_ao_vivo_so_agora",
+      "breakpoints": true
     }
   ]
 }
