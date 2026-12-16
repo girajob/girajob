@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AlarmClock, DoorOpen, Radio, ShieldAlert, Users, UserRoundPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState, PageHeader, Spinner, StatCard } from "@/components/gj";
-import { fmtTime } from "@/lib/format";
+import { dayTime, fmtTime } from "@/lib/format";
 import { liveSeal } from "@/lib/incidents";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ function LivePanel() {
                     return (
                       <tr key={e.job_id} className="border-t">
                         <td className="p-3"><Link to="/admin/eventos/$id" params={{ id: e.job_id }} className="block font-bold text-primary underline-offset-2 hover:underline">{e.title}</Link><span className="text-xs text-muted-foreground">{e.company_name}{e.city ? ` · ${e.city}` : ""}</span></td>
-                        <td className="p-3 whitespace-nowrap">{fmtTime(e.starts_at)} às {fmtTime(e.ends_at)}</td>
+                        <td className="p-3 whitespace-nowrap">{dayTime(e.starts_at)} às {dayTime(e.ends_at)}</td>
                         <td className="p-3">
                           <div className="flex items-center gap-2">
                             <span className="h-2 w-24 rounded-full bg-muted" aria-hidden="true"><span className="block h-2 rounded-full bg-primary" style={{ width: `${pct}%` }} /></span>
