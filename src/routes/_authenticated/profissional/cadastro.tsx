@@ -213,9 +213,16 @@ function Wizard() {
   return (
     <div className="mx-auto max-w-xl">
       {welcome && (
+        // Approved on the spot when the selfie matches the ID and the data checks out (0209); otherwise GiraJob reviews it.
+        me?.profile?.status === "approved" ? (
+        <WelcomeCelebration title="Cadastro aprovado! 🎉" text="Tudo certo com a sua selfie e o seu documento. Você já pode se candidatar às vagas." onClose={() => navigate({ to: "/profissional" })}>
+          <Button variant="cta" size="lg" onClick={() => navigate({ to: "/profissional/explorar" })}>Ver vagas</Button>
+        </WelcomeCelebration>
+        ) : (
         <WelcomeCelebration title="Cadastro enviado! 🎉" text="A GiraJob confere seus dados e libera a sua conta. Você recebe um aviso assim que estiver tudo certo." onClose={() => navigate({ to: "/profissional" })}>
           <Button variant="cta" size="lg" onClick={() => navigate({ to: "/profissional" })}>Continuar</Button>
         </WelcomeCelebration>
+        )
       )}
       <p className="text-sm font-semibold text-muted-foreground">Passo {step} de 4</p>
       <h1 className="text-2xl font-extrabold">{STEPS[step - 1]}</h1>
