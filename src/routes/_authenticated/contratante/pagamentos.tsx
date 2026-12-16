@@ -313,18 +313,18 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread 
         )}
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary" aria-hidden>{initials(r.name)}</span>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-bold">{r.name}</div>
+          <div className="break-words font-bold leading-tight">{r.name}</div>
           <div className="text-sm text-muted-foreground">
             {r.role_label ? `${r.role_label} · ` : ""}
             {r.entry_at ? (
-              <>{fmtTime(r.entry_at)}{r.exit_at ? ` às ${fmtTime(r.exit_at)}` : " · sem saída registrada"}{hours ? ` · ${hours}` : ""}</>
+              <span className="whitespace-nowrap">{fmtTime(r.entry_at)}{r.exit_at ? ` às ${fmtTime(r.exit_at)}` : " · sem saída registrada"}{hours ? ` · ${hours}` : ""}</span>
             ) : (
               <span className="font-semibold text-destructive">Sem entrada registrada</span>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-right">
+        <div className="flex w-full items-center justify-between gap-3 border-t border-border/60 pt-3 sm:w-auto sm:border-0 sm:pt-0">
+          <span className="text-left sm:text-right">
             <span className={cn("block font-display text-xl font-extrabold", noPay && "text-muted-foreground line-through")}>{money(Number(r.gross))}</span>
             {r.bonus > 0 && <span className="block text-xs text-muted-foreground">diária {money(r.daily)} + bônus {money(r.bonus)}</span>}
           </span>
