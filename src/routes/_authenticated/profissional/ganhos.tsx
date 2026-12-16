@@ -32,7 +32,9 @@ function Earnings() {
   const shift = (d: number) => setYm(({ y, m }) => { const t = new Date(y, m + d, 1); return { y: t.getFullYear(), m: t.getMonth() }; });
   const rows = q.data ?? [];
   const paid = rows.filter((r) => r.status === "paid");
-  const value = (r: (typeof rows)[number]) => Number(r.net ?? r.gross ?? 0) + Number(r.bonus ?? 0);
+  // What reaches the person: paid by the company = the whole daily pay + bonus (the GiraJob fee is paid apart, in the
+  // fee card); paid through GiraJob = the daily pay less the fee, + bonus.
+  const value = (r: (typeof rows)[number]) => Number((r.payer === "girajob" ? r.net ?? r.gross : r.gross) ?? 0) + Number(r.bonus ?? 0);
   const sum = (list: typeof rows) => list.reduce((s, r) => s + value(r), 0);
   const minutes = rows.reduce((s, r) => s + (r.entry_at && r.exit_at ? Math.max(0, (new Date(r.exit_at).getTime() - new Date(r.entry_at).getTime()) / 60_000) : 0), 0);
 
@@ -72,7 +74,7 @@ function Earnings() {
                   </div>
                   <div className="text-right">
                     <div className="font-display text-xl font-extrabold">{brl(value(r))}</div>
-                    {r.pro_fee ? <div className="text-xs text-muted-foreground">diária {brl(r.gross)} · taxa {brl(r.pro_fee)}</div> : null}
+                    {r.pro_fee ? <div className="text-xs text-muted-foreground">{r.payer === "girajob" ? `diária ${brl(r.gross)} · taxa ${brl(r.pro_fee)}` : `taxa GiraJob ${brl(r.pro_fee)} à parte`}</div> : null}
                     {r.bonus ? <div className="text-xs font-bold text-success">+ bônus {brl(r.bonus)}</div> : null}
                   </div>
                 </div>

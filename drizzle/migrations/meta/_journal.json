@@ -1408,6 +1408,13 @@
       "when": 1797375752396,
       "tag": "0200_ganhos_status",
       "breakpoints": true
+    },
+    {
+      "idx": 201,
+      "version": "7",
+      "when": 1797375753396,
+      "tag": "0202_a_pagar_com_bonus",
+      "breakpoints": true
     }
   ]
 }
