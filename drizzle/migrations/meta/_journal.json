@@ -1471,6 +1471,13 @@
       "when": 1797423528145,
       "tag": "0209_aprovacao_automatica",
       "breakpoints": true
+    },
+    {
+      "idx": 210,
+      "version": "7",
+      "when": 1797430828935,
+      "tag": "0210_apply_pending_0209",
+      "breakpoints": true
     }
   ]
 }

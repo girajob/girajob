@@ -3362,6 +3362,39 @@ export type Database = {
           },
         ]
       }
+      professional_auto_approvals: {
+        Row: {
+          approved_at: string
+          checked_at: string | null
+          checked_by: string | null
+          distance: number | null
+          professional_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string
+          checked_at?: string | null
+          checked_by?: string | null
+          distance?: number | null
+          professional_id: string
+        }
+        Update: {
+          approved_at?: string
+          checked_at?: string | null
+          checked_by?: string | null
+          distance?: number | null
+          professional_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_auto_approvals_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professional_categories: {
         Row: {
           active: boolean
@@ -4858,6 +4891,31 @@ export type Database = {
         Returns: string
       }
       add_to_waitlist: { Args: { _application: string }; Returns: string }
+      admin_auto_approval_setting: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      admin_auto_approved_professionals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approved_at: string
+          avatar_url: string
+          bio: string
+          birth_date: string
+          city: string
+          cpf_end: string
+          created_at: string
+          email: string
+          experience_years: number
+          full_name: string
+          functions: string[]
+          phone: string
+          professional_id: string
+          referred_by_name: string
+          state: string
+          submitted_at: string
+        }[]
+      }
       admin_billing: {
         Args: { _status?: string }
         Returns: {
@@ -4991,6 +5049,10 @@ export type Database = {
         Returns: {
           company_id: string
         }[]
+      }
+      admin_confirm_auto_approval: {
+        Args: { _pro: string }
+        Returns: undefined
       }
       admin_create_seller_invite: {
         Args: {
@@ -5544,6 +5606,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_auto_approval: { Args: { _on: boolean }; Returns: undefined }
       admin_set_company_face: {
         Args: { _company: string; _on: boolean }
         Returns: boolean
@@ -5717,6 +5780,7 @@ export type Database = {
           role_label: string
         }[]
       }
+      auto_approval_on: { Args: Record<PropertyKey, never>; Returns: boolean }
       billing_charge_event_extra: { Args: { _job: string }; Returns: string }
       billing_charge_extra_hires: {
         Args: { _company: string }
