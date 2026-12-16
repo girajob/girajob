@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner } from "@/components/gj";
 import { ProOpenFees } from "@/components/pro-open-fees";
 import { brl, fmtDate, fmtTime } from "@/lib/format";
-import { proPayLabel, workedHours } from "@/lib/payments";
+import { NO_PAY_STATUS, proPayLabel, workedHours } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/profissional/ganhos")({
@@ -47,7 +47,7 @@ function Earnings() {
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Recebido" value={brl(sum(paid))} tone="bg-success-soft text-success" />
-        <Stat label="A receber" value={brl(sum(rows.filter((r) => r.status !== "paid")))} tone="bg-cta-soft text-cta-ink" />
+        <Stat label="A receber" value={brl(sum(rows.filter((r) => r.status === "pending" || r.status === "failed")))} tone="bg-cta-soft text-cta-ink" />
         <Stat label="Horas" value={`${Math.floor(minutes / 60)}h${String(Math.round(minutes % 60)).padStart(2, "0")}`} tone="bg-card" className="col-span-2 sm:col-span-1" />
       </div>
       {q.isLoading ? <Spinner /> : q.isError ? (
@@ -76,7 +76,7 @@ function Earnings() {
                     {r.bonus ? <div className="text-xs font-bold text-success">+ bônus {brl(r.bonus)}</div> : null}
                   </div>
                 </div>
-                <span className={cn("mt-3 inline-block rounded-md px-2 py-0.5 text-sm font-bold", isPaid ? "bg-success-soft text-success" : "bg-cta-soft text-cta-ink")}>
+                <span className={cn("mt-3 inline-block rounded-md px-2 py-0.5 text-sm font-bold", isPaid ? "bg-success-soft text-success" : NO_PAY_STATUS[r.status] ? "bg-muted text-muted-foreground" : "bg-cta-soft text-cta-ink")}>
                   {proPayLabel(r)}
                 </span>
               </article>
