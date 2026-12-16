@@ -141,3 +141,19 @@ BEGIN
   IF position(a IN def) = 0 THEN RAISE EXCEPTION 'billing_usage_alert: trecho não encontrado'; END IF;
   EXECUTE replace(def, a, ''', cobrada no fim de cada evento. Se subir de plano antes do evento acabar, o novo limite já vale e não há cobrança extra.''');
 END $$;
+
+-- Admin menu count and admin home "ao vivo" use the same rule as Eventos ao vivo (0204): no event ended with Encerrar,
+-- and an event of several days counts only while one of its days is running.
+DO $$
+DECLARE f text; def text;
+  old text := 'j.status IN (''published'',''filled'',''closed'') AND NOT coalesce(j.is_demo, false) AND j.starts_at <= now() AND j.ends_at >= now()';
+  new text := 'j.status IN (''published'',''filled'') AND NOT coalesce(j.is_demo, false) AND j.starts_at <= now() AND j.ends_at >= now()'
+    || ' AND (NOT EXISTS (SELECT 1 FROM public.job_days jd WHERE jd.job_id = j.id)'
+    || ' OR EXISTS (SELECT 1 FROM public.job_days jd WHERE jd.job_id = j.id AND jd.starts_at <= now() AND jd.ends_at >= now()))';
+BEGIN
+  FOREACH f IN ARRAY ARRAY['admin_nav_counts()', 'admin_home(timestamptz, timestamptz)'] LOOP
+    def := pg_get_functiondef(f::regprocedure);
+    IF position(old IN def) = 0 THEN RAISE EXCEPTION '% não tem o filtro esperado', f; END IF;
+    EXECUTE replace(def, old, new);
+  END LOOP;
+END $$;
