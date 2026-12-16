@@ -1,3 +1,8 @@
+# Filtros de eventos do admin (0207)
+- [x] Aplicar a migração sem alterar o original; hash do histórico idêntico ao arquivo.
+- [x] Regenerar types.ts e confirmar admin_jobs_list com encerrados em Passados e filtro por dia para eventos de vários dias; checagem admin preservada.
+- [x] Conferir compilação. Tela não testada nesta etapa.
+
 # Excedente no fim do evento (0205)
 - [x] Aplicar a migração sem alterar o original: histórico corrigido, aplicação confirmada pelo hash idêntico ao arquivo.
 - [x] Regenerar types.ts; confirmar plan_event_checks com RLS e funções internas sem acesso de anon/authenticated.
