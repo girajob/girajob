@@ -18,12 +18,18 @@ export const CHARGE_LABEL: Record<string, string> = {
 
 const n = (v: unknown) => Number(v ?? 0) || 0;
 
+/** Label of a charge: an 'excedente' of a plan by people ("3 pessoas além do plano · Show") is "Pessoas além do plano", not "Publicação extra". */
+export function chargeLabel(kind: string, description?: string | null): string | undefined {
+  if (kind === "excedente" && /pessoas? além do plano/i.test(description ?? "")) return "Pessoas além do plano";
+  return CHARGE_LABEL[kind];
+}
+
 /** What publishing the next event means for this company. */
 export function nextEventNote(s: PlanStatus): { ok: boolean; text: string } {
   if (s.kind === "cortesia") return { ok: true, text: "Seu plano é cortesia: publicar não tem custo." };
   if (s.kind === "mensal" && s.unit === "contratacoes") {
     const inc = n(s.events), used = n(s.used);
-    const extra = s.extra_price ? ` Cada pessoa além disso custa ${brl(n(s.extra_price))}.` : "";
+    const extra = s.extra_price ? ` Cada pessoa além disso custa ${brl(n(s.extra_price))}, cobrada no fim de cada evento (vence em 5 dias).` : "";
     if (inc === 0) return { ok: true, text: `Publicar não tem custo: você paga ${brl(n(s.extra_price))} por pessoa que entrar no evento.` };
     return { ok: true, text: `Publicar não tem custo: você paga por quem entrar. Já entraram ${used} de ${inc} pessoas do plano até ${fmtDate(s.period_end!)}.${extra}` };
   }

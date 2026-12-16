@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 import { pixCopyPaste } from "@/lib/pix";
-import { CHARGE_LABEL, chargeText, lockNote, nextEventNote, planSummary, type PlanStatus } from "@/lib/billing";
+import { chargeLabel, chargeText, lockNote, nextEventNote, planSummary, type PlanStatus } from "@/lib/billing";
 import { useCan, useMe } from "@/lib/session";
 
 export const planStatusQuery = (companyId: string) => ({
@@ -148,7 +148,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
             Período de {fmtDate(s.period_start!)} a{" "}
             {fmtDate(new Date(new Date(s.period_end!).getTime() - 86400_000))}.{" "}
             {s.unit === "contratacoes"
-              ? `Conta quem entrou no evento (quem faltou não conta). Cada pessoa além do plano custa ${brl(s.extra_price ?? 0)}, cobrada no fim do período.`
+              ? `Conta quem entrou no evento (quem faltou não conta). Cada pessoa além do plano custa ${brl(s.extra_price ?? 0)}, cobrada no fim de cada evento, com 5 dias para pagar. Subindo de plano antes do evento acabar, o novo limite já vale.`
               : `Depois do limite, cada evento custa ${brl(s.extra_price ?? 0)}.`}
           </p>
         </div>
@@ -186,7 +186,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
                 <div className="flex items-start gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">
-                      {CHARGE_LABEL[c.kind] ?? "Cobrança GiraJob"}
+                      {chargeLabel(c.kind, c.description) ?? "Cobrança GiraJob"}
                     </span>
                     <span className="block text-xs text-muted-foreground">
                       {[
@@ -208,7 +208,7 @@ export function CompanyPlanCard({ companyId }: { companyId: string }) {
                     onClick={() =>
                       setPaying({
                         id: c.id,
-                        label: [CHARGE_LABEL[c.kind], chargeText(c.description)].filter(Boolean).join(": ") || "Cobrança GiraJob",
+                        label: [chargeLabel(c.kind, c.description), chargeText(c.description)].filter(Boolean).join(": ") || "Cobrança GiraJob",
                       })
                     }
                   >

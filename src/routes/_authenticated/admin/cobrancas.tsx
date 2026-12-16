@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
-import { CHARGE_LABEL, chargeText } from "@/lib/billing";
+import { chargeLabel, chargeText } from "@/lib/billing";
 
 export const Route = createFileRoute("/_authenticated/admin/cobrancas")({
   head: () => ({ meta: [{ title: "Cobranças das empresas — GiraJob" }] }),
@@ -45,7 +45,7 @@ function Billing() {
             <li key={c.id} className="flex flex-wrap items-center gap-3 p-4">
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{c.company}{c.plan_name ? <span className="font-normal text-muted-foreground"> · {c.plan_name}</span> : null}</span>
-                <span className="block text-sm">{CHARGE_LABEL[c.kind] ?? c.kind}{c.description ? ` · ${chargeText(c.description)}` : ""}</span>
+                <span className="block text-sm">{chargeLabel(c.kind, c.description) ?? c.kind}{c.description ? ` · ${chargeText(c.description)}` : ""}</span>
                 <span className="block text-xs text-muted-foreground">Ref. {c.reference}{c.due_date ? ` · vence ${fmtDate(c.due_date)}` : ""}{c.reported_at ? ` · empresa avisou em ${fmtDate(c.reported_at)}` : ""}{c.paid_at ? ` · pago em ${fmtDate(c.paid_at)}` : ""}</span>
               </span>
               <strong>{brl(c.amount)}</strong>
