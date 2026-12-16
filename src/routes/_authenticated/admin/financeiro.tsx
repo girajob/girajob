@@ -15,6 +15,8 @@ import { AdminEarlyExits } from "@/components/admin-early-exits";
 import { AdminPaymentDisputes } from "@/components/admin-payment-disputes";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 import { GirajobPayouts } from "@/components/admin-payouts";
+import { downloadText, monthRange, toCsv } from "@/lib/csv";
+import { CHARGE_LABEL } from "@/lib/billing";
 
 export const Route = createFileRoute("/_authenticated/admin/financeiro")({
   head: () => ({ meta: [{ title: "Financeiro — GiraJob" }] }),
@@ -47,18 +49,33 @@ function Financeiro() {
       return data as unknown as Stats;
     },
   });
+  // One month at a time, 15 rows to start with; the whole month goes to the CSV report.
+  const [payMonth, setPayMonth] = useState(() => new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 7));
+  const [payShown, setPayShown] = useState(15);
   const payments = useQuery({
-    queryKey: ["admin-payments"],
+    queryKey: ["admin-payments", payMonth],
     queryFn: async () => {
+      const [from, to] = monthRange(payMonth);
       const { data, error } = await supabase
         .from("payments")
-        .select("id, kind, status, method, gross_amount, fee_amount, net_amount, created_at, companies(name)")
+        .select("id, kind, status, method, gross_amount, fee_amount, net_amount, created_at, paid_at, description, companies(name)")
+        .gte("created_at", from).lt("created_at", to)
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(5000);
       if (error) throw error;
       return data;
     },
   });
+  const payKind = (k: string) => k === "service" ? "Diária" : k === "payout_deposit" ? "Repasse GiraJob" : CHARGE_LABEL[k] ?? "Cobrança GiraJob";
+  function exportPayments() {
+    const rows = payments.data ?? [];
+    downloadText(toCsv([
+      ["Data", "Empresa", "Tipo", "Descrição", "Bruto (R$)", "Taxa (R$)", "Líquido (R$)", "Status", "Pago em"],
+      ...rows.map((p) => [fmtDate(p.created_at), p.companies?.name ?? "", payKind(p.kind), (p as { description?: string | null }).description ?? "",
+        Number(p.gross_amount ?? 0).toFixed(2).replace(".", ","), Number(p.fee_amount ?? 0).toFixed(2).replace(".", ","), Number(p.net_amount ?? 0).toFixed(2).replace(".", ","),
+        PAY_LABEL[p.status] ?? p.status, (p as { paid_at?: string | null }).paid_at ? fmtDate((p as { paid_at: string }).paid_at) : ""]),
+    ]), `pagamentos-${payMonth}.csv`);
+  }
   const subs = useQuery({
     queryKey: ["admin-subs"],
     queryFn: async () => {
@@ -149,20 +166,40 @@ function Financeiro() {
       <AdminOpenFees />
       <AdminEarlyExits />
       <section>
-        <h2 className="mb-3 text-lg font-extrabold">Pagamentos</h2>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <h2 className="text-lg font-extrabold">Pagamentos</h2>
+          <div className="flex flex-wrap items-end gap-2">
+            <Field label="Mês"><Input type="month" value={payMonth} onChange={(e) => { if (e.target.value) { setPayMonth(e.target.value); setPayShown(15); } }} className="w-40" /></Field>
+            <Button variant="outline" onClick={exportPayments} disabled={!payments.data?.length}>Baixar relatório (CSV)</Button>
+          </div>
+        </div>
         {payments.isLoading ? <Spinner /> : !payments.data?.length ? (
-          <EmptyState icon={CircleDollarSign} title="Nenhum pagamento ainda" text="As listas de pagamento geradas pelos contratantes aparecem aqui." />
+          <EmptyState icon={CircleDollarSign} title="Nenhum pagamento neste mês" text="Escolha outro mês para ver os pagamentos." />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border bg-card shadow-card">
+          <>
+          <p className="mb-2 text-sm text-muted-foreground">{payments.data.length} no mês · mostrando {Math.min(payShown, payments.data.length)}</p>
+          <ul className="space-y-2 sm:hidden">
+            {payments.data.slice(0, payShown).map((p) => (
+              <li key={p.id} className="rounded-2xl border bg-card p-3 shadow-card">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 font-semibold">{p.companies?.name ?? "—"}</p>
+                  <StatusPill status={p.status} label={PAY_LABEL[p.status]} />
+                </div>
+                <p className="text-sm text-muted-foreground">{payKind(p.kind)} · {fmtDate(p.created_at)}</p>
+                <p className="text-sm">Bruto <strong>{brl(p.gross_amount)}</strong> · taxa {brl(p.fee_amount)} · líquido {brl(p.net_amount)}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-2xl border bg-card shadow-card sm:block">
             <table className="w-full text-sm">
               <thead className="bg-muted text-left text-xs uppercase text-muted-foreground">
                 <tr><th className="p-3">Empresa</th><th className="p-3">Tipo</th><th className="p-3">Bruto</th><th className="p-3">Taxa</th><th className="p-3">Líquido</th><th className="p-3">Status</th><th className="p-3">Data</th></tr>
               </thead>
               <tbody>
-                {payments.data.map((p) => (
+                {payments.data.slice(0, payShown).map((p) => (
                   <tr key={p.id} className="border-t">
                     <td className="p-3 font-semibold">{p.companies?.name ?? "—"}</td>
-                    <td className="p-3">{p.kind === "service" ? "Serviço" : p.kind === "payout_deposit" ? "Repasse GiraJob" : "Assinatura"}</td>
+                    <td className="p-3">{payKind(p.kind)}</td>
                     <td className="p-3">{brl(p.gross_amount)}</td>
                     <td className="p-3">{brl(p.fee_amount)}</td>
                     <td className="p-3">{brl(p.net_amount)}</td>
@@ -173,6 +210,10 @@ function Financeiro() {
               </tbody>
             </table>
           </div>
+          {payments.data.length > payShown && (
+            <Button variant="ghost" className="mt-2" onClick={() => setPayShown(payShown + 15)}>Mostrar mais 15</Button>
+          )}
+          </>
         )}
       </section>
       <section>
