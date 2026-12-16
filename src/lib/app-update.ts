@@ -13,3 +13,11 @@ export function hasNewVersion(current: string[], live: string[]): boolean {
   if (!current.length || !live.length) return false;
   return current.join("|") !== live.join("|");
 }
+
+/** Short tag of the running version (from the name of its main script), shown at the end of the menu so two phones can
+ * be compared: the same tag means the same version. */
+export function versionTag(scripts: string[]): string {
+  const name = scripts.find((s) => /\/assets\/index-/.test(s)) ?? scripts[0] ?? "";
+  const m = name.match(/-([A-Za-z0-9_]{6,})\.js$/);
+  return m ? m[1]!.slice(0, 6) : "";
+}

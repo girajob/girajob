@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, Menu, type LucideIcon } from "lucide-react";
+import { entryScripts, versionTag } from "@/lib/app-update";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -95,9 +96,16 @@ export function AppShell({ nav, children, badge, brand }: { nav: NavItem[]; chil
           <SheetContent side="left" className="w-72 overflow-y-auto bg-sidebar p-4 text-sidebar-foreground">
             <SheetHeader><SheetTitle className="text-sidebar-foreground">Menu</SheetTitle></SheetHeader>
             <nav className="mt-4 flex flex-col gap-1"><NavLinks nav={nav} onPick={() => setMenu(false)} /></nav>
+            <AppVersion />
           </SheetContent>
         </Sheet>
       )}
     </div>
   );
+}
+
+/** "Versão abc123" at the end of the menu: the tag of the code this phone is running, to check a publish reached it. */
+function AppVersion() {
+  const tag = typeof document === "undefined" ? "" : versionTag(entryScripts(document.documentElement.outerHTML));
+  return tag ? <p className="mt-6 text-center text-xs text-sidebar-foreground/50">Versão {tag}</p> : null;
 }
