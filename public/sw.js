@@ -86,14 +86,15 @@ self.addEventListener("notificationclick", (event) => {
     const wanted = new URL((event.notification.data && event.notification.data.link) || "/inicio", self.location.origin);
     if (wanted.origin === self.location.origin) url = wanted;
   } catch { /* keep the default */ }
+  // The app tells the open window where to go (WindowClient.navigate is missing or unreliable on iPhone); with no window
+  // open, a new one starts on that page.
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) {
-      if ("focus" in client) {
-        await client.focus();
-        if ("navigate" in client) await client.navigate(url.href).catch(() => {});
-        return;
-      }
+    const client = windows.find((c) => "focus" in c);
+    if (client) {
+      client.postMessage({ type: "gj-open", url: url.pathname + url.search + url.hash });
+      await client.focus().catch(() => {});
+      return;
     }
     await self.clients.openWindow(url.href);
   })());
