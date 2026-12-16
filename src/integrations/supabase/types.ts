@@ -5056,29 +5056,6 @@ export type Database = {
         Returns: undefined
       }
       admin_home: { Args: { _from: string; _to: string }; Returns: Json }
-      admin_auto_approval_setting: { Args: Record<PropertyKey, never>; Returns: boolean }
-      admin_auto_approved_professionals: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          approved_at: string
-          avatar_url: string
-          bio: string
-          birth_date: string
-          city: string
-          cpf_end: string
-          created_at: string
-          email: string
-          experience_years: number
-          full_name: string
-          functions: string[]
-          phone: string
-          professional_id: string
-          referred_by_name: string
-          state: string
-          submitted_at: string
-        }[]
-      }
-      admin_confirm_auto_approval: { Args: { _pro: string }; Returns: undefined }
       admin_identity_checks: {
         Args: { _ids: string[] }
         Returns: {
@@ -5571,7 +5548,6 @@ export type Database = {
         Args: { _company: string; _on: boolean }
         Returns: boolean
       }
-      admin_set_auto_approval: { Args: { _on: boolean }; Returns: undefined }
       admin_set_company_plan: {
         Args: {
           _charge_now?: boolean
