@@ -1,3 +1,8 @@
+# Aprovação automática de profissionais (0209)
+- [x] Aplicar a migração sem alterar o original; hash do histórico idêntico ao arquivo.
+- [x] Regenerar types.ts e confirmar gatilho profiles_zz_auto_approve, tabela com RLS, ajuste ligado e funções do admin sem acesso de anon.
+- [x] Conferir compilação. Tela não testada nesta etapa.
+
 # Filtros de eventos do admin (0207)
 - [x] Aplicar a migração sem alterar o original; hash do histórico idêntico ao arquivo.
 - [x] Regenerar types.ts e confirmar admin_jobs_list com encerrados em Passados e filtro por dia para eventos de vários dias; checagem admin preservada.
