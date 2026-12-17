@@ -1478,6 +1478,13 @@
       "when": 1797430828935,
       "tag": "0210_apply_pending_0209",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1797430829935,
+      "tag": "0211_posicao_do_profissional",
+      "breakpoints": true
     }
   ]
 }

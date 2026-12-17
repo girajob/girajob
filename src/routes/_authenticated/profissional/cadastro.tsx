@@ -1,3 +1,6 @@
+import { useServerFn } from "@tanstack/react-start";
+import { geocodeAddress } from "@/lib/geocode.functions";
+import { approxPos } from "@/lib/geo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { maskCep, maskPhone } from "@/lib/masks";
 import { cpfDigits, formatCpf, isValidCpf } from "@/lib/cpf";
@@ -70,6 +73,8 @@ function Wizard() {
   });
   const [picked, setPicked] = useState<string[]>([]);
   const [docFile, setDocFile] = useState<File | null>(null);
+  const [usedGps, setUsedGps] = useState(false);
+  const findOnMap = useServerFn(geocodeAddress);
   const [hasDoc, setHasDoc] = useState(false);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const avatarUrl = useMediaUrl(avatar);
@@ -114,8 +119,20 @@ function Wizard() {
     setBusy(true);
     try {
       const patch: Database["public"]["Tables"]["profiles"]["Update"] = { onboarding_step: Math.max(profile.onboarding_step, [0, 4, 6, 7, 7][step] ?? 7) };
-      if (step === 1) Object.assign(patch, { full_name: f.full_name.trim(), phone: f.phone.trim(), birth_date: f.birth_date, cpf: cpfDigits(f.cpf),
-        address_line: f.address_line.trim() || null, postal_code: f.postal_code.trim() || null, city: f.city.trim(), state: f.state.toUpperCase(), approx_lat: lat, approx_lng: lng });
+      if (step === 1) {
+        // Position for nearby notices: the phone's (if tapped) or the CEP/address found on the map (~1 km); when that
+        // fails, the database uses the city's position (0211).
+        let pos = lat != null && lng != null ? { lat, lng } : null;
+        const placeChanged = f.city.trim() !== (profile.city ?? "") || f.state.toUpperCase() !== (profile.state ?? "") || f.postal_code.trim() !== (profile.postal_code ?? "");
+        if (!usedGps && (pos == null || placeChanged)) {
+          const found = await findOnMap({ data: { cep: f.postal_code.trim() || undefined, address: f.address_line.trim() || undefined, city: f.city.trim(), state: f.state.toUpperCase() } }).catch(() => null);
+          pos = found?.ok ? approxPos(found) : null;
+          setLat(pos?.lat ?? null); setLng(pos?.lng ?? null);
+        }
+        Object.assign(patch, { full_name: f.full_name.trim(), phone: f.phone.trim(), birth_date: f.birth_date, cpf: cpfDigits(f.cpf),
+          address_line: f.address_line.trim() || null, postal_code: f.postal_code.trim() || null, city: f.city.trim(), state: f.state.toUpperCase(),
+          approx_lat: pos?.lat ?? null, approx_lng: pos?.lng ?? null });
+      }
       if (step === 2) {
         const { error: d } = await supabase.from("professional_categories_map").delete().eq("professional_id", uid);
         if (d) throw d;
@@ -195,7 +212,7 @@ function Wizard() {
 
   function locate() {
     navigator.geolocation.getCurrentPosition(
-      (p) => { setLat(Math.round(p.coords.latitude * 100) / 100); setLng(Math.round(p.coords.longitude * 100) / 100); toast.success("Localização aproximada salva"); },
+      (p) => { setLat(Math.round(p.coords.latitude * 100) / 100); setLng(Math.round(p.coords.longitude * 100) / 100); setUsedGps(true); toast.success("Localização aproximada salva"); },
       () => toast.error("Não foi possível obter a localização"),
     );
   }
