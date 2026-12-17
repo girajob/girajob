@@ -1,3 +1,8 @@
+# Posição do profissional (0211)
+- [x] Aplicar a migração sem alterar o original; hash do histórico idêntico ao arquivo.
+- [x] Regenerar types.ts (sem diferenças); confirmar profiles_fill_area e o alcance por cidade nos chamados de substituição para quem não tem coordenadas.
+- [x] Conferir compilação e os 9 testes existentes de localização e distância. Telas e envio de avisos não testados nesta etapa.
+
 # Aprovação automática de profissionais (0209)
 - [x] Aplicar a migração sem alterar o original; hash do histórico idêntico ao arquivo.
 - [x] Regenerar types.ts e confirmar gatilho profiles_zz_auto_approve, tabela com RLS, ajuste ligado e funções do admin sem acesso de anon.
