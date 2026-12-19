@@ -6021,12 +6021,11 @@ export type Database = {
         }
       }
       company_face_on: { Args: { _company: string }; Returns: boolean }
-      dismiss_first_steps: { Args: { _company: string }; Returns: undefined }
-      company_first_steps: { Args: { _company: string }; Returns: Json }
       company_finance: {
         Args: { _company: string; _month: string }
         Returns: Json
       }
+      company_first_steps: { Args: { _company: string }; Returns: Json }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
         Returns: boolean
