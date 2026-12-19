@@ -4891,8 +4891,6 @@ export type Database = {
         Returns: string
       }
       add_to_waitlist: { Args: { _application: string }; Returns: string }
-      admin_account_switch_check: { Args: { _user: string }; Returns: Json }
-      admin_company_owner: { Args: { _company: string }; Returns: string }
       admin_auto_approval_setting: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -5608,7 +5606,6 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_switch_to_professional: { Args: { _user: string }; Returns: undefined }
       admin_set_auto_approval: { Args: { _on: boolean }; Returns: undefined }
       admin_set_company_face: {
         Args: { _company: string; _on: boolean }
