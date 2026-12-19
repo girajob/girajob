@@ -1513,6 +1513,13 @@
       "when": 1797709372323,
       "tag": "0215_aprovacao_automatica_so_com_conferencia_do_servidor",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1797709373323,
+      "tag": "0216_mudar_conta_sem_tipo",
+      "breakpoints": true
     }
   ]
 }

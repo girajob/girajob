@@ -49,7 +49,7 @@ function UsersPage() {
               {q.data?.map((u) => (
                 <tr key={u.id} className="border-t">
                   <td className="p-3 font-semibold">{u.full_name ?? "—"}{u.is_admin && <span className="ml-2 text-xs text-cta-ink">admin</span>}
-                    {u.account_type === "contractor" && !u.is_admin && <div className="mt-1.5"><SwitchToProButton userId={u.id} name={u.full_name} /></div>}
+                    {u.account_type !== "professional" && u.account_type !== "seller" && !u.is_admin && <div className="mt-1.5"><SwitchToProButton userId={u.id} name={u.full_name} /></div>}
                   </td>
                   <td className="p-3">{u.account_type ? TYPE[u.account_type] : "—"}</td>
                   <td className="p-3">{u.city ?? "—"}{u.state ? `/${u.state}` : ""}</td>
