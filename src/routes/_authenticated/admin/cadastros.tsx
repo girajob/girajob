@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { useMediaUrl } from "@/lib/media";
+import { RecentRegistrations } from "@/components/admin-recent-regs";
 import { ProDocuments } from "@/components/admin-pro-documents";
 import { errMsg, fmtDate, fmtTime } from "@/lib/format";
 
@@ -31,7 +32,6 @@ const REASONS = ["A foto não mostra o rosto com clareza.", "Faltam dados: confi
 const age = (d: string | null) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / (365.25 * 86400_000)) : null);
 
 function Cadastros() {
-  const [days, setDays] = useState(7);
   const pending = useQuery({
     queryKey: ["admin-pending-pros"],
     queryFn: async () => { const { data, error } = await supabase.rpc("admin_pending_professionals"); if (error) throw error; return (data ?? []) as Pending[]; },
@@ -53,10 +53,6 @@ function Cadastros() {
     void qc.invalidateQueries({ queryKey: ["admin-auto-approval-setting"] });
   }
   const ids = [...(pending.data ?? []), ...(auto.data ?? [])].map((p) => p.professional_id);
-  const regs = useQuery({
-    queryKey: ["admin-registrations", days],
-    queryFn: async () => { const { data, error } = await supabase.rpc("admin_new_registrations", { _days: days }); if (error) throw error; return data as Reg[]; },
-  });
 
   return (
     <div className="space-y-8">
@@ -88,33 +84,7 @@ function Cadastros() {
         )}
       </section>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-extrabold">Chegaram recentemente</h2>
-          <div className="flex gap-2">
-            {[7, 30].map((d) => <Button key={d} variant={days === d ? "cta" : "outline"} size="sm" onClick={() => setDays(d)}>Últimos {d} dias</Button>)}
-          </div>
-        </div>
-        <p className="text-sm text-muted-foreground">Para ter um vendedor, use o convite em <Link to="/admin/vendedores" className="font-semibold text-primary underline-offset-2 hover:underline">Vendedores e comissões</Link>.</p>
-        {regs.isLoading ? <Spinner /> : !regs.data?.length ? (
-          <EmptyState icon={UserPlus} title="Nenhum cadastro no período" text="Amplie o período para ver cadastros mais antigos." />
-        ) : (
-          <div className="space-y-2">
-            {regs.data.map((r) => (
-              <div key={`${r.kind}-${r.id}`} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
-                <div className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">{r.kind === "company" ? <Building2 className="size-5" /> : <UserRound className="size-5" />}</div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold">{r.name ?? "Sem nome"}</span>
-                    <StatusPill status={r.kind === "company" ? "filled" : "applied"} label={r.kind === "company" ? "Empresa" : TYPE_LABEL[r.account_type ?? ""] ?? "Novo usuário"} />
-                  </div>
-                  <div className="text-xs text-muted-foreground">{r.city ? `${r.city}/${r.state}` : "Local não informado"} · {fmtDate(r.created_at)} {fmtTime(r.created_at)}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <RecentRegistrations />
     </div>
   );
 }
