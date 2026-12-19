@@ -1321,6 +1321,40 @@ export type Database = {
           },
         ]
       }
+      company_guide_dismissals: {
+        Row: {
+          company_id: string
+          dismissed_at: string
+          dismissed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          dismissed_at?: string
+          dismissed_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          dismissed_at?: string
+          dismissed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_guide_dismissals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_guide_dismissals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           accepted_at: string | null
@@ -6166,6 +6200,7 @@ export type Database = {
         Args: { _booking: string; _reason: string }
         Returns: undefined
       }
+      dismiss_first_steps: { Args: { _company: string }; Returns: undefined }
       distance_m: {
         Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
         Returns: number

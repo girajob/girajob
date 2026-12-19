@@ -1576,6 +1576,20 @@
       "when": 1797712372242,
       "tag": "0224_roteiro_uma_vez",
       "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1797714169311,
+      "tag": "0225_aplicar_0224_roteiro_uma_vez",
+      "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797714190768,
+      "tag": "0226_roteiro_uma_vez_efetivo",
+      "breakpoints": true
     }
   ]
 }
