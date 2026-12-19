@@ -85,10 +85,11 @@ function Cadastros() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-xl font-extrabold"><CheckCircle2 className="size-5 text-success" /> Aprovados automaticamente: conferir {auto.data?.length ? <span className="rounded-full bg-cta px-2 text-sm text-white">{auto.data.length}</span> : null}</h2>
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <Switch checked={autoOn.data ?? true} disabled={autoOn.isLoading} onCheckedChange={(v) => void switchAuto(v)} aria-label="Aprovação automática" />
+            <Switch checked={autoOn.data ?? false} disabled={autoOn.isLoading} onCheckedChange={(v) => void switchAuto(v)} aria-label="Aprovação automática" />
             Aprovação automática
           </label>
         </div>
+        <p className="rounded-xl bg-warning/15 p-3 text-sm font-semibold">A aprovação automática está pausada por segurança: a comparação da selfie com o documento era feita no celular da pessoa e podia ser burlada. Por enquanto todo cadastro novo passa pela fila acima.</p>
         <p className="text-sm text-muted-foreground">Entram aqui quem mandou selfie e documento com a selfie conferindo com a foto, maior de 18 e CPF válido e não repetido. A pessoa já pode se candidatar; confira a foto e o documento e toque em Conferido, ou recuse com o motivo. Reenvio depois de recusa sempre vai para a fila acima.</p>
         {auto.isLoading ? <Spinner /> : auto.isError ? <p role="alert" className="text-destructive">Não foi possível carregar a lista.</p> : !auto.data?.length ? (
           <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Nada para conferir agora.</p>

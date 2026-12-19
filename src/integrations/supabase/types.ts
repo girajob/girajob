@@ -1830,17 +1830,23 @@ export type Database = {
           checked_at: string
           professional_id: string
           selfie_doc_distance: number | null
+          server_checked_at: string | null
+          server_distance: number | null
         }
         ComputedFields: never
         Insert: {
           checked_at?: string
           professional_id: string
           selfie_doc_distance?: number | null
+          server_checked_at?: string | null
+          server_distance?: number | null
         }
         Update: {
           checked_at?: string
           professional_id?: string
           selfie_doc_distance?: number | null
+          server_checked_at?: string | null
+          server_distance?: number | null
         }
         Relationships: [
           {

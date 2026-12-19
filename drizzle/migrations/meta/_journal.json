@@ -1506,6 +1506,13 @@
       "when": 1797709144602,
       "tag": "0214_aplicar_0213_mudar_para_profissional",
       "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1797709372323,
+      "tag": "0215_aprovacao_automatica_so_com_conferencia_do_servidor",
+      "breakpoints": true
     }
   ]
 }
