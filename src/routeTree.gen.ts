@@ -49,6 +49,7 @@ import { Route as AuthenticatedAdminOcorrenciasRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminPagamentosEquipesRouteImport } from './routes/_authenticated/admin/pagamentos-equipes'
 import { Route as AuthenticatedAdminPlanosRouteImport } from './routes/_authenticated/admin/planos'
 import { Route as AuthenticatedAdminRankingRouteImport } from './routes/_authenticated/admin/ranking'
+import { Route as AuthenticatedAdminReceitaRouteImport } from './routes/_authenticated/admin/receita'
 import { Route as AuthenticatedAdminRelatoriosRouteImport } from './routes/_authenticated/admin/relatorios'
 import { Route as AuthenticatedAdminUsoRouteImport } from './routes/_authenticated/admin/uso'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin/usuarios'
@@ -330,6 +331,12 @@ const AuthenticatedAdminRankingRoute =
   AuthenticatedAdminRankingRouteImport.update({
     id: '/ranking',
     path: '/ranking',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminReceitaRoute =
+  AuthenticatedAdminReceitaRouteImport.update({
+    id: '/receita',
+    path: '/receita',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminRelatoriosRoute =
@@ -733,6 +740,7 @@ export interface FileRoutesByFullPath {
   '/admin/pagamentos-equipes': typeof AuthenticatedAdminPagamentosEquipesRoute
   '/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/admin/ranking': typeof AuthenticatedAdminRankingRoute
+  '/admin/receita': typeof AuthenticatedAdminReceitaRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/uso': typeof AuthenticatedAdminUsoRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -829,6 +837,7 @@ export interface FileRoutesByTo {
   '/admin/pagamentos-equipes': typeof AuthenticatedAdminPagamentosEquipesRoute
   '/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/admin/ranking': typeof AuthenticatedAdminRankingRoute
+  '/admin/receita': typeof AuthenticatedAdminReceitaRoute
   '/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/admin/uso': typeof AuthenticatedAdminUsoRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -933,6 +942,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pagamentos-equipes': typeof AuthenticatedAdminPagamentosEquipesRoute
   '/_authenticated/admin/planos': typeof AuthenticatedAdminPlanosRoute
   '/_authenticated/admin/ranking': typeof AuthenticatedAdminRankingRoute
+  '/_authenticated/admin/receita': typeof AuthenticatedAdminReceitaRoute
   '/_authenticated/admin/relatorios': typeof AuthenticatedAdminRelatoriosRoute
   '/_authenticated/admin/uso': typeof AuthenticatedAdminUsoRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -1037,6 +1047,7 @@ export interface FileRouteTypes {
     | '/admin/pagamentos-equipes'
     | '/admin/planos'
     | '/admin/ranking'
+    | '/admin/receita'
     | '/admin/relatorios'
     | '/admin/uso'
     | '/admin/usuarios'
@@ -1133,6 +1144,7 @@ export interface FileRouteTypes {
     | '/admin/pagamentos-equipes'
     | '/admin/planos'
     | '/admin/ranking'
+    | '/admin/receita'
     | '/admin/relatorios'
     | '/admin/uso'
     | '/admin/usuarios'
@@ -1236,6 +1248,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pagamentos-equipes'
     | '/_authenticated/admin/planos'
     | '/_authenticated/admin/ranking'
+    | '/_authenticated/admin/receita'
     | '/_authenticated/admin/relatorios'
     | '/_authenticated/admin/uso'
     | '/_authenticated/admin/usuarios'
@@ -1601,6 +1614,13 @@ declare module '@tanstack/react-router' {
       path: '/ranking'
       fullPath: '/admin/ranking'
       preLoaderRoute: typeof AuthenticatedAdminRankingRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/receita': {
+      id: '/_authenticated/admin/receita'
+      path: '/receita'
+      fullPath: '/admin/receita'
+      preLoaderRoute: typeof AuthenticatedAdminReceitaRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/relatorios': {
@@ -2051,6 +2071,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminPagamentosEquipesRoute: typeof AuthenticatedAdminPagamentosEquipesRoute
   AuthenticatedAdminPlanosRoute: typeof AuthenticatedAdminPlanosRoute
   AuthenticatedAdminRankingRoute: typeof AuthenticatedAdminRankingRoute
+  AuthenticatedAdminReceitaRoute: typeof AuthenticatedAdminReceitaRoute
   AuthenticatedAdminRelatoriosRoute: typeof AuthenticatedAdminRelatoriosRoute
   AuthenticatedAdminUsoRoute: typeof AuthenticatedAdminUsoRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
@@ -2081,6 +2102,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminPagamentosEquipesRoute,
     AuthenticatedAdminPlanosRoute: AuthenticatedAdminPlanosRoute,
     AuthenticatedAdminRankingRoute: AuthenticatedAdminRankingRoute,
+    AuthenticatedAdminReceitaRoute: AuthenticatedAdminReceitaRoute,
     AuthenticatedAdminRelatoriosRoute: AuthenticatedAdminRelatoriosRoute,
     AuthenticatedAdminUsoRoute: AuthenticatedAdminUsoRoute,
     AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
