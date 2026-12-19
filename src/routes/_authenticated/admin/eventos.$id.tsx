@@ -8,6 +8,7 @@ import { PersonPhoto } from "@/components/hired-team";
 import { brl, fmtShift, fmtTime } from "@/lib/format";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { cityLabel } from "@/lib/travel";
+import { onePerApplicant, tryLabel } from "@/lib/applicant-tries";
 import { cn } from "@/lib/utils";
 import { EventPicture } from "@/components/event-picture";
 
@@ -25,7 +26,7 @@ type Person = {
   here_km: number | null; rating: number | null; reviews: number; rating_here: number | null; events: number; no_shows: number; late_cancels: number;
   has_function: boolean; function_name: string | null; times_in_function: number; first_time_company: boolean; training_total: number; training_ack: number;
 };
-type Applicant = { id: string; name: string; avatar_url: string | null; status: string; applied_at: string; role: string | null; reserve: boolean;
+type Applicant = { id: string; pro?: string | null; name: string; avatar_url: string | null; status: string; applied_at: string; role: string | null; reserve: boolean;
   hired: boolean; profile_status: string | null; distance_km: number | null; travel_city: string | null; rating: number | null; has_function: boolean };
 type Detail = {
   applicants: Applicant[];
@@ -69,6 +70,8 @@ function AdminEvent() {
   if (q.isLoading) return <Spinner />;
   const d = q.data;
   if (!d) return <EmptyState icon={TriangleAlert} title="Evento não encontrado" />;
+  // One line per person: someone who withdrew and applied again shows once, with the earlier tries as history.
+  const people = onePerApplicant(d.applicants);
   const team = d.team.filter((p) => showCancelled || p.status !== "cancelled");
   const cancelled = d.team.length - d.team.filter((p) => p.status !== "cancelled").length;
   const mismatch = d.team.filter((p) => p.status !== "cancelled" && !p.has_function).length;
@@ -144,21 +147,34 @@ function AdminEvent() {
         )}
       </section>
       <section className="space-y-3">
-        <h2 className="text-lg font-extrabold">Candidaturas ({d.applicants.length})</h2>
-        {!d.applicants.length ? <p className="text-sm text-muted-foreground">Ninguém se candidatou ainda.</p> : (
+        <h2 className="text-lg font-extrabold">Candidaturas ({people.length})</h2>
+        {!people.length ? <p className="text-sm text-muted-foreground">Ninguém se candidatou ainda.</p> : (
           <ul className="divide-y rounded-2xl border bg-card shadow-card">
-            {d.applicants.map((a) => {
+            {people.map((a) => {
               const s = applicantStatus(a);
               return (
-                <li key={a.id} className="flex flex-wrap items-center gap-3 p-3">
-                  <PersonPhoto path={a.avatar_url} name={a.name} className="size-10 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{a.name}</span>
-                    <span className="block text-xs text-muted-foreground">{a.role ?? "—"} · candidatou {fmtTime(a.applied_at)}{a.travel_city ? ` · vai estar em ${a.travel_city}` : ""}{a.profile_status && a.profile_status !== "approved" ? " · cadastro em análise" : ""}</span>
-                  </span>
-                  <span className="flex items-center gap-1 text-sm font-semibold"><Star className="size-4 fill-cta text-cta" />{a.rating != null ? String(Number(a.rating).toFixed(1)).replace(".", ",") : "—"}</span>
-                  {!a.has_function && <span className="rounded-md bg-destructive/10 px-1.5 py-0.5 text-xs font-bold text-destructive">Sem a função</span>}
-                  <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-bold", TONE[s.tone])}>{s.text}</span>
+                <li key={a.id} className="space-y-2 p-3">
+                  <div className="flex items-start gap-3">
+                    <PersonPhoto path={a.avatar_url} name={a.name} className="size-10 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-semibold leading-tight">{a.name}</span>
+                      <span className="block text-xs text-muted-foreground">{a.role ?? "—"} · candidatou {fmtTime(a.applied_at)}{a.travel_city ? ` · vai estar em ${a.travel_city}` : ""}{a.profile_status && a.profile_status !== "approved" ? " · cadastro em análise" : ""}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold"><Star className="size-4 fill-cta text-cta" />{a.rating != null ? String(Number(a.rating).toFixed(1)).replace(".", ",") : "—"}</span>
+                  </div>
+                  <div className="ml-[52px] flex flex-wrap gap-1.5">
+                    <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-bold", TONE[s.tone])}>{s.text}</span>
+                    {!a.has_function && <span className="rounded-md bg-destructive/10 px-1.5 py-0.5 text-xs font-bold text-destructive">Sem a função</span>}
+                    {a.historyText && <span className="rounded-md bg-cta-soft px-1.5 py-0.5 text-xs font-bold text-cta-ink">{a.historyText}</span>}
+                  </div>
+                  {a.earlier.length > 0 && (
+                    <details className="ml-[52px] text-xs text-muted-foreground">
+                      <summary className="cursor-pointer">Ver histórico</summary>
+                      <ul className="mt-1 space-y-0.5">
+                        {[...a.earlier, a].map((t) => <li key={t.id}>{fmtTime(t.applied_at)} · {t.role ?? "—"} · {tryLabel(t)}</li>)}
+                      </ul>
+                    </details>
+                  )}
                 </li>
               );
             })}
