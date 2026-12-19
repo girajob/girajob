@@ -339,6 +339,7 @@ function Wizard() {
               {TERMS_SUMMARY.map((t) => <li key={t.title} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success" /><span><strong>{t.title}.</strong> {t.text}</span></li>)}
             </ul>
             <Link to="/termos" target="_blank" className="mt-2 inline-block text-sm font-semibold text-primary underline">Ler os termos completos</Link>
+            <Link to="/privacidade" target="_blank" className="ml-4 mt-2 inline-block text-sm font-semibold text-primary underline">Política de privacidade</Link>
           </div>
           <div className="space-y-1">
             {CONSENT_ITEMS.map((c) => (

@@ -48,7 +48,9 @@ function UsersPage() {
             <tbody>
               {q.data?.map((u) => (
                 <tr key={u.id} className="border-t">
-                  <td className="p-3 font-semibold">{u.full_name ?? "—"}{u.is_admin && <span className="ml-2 text-xs text-cta-ink">admin</span>}</td>
+                  <td className="p-3 font-semibold">{u.full_name ?? "—"}{u.is_admin && <span className="ml-2 text-xs text-cta-ink">admin</span>}
+                    {u.account_type === "contractor" && !u.is_admin && <div className="mt-1.5"><SwitchToProButton userId={u.id} name={u.full_name} /></div>}
+                  </td>
                   <td className="p-3">{u.account_type ? TYPE[u.account_type] : "—"}</td>
                   <td className="p-3">{u.city ?? "—"}{u.state ? `/${u.state}` : ""}</td>
                   <td className="p-3"><StatusPill status={u.status} label={PROFILE_STATUS_LABEL[u.status]} /></td>
@@ -57,7 +59,6 @@ function UsersPage() {
                       <select className="h-8 rounded-lg border bg-card px-2" value={u.status} onChange={(e) => setStatus(u.id, e.target.value as Status)}>
                         {Object.entries(PROFILE_STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                       </select>
-                      {u.account_type === "contractor" && !u.is_admin && <SwitchToProButton userId={u.id} name={u.full_name} />}
                     </div>
                   </td>
                 </tr>

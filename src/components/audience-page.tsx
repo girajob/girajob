@@ -79,6 +79,7 @@ export function AudiencePage({ intent, kicker, title, lead, benefits, steps, cta
       <footer className="flex flex-wrap justify-center gap-4 py-8 text-xs text-muted-foreground">
         <span>© {new Date().getFullYear()} GiraJob</span>
         <Link to="/termos" className="hover:underline">Termos de uso</Link>
+        <Link to="/privacidade" className="hover:underline">Privacidade</Link>
       </footer>
     </div>
   );

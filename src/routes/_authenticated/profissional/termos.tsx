@@ -68,6 +68,7 @@ function Terms() {
         ))}
       </section>
       <Link to="/termos" target="_blank" className="block text-sm font-semibold text-primary underline">Ler os termos de uso completos</Link>
+      <Link to="/privacidade" target="_blank" className="block text-sm font-semibold text-primary underline">Ler a política de privacidade</Link>
       <p className="flex items-start gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
         Guardamos a data de cada escolha. Seus documentos, CPF e chave Pix só aparecem para quem precisa deles: a empresa que contratou você e a equipe GiraJob.
