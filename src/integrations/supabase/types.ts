@@ -5136,7 +5136,6 @@ export type Database = {
           company_id: string
         }[]
       }
-      admin_revenue: { Args: { _from: string; _to: string }; Returns: Json }
       admin_company_sizes: {
         Args: { _ids: string[] }
         Returns: {
