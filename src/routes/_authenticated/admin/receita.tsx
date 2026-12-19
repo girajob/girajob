@@ -10,7 +10,7 @@ import { brl, fmtDate } from "@/lib/format";
 import { changeText, monthLabel, PERIODS, periodRange, revenueCsv, SOURCES, sumSources, type PeriodKey, type Revenue, type RevenueCompany } from "@/lib/revenue";
 
 export const Route = createFileRoute("/_authenticated/admin/receita")({
-  head: () => ({ meta: [{ title: "Receita — GiraJob" }] }),
+  head: () => ({ meta: [{ title: "Ganhos da GiraJob" }] }),
   component: RevenuePage,
 });
 
@@ -33,7 +33,7 @@ function RevenuePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Receita" subtitle="Quanto a GiraJob ganhou, de quem e de onde. Depósitos para pagar equipes não entram: esse dinheiro é das equipes." />
+      <PageHeader title="Ganhos da GiraJob" subtitle="Só o que é da GiraJob: planos e cobranças pagas pelas empresas e a taxa dos profissionais. O que as empresas pagam às equipes não entra." />
       <div className="flex flex-wrap gap-2">
         {PERIODS.map((p) => (
           <button key={p.key} type="button" onClick={() => setPeriod(p.key)}
@@ -73,6 +73,8 @@ function RevenuePage() {
             </ul>
           </section>
 
+          <TopPayers rows={r.companies} />
+
           <section className="space-y-3">
             <h2 className="text-lg font-extrabold">Últimos 6 meses</h2>
             <MonthsTable months={r.months} />
@@ -103,6 +105,29 @@ function RevenuePage() {
         </>
       )}
     </div>
+  );
+}
+
+/** The companies that paid GiraJob the most in the period (plans and charges; workers' fees apart). */
+function TopPayers({ rows }: { rows: RevenueCompany[] }) {
+  const top = [...rows].filter((c) => Number(c.paid_company) > 0).sort((a, b) => Number(b.paid_company) - Number(a.paid_company)).slice(0, 5);
+  if (!top.length) return null;
+  const max = Number(top[0]?.paid_company ?? 1);
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-extrabold">Empresas que mais pagam à GiraJob</h2>
+      <ol className="space-y-2 rounded-2xl border bg-card p-3 shadow-card">
+        {top.map((c, i) => (
+          <li key={c.company_id} className="space-y-1 text-sm">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="min-w-0 truncate"><span className="font-bold">{i + 1}. {c.name}</span> <span className="text-xs text-muted-foreground">· {c.plan_name}</span></span>
+              <span className="font-bold tabular-nums">{brl(c.paid_company)}</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full rounded-full bg-primary" style={{ width: `${(Number(c.paid_company) / max) * 100}%` }} /></div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -164,7 +189,7 @@ function CompaniesSection({ rows }: { rows: RevenueCompany[] }) {
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold">Receita por empresa</h2>
+        <h2 className="text-lg font-extrabold">Ganhos por empresa</h2>
         <Button size="sm" variant="outline" onClick={download} disabled={!list.length}><Download /> Baixar planilha</Button>
       </div>
       <div className="flex flex-wrap gap-2">
