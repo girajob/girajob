@@ -1527,6 +1527,13 @@
       "when": 1797710295733,
       "tag": "0217_aplicar_0216_mudar_conta_sem_tipo",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1797710296733,
+      "tag": "0218_aprovacao_sem_comparacao",
+      "breakpoints": true
     }
   ]
 }

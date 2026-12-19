@@ -22,8 +22,6 @@ import { categoriesQuery } from "@/lib/pro-queries";
 import { uploadMedia, useMediaUrl } from "@/lib/media";
 import { errMsg } from "@/lib/format";
 import { fetchCep } from "@/lib/br-lookup";
-import { readPhoto } from "@/lib/face";
-import { faceDistance } from "@/lib/face-rules";
 import { CONSENT_ITEMS, TERMS_VERSION, latestConsents, myConsentsQuery, type ConsentItem } from "@/lib/consents";
 import { TERMS_SUMMARY } from "@/lib/terms";
 import { STEP_FROM_OLD, signupProblem } from "@/lib/signup";
@@ -43,11 +41,6 @@ export const Route = createFileRoute("/_authenticated/profissional/cadastro")({
 });
 
 const STEPS = ["Seus dados", "O que você faz", "Quem é você", "Pix e termos"];
-
-// PostgreSQL accepts null here; generated RPC argument types omit that nullability.
-const identityRpc = supabase.rpc.bind(supabase) as (
-  name: "set_identity_check", args: { _distance: number | null }
-) => ReturnType<typeof supabase.rpc>;
 
 function Wizard() {
   const { data: me, isLoading } = useMe();
@@ -157,7 +150,7 @@ function Wizard() {
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   }
 
-  /** Uploads what is new, compares the selfie with the ID photo (hint for the admin) and, if wanted, registers the face. */
+  /** Uploads what is new (selfie and ID file, no comparison between them) and, if wanted, registers the face. */
   async function saveIdentity(patch: Database["public"]["Tables"]["profiles"]["Update"]) {
     if (selfie) {
       const path = await uploadMedia(uid, selfie.file, "avatar");
@@ -169,14 +162,6 @@ function Wizard() {
       const { error } = await supabase.storage.from("documents").upload(path, docFile);
       if (error) throw error;
       setHasDoc(true);
-    }
-    if (selfie?.descriptor && docFile && docFile.type.startsWith("image/")) {
-      const url = URL.createObjectURL(docFile);
-      const fromDoc = await readPhoto(url).catch(() => null);
-      URL.revokeObjectURL(url);
-      await identityRpc("set_identity_check", { _distance: fromDoc ? faceDistance(fromDoc, selfie.descriptor) : null });
-    } else if (selfie || docFile) {
-      await identityRpc("set_identity_check", { _distance: null });
     }
     if (selfie?.descriptor && useFace && faceOffer.data) {
       await supabase.rpc("set_my_face", { _descriptor: selfie.descriptor, _consent: true });
