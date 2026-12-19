@@ -1646,6 +1646,13 @@
       "when": 1797715083132,
       "tag": "0234_relatorio_receita",
       "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1797715689427,
+      "tag": "0235_0235_aplicar_0233_e_0234",
+      "breakpoints": true
     }
   ]
 }

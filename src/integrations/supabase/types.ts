@@ -5613,6 +5613,7 @@ export type Database = {
         Args: { _paid: boolean; _payment: string; _text: string }
         Returns: undefined
       }
+      admin_revenue: { Args: { _from: string; _to: string }; Returns: Json }
       admin_revenue_report: {
         Args: { _from?: string; _to?: string }
         Returns: Json
@@ -7487,6 +7488,15 @@ export type Database = {
         Returns: number
       }
       return_kit: { Args: { _booking: string; _items: Json }; Returns: Json }
+      revenue_rows_internal: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          amount: number
+          at: string
+          company_id: string
+          source: string
+        }[]
+      }
       review_opens_at: {
         Args: {
           _b: Omit<
