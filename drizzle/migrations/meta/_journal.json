@@ -1576,6 +1576,13 @@
       "when": 1797712372242,
       "tag": "0224_roteiro_uma_vez",
       "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1797712373242,
+      "tag": "0225_plano_sugerido_e_primeira_mensalidade",
+      "breakpoints": true
     }
   ]
 }

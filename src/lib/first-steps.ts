@@ -1,6 +1,6 @@
 /** "Seu primeiro evento": the company's path from sign-up to the first event paid and reviewed. */
 export type FirstStepsData = {
-  show?: boolean; mode?: "novo" | "antigo"; dismissed?: boolean;
+  show?: boolean; plan_paid?: boolean; mode?: "novo" | "antigo"; dismissed?: boolean;
   approval: string | null; plan: boolean; job_id: string | null;
   job_state: "nenhuma" | "rascunho" | "em_analise" | "recusada" | "publicada";
   hired: boolean; entered: boolean; paid: boolean; reviewed: boolean;
@@ -22,9 +22,12 @@ export function firstSteps(d: FirstStepsData): Step[] {
       action: d.approval === "recusada" ? { label: "Ver dados da empresa", link: { to: "/contratante/empresa" } } : undefined,
     },
     {
-      key: "plano", title: "Escolher como pagar a GiraJob", done: d.plan,
-      text: "Veja os planos e escolha o que combina com a quantidade de eventos que você faz.",
-      action: { label: "Ver planos", link: { to: "/contratante/plano" } },
+      key: "plano", title: "Escolher o plano e pagar a 1ª mensalidade", done: d.plan && d.plan_paid !== false,
+      text: !d.plan ? "Responda 3 perguntas rápidas e veja o plano que sai mais em conta para você. Sem fidelidade."
+        : !approved ? "Plano escolhido. Depois que a GiraJob aprovar o cadastro, você paga a 1ª mensalidade por Pix e já pode publicar."
+        : "Pague a 1ª mensalidade por Pix: a publicação é liberada na hora.",
+      action: !d.plan ? { label: "Ver o plano para mim", link: { to: "/contratante/plano" } }
+        : approved && d.plan_paid === false ? { label: "Pagar agora", link: { to: "/contratante/plano" } } : undefined,
     },
     {
       key: "vaga", title: "Publicar sua primeira vaga", done: d.job_state === "publicada",

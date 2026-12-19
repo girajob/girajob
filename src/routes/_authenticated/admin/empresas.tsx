@@ -1,3 +1,4 @@
+import { BUSINESS_CHOICES, EVENT_CHOICES, PEOPLE_CHOICES } from "@/lib/plan-advice";
 import { looksLikeWorker, SwitchToProButton } from "@/components/switch-to-pro";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -43,6 +44,17 @@ function CompanyReview() {
     },
   });
 
+  const ids = (q.data ?? []).map((c) => c.company_id);
+  const sizes = useQuery({
+    queryKey: ["admin-company-sizes", ids.join(",")],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_company_sizes", { _ids: ids });
+      if (error) return new Map<string, string>();
+      return new Map((data ?? []).map((r) => [r.company_id, sizeText(r.events_per_month, r.people_per_event, r.business)]));
+    },
+  });
+
   async function decide(id: string, approve: boolean) {
     setBusy(id);
     const { error } = await supabase.rpc("admin_review_company", { _company: id, _approve: approve, ...(approve ? {} : { _reason: reason.trim() }) });
@@ -69,6 +81,7 @@ function CompanyReview() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-lg font-extrabold">{c.name}</p>
+                    {sizes.data?.get(c.company_id) && <p className="text-sm text-muted-foreground">{sizes.data.get(c.company_id)}</p>}
                     {planReqs.data?.get(c.company_id) && <p className="text-sm font-semibold text-primary">Plano escolhido: {planReqs.data.get(c.company_id)} (começa ao aprovar)</p>}
                     <p className="text-sm"><strong>{docLabel(c.document)}</strong>{docKindOf(c.document) === "cpf" && c.document ? " · pessoa física" : ""}</p>
                     {docKindOf(c.document) === "cnpj" && c.document && <CnpjStatus cnpj={c.document} name={c.name} />}
@@ -132,4 +145,12 @@ function CnpjStatus({ cnpj, name }: { cnpj: string; name: string }) {
       <p className="text-foreground/80">{d.razao_social}{d.nome_fantasia && d.nome_fantasia !== name ? ` · ${d.nome_fantasia}` : ""} · {d.municipio}/{d.uf}</p>
     </div>
   );
+}
+
+/** "Bar ou restaurante · 4 a 6 eventos/mês · 11 a 30 pessoas por evento" from the sign-up answers. */
+function sizeText(events: number, people: number, business: string | null): string {
+  const ev = EVENT_CHOICES.find((c) => c.value === events)?.label ?? String(events);
+  const pp = PEOPLE_CHOICES.find((c) => c.value === people)?.label.toLowerCase() ?? String(people);
+  const biz = BUSINESS_CHOICES.find((c) => c.value === business)?.label;
+  return [biz, `${ev} eventos/mês`, `${pp} pessoas por evento`].filter(Boolean).join(" · ");
 }
