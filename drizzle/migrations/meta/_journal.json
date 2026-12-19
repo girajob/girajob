@@ -1562,6 +1562,13 @@
       "when": 1797712370242,
       "tag": "0222_roteiro_primeiro_evento",
       "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1797712371242,
+      "tag": "0223_roteiro_so_empresas_novas",
+      "breakpoints": true
     }
   ]
 }

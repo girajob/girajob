@@ -1,5 +1,6 @@
 /** "Seu primeiro evento": the company's path from sign-up to the first event paid and reviewed. */
 export type FirstStepsData = {
+  show?: boolean;
   approval: string | null; plan: boolean; job_id: string | null;
   job_state: "nenhuma" | "rascunho" | "em_analise" | "recusada" | "publicada";
   hired: boolean; entered: boolean; paid: boolean; reviewed: boolean;
