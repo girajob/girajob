@@ -1,6 +1,6 @@
 /** "Seu primeiro evento": the company's path from sign-up to the first event paid and reviewed. */
 export type FirstStepsData = {
-  show?: boolean;
+  show?: boolean; mode?: "novo" | "antigo"; dismissed?: boolean;
   approval: string | null; plan: boolean; job_id: string | null;
   job_state: "nenhuma" | "rascunho" | "em_analise" | "recusada" | "publicada";
   hired: boolean; entered: boolean; paid: boolean; reviewed: boolean;
@@ -57,4 +57,22 @@ export function firstSteps(d: FirstStepsData): Step[] {
 export function stepsProgress(steps: Step[]): { done: number; total: number; next: Step | undefined; finished: boolean } {
   const done = steps.filter((s) => s.done).length;
   return { done, total: steps.length, next: steps.find((s) => !s.done), finished: done === steps.length };
+}
+
+/** Optional tools, shown once so the company knows they exist (none is required). */
+export const EXTRAS: { title: string; text: string; link?: string }[] = [
+  { title: "Comissão por vendas", text: "Na vaga, em cada cargo: % sobre as vendas da pessoa, pago junto com a diária." },
+  { title: "Fechamento de caixa", text: "Quem vende presta contas na saída (débito, crédito, dinheiro, Pix) e a comissão sai sozinha." },
+  { title: "Kit de entrega", text: "Uniforme, maquininha, troco: a portaria entrega e recebe de volta, com a diferença registrada." },
+  { title: "Treinamentos", text: "PDF, vídeo ou link para a equipe ler antes do evento; você vê quem abriu.", link: "/contratante/treinamentos" },
+  { title: "Reserva e substituto", text: "Alguém faltou? Chame a reserva ou avise quem está perto, direto da vaga." },
+  { title: "Minha equipe", text: "Salve quem trabalhou bem e convide de novo para os próximos eventos.", link: "/contratante/equipe" },
+  { title: "Acessos da equipe", text: "Dê à pessoa da portaria ou ao gerente um login só com o que ela precisa.", link: "/contratante/acessos" },
+];
+
+/** Whether the guide shows: older companies until they tap "Entendi"; new ones until the first event is done or they close it. */
+export function guideVisible(d: FirstStepsData, finished: boolean): boolean {
+  if (d.dismissed) return false;
+  if (d.mode === "antigo") return true;
+  return !finished;
 }
