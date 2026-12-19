@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstSteps, stepsProgress, type FirstStepsData } from "./first-steps";
+import { firstSteps, guideVisible, stepsProgress, type FirstStepsData } from "./first-steps";
 
 const base: FirstStepsData = { approval: "pendente", plan: false, job_id: null, job_state: "nenhuma", hired: false, entered: false, paid: false, reviewed: false };
 
@@ -21,5 +21,15 @@ describe("first event guide", () => {
     expect(firstSteps(d)[5]?.action?.label).toBe("Avaliar equipe");
     expect(stepsProgress(firstSteps(d)).finished).toBe(false);
     expect(stepsProgress(firstSteps({ ...d, reviewed: true })).finished).toBe(true);
+  });
+});
+
+describe("guide visibility", () => {
+  it("antiga vê até tocar em Entendi; nova até terminar ou fechar", () => {
+    expect(guideVisible({ ...base, mode: "antigo" }, true)).toBe(true);
+    expect(guideVisible({ ...base, mode: "antigo", dismissed: true }, false)).toBe(false);
+    expect(guideVisible({ ...base, mode: "novo" }, false)).toBe(true);
+    expect(guideVisible({ ...base, mode: "novo" }, true)).toBe(false);
+    expect(guideVisible({ ...base, mode: "novo", dismissed: true }, false)).toBe(false);
   });
 });

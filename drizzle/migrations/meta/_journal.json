@@ -1569,6 +1569,13 @@
       "when": 1797712371242,
       "tag": "0223_roteiro_so_empresas_novas",
       "breakpoints": true
+    },
+    {
+      "idx": 224,
+      "version": "7",
+      "when": 1797712372242,
+      "tag": "0224_roteiro_uma_vez",
+      "breakpoints": true
     }
   ]
 }
