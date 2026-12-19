@@ -1555,6 +1555,13 @@
       "when": 1797712369242,
       "tag": "0221_aplicar_0220_contas_repetidas",
       "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1797712370242,
+      "tag": "0222_roteiro_primeiro_evento",
+      "breakpoints": true
     }
   ]
 }
