@@ -8,6 +8,7 @@ import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { PROFILE_STATUS_LABEL } from "@/lib/jobs";
 import { errMsg } from "@/lib/format";
 import type { Database } from "@/integrations/supabase/types";
+import { SwitchToProButton } from "@/components/switch-to-pro";
 
 export const Route = createFileRoute("/_authenticated/admin/usuarios")({
   head: () => ({ meta: [{ title: "Usuários — GiraJob" }] }),
@@ -52,9 +53,12 @@ function UsersPage() {
                   <td className="p-3">{u.city ?? "—"}{u.state ? `/${u.state}` : ""}</td>
                   <td className="p-3"><StatusPill status={u.status} label={PROFILE_STATUS_LABEL[u.status]} /></td>
                   <td className="p-3">
-                    <select className="h-8 rounded-lg border bg-card px-2" value={u.status} onChange={(e) => setStatus(u.id, e.target.value as Status)}>
-                      {Object.entries(PROFILE_STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                    </select>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select className="h-8 rounded-lg border bg-card px-2" value={u.status} onChange={(e) => setStatus(u.id, e.target.value as Status)}>
+                        {Object.entries(PROFILE_STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                      </select>
+                      {u.account_type === "contractor" && !u.is_admin && <SwitchToProButton userId={u.id} name={u.full_name} />}
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -1,3 +1,4 @@
+import { looksLikeWorker, SwitchToProButton } from "@/components/switch-to-pro";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cnpjActive, fetchCnpj } from "@/lib/br-lookup";
@@ -71,6 +72,13 @@ function CompanyReview() {
                     {planReqs.data?.get(c.company_id) && <p className="text-sm font-semibold text-primary">Plano escolhido: {planReqs.data.get(c.company_id)} (começa ao aprovar)</p>}
                     <p className="text-sm"><strong>{docLabel(c.document)}</strong>{docKindOf(c.document) === "cpf" && c.document ? " · pessoa física" : ""}</p>
                     {docKindOf(c.document) === "cnpj" && c.document && <CnpjStatus cnpj={c.document} name={c.name} />}
+                    {looksLikeWorker(c.document, Number(c.drafts ?? 0)) && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-cta-soft p-2 text-sm">
+                        <span className="font-bold text-cta-ink">Pode ser profissional</span>
+                        <span className="text-cta-ink">sem CNPJ e sem vaga. Se for, mude a conta:</span>
+                        <SwitchToProButton companyId={c.company_id} name={c.owner_name} />
+                      </div>
+                    )}
                   </div>
                   <span className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground"><Clock className="size-3.5" /> Enviado {waited}</span>
                 </div>
