@@ -4886,11 +4886,13 @@ export type Database = {
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
       accept_waitlist_call: { Args: { _waitlist: string }; Returns: string }
+      account_switch_blockers: { Args: { _user: string }; Returns: Json }
       add_event_revenue: {
         Args: { _amount: number; _description: string; _job: string }
         Returns: string
       }
       add_to_waitlist: { Args: { _application: string }; Returns: string }
+      admin_account_switch_check: { Args: { _user: string }; Returns: Json }
       admin_auto_approval_setting: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -5027,6 +5029,7 @@ export type Database = {
           company_id: string
         }[]
       }
+      admin_company_owner: { Args: { _company: string }; Returns: string }
       admin_company_plans: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5691,6 +5694,10 @@ export type Database = {
           user_id: string
           who: string
         }[]
+      }
+      admin_switch_to_professional: {
+        Args: { _user: string }
+        Returns: undefined
       }
       announce_job: { Args: { _job: string }; Returns: Json }
       announce_job_internal: { Args: { _job: string }; Returns: number }
