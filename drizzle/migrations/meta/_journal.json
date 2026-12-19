@@ -1580,8 +1580,36 @@
     {
       "idx": 225,
       "version": "7",
-      "when": 1797712373242,
-      "tag": "0225_plano_sugerido_e_primeira_mensalidade",
+      "when": 1797714169311,
+      "tag": "0225_aplicar_0224_roteiro_uma_vez",
+      "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797714190768,
+      "tag": "0226_roteiro_uma_vez_efetivo",
+      "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1797714251670,
+      "tag": "0227_aplicar_0223_preservando_roteiro_atual",
+      "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1797714339648,
+      "tag": "0228_aplicar_0224_roteiro_uma_vez",
+      "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1797714340648,
+      "tag": "0229_plano_sugerido_e_primeira_mensalidade",
       "breakpoints": true
     }
   ]

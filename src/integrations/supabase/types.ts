@@ -1321,6 +1321,40 @@ export type Database = {
           },
         ]
       }
+      company_guide_dismissals: {
+        Row: {
+          company_id: string
+          dismissed_at: string
+          dismissed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          dismissed_at?: string
+          dismissed_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          dismissed_at?: string
+          dismissed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_guide_dismissals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_guide_dismissals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           accepted_at: string | null
@@ -6021,16 +6055,15 @@ export type Database = {
         }
       }
       company_face_on: { Args: { _company: string }; Returns: boolean }
-      dismiss_first_steps: { Args: { _company: string }; Returns: undefined }
+      company_finance: {
+        Args: { _company: string; _month: string }
+        Returns: Json
+      }
       company_first_payment: { Args: { _company: string }; Returns: Json }
       my_company_size: { Args: { _company: string }; Returns: Json }
       set_company_size: { Args: { _company: string; _events: number; _people: number; _business?: string }; Returns: undefined }
       admin_company_sizes: { Args: { _ids: string[] }; Returns: { company_id: string; events_per_month: number; people_per_event: number; business: string }[] }
       company_first_steps: { Args: { _company: string }; Returns: Json }
-      company_finance: {
-        Args: { _company: string; _month: string }
-        Returns: Json
-      }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
         Returns: boolean
@@ -6171,6 +6204,7 @@ export type Database = {
         Args: { _booking: string; _reason: string }
         Returns: undefined
       }
+      dismiss_first_steps: { Args: { _company: string }; Returns: undefined }
       distance_m: {
         Args: { _lat1: number; _lat2: number; _lng1: number; _lng2: number }
         Returns: number
