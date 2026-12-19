@@ -1534,6 +1534,13 @@
       "when": 1797710296733,
       "tag": "0218_aprovacao_sem_comparacao",
       "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1797710831238,
+      "tag": "0219_aplicar_0218_aprovacao_sem_comparacao",
+      "breakpoints": true
     }
   ]
 }
