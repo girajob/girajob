@@ -1597,6 +1597,13 @@
       "when": 1797714251670,
       "tag": "0227_aplicar_0223_preservando_roteiro_atual",
       "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1797714339648,
+      "tag": "0228_aplicar_0224_roteiro_uma_vez",
+      "breakpoints": true
     }
   ]
 }
