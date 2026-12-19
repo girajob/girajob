@@ -5240,15 +5240,9 @@ export type Database = {
           account_type: Database["public"]["Enums"]["app_role"]
           city: string
           created_at: string
-          email: string
           full_name: string
           id: string
           is_admin: boolean
-          phone: string
-          same_cpf: number
-          same_name: number
-          same_phone: number
-          sign_in: string
           state: string
           status: Database["public"]["Enums"]["profile_status"]
         }[]
