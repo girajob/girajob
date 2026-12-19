@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { useMediaUrl } from "@/lib/media";
 import { ProDocuments } from "@/components/admin-pro-documents";
-import { identityVerdict } from "@/lib/face-rules";
 import { errMsg, fmtDate, fmtTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/admin/cadastros")({
@@ -54,15 +53,6 @@ function Cadastros() {
     void qc.invalidateQueries({ queryKey: ["admin-auto-approval-setting"] });
   }
   const ids = [...(pending.data ?? []), ...(auto.data ?? [])].map((p) => p.professional_id);
-  const checks = useQuery({
-    queryKey: ["admin-identity-checks", ids.join(",")],
-    enabled: ids.length > 0,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("admin_identity_checks", { _ids: ids });
-      if (error) throw error;
-      return new Map((data ?? []).map((r) => [r.professional_id, r.selfie_doc_distance] as const));
-    },
-  });
   const regs = useQuery({
     queryKey: ["admin-registrations", days],
     queryFn: async () => { const { data, error } = await supabase.rpc("admin_new_registrations", { _days: days }); if (error) throw error; return data as Reg[]; },
@@ -77,7 +67,7 @@ function Cadastros() {
         {pending.isLoading ? <Spinner /> : pending.isError ? <p role="alert" className="text-destructive">Não foi possível carregar a fila.</p> : !pending.data?.length ? (
           <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Ninguém esperando aprovação agora.</p>
         ) : (
-          <ul className="space-y-3">{pending.data.map((p) => <PendingCard key={p.professional_id} p={p} check={checks.data?.get(p.professional_id)} />)}</ul>
+          <ul className="space-y-3">{pending.data.map((p) => <PendingCard key={p.professional_id} p={p} />)}</ul>
         )}
       </section>
 
@@ -94,7 +84,7 @@ function Cadastros() {
         {auto.isLoading ? <Spinner /> : auto.isError ? <p role="alert" className="text-destructive">Não foi possível carregar a lista.</p> : !auto.data?.length ? (
           <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Nada para conferir agora.</p>
         ) : (
-          <ul className="space-y-3">{auto.data.map((p) => <PendingCard key={p.professional_id} p={p} check={checks.data?.get(p.professional_id)} auto />)}</ul>
+          <ul className="space-y-3">{auto.data.map((p) => <PendingCard key={p.professional_id} p={p} auto />)}</ul>
         )}
       </section>
 
@@ -129,7 +119,7 @@ function Cadastros() {
   );
 }
 
-function PendingCard({ p, check, auto = false }: { p: Pending; check: number | null | undefined; auto?: boolean }) {
+function PendingCard({ p, auto = false }: { p: Pending; auto?: boolean }) {
   const qc = useQueryClient();
   const photo = useMediaUrl(p.avatar_url);
   const [refusing, setRefusing] = useState(false);
@@ -171,7 +161,6 @@ function PendingCard({ p, check, auto = false }: { p: Pending; check: number | n
       </div>
       <div className="space-y-1">
         <p className="text-sm font-semibold">Documento com foto</p>
-        <IdentityHint distance={check} />
         <ProDocuments professionalId={p.professional_id} />
       </div>
       {underAge && <p role="alert" className="rounded-xl bg-destructive/10 p-2 text-sm font-semibold text-destructive">{years === null ? "Sem data de nascimento: não dá para aprovar." : `Tem ${years} anos: só maiores de 18 podem ser aprovados.`}</p>}
@@ -197,8 +186,3 @@ function PendingCard({ p, check, auto = false }: { p: Pending; check: number | n
   );
 }
 
-function IdentityHint({ distance }: { distance: number | null | undefined }) {
-  const v = identityVerdict(distance);
-  const tone = { ok: "bg-success-soft text-success", warn: "bg-warning-soft text-warning", bad: "bg-destructive/10 text-destructive", muted: "bg-muted text-muted-foreground" }[v.tone];
-  return <p className={`rounded-lg px-2 py-1 text-xs font-bold ${tone}`}>{v.text}</p>;
-}
