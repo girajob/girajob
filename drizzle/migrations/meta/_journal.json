@@ -1653,6 +1653,13 @@
       "when": 1797715689427,
       "tag": "0235_0235_aplicar_0233_e_0234",
       "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1797715690427,
+      "tag": "0236_textos_dos_avisos",
+      "breakpoints": true
     }
   ]
 }
