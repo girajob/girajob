@@ -58,7 +58,11 @@ function Landing() {
           ))}
         </div>
       </section>
-      <footer className="py-8 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} GiraJob</footer>
+      <footer className="flex flex-wrap justify-center gap-4 py-8 text-xs text-muted-foreground">
+        <span>© {new Date().getFullYear()} GiraJob</span>
+        <Link to="/termos" className="hover:underline">Termos de uso</Link>
+        <Link to="/privacidade" className="hover:underline">Privacidade</Link>
+      </footer>
     </div>
   );
 }
