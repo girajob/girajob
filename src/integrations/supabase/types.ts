@@ -6021,7 +6021,6 @@ export type Database = {
         }
       }
       company_face_on: { Args: { _company: string }; Returns: boolean }
-      company_first_steps: { Args: { _company: string }; Returns: Json }
       company_finance: {
         Args: { _company: string; _month: string }
         Returns: Json
