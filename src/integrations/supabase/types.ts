@@ -1555,6 +1555,49 @@ export type Database = {
           },
         ]
       }
+      company_size_answers: {
+        Row: {
+          answered_at: string
+          answered_by: string | null
+          business: string | null
+          company_id: string
+          events_per_month: number
+          people_per_event: number
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string
+          answered_by?: string | null
+          business?: string | null
+          company_id: string
+          events_per_month: number
+          people_per_event: number
+        }
+        Update: {
+          answered_at?: string
+          answered_by?: string | null
+          business?: string | null
+          company_id?: string
+          events_per_month?: number
+          people_per_event?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_size_answers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_size_answers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_team_members: {
         Row: {
           position: number
@@ -5093,6 +5136,15 @@ export type Database = {
           company_id: string
         }[]
       }
+      admin_company_sizes: {
+        Args: { _ids: string[] }
+        Returns: {
+          business: string
+          company_id: string
+          events_per_month: number
+          people_per_event: number
+        }[]
+      }
       admin_confirm_auto_approval: {
         Args: { _pro: string }
         Returns: undefined
@@ -6059,6 +6111,7 @@ export type Database = {
         Args: { _company: string; _month: string }
         Returns: Json
       }
+      company_first_payment: { Args: { _company: string }; Returns: Json }
       company_first_steps: { Args: { _company: string }; Returns: Json }
       company_has_in_team: {
         Args: { _company: string; _pro: string }
@@ -6228,6 +6281,7 @@ export type Database = {
         Args: { _company: string; _event_at: string }
         Returns: boolean
       }
+      first_payment_due_internal: { Args: { _company: string }; Returns: Json }
       generate_payment_list: { Args: { _job: string }; Returns: number }
       get_booking_qr: { Args: { _booking: string }; Returns: string }
       girajob_invite_info: { Args: { _token: string }; Returns: Json }
@@ -6843,6 +6897,7 @@ export type Database = {
       }
       my_campaign: { Args: { _campaign: string }; Returns: Json }
       my_company_sees_ratings: { Args: { _company: string }; Returns: boolean }
+      my_company_size: { Args: { _company: string }; Returns: Json }
       my_earnings: {
         Args: { _month: string }
         Returns: {
@@ -7554,6 +7609,15 @@ export type Database = {
       }
       set_company_blocked: {
         Args: { _blocked: boolean; _company: string; _reason?: string }
+        Returns: undefined
+      }
+      set_company_size: {
+        Args: {
+          _business?: string
+          _company: string
+          _events: number
+          _people: number
+        }
         Returns: undefined
       }
       set_favorite_note: {
