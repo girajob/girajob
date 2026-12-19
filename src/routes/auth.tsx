@@ -14,6 +14,9 @@ import { saveIntent } from "@/lib/audience";
 
 const search = z.object({ mode: z.enum(["signin", "signup", "forgot"]).optional(), para: z.enum(["trabalhar", "contratar"]).optional() });
 
+/** One e-mail = one account of one type (profissional or empresa). */
+const EMAIL_TAKEN = "Este e-mail já tem cadastro no GiraJob. Entre com ele (ou use \"Esqueci a senha\"). Para ter outro tipo de conta, profissional ou empresa, use outro e-mail.";
+
 export const Route = createFileRoute("/auth")({
   validateSearch: search,
   head: () => ({
@@ -72,7 +75,9 @@ function AuthPage() {
           email: em.data, password: pw.data,
           options: { emailRedirectTo: window.location.origin + "/auth", data: { full_name: name.trim() } },
         });
-        if (error) throw error;
+        if (error) throw new Error(/already|registered|exists/i.test(error.message) ? EMAIL_TAKEN : error.message);
+        // With e-mail confirmation on, an e-mail already in use comes back as a user without identities.
+        if (data.user && (data.user.identities?.length ?? 1) === 0) throw new Error(EMAIL_TAKEN);
         if (!data.session) { setSent("Confirme seu e-mail pelo link que enviamos para entrar."); return; }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: em.data, password: pw.data });
