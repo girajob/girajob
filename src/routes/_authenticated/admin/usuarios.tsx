@@ -41,7 +41,9 @@ function UsersPage() {
     <div>
       <PageHeader title="Usuários" />
       <Input placeholder="Buscar por nome, cidade ou e-mail" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-4 max-w-sm" />
-      {q.isLoading ? <Spinner /> : !q.data?.length ? (
+      {q.isLoading ? <Spinner /> : q.isError ? (
+        <p className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm font-semibold text-destructive">Não foi possível carregar os usuários: {errMsg(q.error)}</p>
+      ) : !q.data?.length ? (
         <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Ninguém encontrado.</p>
       ) : (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
