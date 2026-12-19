@@ -11,6 +11,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { SwitchToProButton } from "@/components/switch-to-pro";
 
 export const Route = createFileRoute("/_authenticated/admin/usuarios")({
+  validateSearch: (s: Record<string, unknown>): { q?: string } => (typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
   head: () => ({ meta: [{ title: "Usuários — GiraJob" }] }),
   component: UsersPage,
 });
@@ -19,7 +20,8 @@ type Status = Database["public"]["Enums"]["profile_status"];
 const TYPE: Record<string, string> = { contractor: "Contratante", professional: "Profissional", admin: "Admin" };
 
 function UsersPage() {
-  const [search, setSearch] = useState("");
+  const { q: initial } = Route.useSearch();
+  const [search, setSearch] = useState(initial ?? "");
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["admin-users", search],
