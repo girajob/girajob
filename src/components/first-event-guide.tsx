@@ -25,7 +25,7 @@ export function FirstEventGuide({ companyId }: { companyId: string }) {
       return data as unknown as FirstStepsData;
     },
   });
-  if (!owner || hidden || !q.data) return null;
+  if (!owner || hidden || !q.data || q.data.show === false) return null;
   const steps = firstSteps(q.data);
   const p = stepsProgress(steps);
   if (p.finished) return null;
