@@ -1625,6 +1625,13 @@
       "when": 1797714712205,
       "tag": "0231_troca_de_plano_uma_cobranca",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1797715081132,
+      "tag": "0232_aplicar_0231_troca_de_plano_uma_cobranca",
+      "breakpoints": true
     }
   ]
 }
