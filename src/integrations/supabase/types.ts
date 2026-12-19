@@ -6059,6 +6059,10 @@ export type Database = {
         Args: { _company: string; _month: string }
         Returns: Json
       }
+      company_first_payment: { Args: { _company: string }; Returns: Json }
+      my_company_size: { Args: { _company: string }; Returns: Json }
+      set_company_size: { Args: { _company: string; _events: number; _people: number; _business?: string }; Returns: undefined }
+      admin_company_sizes: { Args: { _ids: string[] }; Returns: { company_id: string; events_per_month: number; people_per_event: number; business: string }[] }
       company_first_steps: { Args: { _company: string }; Returns: Json }
       company_has_in_team: {
         Args: { _company: string; _pro: string }

@@ -1,3 +1,4 @@
+import { PlanAdvisor, usePlanAdvice } from "@/components/plan-advisor";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
@@ -37,6 +38,23 @@ export const planStatusQuery = (companyId: string) => ({
 export function PublishPlanNote({ companyId }: { companyId: string }) {
   const q = useQuery({ ...planStatusQuery(companyId), enabled: !!companyId });
   const pk = usePackages(companyId);
+  const first = useQuery({
+    queryKey: ["company-first-payment", companyId],
+    enabled: !!companyId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("company_first_payment", { _company: companyId });
+      if (error) throw error;
+      return data as unknown as { due: boolean; amount?: number; description?: string };
+    },
+  });
+  if (first.data?.due) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-cta-soft p-3 text-sm font-semibold text-cta-ink">
+        <span className="flex items-start gap-2"><Info className="mt-0.5 size-4 shrink-0" /> Para publicar, pague a primeira mensalidade do seu plano ({brl(Number(first.data.amount ?? 0))}). É por Pix e libera na hora. Você pode salvar a vaga como rascunho enquanto isso.</span>
+        <Button asChild size="sm" variant="cta"><Link to="/contratante/plano">Pagar agora</Link></Button>
+      </div>
+    );
+  }
   if (pk.data?.on) return <PackagesPublishNote companyId={companyId} />;
   if (!q.data) return null;
   const note = nextEventNote(q.data);
@@ -338,6 +356,8 @@ export function PlanOptions({ s, companyId, onChosen }: { s: PlanStatus; company
   const pending = me?.company?.approval !== "aprovada";
   const req = useQuery({ ...planRequestQuery(companyId), enabled: !!companyId });
   const [busy, setBusy] = useState<string | null>(null);
+  const { size, advice } = usePlanAdvice(companyId, s.plans);
+  const owner = !!me?.isOwner;
   async function choose(id: string) {
     setBusy(id);
     const { error } = await supabase.rpc("choose_plan", { _company: companyId, _plan: id });
@@ -346,22 +366,31 @@ export function PlanOptions({ s, companyId, onChosen }: { s: PlanStatus; company
       toast.error(errMsg(error));
       return;
     }
-    toast.success(pending ? "Plano escolhido. Ele começa quando a GiraJob aprovar o seu cadastro." : "Plano escolhido. A primeira mensalidade já aparece em Financeiro.");
+    toast.success(pending ? "Plano escolhido. Ele começa quando a GiraJob aprovar o seu cadastro." : "Plano escolhido. Pague a primeira mensalidade por Pix para liberar a publicação.");
+    void qc.invalidateQueries({ queryKey: ["company-first-payment", companyId] });
+    void qc.invalidateQueries({ queryKey: ["company-first-steps", companyId] });
     void qc.invalidateQueries({ queryKey: ["company-plan", companyId] });
     void qc.invalidateQueries({ queryKey: ["company-plan-request", companyId] });
     onChosen?.();
   }
   if (!s.plans.length) return <p className="text-sm text-muted-foreground">Os planos ainda não estão disponíveis. A GiraJob vai falar com você.</p>;
+  const plans = advice?.best ? [...s.plans].sort((a, b) => (a.id === advice.best ? -1 : b.id === advice.best ? 1 : 0)) : s.plans;
   return (
+    <div className="space-y-3">
+    <PlanAdvisor companyId={companyId} plans={s.plans} owner={owner} size={size} advice={advice} />
     <ul className="space-y-2">
-      {s.plans.map((p) => {
+      {plans.map((p) => {
         const current = pending ? req.data?.plan_id === p.id : p.id === s.plan_id;
+        const est = advice?.costs.get(p.id);
+        const best = advice?.best === p.id;
         return (
-          <li key={p.id} className={`rounded-2xl border p-4 ${current ? "border-primary bg-primary-soft/40" : ""}`}>
+          <li key={p.id} className={`rounded-2xl border p-4 ${current ? "border-primary bg-primary-soft/40" : best ? "border-2 border-cta" : ""}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
+                {best && <span className="mb-1 inline-block rounded-full bg-cta px-2 py-0.5 text-xs font-bold text-cta-foreground">Recomendado para você</span>}
                 <p className="font-extrabold">{p.name}</p>
                 <p className="text-sm">{planSummary(p)}</p>
+                {est && <p className="text-xs font-semibold text-muted-foreground">Para o seu tamanho: cerca de {brl(est.month)}/mês · {brl(est.perEvent)} por evento</p>}
                 {p.min_months > 0 && (
                   <p className="text-xs text-muted-foreground">
                     Fidelidade de {p.min_months} {p.min_months === 1 ? "mês" : "meses"}
@@ -381,6 +410,7 @@ export function PlanOptions({ s, companyId, onChosen }: { s: PlanStatus; company
         );
       })}
     </ul>
+    </div>
   );
 }
 

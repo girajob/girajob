@@ -33,3 +33,12 @@ describe("guide visibility", () => {
     expect(guideVisible({ ...base, mode: "novo", dismissed: true }, false)).toBe(false);
   });
 });
+
+describe("plan step", () => {
+  it("plano escolhido sem pagar fica pendente com Pagar agora", () => {
+    const s = firstSteps({ ...base, approval: "aprovada", plan: true, plan_paid: false });
+    expect(s[1]?.done).toBe(false);
+    expect(s[1]?.action?.label).toBe("Pagar agora");
+    expect(firstSteps({ ...base, approval: "aprovada", plan: true, plan_paid: true })[1]?.done).toBe(true);
+  });
+});
