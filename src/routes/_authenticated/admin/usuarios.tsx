@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { PROFILE_STATUS_LABEL } from "@/lib/jobs";
-import { errMsg } from "@/lib/format";
+import { errMsg, fmtDate } from "@/lib/format";
 import type { Database } from "@/integrations/supabase/types";
 import { SwitchToProButton } from "@/components/switch-to-pro";
 
@@ -40,35 +40,52 @@ function UsersPage() {
   return (
     <div>
       <PageHeader title="Usuários" />
-      <Input placeholder="Buscar por nome ou cidade" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-4 max-w-sm" />
-      {q.isLoading ? <Spinner /> : (
-        <div className="overflow-x-auto rounded-2xl border bg-card shadow-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted text-left text-xs uppercase text-muted-foreground">
-              <tr><th className="p-3">Nome</th><th className="p-3">Tipo</th><th className="p-3">Cidade</th><th className="p-3">Status</th><th className="p-3">Ação</th></tr>
-            </thead>
-            <tbody>
-              {q.data?.map((u) => (
-                <tr key={u.id} className="border-t">
-                  <td className="p-3 font-semibold">{u.full_name ?? "—"}{u.is_admin && <span className="ml-2 text-xs text-cta-ink">admin</span>}
-                    {u.account_type !== "professional" && u.account_type !== "seller" && !u.is_admin && <div className="mt-1.5"><SwitchToProButton userId={u.id} name={u.full_name} /></div>}
-                  </td>
-                  <td className="p-3">{u.account_type ? TYPE[u.account_type] : "—"}</td>
-                  <td className="p-3">{u.city ?? "—"}{u.state ? `/${u.state}` : ""}</td>
-                  <td className="p-3"><StatusPill status={u.status} label={PROFILE_STATUS_LABEL[u.status]} /></td>
-                  <td className="p-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <select className="h-8 rounded-lg border bg-card px-2" value={u.status} onChange={(e) => setStatus(u.id, e.target.value as Status)}>
-                        {Object.entries(PROFILE_STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                      </select>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <Input placeholder="Buscar por nome, cidade ou e-mail" value={search} onChange={(e) => setSearch(e.target.value)} className="mb-4 max-w-sm" />
+      {q.isLoading ? <Spinner /> : !q.data?.length ? (
+        <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Ninguém encontrado.</p>
+      ) : (
+        <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
+          {q.data.map((u) => (
+            <li key={u.id} className="space-y-2 p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-bold">{u.full_name?.trim() || "Sem nome"}{u.is_admin && <span className="ml-2 text-xs text-cta-ink">admin</span>}</p>
+                  <p className="break-all text-xs text-muted-foreground">{u.email ?? "sem e-mail"}{u.sign_in ? ` · entra com ${u.sign_in}` : ""}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {u.account_type ? TYPE[u.account_type] ?? u.account_type : "Sem tipo"} · {u.city ? `${u.city}${u.state ? `/${u.state}` : ""}` : "sem cidade"}
+                    {u.phone ? ` · ${u.phone}` : ""} · desde {fmtDate(u.created_at)}
+                  </p>
+                </div>
+                <StatusPill status={u.status} label={PROFILE_STATUS_LABEL[u.status]} />
+              </div>
+              <RepeatHints u={u} onSearch={setSearch} />
+              <div className="flex flex-wrap items-center gap-2">
+                <select aria-label="Mudar status" className="h-8 rounded-lg border bg-card px-2 text-sm" value={u.status} onChange={(e) => setStatus(u.id, e.target.value as Status)}>
+                  {Object.entries(PROFILE_STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+                {u.account_type !== "professional" && u.account_type !== "seller" && !u.is_admin && <SwitchToProButton userId={u.id} name={u.full_name} />}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
+    </div>
+  );
+}
+
+/** Strong hints (same CPF, same phone) and a weak one (same name: many people share a name). */
+function RepeatHints({ u, onSearch }: { u: { full_name: string | null; same_cpf: number; same_phone: number; same_name: number }; onSearch: (q: string) => void }) {
+  const items = [
+    u.same_cpf > 0 && { tone: "bg-destructive/10 text-destructive", text: `Mesmo CPF de outra conta${u.same_cpf > 1 ? ` (${u.same_cpf})` : ""}` },
+    u.same_phone > 0 && { tone: "bg-warning-soft text-warning", text: `Mesmo telefone de outra conta${u.same_phone > 1 ? ` (${u.same_phone})` : ""}` },
+    u.same_name > 0 && { tone: "bg-muted text-muted-foreground", text: `Mesmo nome de outra conta${u.same_name > 1 ? ` (${u.same_name})` : ""} · pode ser outra pessoa` },
+  ].filter(Boolean) as { tone: string; text: string }[];
+  if (!items.length) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {items.map((i) => (
+        <button key={i.text} type="button" onClick={() => u.full_name && onSearch(u.full_name.trim())} className={`rounded-full px-2 py-0.5 text-xs font-bold ${i.tone}`}>{i.text}</button>
+      ))}
     </div>
   );
 }
