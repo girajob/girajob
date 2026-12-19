@@ -1618,6 +1618,13 @@
       "when": 1797714711205,
       "tag": "0230_aplicar_0229_plano_sugerido_e_primeira_mensalidade",
       "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1797714712205,
+      "tag": "0231_troca_de_plano_uma_cobranca",
+      "breakpoints": true
     }
   ]
 }
