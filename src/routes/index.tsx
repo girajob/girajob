@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Briefcase, CalendarCheck, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarCheck, DoorOpen, MapPin, Star, UserPlus, Users, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/gj";
 import hero from "@/assets/hero.jpg";
@@ -44,16 +44,30 @@ function Landing() {
         </div>
       </section>
       <section className="bg-hero py-14">
-        <div className="mx-auto grid max-w-6xl gap-4 px-5 md:grid-cols-3">
+        <div className="mx-auto max-w-6xl space-y-10 px-5">
           {[
-            { i: Briefcase, t: "Vagas claras", d: "Valor, data, horário e local em destaque antes de você se candidatar." },
-            { i: CalendarCheck, t: "Agenda sem conflitos", d: "O sistema impede contratações em horários sobrepostos." },
-            { i: ShieldCheck, t: "Dados protegidos", d: "Seu endereço e documentos nunca ficam visíveis para contratantes." },
-          ].map(({ i: I, t, d }) => (
-            <div key={t} className="rounded-2xl bg-card/95 p-5 shadow-card">
-              <I className="size-6 text-cta" />
-              <h3 className="mt-3 text-lg font-bold">{t}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{d}</p>
+            { k: "Para quem trabalha", items: [
+              { i: MapPin, t: "Vagas perto de você", d: "Você escolhe a distância, as funções e os dias livres. O valor da diária aparece antes de se candidatar." },
+              { i: CalendarCheck, t: "Tudo na sua agenda", d: "Contratou, aparece na agenda com horário de chegada, endereço e treinamento. Nada de dois trabalhos no mesmo horário." },
+              { i: Star, t: "Sua reputação cresce", d: "Cada evento bem feito vira avaliação e coloca você na frente das empresas para as próximas vagas." },
+            ] },
+            { k: "Para a empresa", items: [
+              { i: Users, t: "Equipe montada em minutos", d: "Publique a vaga, veja quem se candidatou com avaliações e contrate com um toque." },
+              { i: UserPlus, t: "Faltou alguém? Substituto na hora", d: "Chame a reserva, quem já trabalhou com você ou quem está perto do evento. Quem aceitar primeiro já entra contratado." },
+              { i: DoorOpen, t: "Controle no dia do evento", d: "A portaria registra entrada e saída de cada pessoa. Você sabe quem chegou, quem saiu e o que pagar." },
+            ] },
+          ].map(({ k, items }) => (
+            <div key={k}>
+              <h2 className="mb-4 text-xl font-extrabold text-white">{k}</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {items.map(({ i: I, t, d }) => (
+                  <div key={t} className="rounded-2xl bg-card/95 p-5 shadow-card">
+                    <I className="size-6 text-cta" />
+                    <h3 className="mt-3 text-lg font-bold">{t}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{d}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>
