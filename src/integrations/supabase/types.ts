@@ -5575,8 +5575,6 @@ export type Database = {
           price: number
           public: boolean
           unit: string
-          archived_at: string
-          used: boolean
         }[]
       }
       admin_pro_open_fee_rows: {
@@ -5657,7 +5655,6 @@ export type Database = {
       admin_save_person_package: {
         Args: {
           _active: boolean
-          _founders_only?: boolean
           _id: string
           _name: string
           _people: number
@@ -5666,9 +5663,6 @@ export type Database = {
         Returns: string
       }
       admin_save_plan: { Args: { _data: Json; _id?: string }; Returns: string }
-      admin_remove_person_package: { Args: { _archive: boolean; _id: string }; Returns: string }
-      admin_remove_plan: { Args: { _archive: boolean; _id: string }; Returns: string }
-      admin_set_founder: { Args: { _company: string; _note: string; _until: string }; Returns: undefined }
       admin_seller_invites: {
         Args: Record<PropertyKey, never>
         Returns: {
