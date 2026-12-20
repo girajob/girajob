@@ -10,7 +10,7 @@ import { errMsg } from "@/lib/format";
 
 const KEYS = ["confirmacao_horas_antes", "reserva_minutos", "entrada_horas_antes"] as const;
 type Key = (typeof KEYS)[number];
-const DEFAULTS: Record<Key, number> = { confirmacao_horas_antes: 12, reserva_minutos: 30, entrada_horas_antes: 3 };
+const DEFAULTS: Record<Key, number> = { confirmacao_horas_antes: 2, reserva_minutos: 30, entrada_horas_antes: 3 };
 
 /** Admin-only deadlines for the day-before confirmation and the reserve call. */
 export function PresenceDeadlines() {

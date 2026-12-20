@@ -1723,6 +1723,13 @@
       "when": 1797788273642,
       "tag": "0245_0245_aplicar_0244_fundadores_e_arquivar",
       "breakpoints": true
+    },
+    {
+      "idx": 246,
+      "version": "7",
+      "when": 1797788274642,
+      "tag": "0246_confirmacao_2h",
+      "breakpoints": true
     }
   ]
 }
