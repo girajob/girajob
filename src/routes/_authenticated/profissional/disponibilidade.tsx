@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { PageHeader, Spinner } from "@/components/gj";
 import { useMe } from "@/lib/session";
 import { errMsg } from "@/lib/format";
@@ -17,7 +18,8 @@ export const Route = createFileRoute("/_authenticated/profissional/disponibilida
 
 const WEEK = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const RADII = [5, 10, 20, 50];
+const RADII = [5, 10, 20, 50, 100, 200];
+const MAX_RADIUS_KM = 500;
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 function Availability() {
@@ -26,6 +28,8 @@ function Availability() {
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [busy, setBusy] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [other, setOther] = useState("");
   const rows = useQuery({
     queryKey: ["my-availability"],
     queryFn: async () => {
@@ -74,6 +78,7 @@ function Availability() {
   const shift = (d: number) => setYm(({ y, m }) => { const t = new Date(y, m + d, 1); return { y: t.getFullYear(), m: t.getMonth() }; });
   const freeCount = Array.from({ length: days }, (_, i) => i + 1).filter((d) => dayFree(iso(ym.y, ym.m, d), new Date(ym.y, ym.m, d).getDay())).length;
   const radius = me.profile.max_distance_km ?? null;
+  const custom = radius != null && !RADII.includes(radius);
 
   return (
     <div className="max-w-xl space-y-5">
@@ -132,12 +137,25 @@ function Availability() {
         <h2 className="font-bold">Até onde você vai?</h2>
         <div className="flex flex-wrap gap-2">
           {RADII.map((km) => (
-            <button key={km} type="button" disabled={busy} aria-pressed={radius === km} onClick={() => setRadius(km)}
-              className={cn("min-h-10 rounded-full border px-4 text-sm font-bold", radius === km ? "border-foreground bg-foreground text-background" : "bg-card")}>
+            <button key={km} type="button" disabled={busy} aria-pressed={radius === km} onClick={() => { setTyping(false); void setRadius(km); }}
+              className={cn("min-h-10 rounded-full border px-4 text-sm font-bold", radius === km && !typing ? "border-foreground bg-foreground text-background" : "bg-card")}>
               {km} km
             </button>
           ))}
+          <button type="button" disabled={busy} aria-pressed={typing || custom} onClick={() => { setTyping(true); setOther(custom && radius ? String(radius) : ""); }}
+            className={cn("min-h-10 rounded-full border px-4 text-sm font-bold", typing || custom ? "border-foreground bg-foreground text-background" : "bg-card")}>
+            {custom && !typing ? `${radius} km` : "Outro"}
+          </button>
         </div>
+        {typing && (
+          <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); const km = Math.round(Number(other)); if (km >= 1 && km <= MAX_RADIUS_KM) { void setRadius(km).then(() => setTyping(false)); } }}>
+            <Input aria-label="Distância em km" type="number" inputMode="numeric" min={1} max={MAX_RADIUS_KM} value={other} onChange={(e) => setOther(e.target.value)} className="w-28" placeholder="Ex.: 80" autoFocus />
+            <span className="text-sm text-muted-foreground">km</span>
+            <Button type="submit" size="sm" variant="cta" disabled={busy || !(Number(other) >= 1 && Number(other) <= MAX_RADIUS_KM)}>Salvar</Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setTyping(false)}>Cancelar</Button>
+            {other !== "" && !(Number(other) >= 1 && Number(other) <= MAX_RADIUS_KM) && <span className="w-full text-xs text-destructive">Digite de 1 a {MAX_RADIUS_KM} km.</span>}
+          </form>
+        )}
         <p className="text-xs text-muted-foreground">Contamos a distância a partir da localização aproximada do seu perfil.</p>
       </section>
     </div>
