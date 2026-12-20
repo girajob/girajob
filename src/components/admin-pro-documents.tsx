@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ownDomainFileUrl } from "@/lib/file-link";
+import { FileViewer } from "@/components/file-viewer";
 
 type Doc = { name: string; url: string; image: boolean };
 
@@ -29,11 +30,11 @@ export function ProDocuments({ professionalId }: { professionalId: string }) {
   return (
     <div className="flex flex-wrap gap-2">
       {docs.map((d) => (
-        <a key={d.name} href={d.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border bg-muted" title="Abrir documento">
+        <FileViewer key={d.name} url={d.url} pdf={!d.image} title="Documento" className="block overflow-hidden rounded-xl border bg-muted">
           {d.image
             ? <img src={d.url} alt="Documento enviado" className="h-28 w-40 object-cover" />
             : <span className="flex h-28 w-40 flex-col items-center justify-center gap-1 text-sm font-semibold text-primary"><FileText className="size-6" /> Abrir PDF</span>}
-        </a>
+        </FileViewer>
       ))}
     </div>
   );

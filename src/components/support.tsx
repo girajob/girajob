@@ -10,6 +10,7 @@ import { Field, StatusPill } from "@/components/gj";
 import { usePaymentFileUrl } from "@/lib/payment-files";
 import { errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { FAQ, STATUS_LABEL, TOPICS, TOPIC_LABEL, supportWhatsapp, uploadSupportFile, type Audience, type Topic } from "@/lib/support";
+import { FileViewer } from "@/components/file-viewer";
 
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
@@ -114,8 +115,8 @@ function Attachment({ path }: { path: string }) {
   const url = usePaymentFileUrl(path);
   if (!url) return <span className="text-xs text-muted-foreground">Carregando anexo…</span>;
   return /\.pdf$/i.test(path)
-    ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">Abrir PDF</a>
-    : <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="Anexo" className="max-h-48 rounded-lg" /></a>;
+    ? <FileViewer url={url} pdf title="PDF anexado" className="text-sm font-semibold underline">Abrir PDF</FileViewer>
+    : <FileViewer url={url} title="Anexo"><img src={url} alt="Anexo" className="max-h-48 rounded-lg" /></FileViewer>;
 }
 
 /** One conversation: messages, reply with attachment, and "resolvido". Used by the person and by admin. */

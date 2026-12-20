@@ -11,6 +11,7 @@ import { StatusPill } from "@/components/gj";
 import { brl, errMsg, fmtDate } from "@/lib/format";
 import { usePaymentFileUrl } from "@/lib/payment-files";
 import { WITHDRAWAL_LABEL, type WithdrawalStatus } from "@/lib/seller";
+import { FileViewer } from "@/components/file-viewer";
 
 type Row = {
   id: string; seller: string | null; document: string | null; phone: string | null; amount: number; pix_key: string;
@@ -21,7 +22,7 @@ function InvoiceLink({ path, number }: { path: string | null; number: string | n
   const url = usePaymentFileUrl(path);
   if (!path) return <span className="text-muted-foreground">Sem nota fiscal{number ? ` (nº ${number})` : ""}</span>;
   return url
-    ? <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-2 hover:underline"><FileText className="size-4" /> Ver nota fiscal{number ? ` nº ${number}` : ""}</a>
+    ? <FileViewer url={url} pdf={/\.pdf$/i.test(path)} title={`Nota fiscal${number ? ` nº ${number}` : ""}`} className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-2 hover:underline"><FileText className="size-4" /> Ver nota fiscal{number ? ` nº ${number}` : ""}</FileViewer>
     : <span className="text-muted-foreground">Abrindo a nota…</span>;
 }
 

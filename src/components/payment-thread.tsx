@@ -10,6 +10,7 @@ import { Spinner } from "@/components/gj";
 import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { paymentFileProblem, uploadPaymentFile, usePaymentFileUrl } from "@/lib/payment-files";
 import { cn } from "@/lib/utils";
+import { FileViewer } from "@/components/file-viewer";
 
 type Msg = { id: string; side: "profissional" | "empresa" | "girajob"; kind: string; body: string | null; file_path: string | null; created_at: string; author: string | null };
 type Thread = {
@@ -136,8 +137,8 @@ function Bubble({ m, mine }: { m: Msg; mine: boolean }) {
       <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs opacity-75"><strong>{who}</strong><span>{KIND[m.kind]}</span><span>{fmtDate(m.created_at)} {fmtTime(m.created_at)}</span></div>
       {m.body && <p className="whitespace-pre-line">{m.body}</p>}
       {m.file_path && (url ? (
-        pdf ? <a href={url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 font-semibold underline"><FileText className="size-4" /> Abrir PDF anexado</a>
-          : <a href={url} target="_blank" rel="noreferrer" className="mt-2 block"><img src={url} alt="Anexo" className="max-h-56 rounded-lg border object-contain" /></a>
+        pdf ? <FileViewer url={url} pdf title="PDF anexado" className="mt-2 inline-flex items-center gap-1.5 font-semibold underline"><FileText className="size-4" /> Abrir PDF anexado</FileViewer>
+          : <FileViewer url={url} title="Anexo" className="mt-2 block"><img src={url} alt="Anexo" className="max-h-56 rounded-lg border object-contain" /></FileViewer>
       ) : <p className="mt-2 text-xs opacity-75">Carregando anexo…</p>)}
     </li>
   );
