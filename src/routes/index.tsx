@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
 });
 
 const COMPANY = [
-  { i: MessageCircleOff, t: "Chega de caçar freela no WhatsApp", d: "Publique a vaga uma vez. Quem tem a função e está perto do evento recebe o aviso no celular e se candidata." },
+  { i: MessageCircleOff, t: "Chega de correr atrás de equipe no WhatsApp", d: "Publique a vaga uma vez. Quem tem a função e está perto do evento recebe o aviso no celular e se candidata." },
   { i: Star, t: "Contrate quem já provou", d: "Veja avaliações de outros eventos e chame de novo quem trabalhou bem com você." },
   { i: UserPlus, t: "Faltou alguém? Substituto na hora", d: "Chame a reserva, quem já trabalhou com você ou quem está perto. Quem aceitar primeiro já entra contratado." },
   { i: DoorOpen, t: "Controle no dia do evento", d: "A portaria confere quem é quem e registra entrada e saída. Você sabe quem chegou e quanto pagar." },
