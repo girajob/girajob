@@ -1,3 +1,4 @@
+import { ownDomainFileUrl } from "@/lib/file-link";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -61,7 +62,8 @@ function MaterialCard({ booking, m }: { booking: string; m: M }) {
     if (!m.file_path) return;
     const { data, error } = await supabase.storage.from("documents").createSignedUrl(m.file_path, 3600);
     if (error || !data) { toast.error("Não deu para abrir o arquivo. Tente de novo."); return; }
-    if (m.kind === "video") setVideoUrl(data.signedUrl); else window.open(data.signedUrl, "_blank", "noopener");
+    const url = ownDomainFileUrl(data.signedUrl);
+    if (m.kind === "video") setVideoUrl(url); else window.open(url, "_blank", "noopener");
   }
   async function ack() {
     setBusy(true);
