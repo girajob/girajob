@@ -1,6 +1,6 @@
 // Pacotes de pessoas (0183): pure helpers for the balance bar and the package list (tested).
 
-export type PersonPackage = { id: string; name: string; people: number; price: number };
+export type PersonPackage = { id: string; name: string; people: number; price: number; founders_only?: boolean };
 export type CreditLot = {
   id: string; people: number; remaining: number; absorbed: number; source: "pacote" | "sobra" | "cortesia";
   status: "aguardando" | "ativo" | "vencido" | "cancelado"; activated_at: string | null; expires_at: string | null; payment_id: string | null;
@@ -8,6 +8,8 @@ export type CreditLot = {
 export type PackagesStatus = {
   on: boolean; switch_on: boolean; balance: number; total: number; extra_price: number; open_people: number;
   pending_extras: number; lots: CreditLot[]; packages: PersonPackage[];
+  /** Last day of the founder price (0244), when the company is a founder. */
+  founder_until?: string | null;
 };
 
 export const unitPrice = (p: { people: number; price: number }) => Math.round((Number(p.price) / p.people) * 100) / 100;

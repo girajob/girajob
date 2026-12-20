@@ -5,14 +5,14 @@ import { moneyNumber, moneyText } from "@/lib/masks";
 import { MoneyInput } from "@/components/money-input";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Pencil, Plus, Tag } from "lucide-react";
+import { Archive, Pencil, Plus, RotateCcw, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState, Field, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { errMsg } from "@/lib/format";
 import { planSummary } from "@/lib/billing";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/admin/planos")({
   component: Plans,
 });
 
-type Plan = { id: string; name: string; kind: string; price: number; events_per_month: number | null; extra_event_price: number | null; min_months: number; public: boolean; active: boolean; description: string | null; companies: number; unit?: string };
+type Plan = { id: string; name: string; kind: string; price: number; events_per_month: number | null; extra_event_price: number | null; min_months: number; public: boolean; active: boolean; description: string | null; companies: number; unit?: string; archived_at?: string | null; used?: boolean };
 type Form = { id: string | null; name: string; kind: string; unit: string; price: string; events: string; extra: string; min_months: string; public: boolean; active: boolean; description: string };
 const KIND_LABEL: Record<string, string> = { mensal: "Mensal", avulsa: "Vaga avulsa", cortesia: "Cortesia" };
 const num = (v: string) => Number(v.replace(",", ".")) || 0;
@@ -40,6 +40,7 @@ function Plans() {
   const qc = useQueryClient();
   const [form, setForm] = useState<Form | null>(null);
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<Plan | null>(null);
   const q = useQuery({
     queryKey: ["admin-plans"],
     queryFn: async () => { const { data, error } = await supabase.rpc("admin_plans"); if (error) throw error; return (data ?? []) as Plan[]; },
@@ -69,6 +70,16 @@ function Plans() {
     setForm(null);
     void qc.invalidateQueries({ queryKey: ["admin-plans"] });
   }
+  async function remove(p: Plan, archive: boolean | null) {
+    // SQL takes NULL to restore; generated RPC types omit nullability.
+    const { data, error } = await supabase.rpc("admin_remove_plan", { _id: p.id, _archive: archive as boolean });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(data === "excluido" ? "Plano excluído" : data === "arquivado" ? "Plano arquivado" : "Plano restaurado");
+    setRemoving(null);
+    void qc.invalidateQueries({ queryKey: ["admin-plans"] });
+  }
+  const live = (q.data ?? []).filter((p) => !p.archived_at);
+  const archived = (q.data ?? []).filter((p) => p.archived_at);
   return (
     <div className="space-y-6">
       <PageHeader title="Planos" subtitle="O que as empresas pagam para publicar. Planos marcados como visíveis aparecem para a empresa escolher; os outros você aplica em Clientes."
@@ -79,11 +90,11 @@ function Plans() {
           <span className="text-muted-foreground">Desligado: as empresas só veem os planos por pessoa contratada. Os planos por evento continuam valendo para quem já tem.</span></span>
       </label>
       <AdminPackages />
-      {q.data && <PlanSimulator plans={q.data} />}
+      {q.data && <PlanSimulator plans={live} />}
       <h2 className="pt-2 text-lg font-extrabold">Planos mensais</h2>
-      {q.isLoading ? <Spinner /> : !q.data?.length ? <EmptyState icon={Tag} title="Nenhum plano" text="Crie o primeiro plano." /> : (
+      {q.isLoading ? <Spinner /> : !live.length ? <EmptyState icon={Tag} title="Nenhum plano" text="Crie o primeiro plano." /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {q.data.map((p) => (
+          {live.map((p) => (
             <div key={p.id} className={`flex flex-col rounded-2xl border bg-card p-4 shadow-card ${p.active ? "" : "opacity-60"}`}>
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -100,11 +111,39 @@ function Plans() {
               {p.description && <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>}
               <div className="mt-auto flex items-center justify-between pt-3">
                 <span className="text-xs text-muted-foreground">{p.companies} {Number(p.companies) === 1 ? "empresa" : "empresas"}</span>
-                <Button size="sm" variant="outline" onClick={() => edit(p)}><Pencil /> Editar</Button>
+                <span className="flex gap-1">
+                  <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setRemoving(p)}>{p.used ? <><Archive /> Arquivar</> : <><Trash2 /> Excluir</>}</Button>
+                  <Button size="sm" variant="outline" onClick={() => edit(p)}><Pencil /> Editar</Button>
+                </span>
               </div>
             </div>
           ))}
         </div>
+      )}
+      {archived.length > 0 && (
+        <details className="rounded-2xl border bg-card p-4 text-sm shadow-card">
+          <summary className="cursor-pointer font-semibold text-muted-foreground">Planos arquivados ({archived.length})</summary>
+          <ul className="mt-2 divide-y">
+            {archived.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-2 py-2">
+                <span className="min-w-0 flex-1 text-muted-foreground">{p.name} · {planSummary({ kind: p.kind, price: p.price, events: p.events_per_month, extra_price: p.extra_event_price, unit: p.unit })}{Number(p.companies) ? ` · ${p.companies} ${Number(p.companies) === 1 ? "empresa continua nele" : "empresas continuam nele"}` : ""}</span>
+                <Button size="sm" variant="ghost" onClick={() => void remove(p, null)}><RotateCcw /> Restaurar</Button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {removing && (
+        <Dialog open onOpenChange={(o) => { if (!o) setRemoving(null); }}>
+          <DialogContent className="max-w-sm">
+            <DialogHeader><DialogTitle>{removing.used ? "Arquivar plano" : "Excluir plano"}</DialogTitle>
+              <DialogDescription>{removing.used
+                ? `${removing.name} já foi usado. Ele sai da lista e deixa de ser oferecido${Number(removing.companies) ? `; as ${removing.companies} empresas que estão nele continuam com o mesmo plano até você mudar em Clientes` : ""}. Dá para restaurar em Planos arquivados.`
+                : `${removing.name} nunca foi usado. Ele será apagado de vez.`}</DialogDescription></DialogHeader>
+            <DialogFooter><Button variant="ghost" onClick={() => setRemoving(null)}>Cancelar</Button>
+              <Button variant="destructive" onClick={() => void remove(removing, !!removing.used)}>{removing.used ? "Arquivar" : "Excluir"}</Button></DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent>
