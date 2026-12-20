@@ -13,6 +13,7 @@ export function defaultArriveBy(endsAt: string, now = Date.now()) {
 }
 
 export const SOURCE_LABEL: Record<string, string> = {
+  perdeu_confirmacao: "Perdeu a vaga por não confirmar",
   reserva: "Na reserva deste evento",
   candidatou: "Candidatou-se a este evento",
   favorito: "Favorito",
