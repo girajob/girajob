@@ -9,6 +9,7 @@ import { fmtTime } from "@/lib/format";
 import { useMediaUrl } from "@/lib/media";
 import { ProDocuments } from "@/components/admin-pro-documents";
 import { countByFilter, dayGroups, filterRegs, regLabel, regType, REG_FILTERS, type RecentReg, type RegFilter } from "@/lib/recent-regs";
+import { FileViewer } from "@/components/file-viewer";
 
 const PERIODS = [7, 30, 90];
 const TONE: Record<string, string> = {
@@ -149,7 +150,7 @@ function RegDetails({ id, name }: { id: string; name: string | null }) {
             <div>
               <p className="mb-1 text-xs font-bold text-muted-foreground">Selfie</p>
               {photo
-                ? <a href={photo} target="_blank" rel="noopener noreferrer"><img src={photo} alt={`Selfie de ${name ?? "profissional"}`} className="h-28 w-28 rounded-xl border object-cover" /></a>
+                ? <FileViewer url={photo} title={`Selfie de ${name ?? "profissional"}`}><img src={photo} alt={`Selfie de ${name ?? "profissional"}`} className="h-28 w-28 rounded-xl border object-cover" /></FileViewer>
                 : <p className="grid h-28 w-28 place-items-center rounded-xl border bg-card p-2 text-center text-xs text-muted-foreground">Sem selfie</p>}
             </div>
             <div>
