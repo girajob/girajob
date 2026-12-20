@@ -1702,6 +1702,13 @@
       "when": 1797727679586,
       "tag": "0242_saida_pela_portaria",
       "breakpoints": true
+    },
+    {
+      "idx": 243,
+      "version": "7",
+      "when": 1797780274256,
+      "tag": "0243_seguranca_vendas_comissao_codigo",
+      "breakpoints": true
     }
   ]
 }

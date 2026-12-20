@@ -1,6 +1,6 @@
 import { ownDomainFileUrl } from "@/lib/file-link";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, ExternalLink, FileText, GraduationCap, Link2, MessageCircleQuestion, PlayCircle } from "lucide-react";
@@ -47,12 +47,16 @@ function Training() {
   );
 }
 
+/** Training file links last 5 minutes, so an archived material stops opening soon after. */
+const FILE_LINK_SECONDS = 300;
+
 function MaterialCard({ booking, m }: { booking: string; m: M }) {
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const signedAt = useRef(0);
   const Icon = ICON[m.kind as keyof typeof ICON] ?? FileText;
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["my-training", booking] }); void qc.invalidateQueries({ queryKey: ["my-training-pending"] }); };
 
@@ -60,8 +64,9 @@ function MaterialCard({ booking, m }: { booking: string; m: M }) {
     void supabase.rpc("training_mark", { _booking: booking, _material: m.material_id, _ack: false }).then(refresh);
     if (m.kind === "link" && m.url) { window.open(m.url, "_blank", "noopener"); return; }
     if (!m.file_path) return;
-    const { data, error } = await supabase.storage.from("documents").createSignedUrl(m.file_path, 3600);
-    if (error || !data) { toast.error("Não deu para abrir o arquivo. Tente de novo."); return; }
+    const { data, error } = await supabase.storage.from("documents").createSignedUrl(m.file_path, FILE_LINK_SECONDS);
+    signedAt.current = Date.now();
+    if (error || !data) { setVideoUrl(null); toast.error("Não deu para abrir o arquivo. Tente de novo."); return; }
     const url = ownDomainFileUrl(data.signedUrl);
     if (m.kind === "video") setVideoUrl(url); else window.open(url, "_blank", "noopener");
   }
@@ -92,7 +97,16 @@ function MaterialCard({ booking, m }: { booking: string; m: M }) {
           {m.acknowledged_at && <p className="mt-1 flex items-center gap-1 text-xs font-bold text-success"><CheckCircle2 className="size-4" /> Ciente em {fmtDate(m.acknowledged_at)}</p>}
         </div>
       </div>
-      {videoUrl && <video src={videoUrl} controls playsInline className="w-full rounded-xl bg-black" />}
+      {videoUrl && (
+        <video
+          src={videoUrl}
+          controls
+          playsInline
+          className="w-full rounded-xl bg-black"
+          // The link is short-lived: when it expires mid-video, ask for a new one (refused if the material was archived).
+          onError={() => { if (Date.now() - signedAt.current > (FILE_LINK_SECONDS - 60) * 1000) void open(); }}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => void open()}><ExternalLink /> {m.kind === "video" ? "Assistir" : m.kind === "pdf" ? "Abrir o PDF" : "Abrir o link"}</Button>
         {!m.acknowledged_at && <Button variant="cta" disabled={busy || !m.opened_at} onClick={() => void ack()}><CheckCircle2 /> Li e estou ciente</Button>}
