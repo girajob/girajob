@@ -187,15 +187,19 @@ if first_called:
 act(OWNER, "empresa adianta o evento em 1 h", "update public.jobs set starts_at=starts_at-interval '1 hour', ends_at=ends_at-interval '1 hour' where id=%s", (J,), area=A)
 check(A, "contratados avisados da mudança de horário", any("horário" in t.lower() or "mud" in t.lower() or "alter" in t.lower() for t in notes(W["ana"])), "contratados não avisados da mudança")
 # Bia never confirms: run robot past deadline
-shift(J, 12)  # now event in ~7 h; Bia's confirmation deadline passed 5 h ago
+shift(J, 12)  # now event in ~7 h; deadline is 2 h before the start (0246), so Bia still has time
 sql("select public.process_presence_and_waitlist(now(), null)")
 bia_b = sql("select status, cancel_reason from public.bookings where job_id=%s and professional_id=%s order by created_at desc limit 1", (J, W["bia"]))
 bia_conf = sql("select confirmed_at is not null from public.bookings where job_id=%s and professional_id=%s and status<>'cancelled'", (J, W["bia"]))
 check(A, "mudança de horário não confirma sozinho quem não confirmou", not (bia_conf and bia_conf[0][0]), "Bia ficou confirmada sem confirmar")
-check(A, "Bia recebe 'O horário mudou: confirme'", any("horário mudou" in t.lower() for t in notes(W["bia"], "10 minutes")), "Bia não foi avisada de novo")
-sql("select public.process_presence_and_waitlist(now() + interval '3 hours', null)")
+check(A, "Bia recebe o pedido de confirmação de novo", any("confirme" in t.lower() for t in notes(W["bia"], "10 minutes")), "Bia não foi avisada de novo")
+# the event moved 1 h earlier without changing the day, so Bia's deadline (old start - 2 h) is now ~1 h before the start
+sql("select public.process_presence_and_waitlist(now() + interval '4 hours 30 minutes', null)")
+check(A, "Bia recebe o último aviso 2 h antes do prazo", any("último aviso" in t.lower() for t in notes(W["bia"], "10 minutes")), "sem último aviso")
+sql("select public.process_presence_and_waitlist(now() + interval '6 hours 10 minutes', null)")
 bia_b = sql("select status, cancel_reason from public.bookings where job_id=%s and professional_id=%s order by created_at desc limit 1", (J, W["bia"]))
 check(A, "sem resposta no novo prazo, Bia é liberada", bia_b and bia_b[0][0] == "cancelled", f"Bia: {bia_b}")
+check(A, "Bia é avisada de que perdeu a vaga", any("perdeu a vaga" in t.lower() for t in notes(W["bia"], "10 minutes")), "Bia não foi avisada")
 # company dismisses someone before entry
 act(OWNER, "empresa contrata Fabi de novo se houver vaga", "select public.confirm_hire(%s)", (app_of(J, W["fabi"]),), expect="ok" if bia_b and bia_b[0][0]=='cancelled' else "erro", area=A)
 
