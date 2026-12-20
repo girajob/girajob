@@ -99,12 +99,13 @@ export function BuyPackageDialog({ companyId, s, onClose }: { companyId: string;
           <p className="rounded-xl bg-muted p-3 text-sm">Você poderá comprar depois que a GiraJob aprovar o seu cadastro. Até lá, quem trabalhar é cobrado depois do evento, a {brl(s.extra_price)} por pessoa.</p>
         ) : (
           <ul className="space-y-2">
+            {s.founder_until && <li className="rounded-2xl bg-cta-soft p-3 text-sm text-cta-ink"><strong>Empresa Fundadora GiraJob.</strong> Você tem preço de fundador até {fmtDate(s.founder_until + "T12:00:00")}. Depois, valem os pacotes normais.</li>}
             {s.packages.map((p) => {
               const tooSmall = s.open_people > p.people;
               return (
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-4">
                   <div>
-                    <p className="font-extrabold">{p.name}</p>
+                    <p className="font-extrabold">{p.name}{p.founders_only && <span className="ml-2 rounded-full bg-cta px-2 py-0.5 text-[11px] font-bold text-white">Preço de fundador</span>}</p>
                     <p className="text-sm">{brl(p.price)} · {brl(unitPrice(p))} por pessoa</p>
                     <p className="text-xs text-muted-foreground">{tooSmall ? `Menor que as ${s.open_people} pessoas em aberto` : purchaseNote(p, s.open_people)}</p>
                   </div>
