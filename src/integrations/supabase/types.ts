@@ -1321,6 +1321,49 @@ export type Database = {
           },
         ]
       }
+      company_founders: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          note: string | null
+          until: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          note?: string | null
+          until: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          note?: string | null
+          until?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_founders_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_founders_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_guide_dismissals: {
         Row: {
           company_id: string
@@ -3227,7 +3270,9 @@ export type Database = {
       person_packages: {
         Row: {
           active: boolean
+          archived_at: string | null
           created_at: string
+          founders_only: boolean
           id: string
           name: string
           people: number
@@ -3236,7 +3281,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          archived_at?: string | null
           created_at?: string
+          founders_only?: boolean
           id?: string
           name: string
           people: number
@@ -3244,7 +3291,9 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          archived_at?: string | null
           created_at?: string
+          founders_only?: boolean
           id?: string
           name?: string
           people?: number
@@ -3289,6 +3338,7 @@ export type Database = {
       plans: {
         Row: {
           active: boolean
+          archived_at: string | null
           created_at: string
           description: string | null
           events_per_month: number | null
@@ -3304,6 +3354,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          archived_at?: string | null
           created_at?: string
           description?: string | null
           events_per_month?: number | null
@@ -3318,6 +3369,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          archived_at?: string | null
           created_at?: string
           description?: string | null
           events_per_month?: number | null
@@ -5564,6 +5616,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
+          archived_at: string
           companies: number
           description: string
           events_per_month: number
@@ -5575,6 +5628,7 @@ export type Database = {
           price: number
           public: boolean
           unit: string
+          used: boolean
         }[]
       }
       admin_pro_open_fee_rows: {
@@ -5630,6 +5684,14 @@ export type Database = {
         Args: { _id: string; _reason: string }
         Returns: undefined
       }
+      admin_remove_person_package: {
+        Args: { _archive: boolean; _id: string }
+        Returns: string
+      }
+      admin_remove_plan: {
+        Args: { _archive: boolean; _id: string }
+        Returns: string
+      }
       admin_renew_seller_invite: { Args: { _token: string }; Returns: string }
       admin_resolve_payment_dispute: {
         Args: { _paid: boolean; _payment: string; _text: string }
@@ -5655,6 +5717,7 @@ export type Database = {
       admin_save_person_package: {
         Args: {
           _active: boolean
+          _founders_only?: boolean
           _id: string
           _name: string
           _people: number
@@ -5768,6 +5831,10 @@ export type Database = {
           _until?: string
         }
         Returns: number
+      }
+      admin_set_founder: {
+        Args: { _company: string; _note: string; _until: string }
+        Returns: undefined
       }
       admin_set_profile_status: {
         Args: {
@@ -6352,6 +6419,7 @@ export type Database = {
         Returns: Json
       }
       is_adult: { Args: { _birth: string }; Returns: boolean }
+      is_founder: { Args: { _company: string }; Returns: boolean }
       is_girajob_partner: { Args: { _user: string }; Returns: boolean }
       is_valid_cpf: { Args: { _v: string }; Returns: boolean }
       job_applicant_track_record: {
@@ -7185,6 +7253,16 @@ export type Database = {
       }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
+      package_open_to: {
+        Args: {
+          _company: string
+          _package: Omit<
+            Database["public"]["Tables"]["person_packages"]["Row"],
+            Database["public"]["Tables"]["person_packages"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       packages_on: { Args: Record<PropertyKey, never>; Returns: boolean }
       packages_on_paid: { Args: { _payment: string }; Returns: undefined }
       partner_overview: { Args: { _months?: number }; Returns: Json }
