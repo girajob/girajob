@@ -1,5 +1,4 @@
-import { JobKitSetup } from "@/components/job-kit";
-import { RegisterSetup } from "@/components/register-closing";
+import { JobExtrasInUse, JobExtrasMore } from "@/components/job-extras";
 import { RoleDaysEditor } from "@/components/event-days";
 import { JobDaysBoard } from "@/components/job-days-board";
 import { CancelEventButton } from "@/components/cancel-event";
@@ -28,7 +27,6 @@ import { jobRolesQuery, roleAvailabilityQuery, jobQuery } from "@/lib/pro-querie
 import { StatusHistory } from "@/components/status-history";
 import { WaitlistPanel } from "@/components/job-presence";
 import { HiredTeam, PersonPhoto } from "@/components/hired-team";
-import { TeamTraining } from "@/components/team-training";
 import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
 import { jobTravelQuery } from "@/lib/contractor-queries";
 import { cityLabel, travelBadge } from "@/lib/travel";
@@ -228,9 +226,7 @@ function ManageJob() {
       {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} />}
       <JobDaysBoard jobId={id} />
       {(canVagas || canGate) && <RoleDaysEditor jobId={id} roles={(roles.data ?? []).map((r) => ({ id: r.id, label: r.label }))} canEdit={canVagas && j.status !== "closed"} />}
-      {(canVagas || canGate) && <TeamTraining jobId={id} companyId={j.company_id} canEdit={canVagas && j.status !== "closed"} />}
-      {(canVagas || canGate) && <JobKitSetup jobId={id} canEdit={canVagas && j.status !== "closed"} />}
-      {(canVagas || canGate || canMoney) && <RegisterSetup jobId={id} canEdit={canVagas && j.status !== "closed"} canMoney={canMoney} />}
+      <JobExtrasInUse jobId={id} companyId={j.company_id} canVagas={canVagas} canGate={canGate} canMoney={canMoney} closed={j.status === "closed"} />
       {j.status !== "draft" && <HiringPipeline jobId={id} companyId={j.company_id} canAct={canVagas} />}
       <section>
         <h2 className="mb-3 text-xl font-extrabold">Candidatos</h2>
@@ -261,6 +257,7 @@ function ManageJob() {
         </>}
 
       </section>
+      <JobExtrasMore jobId={id} companyId={j.company_id} canVagas={canVagas} canGate={canGate} canMoney={canMoney} closed={j.status === "closed"} />
     </div>
   );
 }

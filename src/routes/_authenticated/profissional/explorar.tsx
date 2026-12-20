@@ -7,9 +7,11 @@ import { List, LocateFixed, Map as MapIcon, Search, SearchX, SlidersHorizontal }
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Field, JobCard, PageHeader, Spinner } from "@/components/gj";
+import { sortByAvailability } from "@/lib/availability";
+import { BusyDayNote } from "@/components/busy-day-note";
 import { ProOpenFees } from "@/components/pro-open-fees";
 import { ExploreMap } from "@/components/map/explore-map";
-import { categoriesQuery, myCategoriesQuery, openJobsQuery } from "@/lib/pro-queries";
+import { categoriesQuery, myAvailabilityQuery, myCategoriesQuery, openJobsQuery } from "@/lib/pro-queries";
 import { useMe } from "@/lib/session";
 import { distanceFrom, EMPTY_FILTERS, matchesFilters, type Pos } from "@/lib/geo";
 import { inRadius, radiusOf } from "@/lib/travel";
@@ -52,6 +54,7 @@ function Explore() {
   const all = useMemo(() => (jobs.data ?? [])
     .map((j) => ({ j, km: distanceFrom(origin, j.approx_lat, j.approx_lng) }))
     .filter(({ j, km }) => matchesFilters(j, km, f)), [jobs.data, f, origin]);
+  const avail = useQuery(myAvailabilityQuery);
   const rows = nearOnly ? all.filter(({ j }) => inRadius(near, j, radius)) : all;
   const farCount = all.length - rows.length;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
@@ -128,7 +131,7 @@ function Explore() {
         <EmptyState mascot icon={SearchX} title={nearOnly ? `Nenhuma vaga até ${radius} km agora` : f.city ? `Nenhuma vaga em “${f.city}” agora` : "Nenhuma vaga com esses filtros"} text={nearOnly && farCount ? "Toque em “Mostrar todas” ou veja outras cidades no mapa." : "Tente ampliar a busca."} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {rows.map(({ j, km }) => <JobCard key={j.id} job={j} distanceKm={km} />)}
+          {sortByAvailability(rows, (r) => r.j.starts_at, avail.data).map(({ item: { j, km }, free }) => <JobCard key={j.id} job={j} distanceKm={km} footer={free ? undefined : <BusyDayNote startsAt={j.starts_at} />} />)}
         </div>
       )}
     </div>
