@@ -7,7 +7,7 @@ export const Route = createFileRoute("/trabalhar")({
   head: () => ({
     meta: [
       { title: "Quero trabalhar — GiraJob" },
-      { name: "description", content: "Vagas de freela em eventos, bares e restaurantes perto de você, com dia, horário e valor claros antes de se candidatar." },
+      { name: "description", content: "Trabalhos por diária em eventos, bares e restaurantes perto de você, com dia, horário e valor claros antes de se candidatar." },
       { property: "og:title", content: "Trabalhe em eventos perto de você — GiraJob" },
       { property: "og:description", content: "Escolha onde e quando trabalhar e receba no Pix." },
     ],
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/trabalhar")({
       intent="trabalhar"
       kicker="Para quem quer trabalhar"
       title={<>Trabalhe em eventos perto de você e <span className="text-cta-ink">faça um extra</span>.</>}
-      lead="As melhores oportunidades de freela em festas, bares e restaurantes, com dia, horário e valor claros antes de você se candidatar."
+      lead="As melhores oportunidades de trabalho por diária em eventos, bares e restaurantes, com dia, horário e valor claros antes de você se candidatar."
       benefits={[
         { icon: Eye, title: "Tudo claro antes", text: "Função, data, horário de chegada e diária aparecem na vaga. Sem surpresa." },
         { icon: CalendarCheck, title: "Você escolhe", text: "Pegue as vagas que cabem na sua agenda. Sem mínimo e sem exclusividade." },
