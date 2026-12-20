@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { errMsg } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
+import { sortByAvailability } from "@/lib/availability";
+import { BusyDayNote } from "@/components/busy-day-note";
 import { CalendarCheck, Compass, Hourglass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, JobCard, Spinner } from "@/components/gj";
@@ -17,7 +19,7 @@ import { ProOpenFees } from "@/components/pro-open-fees";
 import { HowItWorksCard } from "@/components/how-it-works";
 import { InstallAppCard } from "@/components/install-app";
 import { useMe } from "@/lib/session";
-import { myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
+import { myAvailabilityQuery, myBookingsQuery, openJobsQuery } from "@/lib/pro-queries";
 import { inRadius, radiusOf } from "@/lib/travel";
 import { useHere } from "@/lib/here";
 import { fmtShift } from "@/lib/format";
@@ -50,7 +52,8 @@ function ProHome() {
   const p = me?.profile;
   const { here } = useHere();
   const spot = here ? { approx_lat: here.lat, approx_lng: here.lng } : p;
-  const near = (jobs.data ?? []).filter((j) => inRadius(spot, j, radiusOf(p?.max_distance_km)));
+  const avail = useQuery(myAvailabilityQuery);
+  const near = sortByAvailability((jobs.data ?? []).filter((j) => inRadius(spot, j, radiusOf(p?.max_distance_km))), (j) => j.starts_at, avail.data);
   const next = bookings.data?.find((b) => b.status === "confirmed" && !bookingDone(b));
   return (
     <div className="space-y-8">
@@ -91,8 +94,8 @@ function ProHome() {
           <EmptyState mascot icon={Compass} title="Nenhuma vaga perto de você agora" text={jobs.data?.length ? "Veja outras cidades em Ver todas." : "Novas oportunidades aparecem aqui assim que forem publicadas."} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {near.slice(0, 6).map((j) => (
-              <JobCard key={j.id} job={j}
+            {near.slice(0, 6).map(({ item: j, free }) => (
+              <JobCard key={j.id} job={j} footer={free ? undefined : <BusyDayNote startsAt={j.starts_at} />}
                 distanceKm={spot?.approx_lat != null && spot.approx_lng != null && j.approx_lat != null ? haversineKm(+spot.approx_lat, +spot.approx_lng, +j.approx_lat, +j.approx_lng!) : null} />
             ))}
           </div>

@@ -92,3 +92,13 @@ export const myBookingsQuery = queryOptions({
     return data.map((booking) => ({ ...booking, jobs: displayCompany(booking.jobs) }));
   },
 });
+
+/** The worker's availability rows (same key as /profissional/disponibilidade, so a change there reorders the lists). */
+export const myAvailabilityQuery = queryOptions({
+  queryKey: ["my-availability"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("availability").select("id, weekday, day, available");
+    if (error) throw error;
+    return data;
+  },
+});

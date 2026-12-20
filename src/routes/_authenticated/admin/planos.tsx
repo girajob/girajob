@@ -1,4 +1,5 @@
 import { AdminPackages } from "@/components/admin-packages";
+import { PlanSimulator } from "@/components/plan-simulator";
 import { createFileRoute } from "@tanstack/react-router";
 import { moneyNumber, moneyText } from "@/lib/masks";
 import { MoneyInput } from "@/components/money-input";
@@ -78,6 +79,7 @@ function Plans() {
           <span className="text-muted-foreground">Desligado: as empresas só veem os planos por pessoa contratada. Os planos por evento continuam valendo para quem já tem.</span></span>
       </label>
       <AdminPackages />
+      {q.data && <PlanSimulator plans={q.data} />}
       <h2 className="pt-2 text-lg font-extrabold">Planos mensais</h2>
       {q.isLoading ? <Spinner /> : !q.data?.length ? <EmptyState icon={Tag} title="Nenhum plano" text="Crie o primeiro plano." /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
