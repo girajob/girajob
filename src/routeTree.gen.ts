@@ -90,6 +90,7 @@ import { Route as AuthenticatedVendedorIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedVendedorDadosRouteImport } from './routes/_authenticated/vendedor/dados'
 import { Route as AuthenticatedVendedorGanhosRouteImport } from './routes/_authenticated/vendedor/ganhos'
 import { Route as AuthenticatedVendedorNovaRouteImport } from './routes/_authenticated/vendedor/nova'
+import { Route as ApiPublicArquivoRouteImport } from './routes/api/public/arquivo'
 import { Route as AuthenticatedAdminEventosIndexRouteImport } from './routes/_authenticated/admin/eventos.index'
 import { Route as AuthenticatedAdminEventosIdRouteImport } from './routes/_authenticated/admin/eventos.$id'
 import { Route as AuthenticatedContratanteVagasIndexRouteImport } from './routes/_authenticated/contratante/vagas.index'
@@ -575,6 +576,11 @@ const AuthenticatedVendedorNovaRoute =
     path: '/nova',
     getParentRoute: () => AuthenticatedVendedorRouteRoute,
   } as any)
+const ApiPublicArquivoRoute = ApiPublicArquivoRouteImport.update({
+  id: '/api/public/arquivo',
+  path: '/api/public/arquivo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminEventosIndexRoute =
   AuthenticatedAdminEventosIndexRouteImport.update({
     id: '/eventos/',
@@ -776,6 +782,7 @@ export interface FileRoutesByFullPath {
   '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
+  '/api/public/arquivo': typeof ApiPublicArquivoRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/portaria/': typeof AuthenticatedPortariaIndexRoute
@@ -873,6 +880,7 @@ export interface FileRoutesByTo {
   '/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
+  '/api/public/arquivo': typeof ApiPublicArquivoRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/contratante': typeof AuthenticatedContratanteIndexRoute
   '/portaria': typeof AuthenticatedPortariaIndexRoute
@@ -978,6 +986,7 @@ export interface FileRoutesById {
   '/_authenticated/vendedor/dados': typeof AuthenticatedVendedorDadosRoute
   '/_authenticated/vendedor/ganhos': typeof AuthenticatedVendedorGanhosRoute
   '/_authenticated/vendedor/nova': typeof AuthenticatedVendedorNovaRoute
+  '/api/public/arquivo': typeof ApiPublicArquivoRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/contratante/': typeof AuthenticatedContratanteIndexRoute
   '/_authenticated/portaria/': typeof AuthenticatedPortariaIndexRoute
@@ -1083,6 +1092,7 @@ export interface FileRouteTypes {
     | '/vendedor/dados'
     | '/vendedor/ganhos'
     | '/vendedor/nova'
+    | '/api/public/arquivo'
     | '/admin/'
     | '/contratante/'
     | '/portaria/'
@@ -1180,6 +1190,7 @@ export interface FileRouteTypes {
     | '/vendedor/dados'
     | '/vendedor/ganhos'
     | '/vendedor/nova'
+    | '/api/public/arquivo'
     | '/admin'
     | '/contratante'
     | '/portaria'
@@ -1284,6 +1295,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vendedor/dados'
     | '/_authenticated/vendedor/ganhos'
     | '/_authenticated/vendedor/nova'
+    | '/api/public/arquivo'
     | '/_authenticated/admin/'
     | '/_authenticated/contratante/'
     | '/_authenticated/portaria/'
@@ -1328,6 +1340,7 @@ export interface RootRouteChildren {
   ConviteVendedorTokenRoute: typeof ConviteVendedorTokenRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
   VagaIdRoute: typeof VagaIdRoute
+  ApiPublicArquivoRoute: typeof ApiPublicArquivoRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicNotificationsSendRoute: typeof ApiPublicNotificationsSendRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
@@ -1903,6 +1916,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVendedorNovaRouteImport
       parentRoute: typeof AuthenticatedVendedorRouteRoute
     }
+    '/api/public/arquivo': {
+      id: '/api/public/arquivo'
+      path: '/api/public/arquivo'
+      fullPath: '/api/public/arquivo'
+      preLoaderRoute: typeof ApiPublicArquivoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/eventos/': {
       id: '/_authenticated/admin/eventos/'
       path: '/eventos'
@@ -2345,6 +2365,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConviteVendedorTokenRoute: ConviteVendedorTokenRoute,
   ConviteTokenRoute: ConviteTokenRoute,
   VagaIdRoute: VagaIdRoute,
+  ApiPublicArquivoRoute: ApiPublicArquivoRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
   ApiPublicNotificationsSendRoute: ApiPublicNotificationsSendRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,

@@ -1,3 +1,4 @@
+import { ownDomainFileUrl } from "@/lib/file-link";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -38,7 +39,7 @@ export function usePaymentFileUrl(path: string | null) {
     queryFn: async () => {
       const { data, error } = await supabase.storage.from("documents").createSignedUrl(path!, 300);
       if (error) throw error;
-      return data.signedUrl;
+      return ownDomainFileUrl(data.signedUrl);
     },
   }).data;
 }

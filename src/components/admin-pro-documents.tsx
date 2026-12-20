@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { ownDomainFileUrl } from "@/lib/file-link";
 
 type Doc = { name: string; url: string; image: boolean };
 
@@ -16,7 +17,7 @@ export function ProDocuments({ professionalId }: { professionalId: string }) {
       const out: Doc[] = [];
       for (const f of files) {
         const { data: s } = await supabase.storage.from("documents").createSignedUrl(`${professionalId}/${f.name}`, 300);
-        if (s?.signedUrl) out.push({ name: f.name, url: s.signedUrl, image: !/\.pdf$/i.test(f.name) });
+        if (s?.signedUrl) out.push({ name: f.name, url: ownDomainFileUrl(s.signedUrl), image: !/\.pdf$/i.test(f.name) });
       }
       return out;
     },
