@@ -73,7 +73,7 @@ describe.skipIf(!ready)("confirmação na véspera e lista de reserva", () => {
     if (cleanupPath) writeFileSync(cleanupPath, JSON.stringify({ jobs }));
   });
 
-  it("não confirmou até 12 h antes: a vaga é liberada e o primeiro da reserva é chamado", { timeout: 60_000 }, async () => {
+  it("não confirmou até 2 h antes: a vaga é liberada e o primeiro da reserva é chamado", { timeout: 60_000 }, async () => {
     job1 = await newJob(30);
     // Everyone applies while the role is still open; then one is hired and two go to the reserve.
     const appA = await apply(a!, job1);
@@ -83,18 +83,27 @@ describe.skipIf(!ready)("confirmação na véspera e lista de reserva", () => {
     expect((await entry(waitB))?.position).toBe(1);
     expect((await entry(waitC))?.position).toBe(2);
 
-    // 20 h before: the confirmation opens, with the deadline 12 h before the start.
+    // 20 h before: the confirmation opens, with the deadline 2 h before the start.
     expect(await runAt(new Date(job1.start.getTime() - 20 * HOUR), job1.id)).toMatchObject({ opened: 1, released: 0 });
     const asked = await a!.api.from("bookings").select("confirm_deadline, confirmed_at, status").eq("id", bookingA).single();
-    expect(new Date(asked.data!.confirm_deadline!).getTime()).toBe(job1.start.getTime() - 12 * HOUR);
+    expect(new Date(asked.data!.confirm_deadline!).getTime()).toBe(job1.start.getTime() - 2 * HOUR);
     expect(asked.data?.confirmed_at).toBeNull();
     const notice = await a!.api.from("notifications").select("kind, link").eq("link", `/profissional/confirmar/${bookingA}`);
     expect(notice.data?.[0]?.kind).toBe("confirmar_presenca");
     // Someone else cannot answer for A.
     expect((await b!.api.rpc("confirm_presence", { _booking: bookingA })).error?.message).toBe("Trabalho não encontrado");
 
-    // 11 h before, still no answer: the spot is released and B (first in the queue) is called.
-    expect(await runAt(new Date(job1.start.getTime() - 11 * HOUR), job1.id)).toMatchObject({ released: 1 });
+    // 4 h before: the last call goes out once, 2 h before the confirmation deadline.
+    const lastCallAt = new Date(job1.start.getTime() - 4 * HOUR);
+    await runAt(lastCallAt, job1.id);
+    const reminded = await a!.api.from("bookings").select("confirm_last_call_at").eq("id", bookingA).single();
+    expect(reminded.data?.confirm_last_call_at).not.toBeNull();
+    await runAt(lastCallAt, job1.id);
+    const lastCalls = await a!.api.from("notifications").select("title").eq("link", `/profissional/confirmar/${bookingA}`).eq("title", "Último aviso: confirme sua presença");
+    expect(lastCalls.data).toHaveLength(1);
+
+    // 1 h before, still no answer: the spot is released and B (first in the queue) is called.
+    expect(await runAt(new Date(job1.start.getTime() - 1 * HOUR), job1.id)).toMatchObject({ released: 1 });
     const released = await a!.api.from("bookings").select("status, cancel_reason").eq("id", bookingA).single();
     expect(released.data).toMatchObject({ status: "cancelled", cancel_reason: "sem_resposta" });
     expect((await entry(waitB))?.status).toBe("chamado");
@@ -103,11 +112,13 @@ describe.skipIf(!ready)("confirmação na véspera e lista de reserva", () => {
     expect(called.data?.[0]).toMatchObject({ kind: "chamado_reserva", urgent: true });
     const companyNotice = await owner!.api.from("notifications").select("kind").eq("link", `/contratante/vagas/${job1.id}`).eq("kind", "empresa_desistencia");
     expect(companyNotice.data?.length).toBeGreaterThan(0);
+    const professionalNotice = await a!.api.from("notifications").select("title").eq("link", `/profissional/vagas/${job1.id}`).eq("title", "Você perdeu a vaga por não confirmar");
+    expect(professionalNotice.data).toHaveLength(1);
   });
 
   it("chamado não aceitou em 30 minutos: chama o próximo, que aceita e fica com a vaga", { timeout: 60_000 }, async () => {
     // The 30 minutes count from the moment the spot was released.
-    const releasedAt = job1.start.getTime() - 11 * HOUR;
+    const releasedAt = job1.start.getTime() - 1 * HOUR;
     expect(new Date((await entry(waitB))!.expires_at!).getTime()).toBe(releasedAt + 30 * 60_000);
     // C cannot accept before being called.
     expect((await c!.api.rpc("accept_waitlist_call", { _waitlist: waitC })).error?.message).toBe("Este chamado não está mais disponível");

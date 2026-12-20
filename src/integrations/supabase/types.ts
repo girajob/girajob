@@ -415,6 +415,7 @@ export type Database = {
           commission_pct: number | null
           company_id: string
           confirm_deadline: string | null
+          confirm_last_call_at: string | null
           confirm_reminded_at: string | null
           confirmed_at: string | null
           created_at: string
@@ -459,6 +460,7 @@ export type Database = {
           commission_pct?: number | null
           company_id: string
           confirm_deadline?: string | null
+          confirm_last_call_at?: string | null
           confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
@@ -501,6 +503,7 @@ export type Database = {
           commission_pct?: number | null
           company_id?: string
           confirm_deadline?: string | null
+          confirm_last_call_at?: string | null
           confirm_reminded_at?: string | null
           confirmed_at?: string | null
           created_at?: string
@@ -7454,6 +7457,10 @@ export type Database = {
       }
       process_billing: { Args: Record<PropertyKey, never>; Returns: Json }
       process_booking_closure: {
+        Args: { _job?: string; _now?: string }
+        Returns: number
+      }
+      process_confirm_last_call: {
         Args: { _job?: string; _now?: string }
         Returns: number
       }
