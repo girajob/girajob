@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MoneyInput } from "@/components/money-input";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { citiesWithJobs, cityKey } from "@/lib/city-search";
+import { citiesWithJobs } from "@/lib/city-search";
 import { List, LocateFixed, Map as MapIcon, Search, SearchX, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -74,25 +74,12 @@ function Explore() {
       <ProOpenFees className="mb-4" />
       <datalist id="cidades-com-vagas">{cities.map((c) => <option key={c.city + c.state} value={c.city} />)}</datalist>
       {!isMap && (
-        <div className="mb-3 space-y-2">
+        <div className="mb-3">
           <label className="relative block">
             <span className="sr-only">Buscar cidade</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="pl-9" value={f.city} onChange={set("city")} placeholder="Buscar cidade (ex.: Belém, Natal)" list="cidades-com-vagas" />
           </label>
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Cidades com vagas">
-            <button type="button" onClick={() => { setF({ ...f, city: "" }); setEverywhere(false); }}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${!f.city && nearOnly ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>Perto de mim</button>
-            {cities.map((c) => {
-              const on = !!f.city && cityKey(f.city) === cityKey(c.city);
-              return (
-                <button key={c.city + c.state} type="button" aria-pressed={on} onClick={() => setF({ ...f, city: on ? "" : c.city })}
-                  className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
-                  {c.city}{c.state ? `/${c.state}` : ""} <span className={on ? "opacity-80" : "text-muted-foreground"}>· {c.count}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       )}
       <Button type="button" variant="outline" size="sm" className="mb-3" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
