@@ -4351,6 +4351,28 @@ export type Database = {
           },
         ]
       }
+      signup_reminders: {
+        Row: {
+          kind: string
+          last_at: string | null
+          sent: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: string
+          last_at?: string | null
+          sent?: number
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          last_at?: string | null
+          sent?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       status_history: {
         Row: {
           changed_by: string | null
@@ -7395,6 +7417,7 @@ export type Database = {
         Args: { _job?: string; _now?: string }
         Returns: number
       }
+      process_signup_reminders: { Args: { _now?: string }; Returns: number }
       process_training_reminders: {
         Args: { _job?: string; _now: string }
         Returns: number
@@ -7681,6 +7704,7 @@ export type Database = {
         Args: { _default: number; _key: string }
         Returns: number
       }
+      signup_missing_text: { Args: { _pro: string }; Returns: string }
       submit_review: {
         Args: {
           _booking: string

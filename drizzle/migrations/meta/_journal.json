@@ -1674,6 +1674,13 @@
       "when": 1797718142388,
       "tag": "0238_lembrete_de_cadastro",
       "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1797725687772,
+      "tag": "0239_aplicar_0238_lembrete_de_cadastro",
+      "breakpoints": true
     }
   ]
 }
