@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { entryScripts, hasNewVersion } from "@/lib/app-update";
+import { claimModuleReload, isModuleLoadError } from "@/lib/module-recovery";
 
 import { supabase } from "@/integrations/supabase/client";
 import { clearRef, pendingRef, readRef, saveRef } from "@/lib/share";
@@ -46,9 +47,16 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const moduleFailed = isModuleLoadError(error);
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+  useEffect(() => {
+    if (!moduleFailed || !navigator.onLine) return;
+    try {
+      if (claimModuleReload(window.sessionStorage, Date.now())) window.location.reload();
+    } catch { /* The retry button remains available when browser storage is blocked. */ }
+  }, [moduleFailed]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -57,11 +65,15 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Esta página não carregou
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Algo deu errado. Tente novamente ou volte ao início.
+          {moduleFailed ? "Não foi possível baixar esta tela. Confira sua conexão e tente novamente." : "Algo deu errado. Tente novamente ou volte ao início."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
+              if (moduleFailed) {
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}
