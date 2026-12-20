@@ -1681,6 +1681,13 @@
       "when": 1797725687772,
       "tag": "0239_aplicar_0238_lembrete_de_cadastro",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1797725688772,
+      "tag": "0240_raio_maior",
+      "breakpoints": true
     }
   ]
 }
