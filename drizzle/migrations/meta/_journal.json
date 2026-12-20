@@ -1744,6 +1744,13 @@
       "when": 1797794726619,
       "tag": "0248_substituto_perdeu_confirmacao",
       "breakpoints": true
+    },
+    {
+      "idx": 249,
+      "version": "7",
+      "when": 1797804155486,
+      "tag": "0249_0249_aplicar_0248_substituto_perdeu_confirmacao",
+      "breakpoints": true
     }
   ]
 }
