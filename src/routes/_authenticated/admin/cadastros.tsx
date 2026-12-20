@@ -75,8 +75,8 @@ function Cadastros() {
             Aprovação automática
           </label>
         </div>
-        <p className="rounded-xl bg-warning/15 p-3 text-sm font-semibold">A aprovação automática está pausada por segurança: a comparação da selfie com o documento era feita no celular da pessoa e podia ser burlada. Por enquanto todo cadastro novo passa pela fila acima.</p>
-        <p className="text-sm text-muted-foreground">Entram aqui quem mandou selfie e documento com a selfie conferindo com a foto, maior de 18 e CPF válido e não repetido. A pessoa já pode se candidatar; confira a foto e o documento e toque em Conferido, ou recuse com o motivo. Reenvio depois de recusa sempre vai para a fila acima.</p>
+        {autoOn.data === false && <p className="rounded-xl bg-warning/15 p-3 text-sm font-semibold">Aprovação automática desligada: todo cadastro novo vai para a fila acima.</p>}
+        <p className="text-sm text-muted-foreground">Entra aqui quem mandou selfie e documento, tem mais de 18 anos e CPF válido e não repetido. A pessoa já pode se candidatar; confira a selfie e o documento e toque em Conferido, ou recuse com o motivo. Reenvio depois de recusa sempre vai para a fila acima.</p>
         {auto.isLoading ? <Spinner /> : auto.isError ? <p role="alert" className="text-destructive">Não foi possível carregar a lista.</p> : !auto.data?.length ? (
           <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground shadow-card">Nada para conferir agora.</p>
         ) : (
