@@ -111,11 +111,21 @@ function Agenda() {
                         )}
                       </div>
                     </div>
-                    {training.data?.get(b.id) && (
-                      <Link to="/profissional/treinamento/$id" params={{ id: b.id }} className={`mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-bold ${training.data.get(b.id)!.pending ? "bg-cta-soft text-cta-ink" : "bg-success-soft text-success"}`}>
-                        <GraduationCap className="size-4" /> {training.data.get(b.id)!.pending ? `Treinamento: ${training.data.get(b.id)!.pending} pendente` : "Treinamento: ciente ✓"}
+                    {training.data?.get(b.id) && (training.data.get(b.id)!.pending ? (
+                      <div className="mt-3 rounded-xl bg-cta-soft p-3">
+                        <p className="flex items-center gap-1.5 text-sm font-bold text-cta-ink"><GraduationCap className="size-4" /> A empresa mandou um treinamento</p>
+                        <p className="mt-0.5 text-xs text-cta-ink/80">Leia antes do evento e toque em "Li e estou ciente".</p>
+                        <Button asChild size="sm" variant="cta" className="mt-2">
+                          <Link to="/profissional/treinamento/$id" params={{ id: b.id }}>
+                            <GraduationCap /> Ver treinamento{training.data.get(b.id)!.pending > 1 ? ` (${training.data.get(b.id)!.pending})` : ""}
+                          </Link>
+                        </Button>
+                      </div>
+                    ) : (
+                      <Link to="/profissional/treinamento/$id" params={{ id: b.id }} className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-success">
+                        <GraduationCap className="size-4" /> Treinamento visto ✓ <span className="font-normal text-muted-foreground underline">rever</span>
                       </Link>
-                    )}
+                    ))}
                     {kitPending.data?.get(b.id) ? <MyKitButton bookingId={b.id} pending={kitPending.data.get(b.id)!} /> : null}
                     {registerPending.data?.get(b.id) ? <MyRegisterButton bookingId={b.id} /> : null}
                     <ProCheckin booking={b} />
