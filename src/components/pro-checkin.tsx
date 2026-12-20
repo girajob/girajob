@@ -23,7 +23,8 @@ function currentPosition() {
 }
 
 /** Check-in and check-out by location on the professional's agenda card. */
-export function ProCheckin({ booking }: { booking: Booking }) {
+/** gateExit: the event has a gate, which registers the exit too (the worker only asks to leave early). */
+export function ProCheckin({ booking, gateExit = false }: { booking: Booking; gateExit?: boolean }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -55,7 +56,8 @@ export function ProCheckin({ booking }: { booking: Booking }) {
     toast.success("A empresa foi avisada. Vá até a portaria para registrar a saída.");
     await qc.invalidateQueries({ queryKey: ["my-bookings"] });
   }
-  const canSelfExit = selfExitOpen(booking.ends_at);
+  const lastMinutes = selfExitOpen(booking.ends_at);
+  const canSelfExit = !gateExit && lastMinutes;
 
   return (
     <div className="mt-3 space-y-2 border-t pt-3">
@@ -78,10 +80,11 @@ export function ProCheckin({ booking }: { booking: Booking }) {
           <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-success"><LogIn className="size-4 shrink-0" /> Entrada às {fmtTime(booking.checked_in_at)}</p>
           {canSelfExit
             ? <Button variant="outline" size="sm" disabled={busy} onClick={() => void send("out")}><LogOut /> {busy ? "Conferindo…" : "Registrar saída"}</Button>
+            : gateExit && lastMinutes ? <span className="text-right text-xs text-muted-foreground">Na saída, passe na portaria</span>
             : !booking.leave_requested_at && !asking && <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)}>Preciso sair antes</Button>}
         </div>
       )}
-      {state === "inside" && !canSelfExit && booking.leave_requested_at && (
+      {state === "inside" && !canSelfExit && !(gateExit && lastMinutes) && booking.leave_requested_at && (
         <p className="rounded-xl bg-cta-soft px-3 py-2 text-sm text-cta-ink"><strong>Você avisou que precisa sair</strong>{booking.leave_request_note ? ` (“${booking.leave_request_note}”)` : ""}. Vá até a portaria para registrar a saída. A empresa decide sobre a diária.</p>
       )}
       {state === "inside" && asking && (
