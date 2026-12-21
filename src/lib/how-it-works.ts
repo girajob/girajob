@@ -62,7 +62,7 @@ export function companyGuide(entryHours: number): Guide {
       { icon: "chart", title: "Controle no Financeiro", text: "Veja por mês os eventos, o custo de cada equipe, o que já foi pago e a sua mensalidade com a GiraJob. Relatórios mostram o resultado de cada evento." },
       { icon: "star", title: "Avalie a equipe", text: "Dê estrelas a quem trabalhou, registre ocorrências ou elogios, adicione os melhores à Sua equipe ou marque Não trabalhar mais." },
     ],
-    good: ["Publique com antecedência", "Deixe gente na reserva", "Confira as confirmações na véspera", "Abra a Portaria antes do horário", "Pague no prazo combinado"],
+    good: ["Publique com antecedência", "Deixe gente na reserva", "Acompanhe as confirmações até 2 h antes do início", "Abra a Portaria antes do horário", "Pague no prazo combinado"],
     news: [
       "Plano escolhido já no cadastro e Meu plano no menu",
       "Vários dias com horário diferente em cada dia e por cargo",
