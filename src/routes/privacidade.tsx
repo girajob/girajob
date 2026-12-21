@@ -26,7 +26,7 @@ function PrivacyPage() {
           </ul>
         </section>
       ))}
-      <p className="border-t pt-4 text-sm"><Link to="/termos" className="font-semibold text-primary underline">Termos de uso</Link></p>
+      <p className="flex gap-4 border-t pt-4 text-sm"><Link to="/termos" className="font-semibold text-primary underline">Termos de uso</Link><Link to="/excluir-conta" className="font-semibold text-primary underline">Excluir minha conta</Link></p>
     </main>
   );
 }

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContratarRouteImport } from './routes/contratar'
+import { Route as ExcluirContaRouteImport } from './routes/excluir-conta'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
@@ -130,6 +131,11 @@ const AuthRoute = AuthRouteImport.update({
 const ContratarRoute = ContratarRouteImport.update({
   id: '/contratar',
   path: '/contratar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExcluirContaRoute = ExcluirContaRouteImport.update({
+  id: '/excluir-conta',
+  path: '/excluir-conta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -711,6 +717,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/contratar': typeof ContratarRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
@@ -815,6 +822,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/contratar': typeof ContratarRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
@@ -915,6 +923,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/contratar': typeof ContratarRoute
+  '/excluir-conta': typeof ExcluirContaRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
@@ -1021,6 +1030,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/contratar'
+    | '/excluir-conta'
     | '/privacidade'
     | '/reset-password'
     | '/termos'
@@ -1125,6 +1135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/contratar'
+    | '/excluir-conta'
     | '/privacidade'
     | '/reset-password'
     | '/termos'
@@ -1224,6 +1235,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/contratar'
+    | '/excluir-conta'
     | '/privacidade'
     | '/reset-password'
     | '/termos'
@@ -1330,6 +1342,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ContratarRoute: typeof ContratarRoute
+  ExcluirContaRoute: typeof ExcluirContaRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermosRoute: typeof TermosRoute
@@ -1375,6 +1388,13 @@ declare module '@tanstack/react-router' {
       path: '/contratar'
       fullPath: '/contratar'
       preLoaderRoute: typeof ContratarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/excluir-conta': {
+      id: '/excluir-conta'
+      path: '/excluir-conta'
+      fullPath: '/excluir-conta'
+      preLoaderRoute: typeof ExcluirContaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -2355,6 +2375,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ContratarRoute: ContratarRoute,
+  ExcluirContaRoute: ExcluirContaRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermosRoute: TermosRoute,
