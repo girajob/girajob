@@ -5041,6 +5041,9 @@ export type Database = {
       }
     }
     Functions: {
+      account_deletion_done: { Args: { _user: string }; Returns: undefined }
+      delete_my_account: { Args: { _reason: string }; Returns: string }
+      my_account_deletion_check: { Args: never; Returns: Json }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_girajob_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }

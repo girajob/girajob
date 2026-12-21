@@ -75,6 +75,7 @@ function Profile() {
         <Button asChild variant="outline"><Link to="/profissional/cadastro"><Pencil /> Editar cadastro</Link></Button>
         <Button variant="ghost" onClick={signOut}><LogOut /> Sair</Button>
       </div>
+      <p className="mt-6 text-center text-xs"><Link to="/excluir-conta" className="text-muted-foreground underline">Excluir minha conta</Link></p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { ChevronDown, MessageCircle, Paperclip, Send } from "lucide-react";
@@ -107,6 +108,7 @@ export function SupportCenter({ audience, companyId, name }: { audience: Audienc
         </section>
       )}
       {open && <SupportThreadDialog requestId={open} onClose={() => setOpen(null)} canClose />}
+      <p className="text-center text-xs"><Link to="/excluir-conta" className="text-muted-foreground underline">Excluir minha conta</Link></p>
     </div>
   );
 }
