@@ -1772,6 +1772,13 @@
       "when": 1797812576580,
       "tag": "0252_excluir_conta",
       "breakpoints": true
+    },
+    {
+      "idx": 253,
+      "version": "7",
+      "when": 1797883471328,
+      "tag": "0253_aplicar_0252_excluir_conta",
+      "breakpoints": true
     }
   ]
 }

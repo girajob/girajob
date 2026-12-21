@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletions: {
+        Row: {
+          auth_removed_at: string | null
+          reason: string | null
+          requested_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth_removed_at?: string | null
+          reason?: string | null
+          requested_at?: string
+          user_id: string
+        }
+        Update: {
+          auth_removed_at?: string | null
+          reason?: string | null
+          requested_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       applications: {
         Row: {
           created_at: string
@@ -3656,6 +3678,7 @@ export type Database = {
           city: string | null
           cpf: string | null
           created_at: string
+          deleted_at: string | null
           email_notices: boolean
           experience_years: number | null
           full_name: string | null
@@ -3691,6 +3714,7 @@ export type Database = {
           city?: string | null
           cpf?: string | null
           created_at?: string
+          deleted_at?: string | null
           email_notices?: boolean
           experience_years?: number | null
           full_name?: string | null
@@ -3725,6 +3749,7 @@ export type Database = {
           city?: string | null
           cpf?: string | null
           created_at?: string
+          deleted_at?: string | null
           email_notices?: boolean
           experience_years?: number | null
           full_name?: string | null
@@ -5046,6 +5071,8 @@ export type Database = {
       accept_owner_invite: { Args: { _token: string }; Returns: string }
       accept_seller_invite: { Args: { _token: string }; Returns: undefined }
       accept_waitlist_call: { Args: { _waitlist: string }; Returns: string }
+      account_deletion_blockers: { Args: { _user: string }; Returns: Json }
+      account_deletion_done: { Args: { _user: string }; Returns: undefined }
       account_switch_blockers: { Args: { _user: string }; Returns: Json }
       add_event_revenue: {
         Args: { _amount: number; _description: string; _job: string }
@@ -6336,6 +6363,7 @@ export type Database = {
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
+      delete_my_account: { Args: { _reason: string }; Returns: string }
       delete_my_face: { Args: Record<PropertyKey, never>; Returns: undefined }
       deliver_kit: { Args: { _booking: string; _items: Json }; Returns: number }
       deposit_mark_received_internal: {
@@ -6976,6 +7004,10 @@ export type Database = {
         Returns: undefined
       }
       multiday_store_day: { Args: { _booking: string }; Returns: undefined }
+      my_account_deletion_check: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       my_booking_payments: {
         Args: Record<PropertyKey, never>
         Returns: {
