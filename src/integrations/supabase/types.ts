@@ -7254,6 +7254,10 @@ export type Database = {
           due_date: string
         }[]
       }
+      own_application_on: {
+        Args: { _job: string; _pro: string }
+        Returns: string
+      }
       owner_invite_info: { Args: { _token: string }; Returns: Json }
       owns_company: { Args: { _company: string }; Returns: boolean }
       package_open_to: {
