@@ -492,7 +492,7 @@ function ConfirmPerson({ found, busy, onYes, onNo, onClose }: { found: Found; bu
         </div>
         <ul className="space-y-1.5 rounded-2xl bg-sidebar-accent p-3 text-sm">
           <li className="flex gap-2"><Check className="size-4 text-[#2fd07a]" />{found.method === "qr" ? "QR válido para este evento" : found.method === "rosto" ? "Rosto reconhecido na equipe deste evento" : "Código válido para este evento"}</li>
-          <li className="flex gap-2">{found.confirmed ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.confirmed ? "Confirmou presença" : "Não confirmou presença na véspera"}</li>
+          <li className="flex gap-2">{found.confirmed ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.confirmed ? "Confirmou presença" : "Ainda não confirmou presença"}</li>
           <li className="flex gap-2">{found.verified ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.verified ? "Documento conferido pela GiraJob" : "Documento ainda não conferido: peça o RG ou a CNH"}</li>
           {found.checked_in_at && <li className="flex gap-2 font-bold text-[#ff8a96]"><X className="size-4" />Já entrou às {fmtTime(found.checked_in_at)}</li>}
         </ul>
