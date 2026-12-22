@@ -104,7 +104,7 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
     case "contratado": return { text: "Contratado", tone: "ok" };
     case "aguardando_confirmacao": {
       const parts = ["Contratado, ainda não confirmou presença"];
-      parts.push(r.confirm_deadline ? `prazo até ${at(r.confirm_deadline)}` : "pedido automático 24 h antes");
+      parts.push(r.confirm_deadline ? `prazo até ${at(r.confirm_deadline)}` : `o sistema pede a confirmação em ${at(new Date(new Date(r.starts_at).getTime() - 24 * 3_600_000).toISOString())}`);
       if (r.reminded_at) parts.push(`lembrete enviado ${at(r.reminded_at)}`);
       return { text: parts.join(" · "), tone: r.confirm_deadline ? "alert" : "wait" };
     }

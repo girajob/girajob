@@ -15,7 +15,7 @@ import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { myBookingsQuery } from "@/lib/pro-queries";
 import { brl, errMsg, fmtDate, fmtShift, fmtTime } from "@/lib/format";
 import { myWaitlistQuery } from "@/lib/presence-queries";
-import { confirmBadge, presenceState } from "@/lib/presence";
+import { canConfirmNow, confirmBadge } from "@/lib/presence";
 import { ProCheckin } from "@/components/pro-checkin";
 import { CannotGoButton } from "@/components/cannot-go";
 import { ProPay, type MyPay } from "@/components/pro-pay";
@@ -100,8 +100,8 @@ function Agenda() {
                         <div className="mt-1 flex items-center gap-1 text-sm"><MapPin className="size-3.5" />{b.jobs?.address ?? b.jobs?.venue_name} · {b.jobs?.city}</div>
                       </div>
                       <div className="flex items-center gap-2">
-                        {presenceState(b) === "awaiting" && b.confirm_deadline ? (
-                          <Link to="/profissional/confirmar/$id" params={{ id: b.id }} className="rounded-full bg-cta px-3 py-1.5 text-xs font-extrabold tracking-wide text-cta-foreground shadow-cta">{confirmBadge(b.confirm_deadline)}</Link>
+                        {canConfirmNow(b, now) ? (
+                          <Link to="/profissional/confirmar/$id" params={{ id: b.id }} className="rounded-full bg-cta px-3 py-1.5 text-xs font-extrabold tracking-wide text-cta-foreground shadow-cta">{b.confirm_deadline ? confirmBadge(b.confirm_deadline) : "CONFIRMAR PRESENÇA"}</Link>
                         ) : (
                           b.no_show_at ? <StatusPill status="blocked" label="Falta" />
                             : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at ? "Trabalhou" : b.jobs?.status === "closed" && new Date(b.ends_at) > now ? "Evento encerrado" : b.confirmed_at ? "Presença confirmada" : "Contratado") : b.cancel_reason === "evento_cancelado" ? "Evento cancelado" : undefined} />
