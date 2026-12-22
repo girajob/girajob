@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmBadge, countdown, presenceState, queueOrder, validDeadline } from "@/lib/presence";
+import { canConfirmNow, confirmBadge, countdown, presenceState, queueOrder, validDeadline } from "@/lib/presence";
 
 const now = new Date("2027-03-19T12:00:00.000Z");
 const base = { status: "confirmed", confirmed_at: null, confirm_deadline: null };
@@ -37,5 +37,22 @@ describe("lista de reserva", () => {
     expect(validDeadline("reserva_minutos", "30")).toBe(30);
     expect(validDeadline("reserva_minutos", "2")).toBeNull();
     expect(validDeadline("reserva_minutos", "abc")).toBeNull();
+  });
+});
+
+describe("canConfirmNow", () => {
+  const now = new Date("2026-12-22T15:00:00Z");
+  const base = { status: "confirmed", confirmed_at: null, confirm_deadline: null, starts_at: "2026-12-26T21:00:00Z" };
+  it("lets a hired worker confirm before the automatic request", () => {
+    expect(canConfirmNow(base, now)).toBe(true);
+  });
+  it("and while the request is open", () => {
+    expect(canConfirmNow({ ...base, confirm_deadline: "2026-12-26T19:00:00Z" }, now)).toBe(true);
+  });
+  it("not once confirmed, after the deadline, after the start or when no longer hired", () => {
+    expect(canConfirmNow({ ...base, confirmed_at: "2026-12-22T10:00:00Z" }, now)).toBe(false);
+    expect(canConfirmNow({ ...base, confirm_deadline: "2026-12-22T14:00:00Z" }, now)).toBe(false);
+    expect(canConfirmNow({ ...base, starts_at: "2026-12-22T14:00:00Z" }, now)).toBe(false);
+    expect(canConfirmNow({ ...base, status: "cancelled" }, now)).toBe(false);
   });
 });

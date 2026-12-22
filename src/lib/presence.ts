@@ -11,6 +11,12 @@ export function presenceState(b: BookingLike, now: Date = new Date()): PresenceS
   return new Date(b.confirm_deadline).getTime() > now.getTime() ? "awaiting" : "expired";
 }
 
+/** Hired, not confirmed, event not started: the worker can confirm now (before the automatic request too). */
+export function canConfirmNow(b: BookingLike & { starts_at: string; checked_in_at?: string | null }, now: Date = new Date()) {
+  const st = presenceState(b, now);
+  return (st === "awaiting" || st === "not_asked") && !b.checked_in_at && new Date(b.starts_at).getTime() > now.getTime();
+}
+
 /** "CONFIRME ATÉ 07:00" (with the day when the deadline is not today). */
 export function confirmBadge(deadline: string, now: Date = new Date()) {
   const d = new Date(deadline);

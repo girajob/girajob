@@ -1,6 +1,7 @@
 import { MascotPose } from "@/components/mascot-pose";
 import { myBookingsQuery } from "@/lib/pro-queries";
 import { markHiresSeen, readSeenHires, SEEN_EVENT } from "@/lib/hired";
+import { canConfirmNow } from "@/lib/presence";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { arrivalText } from "@/lib/arrival";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -279,8 +280,10 @@ function JobDetail() {
             ) : (
               <div className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card">
                 <CheckCircle2 className="size-5 shrink-0 text-success" />
-                <div className="min-w-0 flex-1 text-sm"><span className="font-bold">Contratado{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</span><span className="block text-muted-foreground">Detalhes e confirmação na Agenda.</span></div>
-                <Button asChild variant="outline" size="sm"><Link to="/profissional/agenda">Agenda</Link></Button>
+                <div className="min-w-0 flex-1 text-sm"><span className="font-bold">Contratado{app.job_roles?.label ? ` · ${app.job_roles.label}` : ""}</span><span className="block text-muted-foreground">{booking && canConfirmNow(booking) ? "Falta confirmar sua presença." : "Detalhes na Agenda."}</span></div>
+                {booking && canConfirmNow(booking)
+                  ? <Button asChild variant="cta" size="sm"><Link to="/profissional/confirmar/$id" params={{ id: booking.id }}>Confirmar presença</Link></Button>
+                  : <Button asChild variant="outline" size="sm"><Link to="/profissional/agenda">Agenda</Link></Button>}
               </div>
             );
           })() : (
