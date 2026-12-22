@@ -21,6 +21,7 @@ import { registerNoticesWorker } from "@/lib/push";
 import { captureInstallPrompt } from "@/lib/install";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { installBottomBarFix } from "@/lib/ios-bar";
 
 function NotFoundComponent() {
   return (
@@ -168,6 +169,7 @@ function RootComponent() {
     void registerNoticesWorker().catch(() => {});
   }, []);
   useEffect(() => { captureInstallPrompt(); }, []);
+  useEffect(() => installBottomBarFix(), []);
   // A tapped notice (sw.js) asks the open app to show its page.
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.serviceWorker) return;
