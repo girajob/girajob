@@ -5066,34 +5066,6 @@ export type Database = {
       }
     }
     Functions: {
-      send_person_message: { Args: { _body: string; _booking: string; _place?: string; _priority?: string }; Returns: string }
-      job_messages_board: {
-        Args: { _job: string }
-        Returns: {
-          id: string; kind: string; team_message_id: string | null; booking_id: string | null; professional_id: string; full_name: string | null
-          avatar_url: string | null; role_label: string | null; priority: string; place: string | null; body: string; sender_name: string | null
-          created_at: string; read_at: string | null; response: string | null; response_note: string | null; responded_at: string | null
-          reminded_at: string | null; arrived_at: string | null; checked_in_at: string | null; checked_out_at: string | null; silent_minutes: number
-        }[]
-      }
-      remind_unread_messages: { Args: { _job: string; _message?: string; _team_message?: string }; Returns: number }
-      my_messages: {
-        Args: never
-        Returns: {
-          id: string; job_id: string; job_title: string; job_starts_at: string; company_name: string; company_logo: string | null; kind: string
-          priority: string; place: string | null; body: string; sender_name: string | null; created_at: string; read_at: string | null
-          response: string | null; response_note: string | null; responded_at: string | null
-        }[]
-      }
-      open_my_message: { Args: { _id: string }; Returns: Json }
-      answer_my_message: { Args: { _id: string; _note?: string; _response: string }; Returns: undefined }
-      admin_job_messages: {
-        Args: { _job: string }
-        Returns: {
-          id: string; kind: string; full_name: string | null; priority: string; place: string | null; body: string; sender_name: string | null
-          created_at: string; read_at: string | null; response: string | null; response_note: string | null; responded_at: string | null
-        }[]
-      }
       accept_company_invite: { Args: { _token: string }; Returns: string }
       accept_girajob_invite: { Args: { _token: string }; Returns: string }
       accept_owner_invite: { Args: { _token: string }; Returns: string }
