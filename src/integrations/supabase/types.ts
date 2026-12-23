@@ -2627,7 +2627,10 @@ export type Database = {
           created_at: string
           id: string
           job_id: string
+          place: string | null
+          priority: string
           recipients: number
+          role_ids: string[] | null
           sender_id: string
           target: string
         }
@@ -2637,7 +2640,10 @@ export type Database = {
           created_at?: string
           id?: string
           job_id: string
+          place?: string | null
+          priority?: string
           recipients?: number
+          role_ids?: string[] | null
           sender_id: string
           target: string
         }
@@ -2646,7 +2652,10 @@ export type Database = {
           created_at?: string
           id?: string
           job_id?: string
+          place?: string | null
+          priority?: string
           recipients?: number
+          role_ids?: string[] | null
           sender_id?: string
           target?: string
         }
@@ -6936,10 +6945,19 @@ export type Database = {
       job_team_messages_list: {
         Args: { _job: string }
         Returns: {
+          answered: number
           body: string
+          cant: number
           created_at: string
+          going: number
           id: string
+          people: string
+          place: string
+          priority: string
+          read: number
           recipients: number
+          roles: string
+          seen: number
           sender: string
           target: string
         }[]
@@ -7923,6 +7941,18 @@ export type Database = {
         }
         Returns: string
       }
+      send_team_message: {
+        Args: {
+          _body: string
+          _bookings?: string[]
+          _job: string
+          _place?: string
+          _priority?: string
+          _roles?: string[]
+          _target?: string
+        }
+        Returns: number
+      }
       service_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       set_application_status: {
         Args: {
@@ -8086,6 +8116,20 @@ export type Database = {
       sync_job_roles: {
         Args: { _job: string; _roles: Json }
         Returns: undefined
+      }
+      team_message_recipients: {
+        Args: { _job: string }
+        Returns: {
+          arrived_at: string
+          avatar_url: string
+          booking_id: string
+          checked_in_at: string
+          checked_out_at: string
+          full_name: string
+          professional_id: string
+          role_id: string
+          role_label: string
+        }[]
       }
       track_job_event: {
         Args: { _job: string; _type: string }
