@@ -130,7 +130,7 @@ export function HiringPipeline({ jobId, companyId, canAct }: { jobId: string; co
                 <span className="block truncate font-semibold"><span className="mr-1.5 text-xs font-extrabold text-muted-foreground tabular-nums">{i + 1}.</span>{r.full_name ?? "Profissional"}{r.role_label && <span className="font-normal text-muted-foreground"> · {r.role_label}</span>}</span>
                 <span className={`mt-0.5 inline-block rounded-md px-1.5 py-0.5 text-xs font-bold ${TONE[p.tone]}`}>{p.text}</span>
                 {r.history.length > 0 && <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground" title="Tentativas anteriores nesta vaga"><History className="size-3 shrink-0" /> Antes: {r.history.join(" · ").toLowerCase()}</span>}
-                {travelOf(r.application_id) && <span className={`mt-0.5 block text-xs font-semibold ${{ near: "text-success", far: "text-cta-ink", info: "text-muted-foreground" }[travelOf(r.application_id)!.tone]}`}><MapPin className="inline size-3" /> {travelOf(r.application_id)!.text}</span>}
+                {travelOf(r.application_id) && p.tone !== "off" && !r.cancelled_at && <span className={`mt-0.5 block text-xs font-semibold ${{ near: "text-success", far: "text-cta-ink", info: "text-muted-foreground" }[travelOf(r.application_id)!.tone]}`}><MapPin className="inline size-3" /> {travelOf(r.application_id)!.text}</span>}
               </span>
               <span className="flex items-center gap-1">
                 {canAct && canRemind(r) && r.booking_id && <Button size="sm" variant="ghost" disabled={remind.isPending} onClick={() => remind.mutate([r.booking_id!])}>Lembrar</Button>}

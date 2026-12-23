@@ -124,7 +124,7 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
     case "desistiu": return { text: "Retirou a candidatura", tone: "off" };
     case "faltou": return { text: "Não compareceu", tone: "alert" };
     case "cancelado": {
-      const when = r.cancelled_at ? at(r.cancelled_at) : null;
+      const when = r.cancelled_at ? `${new Date(r.cancelled_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" })} às ${fmtTime(r.cancelled_at)}` : null;
       switch (r.cancel_reason) {
         case "trocou_cargo": return { text: `Trocou de cargo neste evento (saiu de ${r.role_label ?? "outro cargo"})`, tone: "off" };
         case "sem_resposta": return { text: "Perdeu a vaga por não confirmar a tempo", tone: "off" };
@@ -134,7 +134,7 @@ export function pendency(r: PipelineRow, now = new Date()): { text: string; tone
         default: {
           const what = r.cancel_reason === "recusou" ? "Avisou que não vai" : "Desistiu";
           if (r.late_cancellation) return { text: `${what} em cima da hora${when ? ` · ${when}` : ""}`, tone: "alert" };
-          return { text: when ? `${what} em ${when}` : r.cancel_reason === "recusou" ? "Recusou a presença" : "Desistiu da vaga", tone: "wait" };
+          return { text: when ? `${what} · ${when}` : r.cancel_reason === "recusou" ? "Recusou a presença" : "Desistiu da vaga", tone: "wait" };
         }
       }
     }

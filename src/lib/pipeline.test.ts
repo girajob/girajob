@@ -89,7 +89,7 @@ describe("desistências", () => {
     stage: "cancelado", applied_at: "2026-12-01T10:00:00Z", starts_at: "2026-12-20T21:00:00Z", confirm_deadline: null, confirmed_at: null,
     reminded_at: null, checked_in_at: null, checked_out_at: null, paid_at: null, cancel_reason: null as string | null };
   it("diz quem desistiu e quando", () => {
-    expect(pd({ ...base, cancel_reason: "desistiu", cancelled_at: "2026-12-14T22:10:00-03:00" }).text).toMatch(/^Desistiu em .*14 de dez/);
+    expect(pd({ ...base, cancel_reason: "desistiu", cancelled_at: "2026-12-14T22:10:00-03:00" }).text).toMatch(/^Desistiu · 14\/12 às /);
     expect(pd({ ...base, cancel_reason: "desistiu", late_cancellation: true, cancelled_at: "2026-12-20T15:00:00-03:00" })).toMatchObject({ tone: "alert" });
     expect(pd({ ...base, cancel_reason: "desistiu", late_cancellation: true }).text).toBe("Desistiu em cima da hora");
     expect(pd({ ...base, cancel_reason: "trocou_cargo" }).text).toBe("Trocou de cargo neste evento (saiu de Caixa)");

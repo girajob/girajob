@@ -55,9 +55,9 @@ export function travelBadge(t: TravelInfo | null | undefined): { text: string; t
   const home = t.home_city ? `mora em ${cityLabel(t.home_city)}${t.home_state ? `/${t.home_state}` : ""}` : null;
   const km = t.distance_km == null ? null : Number(t.distance_km);
   if (t.here_km != null && Number(t.here_km) <= NEAR_NOW_KM && (km == null || km > NEAR_NOW_KM)) {
-    return { text: `Está na cidade do evento agora (pelo celular, na candidatura)${home ? ` · ${home}` : ""}`, tone: "near" };
+    return { text: `Estava na cidade do evento ao se candidatar${home ? ` · ${home}` : ""}`, tone: "near" };
   }
-  if (t.travel_city) return { text: `${km != null ? `${kmText(km)} · ` : ""}fora da cidade, vai estar em ${t.travel_city} no dia${home ? ` · ${home}` : ""}`, tone: "far" };
+  if (t.travel_city) return { text: `Disse que estará em ${t.travel_city} no dia${km != null ? ` · ${kmText(km)} de casa` : ""}${home ? ` · ${home}` : ""}`, tone: "far" };
   return km != null && km >= 1 ? { text: `${kmText(km)} do evento`, tone: "info" } : null;
 }
 
