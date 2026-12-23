@@ -2627,7 +2627,10 @@ export type Database = {
           created_at: string
           id: string
           job_id: string
+          place: string | null
+          priority: string
           recipients: number
+          role_ids: string[] | null
           sender_id: string
           target: string
         }
@@ -6939,7 +6942,16 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          read: number
+          answered: number
+          cant: number
+          going: number
+          people: string | null
+          place: string | null
+          priority: string
           recipients: number
+          roles: string | null
+          seen: number
           sender: string
           target: string
         }[]
@@ -7912,6 +7924,32 @@ export type Database = {
       seller_statement: { Args: Record<PropertyKey, never>; Returns: Json }
       send_job_team_message: {
         Args: { _body: string; _job: string; _target?: string }
+        Returns: number
+      }
+      team_message_recipients: {
+        Args: { _job: string }
+        Returns: {
+          arrived_at: string | null
+          avatar_url: string | null
+          booking_id: string
+          checked_in_at: string | null
+          checked_out_at: string | null
+          full_name: string | null
+          professional_id: string
+          role_id: string | null
+          role_label: string | null
+        }[]
+      }
+      send_team_message: {
+        Args: {
+          _body: string
+          _bookings?: string[]
+          _job: string
+          _place?: string
+          _priority?: string
+          _roles?: string[]
+          _target?: string
+        }
         Returns: number
       }
       send_person_message: {

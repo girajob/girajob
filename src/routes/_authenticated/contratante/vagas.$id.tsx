@@ -174,7 +174,7 @@ function ManageJob() {
         )}
         {canEdit && <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>}
         {j.status !== "draft" && (canVagas || canGate) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
-        {j.status !== "draft" && hired > 0 && (canVagas || canGate) && new Date(j.ends_at).getTime() > Date.now() - 24 * 3600_000 && <TeamMessageButton jobId={id} endsAt={j.ends_at} />}
+        {j.status !== "draft" && hired > 0 && (canVagas || canGate || canMsg) && new Date(j.ends_at).getTime() > Date.now() - 24 * 3600_000 && <TeamMessageButton jobId={id} endsAt={j.ends_at} />}
         {j.status !== "draft" && canVagas && <SubstituteCallButton jobId={id} startsAt={j.starts_at} endsAt={j.ends_at} status={j.status} roles={(roles.data ?? []).map((r) => ({ id: r.id, label: r.label, pay_amount: r.pay_amount }))} eventTitle={j.title} eventCity={j.city} payAmount={Number(j.pay_amount)} />}
         {j.status !== "draft" && (canGate || canLists) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
         {canMoney && j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
@@ -224,7 +224,7 @@ function ManageJob() {
       {j.status !== "draft" && canVagas && <JobTimeConflicts jobId={id} />}
       {j.status !== "draft" && <JobTimeHistory jobId={id} />}
       {j.status !== "draft" && (canVagas || canGate) && <SubstituteCalls jobId={id} canClose={canVagas} />}
-      {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} canMessage={canMsg} />}
+      {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} />}
       {j.status !== "draft" && hired > 0 && (canMsg || canVagas || canGate) && (
         <section id="recados" className="space-y-3">
           <JobMessagesTitle />
