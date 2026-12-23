@@ -74,7 +74,7 @@ export const myApplicationsQuery = queryOptions({
   queryFn: async () => {
     const { data: u } = await getUserFast();
     const { data, error } = await supabase
-      .from("applications").select(`*, job_roles(label, pay_amount, entry_time), jobs(${JOB_SELECT}), bookings(status, checked_out_at)`)
+      .from("applications").select(`*, job_roles(label, pay_amount, entry_time, commission_pct), jobs(${JOB_SELECT}), bookings(status, checked_out_at)`)
       .eq("professional_id", u.user?.id ?? "").order("created_at", { ascending: false });
     if (error) throw error;
     return data.map((application) => ({ ...application, jobs: displayCompany(application.jobs) }));
@@ -86,7 +86,7 @@ export const myBookingsQuery = queryOptions({
   queryFn: async () => {
     const { data: u } = await getUserFast();
     const { data, error } = await supabase
-      .from("bookings").select(`*, jobs(${JOB_SELECT})`)
+      .from("bookings").select(`*, job_roles(commission_pct), jobs(${JOB_SELECT})`)
       .eq("professional_id", u.user?.id ?? "").order("starts_at");
     if (error) throw error;
     return data.map((booking) => ({ ...booking, jobs: displayCompany(booking.jobs) }));
