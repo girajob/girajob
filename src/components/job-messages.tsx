@@ -59,7 +59,7 @@ export function JobMessages({ jobId }: { jobId: string }) {
   }
 
   if (q.isLoading) return null;
-  if (!rows.length) return <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Nenhum recado enviado neste evento. Para falar com uma pessoa, toque no nome dela na equipe contratada e em “Enviar recado”.</p>;
+  if (!rows.length) return <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Nenhuma mensagem enviada neste evento. Use “Mensagem para a equipe” no topo da página para falar com todos, com um setor ou com pessoas escolhidas.</p>;
   const c = recadoCounts(rows);
 
   return (
@@ -77,7 +77,7 @@ export function JobMessages({ jobId }: { jobId: string }) {
             <div className="flex flex-wrap items-start justify-between gap-2 text-sm">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                  {g.team ? `Recado para a equipe · ${g.rows.length} ${g.rows.length === 1 ? "pessoa" : "pessoas"}` : first.priority === "urgente" ? "Recado urgente" : "Recado"}
+                  {first.priority === "urgente" ? "Urgente · " : ""}{g.team && (first.kind !== "pessoa" || g.rows.length > 1) ? `${first.kind === "pessoa" ? "Recado" : "Mensagem para a equipe"} · ${g.rows.length} ${g.rows.length === 1 ? "pessoa" : "pessoas"}` : "Recado"}
                   {" · "}{fmtTime(first.created_at)}{first.sender_name ? ` · ${first.sender_name.split(" · ")[0]}` : ""}
                 </p>
                 {first.place && <p className="flex items-center gap-1 font-semibold"><MapPin className="size-4" /> {first.place}</p>}

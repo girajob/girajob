@@ -7,7 +7,6 @@ import { useMediaUrl } from "@/lib/media";
 import { fmtDate } from "@/lib/format";
 import { HIRED_STAGES, pendency, type PipelineRow, type Tone } from "@/lib/pipeline";
 import { EXIT_LABEL } from "@/lib/early-exit";
-import { PersonMessageButton } from "@/components/person-message";
 import { ExitDialog } from "@/components/early-exit";
 import { RatingBadgeView, useRatingBadges } from "@/components/rating-badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +30,7 @@ export function PersonPhoto({ path, name, className }: { path: string | null; na
 }
 
 /** Company job page: everyone hired, with the selfie big enough to recognise the person at the door. */
-export function HiredTeam({ jobId, canAct = false, canMessage = false }: { jobId: string; canAct?: boolean; canMessage?: boolean }) {
+export function HiredTeam({ jobId, canAct = false}: { jobId: string; canAct?: boolean }) {
   const [open, setOpen] = useState<PipelineRow | null>(null);
   const q = useQuery({
     queryKey: ["job-pipeline", jobId],
@@ -83,12 +82,12 @@ export function HiredTeam({ jobId, canAct = false, canMessage = false }: { jobId
           );
         })}
       </ul>
-      {open && <PersonDialog jobId={jobId} row={open} canAct={canAct} canMessage={canMessage} exitNote={exits.data?.get(open.booking_id ?? "")?.exit_note ?? leaves.data?.get(open.booking_id ?? "") ?? null} onClose={() => setOpen(null)} />}
+      {open && <PersonDialog jobId={jobId} row={open} canAct={canAct} exitNote={exits.data?.get(open.booking_id ?? "")?.exit_note ?? leaves.data?.get(open.booking_id ?? "") ?? null} onClose={() => setOpen(null)} />}
     </section>
   );
 }
 
-function PersonDialog({ jobId, row, canAct, canMessage, exitNote, onClose }: { jobId: string; row: PipelineRow; canAct: boolean; canMessage: boolean; exitNote: string | null; onClose: () => void }) {
+function PersonDialog({ jobId, row, canAct, exitNote, onClose }: { jobId: string; row: PipelineRow; canAct: boolean; exitNote: string | null; onClose: () => void }) {
   const [exiting, setExiting] = useState(false);
   const badges = useRatingBadges([row.professional_id]);
   const inside = row.stage === "entrou" || row.stage === "saiu";
@@ -134,9 +133,6 @@ function PersonDialog({ jobId, row, canAct, canMessage, exitNote, onClose }: { j
           </div>
         )}
         {exitNote && <p className="rounded-xl bg-muted p-2 text-center text-sm">Motivo da saída: {exitNote}</p>}
-        {canMessage && row.booking_id && row.stage !== "saiu" && (
-          <PersonMessageButton size="default" target={{ bookingId: row.booking_id, name: row.full_name, role: row.role_label, startsAt: row.starts_at }} />
-        )}
         {canAct && inside && row.booking_id && (
           <Button variant="ghost" className="text-destructive" onClick={() => setExiting(true)}>{row.stage === "entrou" ? "Saída antes do fim" : "Mudar como foi a saída"}</Button>
         )}
