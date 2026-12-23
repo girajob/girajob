@@ -24,6 +24,7 @@ import { inRadius, radiusOf } from "@/lib/travel";
 import { useHere } from "@/lib/here";
 import { fmtShift } from "@/lib/format";
 import { haversineKm, PROFILE_STATUS_LABEL } from "@/lib/jobs";
+import { RecadosLink } from "@/components/recados-link";
 
 export const Route = createFileRoute("/_authenticated/profissional/")({
   head: () => ({ meta: [{ title: "Início — GiraJob" }] }),
@@ -57,6 +58,7 @@ function ProHome() {
   const next = bookings.data?.find((b) => b.status === "confirmed" && !bookingDone(b));
   return (
     <div className="space-y-8">
+      <RecadosLink />
       <ProOpenFees />
       <HowItWorksCard audience="pro" />
       <InstallAppCard audience="pro" />

@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCan, useMe } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { TeamMessageButton } from "@/components/team-message";
+import { JobMessages, JobMessagesTitle } from "@/components/job-messages";
 import { SubstituteCallButton, SubstituteCalls } from "@/components/substitute-call";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -51,7 +52,7 @@ type JobStatus = Database["public"]["Enums"]["job_status"];
 
 function ManageJob() {
   const { data: me } = useMe();
-  const canVagas = useCan("vagas"), canEdit = useCan("editar_vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas");
+  const canVagas = useCan("vagas"), canEdit = useCan("editar_vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas"), canMsg = useCan("mensagens");
   const { id } = Route.useParams();
   const qc = useQueryClient();
   const job = useQuery(jobQuery(id));
@@ -223,7 +224,13 @@ function ManageJob() {
       {j.status !== "draft" && canVagas && <JobTimeConflicts jobId={id} />}
       {j.status !== "draft" && <JobTimeHistory jobId={id} />}
       {j.status !== "draft" && (canVagas || canGate) && <SubstituteCalls jobId={id} canClose={canVagas} />}
-      {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} />}
+      {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} canMessage={canMsg} />}
+      {j.status !== "draft" && hired > 0 && (canMsg || canVagas || canGate) && (
+        <section id="recados" className="space-y-3">
+          <JobMessagesTitle />
+          <JobMessages jobId={id} />
+        </section>
+      )}
       <JobDaysBoard jobId={id} />
       {(canVagas || canGate) && <RoleDaysEditor jobId={id} roles={(roles.data ?? []).map((r) => ({ id: r.id, label: r.label }))} canEdit={canVagas && j.status !== "closed"} />}
       <JobExtrasInUse jobId={id} companyId={j.company_id} canVagas={canVagas} canGate={canGate} canMoney={canMoney} closed={j.status === "closed"} />

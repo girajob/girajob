@@ -55,12 +55,12 @@ export function useMe() {
 }
 
 type Membership = { member_id: string; company_id: string; company: string; logo_url: string | null; perms: string[] };
-const ALL_PERMS = ["portaria", "listas", "vagas", "financeiro", "ocorrencias", "caixa"];
+const ALL_PERMS = ["portaria", "listas", "vagas", "financeiro", "ocorrencias", "caixa", "mensagens"];
 /** Permissions that open the company portal; 'portaria' alone uses /portaria. */
 export const PORTAL_PERMS = ["vagas", "financeiro", "ocorrencias", "listas"];
 
 /** What the signed-in person may do in the company portal. The database checks it again on every call. */
-export function useCan(perm: "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "dono" | "editar_vagas") {
+export function useCan(perm: "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "mensagens" | "dono" | "editar_vagas") {
   const { data: me } = useMe();
   if (!me) return false;
   if (perm === "editar_vagas") return me.isOwner || (me.perms.includes("vagas") && !me.area);
