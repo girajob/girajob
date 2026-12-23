@@ -2321,6 +2321,109 @@ export type Database = {
           },
         ]
       }
+      job_messages: {
+        Row: {
+          body: string
+          booking_id: string | null
+          company_id: string
+          created_at: string
+          id: string
+          job_id: string
+          kind: string
+          place: string | null
+          priority: string
+          professional_id: string
+          read_at: string | null
+          reminded_at: string | null
+          responded_at: string | null
+          response: string | null
+          response_note: string | null
+          sender_id: string | null
+          sender_name: string | null
+          team_message_id: string | null
+          whatsapp_sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          booking_id?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          job_id: string
+          kind?: string
+          place?: string | null
+          priority?: string
+          professional_id: string
+          read_at?: string | null
+          reminded_at?: string | null
+          responded_at?: string | null
+          response?: string | null
+          response_note?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          team_message_id?: string | null
+          whatsapp_sent_at?: string | null
+        }
+        Update: {
+          body?: string
+          booking_id?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          job_id?: string
+          kind?: string
+          place?: string | null
+          priority?: string
+          professional_id?: string
+          read_at?: string | null
+          reminded_at?: string | null
+          responded_at?: string | null
+          response?: string | null
+          response_note?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          team_message_id?: string | null
+          whatsapp_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_messages_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_messages_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_messages_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "company_display_info"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_messages_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_messages_team_message_id_fkey"
+            columns: ["team_message_id"]
+            isOneToOne: false
+            referencedRelation: "job_team_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_role_days: {
         Row: {
           day_no: number
@@ -5365,6 +5468,23 @@ export type Database = {
         Returns: string
       }
       admin_job_detail: { Args: { _job: string }; Returns: Json }
+      admin_job_messages: {
+        Args: { _job: string }
+        Returns: {
+          body: string
+          created_at: string
+          full_name: string
+          id: string
+          kind: string
+          place: string
+          priority: string
+          read_at: string
+          responded_at: string
+          response: string
+          response_note: string
+          sender_name: string
+        }[]
+      }
       admin_job_payment_people: {
         Args: { _job: string }
         Returns: {
@@ -5919,6 +6039,10 @@ export type Database = {
       }
       announce_job: { Args: { _job: string }; Returns: Json }
       announce_job_internal: { Args: { _job: string }; Returns: number }
+      answer_my_message: {
+        Args: { _id: string; _note?: string; _response: string }
+        Returns: undefined
+      }
       answer_payment_dispute: {
         Args: {
           _file?: string
@@ -6656,6 +6780,33 @@ export type Database = {
           requested_at: string
         }[]
       }
+      job_messages_board: {
+        Args: { _job: string }
+        Returns: {
+          arrived_at: string
+          avatar_url: string
+          body: string
+          booking_id: string
+          checked_in_at: string
+          checked_out_at: string
+          created_at: string
+          full_name: string
+          id: string
+          kind: string
+          place: string
+          priority: string
+          professional_id: string
+          read_at: string
+          reminded_at: string
+          responded_at: string
+          response: string
+          response_note: string
+          role_label: string
+          sender_name: string
+          silent_minutes: number
+          team_message_id: string
+        }[]
+      }
       job_payment_board: { Args: { _job: string }; Returns: Json }
       job_payment_list: {
         Args: { _job: string }
@@ -6956,6 +7107,7 @@ export type Database = {
       mask_email: { Args: { _email: string }; Returns: string }
       member_scope: { Args: { _company: string }; Returns: string[] }
       member_scope_jobs: { Args: { _company: string }; Returns: string[] }
+      message_sender_name: { Args: { _company: string }; Returns: string }
       mp_charge_created: {
         Args: {
           _expires: string
@@ -7135,6 +7287,27 @@ export type Database = {
           perms: string[]
         }[]
       }
+      my_messages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          company_logo: string
+          company_name: string
+          created_at: string
+          id: string
+          job_id: string
+          job_starts_at: string
+          job_title: string
+          kind: string
+          place: string
+          priority: string
+          read_at: string
+          responded_at: string
+          response: string
+          response_note: string
+          sender_name: string
+        }[]
+      }
       my_open_fees: { Args: Record<PropertyKey, never>; Returns: Json }
       my_plan_request: { Args: { _company: string }; Returns: Json }
       my_referral_code: { Args: Record<PropertyKey, never>; Returns: string }
@@ -7275,6 +7448,7 @@ export type Database = {
         Args: { _booking: string; _kind: string; _report: string }
         Returns: string
       }
+      open_my_message: { Args: { _id: string }; Returns: Json }
       open_support_request: {
         Args: { _company?: string; _message: string; _topic: string }
         Returns: string
@@ -7581,6 +7755,10 @@ export type Database = {
         Args: { _bookings?: string[]; _job: string }
         Returns: Json
       }
+      remind_unread_messages: {
+        Args: { _job: string; _message?: string; _team_message?: string }
+        Returns: number
+      }
       remove_company_member: { Args: { _member: string }; Returns: undefined }
       remove_favorite: {
         Args: { _company: string; _professional: string }
@@ -7735,6 +7913,15 @@ export type Database = {
       send_job_team_message: {
         Args: { _body: string; _job: string; _target?: string }
         Returns: number
+      }
+      send_person_message: {
+        Args: {
+          _body: string
+          _booking: string
+          _place?: string
+          _priority?: string
+        }
+        Returns: string
       }
       service_fee_pct: { Args: Record<PropertyKey, never>; Returns: number }
       set_application_status: {
