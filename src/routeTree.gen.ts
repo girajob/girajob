@@ -83,6 +83,7 @@ import { Route as AuthenticatedProfissionalExplorarRouteImport } from './routes/
 import { Route as AuthenticatedProfissionalGanhosRouteImport } from './routes/_authenticated/profissional/ganhos'
 import { Route as AuthenticatedProfissionalOcorrenciasRouteImport } from './routes/_authenticated/profissional/ocorrencias'
 import { Route as AuthenticatedProfissionalPerfilRouteImport } from './routes/_authenticated/profissional/perfil'
+import { Route as AuthenticatedProfissionalRecadosRouteImport } from './routes/_authenticated/profissional/recados'
 import { Route as AuthenticatedProfissionalRostoRouteImport } from './routes/_authenticated/profissional/rosto'
 import { Route as AuthenticatedProfissionalTermosRouteImport } from './routes/_authenticated/profissional/termos'
 import { Route as AuthenticatedSocioIndexRouteImport } from './routes/_authenticated/socio/index'
@@ -100,6 +101,7 @@ import { Route as AuthenticatedContratanteVagasNovaRouteImport } from './routes/
 import { Route as AuthenticatedPortariaJobListaRouteImport } from './routes/_authenticated/portaria/$job_.lista'
 import { Route as AuthenticatedProfissionalCampanhaIdRouteImport } from './routes/_authenticated/profissional/campanha.$id'
 import { Route as AuthenticatedProfissionalConfirmarIdRouteImport } from './routes/_authenticated/profissional/confirmar.$id'
+import { Route as AuthenticatedProfissionalRecadoIdRouteImport } from './routes/_authenticated/profissional/recado.$id'
 import { Route as AuthenticatedProfissionalReservaIdRouteImport } from './routes/_authenticated/profissional/reserva.$id'
 import { Route as AuthenticatedProfissionalSubstitutoIdRouteImport } from './routes/_authenticated/profissional/substituto.$id'
 import { Route as AuthenticatedProfissionalTreinamentoIdRouteImport } from './routes/_authenticated/profissional/treinamento.$id'
@@ -536,6 +538,12 @@ const AuthenticatedProfissionalPerfilRoute =
     path: '/perfil',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
+const AuthenticatedProfissionalRecadosRoute =
+  AuthenticatedProfissionalRecadosRouteImport.update({
+    id: '/recados',
+    path: '/recados',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
 const AuthenticatedProfissionalRostoRoute =
   AuthenticatedProfissionalRostoRouteImport.update({
     id: '/rosto',
@@ -633,6 +641,12 @@ const AuthenticatedProfissionalConfirmarIdRoute =
   AuthenticatedProfissionalConfirmarIdRouteImport.update({
     id: '/confirmar/$id',
     path: '/confirmar/$id',
+    getParentRoute: () => AuthenticatedProfissionalRouteRoute,
+  } as any)
+const AuthenticatedProfissionalRecadoIdRoute =
+  AuthenticatedProfissionalRecadoIdRouteImport.update({
+    id: '/recado/$id',
+    path: '/recado/$id',
     getParentRoute: () => AuthenticatedProfissionalRouteRoute,
   } as any)
 const AuthenticatedProfissionalReservaIdRoute =
@@ -783,6 +797,7 @@ export interface FileRoutesByFullPath {
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/profissional/recados': typeof AuthenticatedProfissionalRecadosRoute
   '/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/socio/uso': typeof AuthenticatedSocioUsoRoute
@@ -802,6 +817,7 @@ export interface FileRoutesByFullPath {
   '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
   '/profissional/campanha/$id': typeof AuthenticatedProfissionalCampanhaIdRoute
   '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
+  '/profissional/recado/$id': typeof AuthenticatedProfissionalRecadoIdRoute
   '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
   '/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
@@ -882,6 +898,7 @@ export interface FileRoutesByTo {
   '/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/profissional/recados': typeof AuthenticatedProfissionalRecadosRoute
   '/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/socio/uso': typeof AuthenticatedSocioUsoRoute
@@ -901,6 +918,7 @@ export interface FileRoutesByTo {
   '/portaria/$job/lista': typeof AuthenticatedPortariaJobListaRoute
   '/profissional/campanha/$id': typeof AuthenticatedProfissionalCampanhaIdRoute
   '/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
+  '/profissional/recado/$id': typeof AuthenticatedProfissionalRecadoIdRoute
   '/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
   '/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
@@ -989,6 +1007,7 @@ export interface FileRoutesById {
   '/_authenticated/profissional/ganhos': typeof AuthenticatedProfissionalGanhosRoute
   '/_authenticated/profissional/ocorrencias': typeof AuthenticatedProfissionalOcorrenciasRoute
   '/_authenticated/profissional/perfil': typeof AuthenticatedProfissionalPerfilRoute
+  '/_authenticated/profissional/recados': typeof AuthenticatedProfissionalRecadosRoute
   '/_authenticated/profissional/rosto': typeof AuthenticatedProfissionalRostoRoute
   '/_authenticated/profissional/termos': typeof AuthenticatedProfissionalTermosRoute
   '/_authenticated/socio/uso': typeof AuthenticatedSocioUsoRoute
@@ -1008,6 +1027,7 @@ export interface FileRoutesById {
   '/_authenticated/portaria/$job_/lista': typeof AuthenticatedPortariaJobListaRoute
   '/_authenticated/profissional/campanha/$id': typeof AuthenticatedProfissionalCampanhaIdRoute
   '/_authenticated/profissional/confirmar/$id': typeof AuthenticatedProfissionalConfirmarIdRoute
+  '/_authenticated/profissional/recado/$id': typeof AuthenticatedProfissionalRecadoIdRoute
   '/_authenticated/profissional/reserva/$id': typeof AuthenticatedProfissionalReservaIdRoute
   '/_authenticated/profissional/substituto/$id': typeof AuthenticatedProfissionalSubstitutoIdRoute
   '/_authenticated/profissional/treinamento/$id': typeof AuthenticatedProfissionalTreinamentoIdRoute
@@ -1096,6 +1116,7 @@ export interface FileRouteTypes {
     | '/profissional/ganhos'
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
+    | '/profissional/recados'
     | '/profissional/rosto'
     | '/profissional/termos'
     | '/socio/uso'
@@ -1115,6 +1136,7 @@ export interface FileRouteTypes {
     | '/portaria/$job/lista'
     | '/profissional/campanha/$id'
     | '/profissional/confirmar/$id'
+    | '/profissional/recado/$id'
     | '/profissional/reserva/$id'
     | '/profissional/substituto/$id'
     | '/profissional/treinamento/$id'
@@ -1195,6 +1217,7 @@ export interface FileRouteTypes {
     | '/profissional/ganhos'
     | '/profissional/ocorrencias'
     | '/profissional/perfil'
+    | '/profissional/recados'
     | '/profissional/rosto'
     | '/profissional/termos'
     | '/socio/uso'
@@ -1214,6 +1237,7 @@ export interface FileRouteTypes {
     | '/portaria/$job/lista'
     | '/profissional/campanha/$id'
     | '/profissional/confirmar/$id'
+    | '/profissional/recado/$id'
     | '/profissional/reserva/$id'
     | '/profissional/substituto/$id'
     | '/profissional/treinamento/$id'
@@ -1301,6 +1325,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profissional/ganhos'
     | '/_authenticated/profissional/ocorrencias'
     | '/_authenticated/profissional/perfil'
+    | '/_authenticated/profissional/recados'
     | '/_authenticated/profissional/rosto'
     | '/_authenticated/profissional/termos'
     | '/_authenticated/socio/uso'
@@ -1320,6 +1345,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portaria/$job_/lista'
     | '/_authenticated/profissional/campanha/$id'
     | '/_authenticated/profissional/confirmar/$id'
+    | '/_authenticated/profissional/recado/$id'
     | '/_authenticated/profissional/reserva/$id'
     | '/_authenticated/profissional/substituto/$id'
     | '/_authenticated/profissional/treinamento/$id'
@@ -1880,6 +1906,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionalPerfilRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
+    '/_authenticated/profissional/recados': {
+      id: '/_authenticated/profissional/recados'
+      path: '/recados'
+      fullPath: '/profissional/recados'
+      preLoaderRoute: typeof AuthenticatedProfissionalRecadosRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
     '/_authenticated/profissional/rosto': {
       id: '/_authenticated/profissional/rosto'
       path: '/rosto'
@@ -1997,6 +2030,13 @@ declare module '@tanstack/react-router' {
       path: '/confirmar/$id'
       fullPath: '/profissional/confirmar/$id'
       preLoaderRoute: typeof AuthenticatedProfissionalConfirmarIdRouteImport
+      parentRoute: typeof AuthenticatedProfissionalRouteRoute
+    }
+    '/_authenticated/profissional/recado/$id': {
+      id: '/_authenticated/profissional/recado/$id'
+      path: '/recado/$id'
+      fullPath: '/profissional/recado/$id'
+      preLoaderRoute: typeof AuthenticatedProfissionalRecadoIdRouteImport
       parentRoute: typeof AuthenticatedProfissionalRouteRoute
     }
     '/_authenticated/profissional/reserva/$id': {
@@ -2256,11 +2296,13 @@ interface AuthenticatedProfissionalRouteRouteChildren {
   AuthenticatedProfissionalGanhosRoute: typeof AuthenticatedProfissionalGanhosRoute
   AuthenticatedProfissionalOcorrenciasRoute: typeof AuthenticatedProfissionalOcorrenciasRoute
   AuthenticatedProfissionalPerfilRoute: typeof AuthenticatedProfissionalPerfilRoute
+  AuthenticatedProfissionalRecadosRoute: typeof AuthenticatedProfissionalRecadosRoute
   AuthenticatedProfissionalRostoRoute: typeof AuthenticatedProfissionalRostoRoute
   AuthenticatedProfissionalTermosRoute: typeof AuthenticatedProfissionalTermosRoute
   AuthenticatedProfissionalIndexRoute: typeof AuthenticatedProfissionalIndexRoute
   AuthenticatedProfissionalCampanhaIdRoute: typeof AuthenticatedProfissionalCampanhaIdRoute
   AuthenticatedProfissionalConfirmarIdRoute: typeof AuthenticatedProfissionalConfirmarIdRoute
+  AuthenticatedProfissionalRecadoIdRoute: typeof AuthenticatedProfissionalRecadoIdRoute
   AuthenticatedProfissionalReservaIdRoute: typeof AuthenticatedProfissionalReservaIdRoute
   AuthenticatedProfissionalSubstitutoIdRoute: typeof AuthenticatedProfissionalSubstitutoIdRoute
   AuthenticatedProfissionalTreinamentoIdRoute: typeof AuthenticatedProfissionalTreinamentoIdRoute
@@ -2285,6 +2327,8 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
     AuthenticatedProfissionalOcorrenciasRoute:
       AuthenticatedProfissionalOcorrenciasRoute,
     AuthenticatedProfissionalPerfilRoute: AuthenticatedProfissionalPerfilRoute,
+    AuthenticatedProfissionalRecadosRoute:
+      AuthenticatedProfissionalRecadosRoute,
     AuthenticatedProfissionalRostoRoute: AuthenticatedProfissionalRostoRoute,
     AuthenticatedProfissionalTermosRoute: AuthenticatedProfissionalTermosRoute,
     AuthenticatedProfissionalIndexRoute: AuthenticatedProfissionalIndexRoute,
@@ -2292,6 +2336,8 @@ const AuthenticatedProfissionalRouteRouteChildren: AuthenticatedProfissionalRout
       AuthenticatedProfissionalCampanhaIdRoute,
     AuthenticatedProfissionalConfirmarIdRoute:
       AuthenticatedProfissionalConfirmarIdRoute,
+    AuthenticatedProfissionalRecadoIdRoute:
+      AuthenticatedProfissionalRecadoIdRoute,
     AuthenticatedProfissionalReservaIdRoute:
       AuthenticatedProfissionalReservaIdRoute,
     AuthenticatedProfissionalSubstitutoIdRoute:

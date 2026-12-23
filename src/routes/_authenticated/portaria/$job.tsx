@@ -1,5 +1,6 @@
 import { KitDialog, useJobKitBoard } from "@/components/job-kit";
 import { exitPending, flowSteps, nextAction, NEXT_LABEL, type RegisterState } from "@/lib/gate-flow";
+import { PersonMessageDialog } from "@/components/person-message";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CloseRegisterDialog, useJobRegister } from "@/components/register-closing";
 import type { KitLine } from "@/lib/kit";
@@ -7,7 +8,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Package, Printer, ScanFace, ScanLine, X, Calculator, MoreVertical } from "lucide-react";
+import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Package, Printer, ScanFace, ScanLine, X, Calculator, MoreVertical, MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ExitDialog } from "@/components/early-exit";
 import { useJobTraining } from "@/components/team-training";
@@ -261,6 +262,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
 }
 
 function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, kit, onKit, register, onCash }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined; kit?: KitLine[] | undefined; onKit: () => void; register: RegisterState; onCash: () => void }) {
+  const [recado, setRecado] = useState(false);
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   const steps = flowSteps(r, kit, register);
@@ -307,6 +309,7 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {r.phone && <DropdownMenuItem asChild><a href={`tel:${r.phone}`}><Phone /> Ligar</a></DropdownMenuItem>}
+            {canGate && !r.checked_out_at && <DropdownMenuItem onSelect={() => setRecado(true)}><MessageSquare /> Enviar recado</DropdownMenuItem>}
             {canGate && !r.checked_in_at && next !== "entrada" && <DropdownMenuItem onSelect={onManual}>Entrada manual</DropdownMenuItem>}
             {canGate && kit?.length && (r.checked_in_at || r.arrived_at) ? <DropdownMenuItem onSelect={onKit}><Package /> Kit</DropdownMenuItem> : null}
             {canGate && register && r.checked_in_at ? <DropdownMenuItem onSelect={onCash}><Calculator /> {register === "none" ? "Fechar caixa" : "Ver caixa"}</DropdownMenuItem> : null}
@@ -314,6 +317,7 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
           </DropdownMenuContent>
         </DropdownMenu>
       )}
+      {recado && <PersonMessageDialog target={{ bookingId: r.booking_id, name: r.name, role: r.role_label, startsAt: r.starts_at }} onClose={() => setRecado(false)} />}
     </li>
   );
 }

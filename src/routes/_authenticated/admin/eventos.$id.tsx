@@ -5,7 +5,7 @@ import { ArrowLeft, CheckCircle2, Star, TriangleAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState, PageHeader, Spinner } from "@/components/gj";
 import { PersonPhoto } from "@/components/hired-team";
-import { brl, fmtShift, fmtTime } from "@/lib/format";
+import { brl, fmtDate, fmtShift, fmtTime } from "@/lib/format";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { cityLabel } from "@/lib/travel";
 import { onePerApplicant, tryLabel } from "@/lib/applicant-tries";
@@ -181,6 +181,34 @@ function AdminEvent() {
           </ul>
         )}
       </section>
+      <AdminRecados jobId={id} />
     </div>
+  );
+}
+
+/** Recados of the event, for complaints (admin_job_messages). Collapsed by default. */
+function AdminRecados({ jobId }: { jobId: string }) {
+  const q = useQuery({
+    queryKey: ["admin-job-messages", jobId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_job_messages", { _job: jobId });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  if (!q.data?.length) return null;
+  return (
+    <details className="rounded-2xl border bg-card p-4 shadow-card">
+      <summary className="cursor-pointer font-extrabold">Recados enviados ({q.data.length})</summary>
+      <ul className="mt-3 divide-y text-sm">
+        {q.data.map((m) => (
+          <li key={m.id} className="py-2">
+            <p className="text-xs text-muted-foreground">{fmtDate(m.created_at)} {fmtTime(m.created_at)} · {m.sender_name ?? "Empresa"} → {m.full_name ?? "Profissional"}{m.priority === "urgente" ? " · URGENTE" : ""}{m.kind === "equipe" ? " · para a equipe" : ""}</p>
+            <p>{m.place ? `Local: ${m.place} · ` : ""}{m.body}</p>
+            <p className="text-xs text-muted-foreground">{m.read_at ? `Lido ${fmtTime(m.read_at)}` : "Não lido"}{m.response ? ` · Resposta: ${m.response}${m.response_note ? ` (${m.response_note})` : ""}` : ""}</p>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

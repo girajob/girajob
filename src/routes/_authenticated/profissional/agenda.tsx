@@ -17,6 +17,7 @@ import { brl, errMsg, fmtDate, fmtShift, fmtTime } from "@/lib/format";
 import { myWaitlistQuery } from "@/lib/presence-queries";
 import { canConfirmNow, confirmBadge } from "@/lib/presence";
 import { ProCheckin } from "@/components/pro-checkin";
+import { RecadosLink } from "@/components/recados-link";
 import { CannotGoButton } from "@/components/cannot-go";
 import { ProPay, type MyPay } from "@/components/pro-pay";
 import { ProReview } from "@/components/pro-review";
@@ -75,6 +76,7 @@ function Agenda() {
   return (
     <div>
       <PageHeader title="Minha agenda" subtitle="Trabalhos confirmados" />
+      <RecadosLink />
       <ProInvites />
       {openCalls.map((w) => (
         <Link key={w.id} to="/profissional/reserva/$id" params={{ id: w.id }} className="mb-4 flex items-center gap-3 rounded-2xl bg-cta-soft p-4 font-semibold text-cta-ink">
