@@ -66,7 +66,7 @@ export function ExploreMap({ filters, onFilters, profilePos, device, onDevice, c
   }), [jobs.data, origin, filters, myCategories]);
 
   const pins = useMemo<Pin[]>(() => rows.map(({ j, match, pay }) => ({
-    id: j.id, lat: Number(j.approx_lat), lng: Number(j.approx_lng), label: `R$ ${Math.round(pay)}`, match,
+    id: j.id, lat: Number(j.approx_lat), lng: Number(j.approx_lng), label: pay > 0 ? `R$ ${Math.round(pay)}` : "Comissão", match,
   })), [rows]);
   const open = rows.filter((r) => selected.includes(r.j.id));
   const total = rows.length;
@@ -132,8 +132,8 @@ export function ExploreMap({ filters, onFilters, profilePos, device, onDevice, c
                       <p className="text-sm text-muted-foreground">{fmtDate(j.starts_at)} · {shortHour(j.starts_at)} às {shortHour(j.ends_at)}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="font-display text-xl font-extrabold leading-none">{money(pay)}</p>
-                      <p className="text-xs text-muted-foreground">a diária</p>
+                      <p className="font-display text-xl font-extrabold leading-none">{pay > 0 ? money(pay) : "Comissão"}</p>
+                      <p className="text-xs text-muted-foreground">{pay > 0 ? "a diária" : "sem diária fixa"}</p>
                     </div>
                   </div>
                   <Button asChild variant="cta" className="w-full"><Link to="/profissional/vagas/$id" params={{ id: j.id }}>Ver vaga</Link></Button>

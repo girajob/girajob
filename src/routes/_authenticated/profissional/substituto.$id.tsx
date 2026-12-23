@@ -1,4 +1,5 @@
 import { MascotPose } from "@/components/mascot-pose";
+import { rolePay } from "@/lib/pay-label";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -69,7 +70,7 @@ function SubstituteCall() {
             <p className="text-lg font-bold leading-tight">{c.role_label}</p>
             <p className="text-sm text-muted-foreground">{c.title}</p>
           </div>
-          <p className="shrink-0 text-right"><span className="block font-display text-xl font-extrabold leading-none">{brl(c.pay_amount)}</span><span className="text-xs text-muted-foreground">a diária</span></p>
+          <p className="shrink-0 text-right"><span className="block font-display text-xl font-extrabold leading-none">{rolePay(c.pay_amount).main}</span><span className="text-xs text-muted-foreground">{rolePay(c.pay_amount).sub}</span></p>
         </div>
         <div className="grid gap-2 text-sm">
           <span className="flex items-center gap-2"><Building2 className="size-4 shrink-0 text-primary" />{c.company_name}</span>

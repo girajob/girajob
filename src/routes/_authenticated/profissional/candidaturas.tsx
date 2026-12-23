@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { payLine } from "@/lib/pay-label";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FileText } from "lucide-react";
@@ -38,7 +39,7 @@ function Apps() {
               <Link to="/profissional/vagas/$id" params={{ id: a.job_id }} className="min-w-0">
                 <div className="font-bold">{a.jobs.title}</div>
                 {a.job_roles && <div className="font-semibold text-primary">{a.job_roles.label} · chegar até {a.job_roles.entry_time?.slice(0,5) ?? new Date(a.jobs.starts_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</div>}
-                <div className="text-sm text-muted-foreground">{fmtShift(a.jobs.starts_at, a.jobs.ends_at)} · {a.jobs.city} · {brl(a.job_roles?.pay_amount ?? a.jobs.pay_amount)}</div>
+                <div className="text-sm text-muted-foreground">{fmtShift(a.jobs.starts_at, a.jobs.ends_at)} · {a.jobs.city} · {a.job_roles ? payLine(a.job_roles.pay_amount, a.job_roles.commission_pct) : brl(a.jobs.pay_amount)}</div>
               </Link>
               <details className="mt-1"><summary className="cursor-pointer text-xs font-semibold text-primary">Histórico</summary><StatusHistory entity="application" id={a.id} /></details>
               <div className="flex items-center gap-2">

@@ -1,4 +1,5 @@
 import { MascotPose } from "@/components/mascot-pose";
+import { payLine, payRange, rolePay } from "@/lib/pay-label";
 import { myBookingsQuery } from "@/lib/pro-queries";
 import { markHiresSeen, readSeenHires, SEEN_EVENT } from "@/lib/hired";
 import { canConfirmNow } from "@/lib/presence";
@@ -162,16 +163,18 @@ function JobDetail() {
           <p className="mt-0.5 text-sm font-semibold text-foreground/80">{arrivalText(r.entry_time?.slice(0, 5) ?? "", fmtTime(j?.starts_at ?? ""), fmtTime(j?.ends_at ?? ""))}{!eventDays.multi && j ? ` · ${hoursText(j.starts_at, j.ends_at)}` : ""}</p>
         </div>
         <div className="text-right">
-          <div className="font-display text-2xl font-extrabold leading-none">{brl(r.pay_amount)}</div>
-          <div className="text-xs text-muted-foreground">a diária</div>
-          {(r as { commission_pct?: number | null }).commission_pct ? <div className="text-xs font-bold text-success">+ {String((r as { commission_pct?: number | null }).commission_pct).replace(".", ",").replace(/,00$/, "")}% das suas vendas</div> : null}
+          {(() => { const pay = rolePay(r.pay_amount, (r as { commission_pct?: number | null }).commission_pct); return <>
+            <div className={`font-display font-extrabold leading-none ${pay.commissionOnly ? "text-xl text-success" : "text-2xl"}`}>{pay.main}</div>
+            <div className="text-xs text-muted-foreground">{pay.sub}</div>
+            {pay.extra && <div className="text-xs font-bold text-success">{pay.extra}</div>}
+          </>; })()}
         </div>
       </div>
       <div className="mt-3 flex items-center gap-3">
         <div className="h-1.5 flex-1 rounded-full bg-muted" aria-hidden="true">
           {filled !== undefined && <div className="h-1.5 rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round((filled / r.positions) * 100))}%` }} />}
         </div>
-        <span className="text-xs font-semibold text-muted-foreground">{free === null ? "—" : full ? "Cargo completo" : `${free} ${free === 1 ? "vaga livre" : "vagas livres"} de ${r.positions}`}</span>
+        <span className="text-xs font-semibold text-muted-foreground">{free === null ? "—" : full ? `Cargo completo · ${r.positions} de ${r.positions}` : `${free} ${free === 1 ? "vaga livre" : "vagas livres"} de ${r.positions}`}</span>
       </div>
       {chosen ? (
         <div className="mt-3 flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="size-4 text-success" /> Você se candidatou a este cargo <StatusPill status={app.status} /></div>
@@ -182,7 +185,7 @@ function JobDetail() {
   }
 
   const pays = (roles.data ?? []).map((r) => Number(r.pay_amount));
-  const payText = pays.length ? (Math.min(...pays) === Math.max(...pays) ? brl(pays[0]) : `${brl(Math.min(...pays))} a ${brl(Math.max(...pays))}`) : brl(j.pay_amount);
+  const payText = payRange((roles.data ?? []) as { pay_amount: number; commission_pct?: number | null }[], j.pay_amount);
   const chosenRole = selectedRole;
 
   return (
@@ -306,7 +309,7 @@ function JobDetail() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Confirmar candidatura</DialogTitle></DialogHeader>
-          {!!roles.data?.length && !chosenRole && <label className="space-y-2 text-sm font-semibold">Cargo<select aria-label="Cargo da candidatura" className="h-11 w-full rounded-lg border border-input bg-card px-3" value={roleId} onChange={(e) => setRoleId(e.target.value)}><option value="">Escolha o cargo…</option>{roles.data.map((r) => <option key={r.id} value={r.id}>{r.label} · {brl(r.pay_amount)}</option>)}</select></label>}
+          {!!roles.data?.length && !chosenRole && <label className="space-y-2 text-sm font-semibold">Cargo<select aria-label="Cargo da candidatura" className="h-11 w-full rounded-lg border border-input bg-card px-3" value={roleId} onChange={(e) => setRoleId(e.target.value)}><option value="">Escolha o cargo…</option>{roles.data.map((r) => <option key={r.id} value={r.id}>{r.label} · {payLine(r.pay_amount, (r as { commission_pct?: number | null }).commission_pct)}</option>)}</select></label>}
           <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted p-3 text-sm">
             {chosenRole && <div className="col-span-2"><div className="text-xs font-semibold text-muted-foreground">Cargo</div><div className="font-bold">{chosenRole.label}</div></div>}
             {eventDays.multi ? (
@@ -318,7 +321,7 @@ function JobDetail() {
               <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Chegue até</div><div className="font-bold">{chosenRole?.entry_time?.slice(0, 5) ?? fmtTime(j.starts_at)}</div><div className="text-xs text-muted-foreground">termina às {fmtTime(j.ends_at)} · {hoursText(j.starts_at, j.ends_at)}</div></div>
             </>)}
             <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Onde</div><div className="font-bold break-words">{j.city}/{j.state}</div></div>
-            <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{payPerDayText(Number(chosenRole?.pay_amount ?? j.pay_amount), eventDays.multi ? eventDays.days.length : 1, brl)}</div></div>
+            <div className="min-w-0"><div className="text-xs font-semibold text-muted-foreground">Diária</div><div className="font-bold">{chosenRole && !(Number(chosenRole.pay_amount) > 0) ? payLine(0, (chosenRole as { commission_pct?: number | null }).commission_pct) : payPerDayText(Number(chosenRole?.pay_amount ?? j.pay_amount), eventDays.multi ? eventDays.days.length : 1, brl)}</div></div>
           </div>
           {travel && (
             <div className="space-y-2 rounded-xl border-2 border-cta bg-cta-soft p-3 text-sm text-cta-ink">

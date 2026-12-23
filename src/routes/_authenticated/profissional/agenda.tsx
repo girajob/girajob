@@ -1,4 +1,5 @@
 import { MyKitButton, useMyKitPending } from "@/components/my-kit";
+import { payLine } from "@/lib/pay-label";
 import { MyRegisterButton, useMyRegisterPending } from "@/components/register-closing";
 import { bookingDone } from "@/lib/hired";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -98,7 +99,7 @@ function Agenda() {
                       <div>
                         <div className="font-bold">{b.jobs?.title}</div>
                         {b.role_label && <div className="font-semibold text-primary">{b.role_label}</div>}
-                        <div className="text-sm text-muted-foreground">{fmtDate(b.starts_at)} · chegue até {fmtTime(b.starts_at)}, fim {fmtTime(b.ends_at)} · {brl(b.pay_amount ?? b.jobs?.pay_amount)}</div>
+                        <div className="text-sm text-muted-foreground">{fmtDate(b.starts_at)} · chegue até {fmtTime(b.starts_at)}, fim {fmtTime(b.ends_at)} · {payLine(b.pay_amount ?? b.jobs?.pay_amount, b.job_roles?.commission_pct)}</div>
                         <div className="mt-1 flex items-center gap-1 text-sm"><MapPin className="size-3.5" />{b.jobs?.address ?? b.jobs?.venue_name} · {b.jobs?.city}</div>
                       </div>
                       <div className="flex items-center gap-2">

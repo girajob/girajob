@@ -12,7 +12,7 @@ export const bookingDetailQuery = (id: string) => queryOptions({
   },
 });
 
-const CALL_SELECT = "*, jobs(title, venue_name, city, state, starts_at, ends_at, pay_amount, companies:company_display_info(name)), job_roles(label, pay_amount, entry_time)";
+const CALL_SELECT = "*, jobs(title, venue_name, city, state, starts_at, ends_at, pay_amount, companies:company_display_info(name)), job_roles(label, pay_amount, entry_time, commission_pct)";
 
 export const waitlistCallQuery = (id: string) => queryOptions({
   queryKey: ["waitlist-call", id],
