@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Megaphone, Send, Users } from "lucide-react";
+import { Briefcase, Flame, MapPin, Megaphone, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
@@ -83,6 +83,23 @@ function Campaigns() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preview.data]);
 
+  // City chips: where the market says people are missing first, then the cities with most jobs (last 90 days).
+  const suggest = useQuery({
+    queryKey: ["campaign-city-suggestions"],
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const to = new Date(); const from = new Date(to.getTime() - 90 * 86400_000);
+      const args = { _from: from.toISOString(), _to: to.toISOString() };
+      const [hot, top] = await Promise.all([supabase.rpc("admin_market_campaigns", args), supabase.rpc("admin_market_by_city", args)]);
+      const out: { city: string; state: string; note: string; hot: boolean }[] = [];
+      for (const c of hot.data ?? []) if (c.kind === "falta_gente") out.push({ city: c.city, state: c.state, note: "falta gente", hot: true });
+      for (const c of [...(top.data ?? [])].sort((a, b) => b.jobs - a.jobs)) {
+        if (out.length >= 8) break;
+        if (!out.some((o) => o.city === c.city && o.state === c.state)) out.push({ city: c.city, state: c.state, note: `${c.jobs} ${c.jobs === 1 ? "vaga" : "vagas"}`, hot: false });
+      }
+      return out.slice(0, 8);
+    },
+  });
   const history = useQuery({
     queryKey: ["admin-campaigns"],
     queryFn: async () => {
@@ -114,79 +131,146 @@ function Campaigns() {
   const recent = p?.last_campaign && Date.now() - new Date(p.last_campaign).getTime() < 24 * 3600_000;
   const canSend = ready && !!p?.people && title.trim().length >= 3 && body.trim().length >= 10 && !recent;
   const categoryName = useMemo(() => cats.data?.find((c) => c.id === category)?.name, [cats.data, category]);
+  const place = city.trim() || "sua cidade";
+  const templates = [
+    { k: "vagas", label: "Vagas abertas", title: `Vagas abertas em ${place}`, body: `${p?.jobs.length ? `${p.jobs.length} ${p.jobs.length === 1 ? "evento precisa" : "eventos precisam"}` : "Eventos precisam"} de profissionais em ${place}. Candidate-se e compartilhe no seu grupo de WhatsApp: quem se cadastrar pelo seu link fica registrado como sua indicação.` },
+    { k: "amigos", label: "Indique amigos", title: `Indique colegas em ${place}`, body: `A GiraJob está crescendo em ${place}. Convide colegas que trabalham com eventos, bares e restaurantes: quem se cadastrar pelo seu link fica registrado como sua indicação.` },
+    { k: "fds", label: "Fim de semana", title: `Trabalho neste fim de semana em ${place}`, body: `Há vagas para este fim de semana em ${place}. Veja as diárias, candidate-se e compartilhe com quem também quer trabalhar.` },
+  ];
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Campanhas" subtitle="Avise os profissionais de uma cidade sobre as vagas abertas e peça para divulgarem nos grupos com o link deles. Só o admin envia." />
-      <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold"><Users className="size-5 text-primary" /> 1. Quem recebe</h2>
-        <div className="grid gap-3 sm:grid-cols-[1fr_90px]">
-          <label className="space-y-1 text-sm font-semibold">Cidade<Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Belo Horizonte" /></label>
-          <label className="space-y-1 text-sm font-semibold">UF<Input value={uf} maxLength={2} onChange={(e) => setUf(e.target.value.toUpperCase())} placeholder="MG" /></label>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm font-semibold">Alcance
-            <select className={sel} value={radius} onChange={(e) => setRadius(e.target.value)}>{RADII.map((r) => <option key={r.v} value={r.v}>{r.label}</option>)}</select>
-          </label>
-          <label className="space-y-1 text-sm font-semibold">Função
-            <select className={sel} value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">Todas as funções</option>
-              {(cats.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
-        </div>
-        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="size-5" checked={onlyWorked} onChange={(e) => setOnlyWorked(e.target.checked)} /> Só quem já trabalhou pela GiraJob</label>
-        <div role="status" className={cn("rounded-xl p-3 text-sm font-semibold", recent ? "bg-destructive/10 text-destructive" : "bg-primary-soft/50")}>
-          {!ready ? "Digite a cidade e a UF para ver quantas pessoas recebem." : preview.isLoading ? "Contando…"
-            : recent ? `Já saiu uma campanha para ${city} em ${fmtDate(p!.last_campaign!)}. Espere 24 horas para mandar outra.`
-            : `${p?.people ?? 0} ${p?.people === 1 ? "profissional aprovado recebe" : "profissionais aprovados recebem"}${categoryName ? ` (${categoryName})` : ""}.`}
-        </div>
-      </section>
-
-      <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold"><Megaphone className="size-5 text-primary" /> 2. O que vai</h2>
-        <label className="block space-y-1 text-sm font-semibold">Título do aviso<Input maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-        <label className="block space-y-1 text-sm font-semibold">Texto<Textarea rows={3} maxLength={400} value={body} onChange={(e) => setBody(e.target.value)} /><span className="block text-right text-xs font-normal text-muted-foreground">{body.length}/400</span></label>
-        <div className="space-y-2">
-          <p className="text-sm font-semibold">Vagas abertas em {city || "…"} que vão junto</p>
-          {!p?.jobs.length ? <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">Nenhuma vaga aberta nessa cidade agora. A campanha vai só com o convite para trazer amigos.</p> : (
-            <ul className="space-y-1">
-              {p.jobs.map((j) => (
-                <li key={j.id}>
-                  <label className="flex items-center gap-2 rounded-xl border p-2 text-sm">
-                    <input type="checkbox" className="size-5" checked={jobs.has(j.id)} onChange={() => setJobs((s) => { const n = new Set(s); if (n.has(j.id)) n.delete(j.id); else n.add(j.id); return n; })} />
-                    <span className="min-w-0 flex-1"><strong>{j.title}</strong> · {j.company}<span className="block text-xs text-muted-foreground">{fmtShift(j.starts_at, j.starts_at)} · {brl(j.pay)}</span></span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">O aviso abre uma página com as vagas e o botão “Mandar no grupo do WhatsApp”, com o link de indicação de cada pessoa. Uma campanha por cidade a cada 24 horas; quem não quiser pode desligar “Campanhas” nos avisos.</p>
-        <Button variant="cta" disabled={!canSend || send.isPending} onClick={() => setConfirm(true)}><Send /> Enviar campanha</Button>
-      </section>
-
-      <section className="rounded-2xl border bg-card p-4 shadow-card">
-        <h2 className="mb-3 text-lg font-extrabold">Campanhas enviadas</h2>
-        {history.isLoading ? <Spinner /> : !history.data?.length ? <p className="text-sm text-muted-foreground">Nenhuma campanha ainda.</p> : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1">Quando</th><th>Cidade</th><th>Título</th><th className="text-right">Receberam</th><th className="text-right">Abriram</th><th className="text-right">Compartilharam</th><th className="text-right">Cadastros</th><th className="text-right">Candidaturas</th></tr></thead>
-              <tbody>
-                {history.data.map((c) => (
-                  <tr key={c.id} className="border-t">
-                    <td className="py-2">{fmtDate(c.created_at)}</td><td>{c.city}/{c.state}</td><td className="max-w-[200px] truncate">{c.title}</td>
-                    <td className="text-right tabular-nums">{c.sent}</td><td className="text-right tabular-nums">{c.opened}</td><td className="text-right tabular-nums">{c.shared}</td>
-                    <td className="text-right font-bold tabular-nums">{c.signups}</td><td className="text-right tabular-nums">{c.applications}</td>
-                  </tr>
+      <PageHeader title="Campanhas" subtitle="Avise os profissionais de uma cidade sobre as vagas abertas e peça para divulgarem com o link de indicação de cada um." />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-5">
+          <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold"><MapPin className="size-5 text-primary" /> 1. Para onde</h2>
+            {(suggest.data?.length ?? 0) > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold text-muted-foreground">Sugestões</p>
+                <div className="flex flex-wrap gap-2">
+                  {suggest.data!.map((c) => (
+                    <button key={c.city + c.state} type="button" onClick={() => { setCity(c.city); setUf(c.state); }}
+                      className={cn("rounded-full border px-3 py-1.5 text-sm font-semibold", city === c.city && uf === c.state ? "border-primary bg-primary-soft text-primary" : "bg-card hover:bg-muted")}>
+                      {c.hot && <Flame className="mr-1 inline size-3.5 text-cta-ink" />}{c.city}/{c.state}<span className="ml-1 font-normal text-muted-foreground">· {c.note}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="grid gap-3 sm:grid-cols-[1fr_90px]">
+              <label className="space-y-1 text-sm font-semibold">Cidade<Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Ex.: Belo Horizonte" /></label>
+              <label className="space-y-1 text-sm font-semibold">UF<Input value={uf} maxLength={2} onChange={(e) => setUf(e.target.value.toUpperCase())} placeholder="MG" /></label>
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold">Alcance</p>
+              <div className="flex flex-wrap gap-2">
+                {RADII.map((r) => (
+                  <button key={r.v} type="button" onClick={() => setRadius(r.v)}
+                    className={cn("rounded-full border px-3 py-1.5 text-sm font-semibold", radius === r.v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>{r.label}</button>
                 ))}
-              </tbody>
-            </table>
-            <p className="mt-2 text-xs text-muted-foreground">Cadastros e candidaturas: pessoas que entraram pelo link de quem recebeu, nos 30 dias seguintes.</p>
+              </div>
+            </div>
+            <div className="grid items-end gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-sm font-semibold">Função
+                <select className={sel} value={category} onChange={(e) => setCategory(e.target.value)}>
+                  <option value="">Todas as funções</option>
+                  {(cats.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </label>
+              <label className="flex h-10 items-center gap-2 text-sm font-semibold"><input type="checkbox" className="size-5" checked={onlyWorked} onChange={(e) => setOnlyWorked(e.target.checked)} /> Só quem já trabalhou pela GiraJob</label>
+            </div>
+          </section>
+
+          <section className="space-y-4 rounded-2xl border bg-card p-4 shadow-card">
+            <h2 className="flex items-center gap-2 text-lg font-extrabold"><Megaphone className="size-5 text-primary" /> 2. Mensagem</h2>
+            <div className="flex flex-wrap gap-2">
+              <span className="self-center text-xs font-semibold text-muted-foreground">Modelos:</span>
+              {templates.map((t) => (
+                <button key={t.k} type="button" onClick={() => { setTitle(t.title.slice(0, 80)); setBody(t.body.slice(0, 400)); }} className="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold hover:bg-muted">{t.label}</button>
+              ))}
+            </div>
+            <label className="block space-y-1 text-sm font-semibold">Título do aviso<Input maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} /><span className="block text-right text-xs font-normal text-muted-foreground">{title.length}/80</span></label>
+            <label className="block space-y-1 text-sm font-semibold">Texto<Textarea rows={4} maxLength={400} value={body} onChange={(e) => setBody(e.target.value)} /><span className="block text-right text-xs font-normal text-muted-foreground">{body.length}/400</span></label>
+          </section>
+
+          <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-lg font-extrabold"><Briefcase className="size-5 text-primary" /> 3. Vagas que vão junto</h2>
+              {!!p?.jobs.length && (
+                <span className="flex gap-1">
+                  <Button size="sm" variant="ghost" onClick={() => setJobs(new Set(p.jobs.map((j) => j.id)))}>Todas</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setJobs(new Set())}>Nenhuma</Button>
+                </span>
+              )}
+            </div>
+            {!ready ? <p className="text-sm text-muted-foreground">Escolha a cidade para ver as vagas abertas.</p>
+              : !p?.jobs.length ? <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">Nenhuma vaga aberta em {city} agora. A campanha vai só com o convite para indicar colegas.</p> : (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {p.jobs.map((j) => (
+                  <li key={j.id}>
+                    <label className={cn("flex h-full cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm", jobs.has(j.id) && "border-primary bg-primary-soft/40")}>
+                      <input type="checkbox" className="mt-0.5 size-5" checked={jobs.has(j.id)} onChange={() => setJobs((s) => { const n = new Set(s); if (n.has(j.id)) n.delete(j.id); else n.add(j.id); return n; })} />
+                      <span className="min-w-0 flex-1"><strong className="block truncate">{j.title}</strong><span className="block truncate text-muted-foreground">{j.company}</span><span className="block text-xs text-muted-foreground">{fmtShift(j.starts_at, j.starts_at)} · {brl(j.pay)}</span></span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="space-y-3 lg:sticky lg:top-4 lg:self-start">
+          <div className="space-y-3 rounded-2xl border bg-card p-4 shadow-card">
+            <h2 className="text-lg font-extrabold">Prévia</h2>
+            <div className="rounded-2xl bg-muted p-3">
+              <div className="flex gap-3 rounded-xl bg-card p-3 shadow-sm">
+                <img src="/apple-touch-icon.png" alt="" className="size-9 shrink-0 rounded-lg" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="flex justify-between text-xs text-muted-foreground"><span>GiraJob</span><span>agora</span></p>
+                  <p className="font-bold">{title.trim() || "Título do aviso"}</p>
+                  <p className="line-clamp-4 text-muted-foreground">{body.trim() || "O texto aparece aqui."}</p>
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">Ao tocar, abre uma página com {jobs.size ? `${jobs.size} ${jobs.size === 1 ? "vaga" : "vagas"}` : "o convite"} e o botão “Mandar no grupo do WhatsApp”, com o link de indicação de cada pessoa.</p>
+            </div>
+            <div role="status" className={cn("rounded-xl p-3 text-sm font-semibold", recent ? "bg-destructive/10 text-destructive" : "bg-primary-soft/50")}>
+              {!ready ? "Escolha a cidade e a UF para ver quantas pessoas recebem." : preview.isLoading ? "Contando…"
+                : recent ? `Já saiu uma campanha para ${city} em ${fmtDate(p!.last_campaign!)}. Aguarde 24 horas para enviar outra.`
+                : <><span className="text-2xl font-extrabold">{p?.people ?? 0}</span> {p?.people === 1 ? "profissional aprovado recebe" : "profissionais aprovados recebem"}<span className="block text-xs font-normal text-muted-foreground">{city}/{uf}{radius ? ` + ${radius} km` : ""}{categoryName ? ` · ${categoryName}` : ""}{onlyWorked ? " · só quem já trabalhou" : ""}</span></>}
+            </div>
+            <Button variant="cta" className="w-full" disabled={!canSend || send.isPending} onClick={() => setConfirm(true)}><Send /> {canSend ? `Enviar para ${p?.people} ${p?.people === 1 ? "pessoa" : "pessoas"}` : "Enviar campanha"}</Button>
+            <p className="text-xs text-muted-foreground">Uma campanha por cidade a cada 24 horas. Quem não quiser recebê-las pode desligar “Campanhas” nos avisos.</p>
           </div>
+        </aside>
+      </div>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-extrabold">Campanhas enviadas</h2>
+        {history.isLoading ? <Spinner /> : !history.data?.length ? <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">Nenhuma campanha ainda.</p> : (
+          <>
+            <div className="grid gap-3 md:grid-cols-2">
+              {history.data.map((c) => (
+                <div key={c.id} className="rounded-2xl border bg-card p-4 shadow-card">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0"><p className="truncate font-bold">{c.title}</p><p className="text-xs text-muted-foreground">{c.city}/{c.state} · {fmtDate(c.created_at)}</p></div>
+                    <span className="shrink-0 rounded-full bg-success/15 px-2.5 py-1 text-xs font-bold text-success">{c.signups} {c.signups === 1 ? "cadastro" : "cadastros"}</span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+                    {[["Receberam", c.sent, null], ["Abriram", c.opened, c.sent], ["Compartilharam", c.shared, c.sent], ["Candidaturas", c.applications, null]].map(([label, n, of]) => (
+                      <div key={label as string} className="rounded-xl bg-muted p-2">
+                        <p className="text-lg font-extrabold tabular-nums">{n as number}</p>
+                        <p className="text-[11px] leading-tight text-muted-foreground">{label as string}{of ? ` · ${Math.round(((n as number) / Math.max(1, of as number)) * 100)}%` : ""}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">Cadastros e candidaturas: pessoas que entraram pelo link de quem recebeu, nos 30 dias seguintes.</p>
+          </>
         )}
       </section>
-
       <AlertDialog open={confirm} onOpenChange={(o) => !send.isPending && setConfirm(o)}>
         <AlertDialogContent>
           <AlertDialogHeader>
