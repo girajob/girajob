@@ -8,6 +8,7 @@ import { brl } from "@/lib/format";
 import { useMe } from "@/lib/session";
 import { EnableNoticesCard } from "@/components/notices";
 import { AdminEventsBoard } from "@/components/admin-events-board";
+import { AdminDeletions } from "@/components/admin-deletions";
 import { ago, deltaText, HOME_PERIOD_LABEL, homeRange, weeksConclusion, type HomePeriod } from "@/lib/admin-home";
 import { cn } from "@/lib/utils";
 
@@ -111,6 +112,9 @@ function AdminHome() {
           </div>
 
           <AdminEventsBoard />
+
+          <AdminDeletions from={from} to={to} prevLabel={r.prevLabel}
+            periodLabel={period === "hoje" ? "hoje" : period === "ano" ? "neste ano" : `nos últimos ${HOME_PERIOD_LABEL[period]}`} />
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1.1fr)]">
             <Clients clients={h.clients} share={h.clients_share} total={h.kpis.events} sort={sort} onSort={setSort} />
