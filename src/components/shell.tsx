@@ -74,7 +74,7 @@ export function AppShell({ nav, children, badge, brand }: { nav: NavItem[]; chil
           {brand ?? <Logo />}
           <Button size="sm" variant="ghost" onClick={signOut} aria-label="Sair"><LogOut /></Button>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8 print:max-w-none print:p-0">{children}</main>
+        <main className="mx-auto max-w-6xl overflow-x-clip px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8 print:max-w-none print:p-0">{children}</main>
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card md:hidden print:hidden" style={{ gridTemplateColumns: `repeat(${tabs.length + (long ? 1 : 0)}, minmax(0,1fr))`, transform: "translateY(var(--gj-bar-drop, 0px))" }}>
         {tabs.map((n) => (
