@@ -98,7 +98,7 @@ function AdminHome() {
             <Kpi bg="#0d0822" fg="#f4ede2" label="Taxas da GiraJob" value={brl(h.kpis.fees).replace(",00", "")} delta={deltaText(Number(h.kpis.fees), Number(h.kpis.fees_prev), r.prevLabel)} note={Number(h.kpis.fees_open) > 0 ? `${brl(h.kpis.fees_open)} ainda em aberto` : "Nenhuma taxa em aberto"} />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,1.2fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,1.2fr)]">
             <Weeks weeks={h.weeks} />
             <section className={cn(card, "space-y-2")}>
               <h2 className="text-lg font-bold">Precisa de você</h2>
@@ -112,7 +112,7 @@ function AdminHome() {
 
           <AdminEventsBoard />
 
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1.1fr)]">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1.1fr)]">
             <Clients clients={h.clients} share={h.clients_share} total={h.kpis.events} sort={sort} onSort={setSort} />
             <section className="space-y-3 rounded-2xl bg-sidebar p-5 text-sidebar-foreground">
               <div>
