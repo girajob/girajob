@@ -11,9 +11,9 @@ export type DeleteAccountResult = { ok: true } | { ok: false; message: string };
  */
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ reason: z.string().max(500).optional() }).parse(d))
+  .inputValidator((d) => z.object({ reason: z.string().max(500).optional(), reasonCode: z.string().max(40).optional() }).parse(d))
   .handler(async ({ data, context }): Promise<DeleteAccountResult> => {
-    const res = await context.supabase.rpc("delete_my_account", { _reason: data.reason ?? "" });
+    const res = await context.supabase.rpc("delete_my_account", { _reason: data.reason ?? "", ...(data.reasonCode ? { _reason_code: data.reasonCode } : {}) });
     if (res.error) return { ok: false, message: res.error.message };
     const uid = context.userId;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

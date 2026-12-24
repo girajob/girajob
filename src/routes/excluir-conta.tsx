@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { DELETE_REASONS, type DeleteReason } from "@/lib/account-deletion";
+import { cn } from "@/lib/utils";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
@@ -35,6 +37,7 @@ function DeleteAccountPage() {
   const [uid, setUid] = useState<string | null | undefined>(undefined);
   const [confirm, setConfirm] = useState("");
   const [reason, setReason] = useState("");
+  const [code, setCode] = useState<DeleteReason | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { void supabase.auth.getSession().then(({ data }) => setUid(data.session?.user.id ?? null)); }, []);
 
@@ -52,7 +55,7 @@ function DeleteAccountPage() {
   async function remove() {
     setBusy(true);
     try {
-      const r = await deleteMyAccount({ data: { reason } });
+      const r = await deleteMyAccount({ data: { reason, ...(code ? { reasonCode: code } : {}) } });
       if (!r.ok) { toast.error(r.message); void check.refetch(); return; }
       await supabase.auth.signOut();
       toast.success("Sua conta foi excluída.");
@@ -94,7 +97,19 @@ function DeleteAccountPage() {
           </div>
         ) : (
           <div className="space-y-3 rounded-2xl border border-destructive/40 bg-card p-4 text-sm">
-            <label className="block font-semibold">Quer contar por que está saindo? (opcional)
+            <fieldset>
+              <legend className="font-semibold">Por que você está saindo? <span className="font-normal text-muted-foreground">(opcional)</span></legend>
+              <p className="text-xs text-muted-foreground">Sua resposta ajuda a melhorar a GiraJob. Ela fica guardada sem o seu nome.</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {DELETE_REASONS.map((r) => (
+                  <button key={r.code} type="button" aria-pressed={code === r.code} onClick={() => setCode(code === r.code ? null : r.code)}
+                    className={cn("rounded-full border px-3 py-1.5 text-left text-sm font-semibold", code === r.code ? "border-primary bg-primary text-primary-foreground" : "bg-card")}>
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <label className="block font-semibold">Quer contar mais? <span className="font-normal text-muted-foreground">(opcional)</span>
               <Textarea className="mt-1" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
             </label>
             <label className="block font-semibold">Para confirmar, digite EXCLUIR
