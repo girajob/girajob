@@ -40,7 +40,7 @@ export function AdminEventsBoard() {
   const list = b[tab];
 
   return (
-    <section className="space-y-4">
+    <section className="min-w-0 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold">Eventos</h2>
         <Link to="/admin/eventos" className="flex items-center text-sm font-semibold text-primary">Todos os eventos <ChevronRight className="size-4" /></Link>
@@ -75,16 +75,16 @@ export function AdminEventsBoard() {
           {tab === "upcoming" ? "Nenhum evento marcado nos próximos meses." : tab === "live" ? "Nenhum evento acontecendo agora." : tab === "done" ? "Nenhum evento realizado nos últimos 60 dias." : "Nenhum evento cancelado nos últimos 60 dias."}
         </p>
       ) : tab === "upcoming" ? (
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {groupByDay(list).map((g) => (
             <div key={g.label} className="space-y-2">
               <p className="text-sm font-bold text-muted-foreground">{g.label}</p>
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{g.events.map((e) => <EventRow key={e.id} e={e} tab={tab} />)}</div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{g.events.map((e) => <EventRow key={e.id} e={e} tab={tab} />)}</div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.map((e) => <EventRow key={e.id} e={e} tab={tab} />)}</div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{list.map((e) => <EventRow key={e.id} e={e} tab={tab} />)}</div>
       )}
     </section>
   );
@@ -104,7 +104,7 @@ function EventRow({ e, tab }: { e: BoardEvent; tab: Tab }) {
   const s = seal(e, tab);
   const done = tab === "done";
   return (
-    <Link to="/admin/eventos/$id" params={{ id: e.id }} className="block rounded-2xl border bg-card p-4 shadow-card transition hover:border-primary">
+    <Link to="/admin/eventos/$id" params={{ id: e.id }} className="block min-w-0 rounded-2xl border bg-card p-4 shadow-card transition hover:border-primary">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
           <CompanyLogo name={e.company} path={e.logo_url} size="sm" />
@@ -126,9 +126,9 @@ function EventRow({ e, tab }: { e: BoardEvent; tab: Tab }) {
       ) : (
         <>
           <div className="mt-3 h-1.5 rounded-full bg-muted"><div className={cn("h-1.5 rounded-full", BAR[s.tone])} style={{ width: `${pct(e.hired, e.positions)}%` }} /></div>
-          <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-muted-foreground">
             {e.hired} de {e.positions} contratados · {e.confirmed} {e.confirmed === 1 ? "confirmou" : "confirmaram"}
-            {tab === "upcoming" && <><span aria-hidden="true">·</span><CalendarClock className="size-3.5" /> {startsIn(e.starts_at)}</>}
+            {tab === "upcoming" && <span className="inline-flex items-center gap-1 whitespace-nowrap"><span aria-hidden="true">·</span><CalendarClock className="size-3.5" /> {startsIn(e.starts_at)}</span>}
           </p>
         </>
       )}
