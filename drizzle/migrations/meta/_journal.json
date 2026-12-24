@@ -1807,6 +1807,13 @@
       "when": 1798027687671,
       "tag": "0257_aplicar_0256_mensagem_unica",
       "breakpoints": true
+    },
+    {
+      "idx": 258,
+      "version": "7",
+      "when": 1798027688671,
+      "tag": "0258_painel_eventos",
+      "breakpoints": true
     }
   ]
 }

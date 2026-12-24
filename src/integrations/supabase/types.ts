@@ -5669,6 +5669,7 @@ export type Database = {
           state: string
         }[]
       }
+      admin_events_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_nav_counts: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_new_registrations: {
         Args: { _days?: number }
