@@ -1814,6 +1814,13 @@
       "when": 1798027688671,
       "tag": "0258_painel_eventos",
       "breakpoints": true
+    },
+    {
+      "idx": 259,
+      "version": "7",
+      "when": 1798111973823,
+      "tag": "0259_aplicar_0258_painel_eventos",
+      "breakpoints": true
     }
   ]
 }

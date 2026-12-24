@@ -5393,6 +5393,7 @@ export type Database = {
         }[]
       }
       admin_event_process: { Args: { _days?: number }; Returns: Json }
+      admin_events_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_feature_usage: {
         Args: { _days?: number }
         Returns: {
