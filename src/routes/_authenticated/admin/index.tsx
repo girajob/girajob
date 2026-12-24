@@ -4,11 +4,11 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CompanyLogo, Spinner } from "@/components/gj";
-import { brl, fmtDate } from "@/lib/format";
-import { useMediaUrl } from "@/lib/media";
+import { brl } from "@/lib/format";
 import { useMe } from "@/lib/session";
 import { EnableNoticesCard } from "@/components/notices";
-import { ago, deltaText, eventSeal, HOME_PERIOD_LABEL, homeRange, weeksConclusion, type HomePeriod } from "@/lib/admin-home";
+import { AdminEventsBoard } from "@/components/admin-events-board";
+import { ago, deltaText, HOME_PERIOD_LABEL, homeRange, weeksConclusion, type HomePeriod } from "@/lib/admin-home";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -110,14 +110,7 @@ function AdminHome() {
             </section>
           </div>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold">Últimos eventos lançados</h2>
-            {!h.recent.length ? <p className="text-sm text-muted-foreground">Nenhum evento publicado ainda.</p> : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {h.recent.map((e, i) => <EventCard key={e.id} e={e} color={CLIENT_COLORS[i % CLIENT_COLORS.length]!} />)}
-              </div>
-            )}
-          </section>
+          <AdminEventsBoard />
 
           <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1.1fr)]">
             <Clients clients={h.clients} share={h.clients_share} total={h.kpis.events} sort={sort} onSort={setSort} />
@@ -188,35 +181,6 @@ function Weeks({ weeks }: { weeks: Home["weeks"] }) {
       </div>
       <div className="flex gap-3">{weeks.map((w) => <span key={w.week} className="flex-1 text-center text-xs text-muted-foreground">{label(w.week)}</span>)}</div>
     </section>
-  );
-}
-
-function EventCard({ e, color }: { e: Recent; color: string }) {
-  const banner = useMediaUrl(e.banner_url);
-  const seal = eventSeal(e);
-  const pct = e.positions ? Math.min(100, Math.round((e.hired / e.positions) * 100)) : 0;
-  const tone = { ok: "text-success", info: "text-primary", bad: "text-destructive", muted: "text-muted-foreground" }[seal.tone];
-  const bar = { ok: "#1f8a55", info: VIOLET, bad: "#b3192c", muted: "#8a8296" }[seal.tone];
-  return (
-    <Link to="/admin/eventos/$id" params={{ id: e.id }} className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card transition hover:border-primary">
-      <div className="relative aspect-video overflow-hidden" style={{ background: `${color}22` }}>
-        {banner ? <img src={banner} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
-          : <span aria-hidden="true" className="grid size-full place-items-center font-display text-5xl font-extrabold" style={{ color }}>{e.title.trim()[0]?.toUpperCase()}</span>}
-        <span className={cn("absolute left-2.5 top-2.5 rounded-md bg-white px-2 py-0.5 text-[11px] font-extrabold uppercase", tone)}>{seal.label}</span>
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <CompanyLogo name={e.company} path={e.logo_url} size="sm" />
-          <span className="truncate">{e.company} · {ago(e.published)}</span>
-        </div>
-        <h3 className="font-bold leading-snug">{e.title}</h3>
-        <p className="text-xs text-muted-foreground">{fmtDate(e.starts_at)}{e.venue ? ` · ${e.venue}` : ""}{e.city ? `, ${e.city}` : ""}</p>
-        <div className="mt-auto flex items-center gap-2">
-          <span className="h-2 flex-1 rounded-full bg-muted"><span className="block h-2 rounded-full" style={{ width: `${pct}%`, background: bar }} /></span>
-          <span className="text-xs font-bold">{e.hired} de {e.positions}</span>
-        </div>
-      </div>
-    </Link>
   );
 }
 
