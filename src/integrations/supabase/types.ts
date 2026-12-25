@@ -6783,6 +6783,10 @@ export type Database = {
           returned_at: string
         }[]
       }
+      job_hired_contacts: {
+        Args: { _job: string }
+        Returns: { booking_id: string; phone: string }[]
+      }
       job_leave_requests: {
         Args: { _job: string }
         Returns: {
