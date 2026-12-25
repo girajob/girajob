@@ -19,7 +19,7 @@ import { brl, errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { pixCopyPaste } from "@/lib/pix";
 import {
   isPaid, matchesPayFilter, METHOD_LABEL, paidStamp, payTotals, PIX_TYPE_LABEL, workedHours,
-  type PayBoard, type PayFilter, type PayMethod, type PayRow, isNoPay, isNoEntryUnpaid } from "@/lib/payments";
+  type PayBoard, type PayFilter, type PayMethod, type PayRow, isNoPay, isNoEntryUnpaid, isWorking } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 import { PaymentThreadDialog } from "@/components/payment-thread";
 import { firstEvent, groupEvents, payLine, type EventPay, type PayGroup } from "@/lib/payment-overview";
@@ -77,8 +77,10 @@ function Payments() {
   }, [jobId, overview.data, groups]);
 
   // Opening a job brings its payment list up to date (and the GiraJob charge, when GiraJob pays): both calls are idempotent.
+  const ev = overview.data?.find((e) => e.job_id === jobId);
+  const ended = !ev || ev.closed || new Date(ev.ends_at).getTime() <= Date.now();
   const board = useQuery({
-    queryKey: ["payment-board", jobId],
+    queryKey: ["payment-board", jobId, ended],
     enabled: !!jobId,
     queryFn: async () => {
       const made = await supabase.rpc("generate_payment_list", { _job: jobId! });
@@ -87,7 +89,7 @@ function Payments() {
       if (error) throw error;
       const b = data as unknown as PayBoard;
       let charge: Charge | null = null;
-      if (b.payer === "girajob" && b.rows.length) {
+      if (b.payer === "girajob" && b.rows.length && ended) {
         const req = await supabase.rpc("request_payout", { _job: jobId! });
         if (req.error) throw req.error;
         const ins = await supabase.rpc("payment_instructions", { _payment: req.data });
@@ -137,9 +139,10 @@ function Payments() {
     return { ...r, daily: Number(r.gross), bonus, gross: Number(r.gross) + bonus, dispute: r.payment_id ? disputes.data?.get(r.payment_id) ?? null : null };
   });
   const direct = data?.payer !== "girajob";
-  const totals = payTotals(rows);
-  const shown = rows.filter((r) => matchesPayFilter(r, filter));
-  const pickedRows = rows.filter((r) => picked.includes(r.booking_id) && !isPaid(r) && !isNoPay(r) && !isNoEntryUnpaid(r));
+  const totals = payTotals(rows, ended);
+  const working = rows.filter((r) => isWorking(r, ended)).length;
+  const shown = rows.filter((r) => matchesPayFilter(r, filter, ended));
+  const pickedRows = rows.filter((r) => picked.includes(r.booking_id) && !isPaid(r) && !isNoPay(r) && !isNoEntryUnpaid(r) && !isWorking(r, ended));
   const pickedSum = pickedRows.reduce((s, r) => s + Number(r.gross), 0);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
@@ -196,6 +199,11 @@ function Payments() {
                   <div className="font-display text-2xl font-extrabold">{money(totals.due)}</div>
                 </div>
               </div>
+              {working > 0 && (
+                <p className="rounded-xl bg-primary-soft/60 px-4 py-3 text-sm text-primary">
+                  {working === 1 ? "1 pessoa ainda está trabalhando" : `${working} pessoas ainda estão trabalhando`}: entram no pagamento quando a saída for registrada ou quando o evento terminar.
+                </p>
+              )}
 
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar">
                 {FILTERS.map(([key, label]) => (
@@ -212,7 +220,7 @@ function Payments() {
                 <ul className="space-y-3">
                   {shown.map((r) => (
                     <PersonRow key={r.booking_id} row={r} direct={direct}
-                      picked={picked.includes(r.booking_id)} onToggle={() => toggle(r.booking_id)}
+                      picked={picked.includes(r.booking_id)} working={isWorking(r, ended)} onToggle={() => toggle(r.booking_id)}
                       onMark={() => setMarking([r])} onUndo={() => setUndoing(r)} onThread={() => r.payment_id && setThread(r.payment_id)} />
                   ))}
                 </ul>
@@ -296,8 +304,8 @@ function ChargeCard({ charge, people, gross }: { charge: Charge; people: number;
 
 type BonusRow = PayRow & { daily: number; bonus: number; dispute: string | null };
 
-function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread }: {
-  row: BonusRow; direct: boolean; picked: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void; onThread: () => void;
+function PersonRow({ row: r, direct, picked, working, onToggle, onMark, onUndo, onThread }: {
+  row: BonusRow; direct: boolean; picked: boolean; working: boolean; onToggle: () => void; onMark: () => void; onUndo: () => void; onThread: () => void;
 }) {
   const noPay = isNoPay(r);
   const noEntry = !noPay && isNoEntryUnpaid(r);
@@ -308,7 +316,7 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread 
   return (
     <li className={cn("rounded-2xl border-2 bg-card p-4 shadow-card", picked && !paid ? "border-primary" : "border-border")}>
       <div className="flex flex-wrap items-center gap-3">
-        {direct && !paid && !noEntry && (
+        {direct && !paid && !noEntry && !working && (
           <input type="checkbox" checked={picked} onChange={onToggle} aria-label={`Selecionar ${r.name}`} className="size-5 shrink-0 accent-primary" />
         )}
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary" aria-hidden>{initials(r.name)}</span>
@@ -336,6 +344,8 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread 
             </span>
           ) : noEntry ? (
             <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">Não entrou</span>
+          ) : working ? (
+            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">Trabalhando</span>
           ) : direct ? (
             <span className="rounded-md bg-cta-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-cta-ink">A pagar</span>
           ) : (
@@ -344,7 +354,9 @@ function PersonRow({ row: r, direct, picked, onToggle, onMark, onUndo, onThread 
         </div>
       </div>
 
-      {noPay ? (
+      {working ? (
+        <p className="mt-3 rounded-lg bg-primary-soft/60 px-3 py-2 text-sm text-primary">Em andamento: o pagamento fica pronto quando a saída for registrada ou quando o evento terminar.</p>
+      ) : noPay ? (
         <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">Saiu antes do fim sem pagamento: não entra no total nem na lista de Pix.{r.exit_note ? ` Motivo: ${r.exit_note}` : ""}</p>
       ) : <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         {r.pix_key ? (

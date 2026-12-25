@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesPayFilter, paidStamp, payTotals, proPayLabel, workedHours, type PayRow } from "./payments";
+import { isWorking, matchesPayFilter, paidStamp, payTotals, proPayLabel, workedHours, type PayRow } from "./payments";
 
 const row = (over: Partial<PayRow>): PayRow => ({
   booking_id: "b", name: "Ana", role_label: "Garçom", entry_at: "2026-12-06T21:30:00Z", exit_at: "2026-12-07T05:00:00Z", gross: 180,
@@ -61,5 +61,15 @@ describe("situação em Meus ganhos", () => {
     expect(label2({ status: "sem_pagamento", paid_method: null, paid_at: null })).toBe("Sem pagamento (saiu antes do fim)");
     expect(label2({ status: "faltou", paid_method: null, paid_at: null })).toBe("Não entrou no trabalho");
     expect(label2({ status: "pending", paid_method: null, paid_at: null })).toBe("A receber");
+  });
+});
+
+describe("isWorking (0263)", () => {
+  const base = { entry_at: "2026-12-25T17:32:00Z", exit_at: null, payment_id: null, status: "pending" };
+  it("someone inside before the end is not payable yet", () => {
+    expect(isWorking(base, false)).toBe(true);
+    expect(isWorking({ ...base, exit_at: "2026-12-25T20:00:00Z" }, false)).toBe(false);
+    expect(isWorking(base, true)).toBe(false);
+    expect(isWorking({ ...base, payment_id: "p" }, false)).toBe(false);
   });
 });
