@@ -6411,10 +6411,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           categories: string[]
-          job_titles: string[] | null
           jobs: string[]
           member_id: string
-          until: string | null
         }[]
       }
       company_members_list: {
@@ -8067,7 +8065,7 @@ export type Database = {
         Returns: number
       }
       set_member_scope: {
-        Args: { _auto_end?: boolean; _categories: string[]; _jobs?: string[]; _member: string }
+        Args: { _categories: string[]; _jobs?: string[]; _member: string }
         Returns: undefined
       }
       set_my_email_notices: { Args: { _on: boolean }; Returns: undefined }
