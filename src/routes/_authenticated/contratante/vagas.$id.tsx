@@ -5,7 +5,7 @@ import { CancelEventButton } from "@/components/cancel-event";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users, BarChart3, Share2 } from "lucide-react";
+import { AlertTriangle, CircleDollarSign, ClipboardList, Copy, MapPin, MapPinCheck, Pencil, Star, UserPlus, Users, BarChart3, Share2, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCan, useMe } from "@/lib/session";
 import { Button } from "@/components/ui/button";
@@ -175,6 +175,7 @@ function ManageJob() {
         {canEdit && <Button asChild variant="outline"><Link to="/contratante/vagas/nova" search={{ de: id }}><Copy /> Duplicar</Link></Button>}
         {j.status !== "draft" && (canVagas || canGate) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/checkin" params={{ id }}><MapPinCheck /> Check-in</Link></Button>}
         {j.status !== "draft" && hired > 0 && (canVagas || canGate || canMsg) && new Date(j.ends_at).getTime() > Date.now() - 24 * 3600_000 && <TeamMessageButton jobId={id} endsAt={j.ends_at} />}
+        {me?.isOwner && j.status !== "draft" && new Date(j.ends_at).getTime() > Date.now() && <Button asChild variant="outline"><a href={`/contratante/acessos?evento=${id}`}><KeyRound /> Convidar portaria deste evento</a></Button>}
         {j.status !== "draft" && canVagas && <SubstituteCallButton jobId={id} startsAt={j.starts_at} endsAt={j.ends_at} status={j.status} roles={(roles.data ?? []).map((r) => ({ id: r.id, label: r.label, pay_amount: r.pay_amount }))} eventTitle={j.title} eventCity={j.city} payAmount={Number(j.pay_amount)} />}
         {j.status !== "draft" && (canGate || canLists) && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/presenca" params={{ id }}><ClipboardList /> Lista de presença</Link></Button>}
         {canMoney && j.status !== "draft" && new Date(j.starts_at) <= new Date() && hired > 0 && <Button asChild variant="outline"><Link to="/contratante/vagas/$id/vendas" params={{ id }}><BarChart3 /> Vendas dos caixas</Link></Button>}
