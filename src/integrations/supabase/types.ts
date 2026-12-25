@@ -5393,7 +5393,6 @@ export type Database = {
         }[]
       }
       admin_event_process: { Args: { _days?: number }; Returns: Json }
-      admin_account_deletions: { Args: { _from: string; _to?: string }; Returns: Json }
       admin_events_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_feature_usage: {
         Args: { _days?: number }
@@ -6498,7 +6497,7 @@ export type Database = {
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
-      delete_my_account: { Args: { _reason?: string; _reason_code?: string }; Returns: string }
+      delete_my_account: { Args: { _reason: string }; Returns: string }
       delete_my_face: { Args: Record<PropertyKey, never>; Returns: undefined }
       deliver_kit: { Args: { _booking: string; _items: Json }; Returns: number }
       deposit_mark_received_internal: {
@@ -6782,10 +6781,6 @@ export type Database = {
           returned_amount: number
           returned_at: string
         }[]
-      }
-      job_hired_contacts: {
-        Args: { _job: string }
-        Returns: { booking_id: string; phone: string }[]
       }
       job_leave_requests: {
         Args: { _job: string }
