@@ -1465,6 +1465,7 @@ export type Database = {
           removed_at: string | null
           scope_categories: string[] | null
           scope_jobs: string[] | null
+          scope_until: string | null
           status: string
           user_id: string | null
         }
@@ -1483,6 +1484,7 @@ export type Database = {
           removed_at?: string | null
           scope_categories?: string[] | null
           scope_jobs?: string[] | null
+          scope_until?: string | null
           status?: string
           user_id?: string | null
         }
@@ -1500,6 +1502,7 @@ export type Database = {
           removed_at?: string | null
           scope_categories?: string[] | null
           scope_jobs?: string[] | null
+          scope_until?: string | null
           status?: string
           user_id?: string | null
         }
@@ -6411,8 +6414,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           categories: string[]
+          job_titles: string[]
           jobs: string[]
           member_id: string
+          until: string
         }[]
       }
       company_members_list: {
@@ -7175,6 +7180,7 @@ export type Database = {
       }
       mask_email: { Args: { _email: string }; Returns: string }
       member_scope: { Args: { _company: string }; Returns: string[] }
+      member_scope_categories: { Args: { _company: string }; Returns: string[] }
       member_scope_jobs: { Args: { _company: string }; Returns: string[] }
       message_sender_name: { Args: { _company: string }; Returns: string }
       mp_charge_created: {
@@ -8065,7 +8071,12 @@ export type Database = {
         Returns: number
       }
       set_member_scope: {
-        Args: { _categories: string[]; _jobs?: string[]; _member: string }
+        Args: {
+          _auto_end?: boolean
+          _categories: string[]
+          _jobs?: string[]
+          _member: string
+        }
         Returns: undefined
       }
       set_my_email_notices: { Args: { _on: boolean }; Returns: undefined }
