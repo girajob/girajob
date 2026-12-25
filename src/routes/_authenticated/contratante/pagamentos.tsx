@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { PixPayDialog } from "@/components/pix-pay";
 import { CommissionsSummary } from "@/components/commissions-panel";
 import { startCompanyPix } from "@/lib/mercadopago.functions";
-import { CheckCircle2, ChevronDown, Copy, QrCode, Wallet } from "lucide-react";
+import { CheckCircle2, ChevronDown, Copy, QrCode, Search, Wallet, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ import {
   type PayBoard, type PayFilter, type PayMethod, type PayRow, isNoPay, isNoEntryUnpaid, isWorking } from "@/lib/payments";
 import { cn } from "@/lib/utils";
 import { PaymentThreadDialog } from "@/components/payment-thread";
-import { firstEvent, groupEvents, payLine, type EventPay, type PayGroup } from "@/lib/payment-overview";
+import { doneByMonth, endedEarly, firstEvent, groupEvents, matchesEvent, payLine, type EventPay, type PayGroup } from "@/lib/payment-overview";
 
 export const Route = createFileRoute("/_authenticated/contratante/pagamentos")({
   head: () => ({ meta: [{ title: "Pagamentos — GiraJob" }] }),
@@ -61,7 +61,10 @@ function Payments() {
         const st = await supabase.from("jobs").select("id").in("id", ids).eq("status", "closed");
         for (const r of st.data ?? []) closed.add(r.id);
       }
-      return (data ?? []).map((e) => ({ ...e, to_pay_amount: Number(e.to_pay_amount), closed: closed.has(e.job_id) })) as EventPay[];
+      const paidBy = new Map<string, number>();
+      const pa = await supabase.rpc("company_paid_by_job", { _company: cid });
+      for (const r of pa.data ?? []) paidBy.set(r.job_id, Number(r.paid_amount));
+      return (data ?? []).map((e) => ({ ...e, to_pay_amount: Number(e.to_pay_amount), closed: closed.has(e.job_id), paid_amount: paidBy.get(e.job_id) ?? 0 })) as EventPay[];
     },
   });
   const groups = useMemo(() => groupEvents(overview.data ?? []), [overview.data]);
@@ -166,11 +169,11 @@ function Payments() {
               <div>
                 <button type="button" onClick={() => setShowDone(!showDone)} aria-expanded={showDone}
                   className="flex items-center gap-1.5 text-sm font-bold text-success">
-                  <CheckCircle2 className="size-4" /> Concluídos ({groups.concluido.length})
+                  <CheckCircle2 className="size-4" /> Concluídos ({groups.concluido.length}) · {brl(groups.concluido.reduce((t, e) => t + Number(e.paid_amount ?? 0), 0))} pagos
                   <ChevronDown className={cn("size-4 transition", showDone && "rotate-180")} />
                 </button>
                 {(showDone || groups.concluido.some((e) => e.job_id === jobId)) && (
-                  <div className="mt-2"><EventGroup title="" tone="concluido" list={groups.concluido} jobId={jobId} onPick={choose} /></div>
+                  <div className="mt-2"><DoneList list={groups.concluido} jobId={jobId} onPick={choose} /></div>
                 )}
               </div>
             )}
@@ -508,5 +511,66 @@ function EventGroup({ title, tone, list, jobId, onPick, empty }: { title: string
         </div>
       )}
     </section>
+  );
+}
+
+/** Finished events: one line each, by month with the month's totals; search by name; older months folded. */
+function DoneList({ list, jobId, onPick }: { list: EventPay[]; jobId: string | null; onPick: (id: string) => void }) {
+  const [q, setQ] = useState("");
+  const months = doneByMonth(list.filter((e) => matchesEvent(e, q)));
+  const [open, setOpen] = useState<string[]>(() => {
+    const first = doneByMonth(list)[0]?.key;
+    const current = list.find((e) => e.job_id === jobId);
+    return [first, current ? doneByMonth([current])[0]?.key : undefined].filter(Boolean) as string[];
+  });
+  return (
+    <div className="space-y-3">
+      {list.length > 6 && (
+        <div className="relative max-w-sm">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar evento" className="pl-9" />
+        </div>
+      )}
+      {!months.length && <p className="text-sm text-muted-foreground">Nenhum evento com esse nome.</p>}
+      {months.map((m) => {
+        const isOpen = !!q.trim() || open.includes(m.key);
+        return (
+          <section key={m.key} className="overflow-hidden rounded-2xl border bg-card shadow-card">
+            <button type="button" aria-expanded={isOpen} onClick={() => setOpen((o) => (o.includes(m.key) ? o.filter((k) => k !== m.key) : [...o, m.key]))}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+              <span className="min-w-0">
+                <span className="block font-bold">{m.label}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {m.events.length} {m.events.length === 1 ? "evento" : "eventos"} · {m.people} {m.people === 1 ? "pessoa paga" : "pessoas pagas"} · <span className="font-semibold text-success">{brl(m.amount)} pagos</span>
+                </span>
+              </span>
+              <ChevronDown className={cn("size-4 shrink-0 transition", isOpen && "rotate-180")} />
+            </button>
+            {isOpen && (
+              <ul className="divide-y border-t">
+                {m.events.map((e) => {
+                  const early = endedEarly(e);
+                  return (
+                    <li key={e.job_id}>
+                      <button type="button" onClick={() => onPick(e.job_id)} aria-pressed={jobId === e.job_id}
+                        className={cn("flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm", jobId === e.job_id ? "bg-primary-soft" : "hover:bg-muted/50")}>
+                        {early ? <XCircle className="size-4 shrink-0 text-muted-foreground" /> : <CheckCircle2 className="size-4 shrink-0 text-success" />}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold">{e.title}</span>
+                          <span className="block text-xs text-muted-foreground">
+                            {fmtDate(e.starts_at)} · {early ? "Encerrado antes da data" : e.paid ? `${e.paid} ${e.paid === 1 ? "pessoa" : "pessoas"}` : "Ninguém para pagar"}
+                          </span>
+                        </span>
+                        {!early && Number(e.paid_amount) > 0 && <span className="shrink-0 font-bold tabular-nums">{brl(Number(e.paid_amount))}</span>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </div>
   );
 }

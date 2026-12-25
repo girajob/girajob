@@ -5,6 +5,8 @@ export type EventPay = {
   hired: number; entered: number; paid: number; to_pay: number; to_pay_amount: number; open_disputes: number; deposit_open: boolean;
   /** The job was closed (Encerrar, cancelled or 3 h after the end): with nothing open it is done, whatever its date. */
   closed?: boolean;
+  /** Paid so far in this event (daily pay + bonuses), from company_paid_by_job (0264). */
+  paid_amount?: number;
 };
 export type PayGroup = "pendente" | "proximo" | "concluido";
 
@@ -25,8 +27,38 @@ export function payLine(e: EventPay, group: PayGroup) {
     return parts.join(" · ");
   }
   if (group === "proximo") return e.entered ? `${e.entered} já entraram` : `${e.hired} contratados`;
+  if (endedEarly(e)) return "Encerrado antes da data · ninguém para pagar";
   return e.paid ? `${e.paid} ${e.paid === 1 ? "pago" : "pagos"} · tudo certo` : "Ninguém para pagar";
 }
+
+/** Closed before it happened (Encerrar or cancelled): not "concluído com tudo pago". */
+export function endedEarly(e: Pick<EventPay, "closed" | "starts_at" | "entered">, now = new Date()) {
+  return !!e.closed && new Date(e.starts_at).getTime() > now.getTime() && !e.entered;
+}
+
+const TZ = "America/Sao_Paulo";
+const monthKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: TZ }).slice(0, 7);
+const monthName = (iso: string) => {
+  const m = new Date(iso).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: TZ });
+  return m[0]!.toUpperCase() + m.slice(1);
+};
+
+/** Finished events by month (newest first) with the month's totals: events, people paid, amount paid. */
+export function doneByMonth(list: EventPay[]) {
+  const out: { key: string; label: string; events: EventPay[]; people: number; amount: number }[] = [];
+  for (const e of [...list].sort((a, b) => b.starts_at.localeCompare(a.starts_at))) {
+    const key = monthKey(e.starts_at);
+    let g = out.find((x) => x.key === key);
+    if (!g) { g = { key, label: monthName(e.starts_at), events: [], people: 0, amount: 0 }; out.push(g); }
+    g.events.push(e);
+    g.people += e.paid;
+    g.amount += Number(e.paid_amount ?? 0);
+  }
+  return out;
+}
+
+const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export const matchesEvent = (e: Pick<EventPay, "title">, q: string) => !q.trim() || fold(e.title).includes(fold(q.trim()));
 
 /** Groups in display order; pending events by date (oldest debt first), the others newest first. */
 export function groupEvents(list: EventPay[], now = new Date()) {

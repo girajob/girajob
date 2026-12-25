@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstEvent, groupEvents, payGroup, payLine, type EventPay } from "./payment-overview";
+import { doneByMonth, endedEarly, firstEvent, groupEvents, matchesEvent, payGroup, payLine, type EventPay } from "./payment-overview";
 
 const now = new Date("2026-12-10T15:00:00Z");
 const ev = (o: Partial<EventPay>): EventPay => ({
@@ -42,5 +42,27 @@ describe("vaga encerrada", () => {
     expect(payGroup(e, now)).toBe("proximo");
     expect(payGroup({ ...e, closed: true }, now)).toBe("concluido");
     expect(payGroup({ ...e, closed: true, to_pay: 1 }, now)).toBe("pendente");
+  });
+});
+
+describe("finished events list (0264)", () => {
+  it("groups by month with totals", () => {
+    const g = doneByMonth([
+      ev({ job_id: "a", starts_at: "2026-12-21T21:00:00Z", paid: 2, paid_amount: 500 }),
+      ev({ job_id: "b", starts_at: "2026-11-30T21:00:00Z", paid: 1, paid_amount: 150 }),
+      ev({ job_id: "c", starts_at: "2026-12-05T21:00:00Z", paid: 1, paid_amount: 250 }),
+    ]);
+    expect(g.map((m) => [m.label, m.events.map((e) => e.job_id), m.people, m.amount])).toEqual([
+      ["Dezembro de 2026", ["a", "c"], 3, 750], ["Novembro de 2026", ["b"], 1, 150],
+    ]);
+  });
+  it("marks a job closed before its date", () => {
+    expect(endedEarly(ev({ closed: true, starts_at: "2026-12-31T21:00:00Z", entered: 0 }), now)).toBe(true);
+    expect(payLine(ev({ closed: true, starts_at: "2099-12-31T21:00:00Z", entered: 0, paid: 0 }), "concluido")).toMatch(/^Encerrado antes da data/);
+    expect(endedEarly(ev({ closed: true }), now)).toBe(false);
+  });
+  it("searches ignoring accents", () => {
+    expect(matchesEvent({ title: "TESTE LOCALIZAÇÃO" }, "localizacao")).toBe(true);
+    expect(matchesEvent({ title: "Telefone" }, "show")).toBe(false);
   });
 });
