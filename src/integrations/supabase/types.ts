@@ -16,23 +16,50 @@ export type Database = {
     Tables: {
       account_deletions: {
         Row: {
+          applications: number | null
           auth_removed_at: string | null
+          city: string | null
+          hires: number | null
+          kind: string | null
+          profile_status: string | null
           reason: string | null
+          reason_code: string | null
           requested_at: string
+          signed_up_at: string | null
+          state: string | null
           user_id: string
+          worked: number | null
         }
         ComputedFields: never
         Insert: {
+          applications?: number | null
           auth_removed_at?: string | null
+          city?: string | null
+          hires?: number | null
+          kind?: string | null
+          profile_status?: string | null
           reason?: string | null
+          reason_code?: string | null
           requested_at?: string
+          signed_up_at?: string | null
+          state?: string | null
           user_id: string
+          worked?: number | null
         }
         Update: {
+          applications?: number | null
           auth_removed_at?: string | null
+          city?: string | null
+          hires?: number | null
+          kind?: string | null
+          profile_status?: string | null
           reason?: string | null
+          reason_code?: string | null
           requested_at?: string
+          signed_up_at?: string | null
+          state?: string | null
           user_id?: string
+          worked?: number | null
         }
         Relationships: []
       }
@@ -5191,6 +5218,10 @@ export type Database = {
         Returns: string
       }
       add_to_waitlist: { Args: { _application: string }; Returns: string }
+      admin_account_deletions: {
+        Args: { _from: string; _to?: string }
+        Returns: Json
+      }
       admin_account_switch_check: { Args: { _user: string }; Returns: Json }
       admin_auto_approval_setting: {
         Args: Record<PropertyKey, never>
@@ -6497,7 +6528,10 @@ export type Database = {
       decline_presence: { Args: { _booking: string }; Returns: undefined }
       decline_waitlist_call: { Args: { _waitlist: string }; Returns: undefined }
       delete_event_revenue: { Args: { _id: string }; Returns: undefined }
-      delete_my_account: { Args: { _reason: string }; Returns: string }
+      delete_my_account: {
+        Args: { _reason?: string; _reason_code?: string }
+        Returns: string
+      }
       delete_my_face: { Args: Record<PropertyKey, never>; Returns: undefined }
       deliver_kit: { Args: { _booking: string; _items: Json }; Returns: number }
       deposit_mark_received_internal: {
@@ -6754,6 +6788,13 @@ export type Database = {
       }
       job_face_enabled: { Args: { _job: string }; Returns: boolean }
       job_fee_waived: { Args: { _job: string }; Returns: boolean }
+      job_hired_contacts: {
+        Args: { _job: string }
+        Returns: {
+          booking_id: string
+          phone: string
+        }[]
+      }
       job_is_multiday: { Args: { _job: string }; Returns: boolean }
       job_kit: {
         Args: { _job: string }

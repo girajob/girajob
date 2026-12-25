@@ -1835,6 +1835,13 @@
       "when": 1798111975823,
       "tag": "0261_telefone_contratados",
       "breakpoints": true
+    },
+    {
+      "idx": 262,
+      "version": "7",
+      "when": 1798220520749,
+      "tag": "0262_aplicar_0261_telefone_contratados",
+      "breakpoints": true
     }
   ]
 }
