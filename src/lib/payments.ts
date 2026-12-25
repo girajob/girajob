@@ -20,15 +20,22 @@ export const isNoPay = (r: Pick<PayRow, "no_pay">) => !!r.no_pay;
 /** Never entered and no payment line yet (a no-show): not owed unless the company chooses to pay ("Sem entrada"). */
 export const isNoEntryUnpaid = (r: Pick<PayRow, "entry_at" | "payment_id" | "status">) => !r.entry_at && !r.payment_id && r.status !== "paid";
 
-export function payTotals(rows: PayRow[]) {
-  rows = rows.filter((r) => !isNoPay(r) && !isNoEntryUnpaid(r));
+/**
+ * Still working (0263): entered, no exit and the event has not ended. No payment line yet: it is created
+ * when the exit is registered or when the event ends, so whoever leaves on an emergency is never "a pagar".
+ */
+export const isWorking = (r: Pick<PayRow, "entry_at" | "exit_at" | "payment_id" | "status">, ended: boolean) =>
+  !ended && !!r.entry_at && !r.exit_at && !r.payment_id && r.status !== "paid";
+
+export function payTotals(rows: PayRow[], ended = true) {
+  rows = rows.filter((r) => !isNoPay(r) && !isNoEntryUnpaid(r) && !isWorking(r, ended));
   const total = rows.reduce((s, r) => s + Number(r.gross), 0);
   const paid = rows.filter(isPaid).reduce((s, r) => s + Number(r.gross), 0);
   return { total, paid, due: total - paid };
 }
 
-export function matchesPayFilter(r: PayRow, filter: PayFilter) {
-  if (filter === "a_pagar") return !isPaid(r) && !isNoPay(r) && !isNoEntryUnpaid(r);
+export function matchesPayFilter(r: PayRow, filter: PayFilter, ended = true) {
+  if (filter === "a_pagar") return !isPaid(r) && !isNoPay(r) && !isNoEntryUnpaid(r) && !isWorking(r, ended);
   if (filter === "pagos") return isPaid(r);
   if (filter === "sem_entrada") return !r.entry_at;
   return true;

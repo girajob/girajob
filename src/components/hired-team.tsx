@@ -4,7 +4,6 @@ import { MessageCircle, Phone, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMediaUrl } from "@/lib/media";
-import { fmtDate } from "@/lib/format";
 import { HIRED_STAGES, pendency, type PipelineRow, type Tone } from "@/lib/pipeline";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { ExitDialog } from "@/components/early-exit";
@@ -120,45 +119,62 @@ function PersonDialog({ jobId, row, canAct, phone, exitNote, onClose }: { jobId:
     ["Desistiu em cima da hora", d.late_cancels, d.late_cancels > 0],
   ] : [];
   if (exiting && row.booking_id) return <ExitDialog bookingId={row.booking_id} name={row.full_name ?? "Profissional"} jobId={jobId} alreadyOut={row.stage === "saiu"} onClose={onClose} />;
+  const since = d?.first_event ? new Date(d.first_event).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : null;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-h-[90dvh] max-w-sm overflow-y-auto">
         <DialogHeader className="items-center text-center">
-          <PersonPhoto path={row.avatar_url} name={row.full_name} className="size-40 text-4xl" />
-          <DialogTitle className="mt-2">{row.full_name ?? "Profissional"}</DialogTitle>
-          <DialogDescription>{row.role_label ?? "Profissional"} · <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-bold", TONE[p.tone])}>{p.text}</span></DialogDescription>
+          <PersonPhoto path={row.avatar_url} name={row.full_name} className="size-28 text-3xl" />
+          <DialogTitle className="mt-1 text-xl">{row.full_name ?? "Profissional"}</DialogTitle>
+          <DialogDescription className="flex flex-wrap items-center justify-center gap-1.5">
+            <span>{row.role_label ?? "Profissional"}</span>
+            <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-bold", TONE[p.tone])}>{p.text}</span>
+          </DialogDescription>
         </DialogHeader>
+
         {tel && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border p-3">
-            <span className="flex items-center gap-1.5 font-bold tabular-nums"><Phone className="size-4" /> {tel.text}</span>
-            <span className="flex gap-1.5">
-              <Button asChild size="sm" variant="outline"><a href={tel.tel}><Phone /> Ligar</a></Button>
-              <Button asChild size="sm" variant="outline"><a href={tel.whatsapp} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a></Button>
-            </span>
+          <div className="space-y-2 rounded-2xl border bg-card p-3">
+            <p className="flex items-center justify-center gap-1.5 whitespace-nowrap font-display text-lg font-extrabold tabular-nums"><Phone className="size-4 text-muted-foreground" /> {tel.text}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button asChild variant="outline"><a href={tel.tel}><Phone /> Ligar</a></Button>
+              <Button asChild variant="outline"><a href={tel.whatsapp} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a></Button>
+            </div>
           </div>
         )}
+
         {h.isLoading ? <p className="text-center text-sm text-muted-foreground">Carregando o histórico…</p> : !d ? null : (
-          <div className="space-y-2">
-            <p className="flex items-center justify-center gap-1 text-sm font-semibold">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-bold">Histórico na GiraJob</p>
               <RatingBadgeView b={badges.data?.get(row.professional_id)} />
-            </p>
-            <dl className="grid grid-cols-2 gap-2">
+            </div>
+            <dl className="grid grid-cols-4 divide-x rounded-2xl border bg-card py-2.5">
               {stats.map(([label, value, bad]) => (
-                <div key={label} className={cn("rounded-xl p-2 text-center", bad ? "bg-destructive/10 text-destructive" : "bg-muted")}>
-                  <dt className="text-[11px] font-semibold">{label}</dt>
-                  <dd className="text-xl font-extrabold tabular-nums">{value}</dd>
+                <div key={label} className="flex flex-col items-center px-1 text-center">
+                  <dd className={cn("font-display text-2xl font-extrabold leading-none tabular-nums", bad && "text-destructive")}>{value}</dd>
+                  <dt className="mt-1 text-[10px] font-semibold leading-tight text-muted-foreground">{STAT_SHORT[label] ?? label}</dt>
                 </div>
               ))}
             </dl>
-            {d.first_event && <p className="text-center text-xs text-muted-foreground">Trabalha pela GiraJob desde {fmtDate(d.first_event)}.</p>}
+            {since && <p className="text-center text-xs text-muted-foreground">Na GiraJob desde {since}</p>}
           </div>
         )}
-        {exitNote && <p className="rounded-xl bg-muted p-2 text-center text-sm">Motivo da saída: {exitNote}</p>}
+
+        {exitNote && <p className="rounded-xl bg-muted p-3 text-sm"><span className="font-semibold">Motivo da saída:</span> {exitNote}</p>}
         {canAct && inside && row.booking_id && (
-          <Button variant="ghost" className="text-destructive" onClick={() => setExiting(true)}>{row.stage === "entrou" ? "Saída antes do fim" : "Mudar como foi a saída"}</Button>
+          <Button variant="outline" className="w-full border-destructive/40 text-destructive hover:bg-destructive/10" onClick={() => setExiting(true)}>
+            {row.stage === "entrou" ? "Registrar saída antes do fim" : "Mudar como foi a saída"}
+          </Button>
         )}
-        <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Phone className="size-3.5" /> Telefone e CPF ficam na lista de presença.</p>
+        {!tel && <p className="text-center text-xs text-muted-foreground">O telefone aparece para quem tem a permissão “Ver equipe e listas”.</p>}
       </DialogContent>
     </Dialog>
   );
 }
+
+const STAT_SHORT: Record<string, string> = {
+  "Eventos trabalhados": "Eventos",
+  "Faltas": "Faltas",
+  "Chegou atrasado": "Atrasos",
+  "Desistiu em cima da hora": "Desistências em cima da hora",
+};
