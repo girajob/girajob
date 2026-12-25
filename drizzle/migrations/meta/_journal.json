@@ -1863,6 +1863,13 @@
       "when": 1798229226609,
       "tag": "0265_0265_aplicar_0264_pagos_por_evento",
       "breakpoints": true
+    },
+    {
+      "idx": 266,
+      "version": "7",
+      "when": 1798229227609,
+      "tag": "0266_acesso_por_evento",
+      "breakpoints": true
     }
   ]
 }
