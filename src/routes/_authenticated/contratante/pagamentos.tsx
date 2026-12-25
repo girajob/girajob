@@ -188,33 +188,46 @@ function Payments() {
               {data.charge && <ChargeCard charge={data.charge} people={rows.length} gross={totals.total} />}
               <CommissionsSummary jobId={jobId} />
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border bg-card p-4 shadow-card">
-                  <div className="text-sm text-muted-foreground">Total da equipe</div>
-                  <div className="font-display text-2xl font-extrabold">{money(totals.total)}</div>
+              <section className="overflow-hidden rounded-3xl bg-sidebar text-sidebar-foreground shadow-card" aria-label="Resumo dos pagamentos">
+                <div className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] sm:items-center">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-sidebar-foreground/80">
+                      <Wallet className="size-4" /> Falta pagar
+                    </div>
+                    <div className="mt-1 font-display text-3xl font-extrabold text-cta sm:text-4xl">{money(totals.due)}</div>
+                    <p className="mt-1 text-xs text-sidebar-foreground/70">
+                      {totals.due > 0 ? "Valor pendente para a equipe deste evento." : "Tudo pago para a equipe deste evento."}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-2xl bg-sidebar-accent p-3">
+                      <div className="text-xs text-sidebar-foreground/70">Total da equipe</div>
+                      <div className="mt-1 font-display text-lg font-extrabold">{money(totals.total)}</div>
+                    </div>
+                    <div className="rounded-2xl bg-sidebar-accent p-3">
+                      <div className="flex items-center gap-1.5 text-xs text-sidebar-foreground/70"><span className="size-1.5 rounded-full bg-success" />Já pago</div>
+                      <div className="mt-1 font-display text-lg font-extrabold">{money(totals.paid)}</div>
+                    </div>
+                  </div>
                 </div>
-                <div className="rounded-2xl bg-success-soft p-4 text-success">
-                  <div className="text-sm">Já pago</div>
-                  <div className="font-display text-2xl font-extrabold">{money(totals.paid)}</div>
-                </div>
-                <div className="rounded-2xl bg-cta-soft p-4 text-cta-ink">
-                  <div className="text-sm">Falta pagar</div>
-                  <div className="font-display text-2xl font-extrabold">{money(totals.due)}</div>
-                </div>
-              </div>
+              </section>
               {working > 0 && (
                 <p className="rounded-xl bg-primary-soft/60 px-4 py-3 text-sm text-primary">
                   {working === 1 ? "1 pessoa ainda está trabalhando" : `${working} pessoas ainda estão trabalhando`}: entram no pagamento quando a saída for registrada ou quando o evento terminar.
                 </p>
               )}
 
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar">
-                {FILTERS.map(([key, label]) => (
-                  <button key={key} type="button" onClick={() => setFilter(key)} aria-pressed={filter === key}
-                    className={cn("rounded-full border px-4 py-1.5 text-sm font-semibold transition", filter === key ? "border-foreground bg-foreground text-background" : "bg-card")}>
-                    {label}
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Filtrar pagamentos">
+                {FILTERS.map(([key, label]) => {
+                  const count = rows.filter((r) => matchesPayFilter(r, key, ended)).length;
+                  return (
+                    <button key={key} type="button" onClick={() => setFilter(key)} aria-pressed={filter === key}
+                      className={cn("flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold transition", filter === key ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-muted/60")}>
+                      <span>{label}</span>
+                      <span className={cn("rounded-md px-1.5 py-0.5 text-xs tabular-nums", filter === key ? "bg-background/15 text-background" : "bg-muted text-muted-foreground")}>{count}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {!shown.length ? (
@@ -317,72 +330,77 @@ function PersonRow({ row: r, direct, picked, working, onToggle, onMark, onUndo, 
   const type = PIX_TYPE_LABEL[r.pix_key_type ?? ""];
   const code = r.pix_key ? pixCopyPaste({ key: r.pix_key, keyType: r.pix_key_type, name: r.name, city: r.city, amount: Number(r.gross) }) : null;
   return (
-    <li className={cn("rounded-2xl border-2 bg-card p-4 shadow-card", picked && !paid ? "border-primary" : "border-border")}>
-      <div className="flex flex-wrap items-center gap-3">
-        {direct && !paid && !noEntry && !working && (
-          <input type="checkbox" checked={picked} onChange={onToggle} aria-label={`Selecionar ${r.name}`} className="size-5 shrink-0 accent-primary" />
-        )}
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary" aria-hidden>{initials(r.name)}</span>
-        <div className="min-w-0 flex-1">
-          <div className="break-words font-bold leading-tight">{r.name}</div>
-          <div className="text-sm text-muted-foreground">
-            {r.role_label ? `${r.role_label} · ` : ""}
+    <li className={cn("overflow-hidden rounded-3xl border bg-card shadow-card transition", picked && !paid ? "border-primary" : "border-border")}>
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start gap-3">
+          {direct && !paid && !noEntry && !working && (
+            <input type="checkbox" checked={picked} onChange={onToggle} aria-label={`Selecionar ${r.name}`} className="mt-3 size-5 shrink-0 accent-primary" />
+          )}
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary" aria-hidden>{initials(r.name)}</span>
+          <div className="min-w-0 flex-1">
+            <div className="break-words font-display text-base font-extrabold leading-tight">{r.name}</div>
+            {r.role_label && <div className="mt-0.5 text-sm text-muted-foreground">{r.role_label}</div>}
+          </div>
+          <span className="shrink-0 text-right">
+            <span className={cn("block font-display text-xl font-extrabold", noPay && "text-muted-foreground line-through")}>{money(Number(r.gross))}</span>
+            {r.bonus > 0 && <span className="block max-w-32 text-xs text-muted-foreground">diária {money(r.daily)} + bônus {money(r.bonus)}</span>}
+          </span>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+          <span className="text-sm text-muted-foreground">
             {r.entry_at ? (
-              <span className="whitespace-nowrap">{fmtTime(r.entry_at)}{r.exit_at ? ` às ${fmtTime(r.exit_at)}` : " · sem saída registrada"}{hours ? ` · ${hours}` : ""}</span>
+              <span>{fmtTime(r.entry_at)}{r.exit_at ? ` às ${fmtTime(r.exit_at)}` : " · sem saída registrada"}{hours ? ` · ${hours}` : ""}</span>
             ) : (
               <span className="font-semibold text-destructive">Sem entrada registrada</span>
             )}
-          </div>
-        </div>
-        <div className="flex w-full items-center justify-between gap-3 border-t border-border/60 pt-3 sm:w-auto sm:border-0 sm:pt-0">
-          <span className="text-left sm:text-right">
-            <span className={cn("block font-display text-xl font-extrabold", noPay && "text-muted-foreground line-through")}>{money(Number(r.gross))}</span>
-            {r.bonus > 0 && <span className="block text-xs text-muted-foreground">diária {money(r.daily)} + bônus {money(r.bonus)}</span>}
           </span>
           {noPay ? (
-            <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">{EXIT_LABEL[r.exit_outcome ?? ""] ?? "Sem pagamento"}</span>
+            <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">{EXIT_LABEL[r.exit_outcome ?? ""] ?? "Sem pagamento"}</span>
           ) : paid ? (
-            <span className="rounded-md bg-success-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-success">
+            <span className="rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-success">
               {r.paid_method === "girajob" ? "Pago pela GiraJob" : `Pago · ${METHOD_LABEL[r.paid_method ?? ""] ?? "Outro"}`}{r.paid_at ? ` · ${paidStamp(r.paid_at)}` : ""}
             </span>
           ) : noEntry ? (
-            <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">Não entrou</span>
+            <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">Não entrou</span>
           ) : working ? (
-            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">Trabalhando</span>
+            <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-primary">Trabalhando</span>
           ) : direct ? (
-            <span className="rounded-md bg-cta-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-cta-ink">A pagar</span>
+            <span className="rounded-full bg-cta-soft px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-cta-ink">A pagar</span>
           ) : (
-            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">A GiraJob vai pagar</span>
+            <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-primary">A GiraJob vai pagar</span>
           )}
         </div>
-      </div>
 
-      {working ? (
-        <p className="mt-3 rounded-lg bg-primary-soft/60 px-3 py-2 text-sm text-primary">Em andamento: o pagamento fica pronto quando a saída for registrada ou quando o evento terminar.</p>
-      ) : noPay ? (
-        <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">Saiu antes do fim sem pagamento: não entra no total nem na lista de Pix.{r.exit_note ? ` Motivo: ${r.exit_note}` : ""}</p>
-      ) : <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        {r.pix_key ? (
-          <>
-            <span className="text-muted-foreground">{direct ? `Pix${type ? ` (${type})` : ""}:` : "Chave cadastrada:"}</span>
-            <code className="max-w-full truncate rounded-md bg-muted px-2 py-0.5">{r.pix_key}</code>
-            {direct && !paid && (
-              <>
-                <Button size="sm" variant="outline" onClick={() => copy(r.pix_key!, "Chave copiada")}>Copiar chave</Button>
-                {code && <Button size="sm" variant="outline" onClick={() => copy(code, `Código Pix de ${money(Number(r.gross))} copiado. Cole no app do seu banco.`)}>Pix copia e cola</Button>}
-              </>
-            )}
-          </>
+        {working ? (
+          <p className="mt-4 rounded-2xl bg-primary-soft/60 px-3 py-2 text-sm text-primary">Em andamento: o pagamento fica pronto quando a saída for registrada ou quando o evento terminar.</p>
+        ) : noPay ? (
+          <p className="mt-4 rounded-2xl bg-muted px-3 py-2 text-sm text-muted-foreground">Saiu antes do fim sem pagamento: não entra no total nem na lista de Pix.{r.exit_note ? ` Motivo: ${r.exit_note}` : ""}</p>
         ) : (
-          <span className="text-muted-foreground">
-            {direct ? "Ainda não cadastrou a chave Pix. Pague em dinheiro ou peça para cadastrar." : "Ainda não cadastrou a chave Pix."}
-          </span>
+          <div className="mt-4 space-y-3">
+            {r.pix_key ? (
+              <div className="rounded-2xl bg-muted/60 p-3">
+                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{direct ? `Pix${type ? ` (${type})` : ""}` : "Chave cadastrada"}</div>
+                <code className="mt-1 block break-all text-sm font-semibold">{r.pix_key}</code>
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+                {direct ? "Ainda não cadastrou a chave Pix. Pague em dinheiro ou peça para cadastrar." : "Ainda não cadastrou a chave Pix."}
+              </p>
+            )}
+            {direct && !paid && (
+              <div className="grid gap-2 sm:flex sm:flex-wrap">
+                {r.pix_key && <Button variant="outline" className="w-full sm:w-auto" onClick={() => copy(r.pix_key!, "Chave copiada")}><Copy /> Copiar chave</Button>}
+                {direct && !paid && code && <Button variant="outline" className="w-full sm:w-auto" onClick={() => copy(code, `Código Pix de ${money(Number(r.gross))} copiado. Cole no app do seu banco.`)}><QrCode /> Pix copia e cola</Button>}
+                <Button variant="cta" className="w-full sm:ml-auto sm:w-auto" onClick={onMark}>{noEntry ? "Pagar mesmo assim" : "Marcar como pago"}</Button>
+              </div>
+            )}
+            {direct && paid && r.can_undo && <div className="flex justify-end"><Button size="sm" variant="ghost" onClick={onUndo}>Desfazer</Button></div>}
+          </div>
         )}
-        {direct && !paid && <Button size="sm" variant="secondary" className="ml-auto" onClick={onMark}>{noEntry ? "Pagar mesmo assim" : "Marcar como pago"}</Button>}
-        {direct && paid && r.can_undo && <Button size="sm" variant="ghost" className="ml-auto" onClick={onUndo}>Desfazer</Button>}
-      </div>}
+      </div>
       {(r.dispute || r.not_received_at) && (
-        <div className={cn("mt-3 flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold", r.dispute === "resolvida" ? "bg-success-soft text-success" : "bg-destructive-soft text-destructive")}>
+        <div className={cn("mx-4 mb-4 flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold sm:mx-5 sm:mb-5", r.dispute === "resolvida" ? "bg-success-soft text-success" : "bg-destructive-soft text-destructive")}>
           <span className="min-w-0 flex-1">
             {r.dispute === "resolvida" ? "Conversa sobre o pagamento encerrada"
               : r.dispute === "respondida" ? `Você respondeu. Aguardando ${r.name.split(" ")[0]} confirmar.`
