@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, PageHeader, Spinner } from "@/components/gj";
 import { errMsg, fmtDate, fmtTime } from "@/lib/format";
+import { maskPhone } from "@/lib/masks";
 import { useMe } from "@/lib/session";
 import { inviteLink, PERMS, PRESETS, presetOf, profileLabel, whatsappInvite, type Perm } from "@/lib/team-access";
 import { cn } from "@/lib/utils";
@@ -124,35 +125,41 @@ function TeamAccess() {
             <span className="min-w-0 flex-1"><strong className="block">{me?.profile?.full_name ?? "Você"} (você)</strong><span className="text-sm text-muted-foreground">Dono da empresa · vê e faz tudo</span></span>
             <span className="rounded-full bg-sidebar px-2.5 py-1 text-xs font-bold text-sidebar-foreground">DONO</span>
           </div>
-          {list.isLoading ? <Spinner /> : (list.data ?? []).map((m) => (
-            <article key={m.id} className={cn("space-y-3 rounded-2xl border-2 bg-card p-4", editing?.id === m.id ? "border-primary" : "border-transparent shadow-card")}>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="grid size-11 place-items-center rounded-full bg-primary-soft font-bold text-primary" aria-hidden="true">{m.name.trim()[0]?.toUpperCase()}</span>
-                <span className="min-w-0 flex-1"><strong className="block">{m.name}</strong><span className="text-sm text-muted-foreground">{m.contact ?? "sem contato"}</span></span>
-                <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-bold text-cta-ink">{profileLabel(m.perms)}</span>
-                {scopes.data?.get(m.id)?.categories?.length ? <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">Área: {scopes.data.get(m.id)!.categories!.map(catName).join(", ")}</span> : null}
-                {scopes.data?.get(m.id)?.jobs?.length ? (
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", scopes.data.get(m.id)!.until && new Date(scopes.data.get(m.id)!.until!) < new Date() ? "bg-muted text-muted-foreground" : "bg-primary-soft text-primary")}>
-                    {(scopes.data.get(m.id)!.titles ?? []).join(", ") || `${scopes.data.get(m.id)!.jobs!.length} evento(s)`}
-                    {scopes.data.get(m.id)!.until ? (new Date(scopes.data.get(m.id)!.until!) < new Date() ? " · acesso encerrado" : ` · até ${fmtDate(scopes.data.get(m.id)!.until!)}`) : ""}
+          {list.isLoading ? <Spinner /> : (list.data ?? []).map((m) => {
+            const sc = scopes.data?.get(m.id);
+            const ended = !!sc?.until && new Date(sc.until) < new Date();
+            const can = PERMS.filter((p) => m.perms.includes(p.id)).map((p) => p.label);
+            return (
+              <article key={m.id} className={cn("space-y-3 rounded-2xl border-2 bg-card p-4", editing?.id === m.id ? "border-primary" : "border-transparent shadow-card")}>
+                <div className="flex items-start gap-3">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft font-bold text-primary" aria-hidden="true">{m.name.trim()[0]?.toUpperCase()}</span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block break-words leading-tight">{m.name}</strong>
+                    <span className="block text-sm text-muted-foreground">{m.contact ? (/^\d{10,13}$/.test(m.contact.replace(/\D/g, "")) && !m.contact.includes("@") ? maskPhone(m.contact.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "")) : m.contact) : "sem contato"}</span>
                   </span>
-                ) : null}
-                <Button size="sm" variant="outline" onClick={() => edit(m)}>Editar</Button>
-                <Button size="sm" variant="ghost" className="text-destructive" onClick={() => void remove(m)}>Tirar acesso</Button>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {PERMS.map((p) => {
-                  const on = m.perms.includes(p.id);
-                  return <span key={p.id} className={cn("rounded-lg px-2 py-0.5 text-xs font-semibold", on ? "bg-primary-soft text-primary" : "bg-muted text-muted-foreground line-through")}>{on ? "✓" : "–"} {p.label}</span>;
-                })}
-              </div>
-              <p className={cn("text-sm", m.status === "ativo" ? "text-success" : "text-cta-ink")}>
-                {m.status === "ativo"
-                  ? `Ativo desde ${fmtDate(m.accepted_at!)}${m.entries ? ` · ${m.entries} ${m.entries === 1 ? "entrada confirmada" : "entradas confirmadas"}, a última em ${fmtDate(m.last_entry_at!)} às ${fmtTime(m.last_entry_at!)}` : ""}`
-                  : <>Convite enviado · ainda não entrou. <button type="button" className="font-semibold underline" onClick={() => void renew(m)}>Gerar novo link</button></>}
-              </p>
-            </article>
-          ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-bold text-cta-ink">{profileLabel(m.perms)}</span>
+                  {sc?.categories?.length ? <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">Área: {sc.categories.map(catName).join(", ")}</span> : null}
+                  {sc?.jobs?.length ? (
+                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", ended ? "bg-muted text-muted-foreground" : "bg-primary-soft text-primary")}>
+                      {(sc.titles ?? []).join(", ") || `${sc.jobs.length} evento(s)`}{sc.until ? (ended ? " · acesso encerrado" : ` · até ${fmtDate(sc.until)}`) : ""}
+                    </span>
+                  ) : <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground">Todos os eventos</span>}
+                </div>
+                <p className="text-sm"><span className="text-muted-foreground">Pode: </span><span className="font-semibold">{can.length ? can.join(" · ") : "nada liberado"}</span></p>
+                <p className={cn("text-xs", m.status === "ativo" ? "text-success" : "text-cta-ink")}>
+                  {m.status === "ativo"
+                    ? `Ativo desde ${fmtDate(m.accepted_at!)}${m.entries ? ` · ${m.entries} ${m.entries === 1 ? "entrada confirmada" : "entradas confirmadas"}, a última em ${fmtDate(m.last_entry_at!)} às ${fmtTime(m.last_entry_at!)}` : ""}`
+                    : <>Convite enviado · ainda não entrou. <button type="button" className="font-semibold underline" onClick={() => void renew(m)}>Gerar novo link</button></>}
+                </p>
+                <div className="flex gap-2 border-t pt-3">
+                  <Button size="sm" variant="outline" className="flex-1" onClick={() => edit(m)}>Editar</Button>
+                  <Button size="sm" variant="ghost" className="flex-1 text-destructive" onClick={() => void remove(m)}>Tirar acesso</Button>
+                </div>
+              </article>
+            );
+          })}
           {!list.isLoading && !(list.data ?? []).length && <p className="text-sm text-muted-foreground">Ninguém da sua equipe tem acesso ainda. Comece por quem fica na portaria.</p>}
         </section>
 
