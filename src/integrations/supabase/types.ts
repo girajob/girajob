@@ -6431,10 +6431,6 @@ export type Database = {
         }[]
       }
       company_packages_status: { Args: { _company: string }; Returns: Json }
-      company_paid_by_job: {
-        Args: { _company: string }
-        Returns: { job_id: string; paid_amount: number; paid_people: number; status: string }[]
-      }
       company_payment_overview: {
         Args: { _company: string }
         Returns: {
