@@ -1,4 +1,5 @@
 import { KitDialog, useJobKitBoard } from "@/components/job-kit";
+import { phoneLinks } from "@/lib/phone-link";
 import { exitPending, flowSteps, nextAction, NEXT_LABEL, type RegisterState } from "@/lib/gate-flow";
 import { TeamMessageButton } from "@/components/team-message";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -8,7 +9,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Package, Printer, ScanFace, ScanLine, X, Calculator, MoreVertical } from "lucide-react";
+import { ArrowLeft, Check, KeyRound, LogOut as Exit, Phone, Package, Printer, ScanFace, ScanLine, X, Calculator, MoreVertical, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ExitDialog } from "@/components/early-exit";
 import { useJobTraining } from "@/components/team-training";
@@ -282,6 +283,11 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
           {r.role_label ?? "Equipe"}{!r.checked_in_at && !r.arrived_at ? ` · chegar até ${fmtTime(r.starts_at)}` : ""}
           {r.checked_in_at && r.validated_by_name ? ` · por ${r.validated_by_name.split(" ")[0]}` : ""}
         </div>
+        {phoneLinks(r.phone) && (
+          <a href={phoneLinks(r.phone)!.tel} className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-primary">
+            <Phone className="size-3.5" /> {phoneLinks(r.phone)!.text}
+          </a>
+        )}
         <ol aria-label="Etapas" className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] font-semibold">
           {steps.map((x, i) => (
             <li key={x.key} className="flex items-center gap-1">
@@ -308,7 +314,8 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
             <Button size="icon" variant="ghost" className="shrink-0" aria-label={`Mais ações para ${r.name}`}><MoreVertical /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {r.phone && <DropdownMenuItem asChild><a href={`tel:${r.phone}`}><Phone /> Ligar</a></DropdownMenuItem>}
+            {phoneLinks(r.phone) && <DropdownMenuItem asChild><a href={phoneLinks(r.phone)!.tel}><Phone /> Ligar</a></DropdownMenuItem>}
+            {phoneLinks(r.phone) && <DropdownMenuItem asChild><a href={phoneLinks(r.phone)!.whatsapp} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a></DropdownMenuItem>}
             {canGate && !r.checked_in_at && next !== "entrada" && <DropdownMenuItem onSelect={onManual}>Entrada manual</DropdownMenuItem>}
             {canGate && kit?.length && (r.checked_in_at || r.arrived_at) ? <DropdownMenuItem onSelect={onKit}><Package /> Kit</DropdownMenuItem> : null}
             {canGate && register && r.checked_in_at ? <DropdownMenuItem onSelect={onCash}><Calculator /> {register === "none" ? "Fechar caixa" : "Ver caixa"}</DropdownMenuItem> : null}
