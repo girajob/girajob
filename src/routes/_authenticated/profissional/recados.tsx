@@ -26,9 +26,9 @@ function Recados() {
   const rows = q.data ?? [];
   return (
     <div className="space-y-4">
-      <PageHeader title="Recados" subtitle="Mensagens das empresas que contrataram você. Seu telefone não é mostrado para elas." />
+      <PageHeader title="Recados" subtitle="Mensagens das empresas durante os seus eventos. Ficam aqui até 24 h depois do fim do evento. Seu telefone não é mostrado para elas." />
       {q.isLoading ? <Spinner /> : !rows.length ? (
-        <EmptyState icon={MessageSquare} title="Nenhum recado ainda" text="Quando uma empresa mandar um recado sobre um evento, ele aparece aqui e no seu celular." />
+        <EmptyState icon={MessageSquare} title="Nenhum recado agora" text="Quando uma empresa mandar um recado sobre um evento, ele aparece aqui e no seu celular, e fica até 24 h depois do fim do evento." />
       ) : (
         <ul className="space-y-2">
           {rows.map((r) => (
@@ -42,7 +42,7 @@ function Recados() {
                     {r.company_name} · {fmtDate(r.created_at)} {fmtTime(r.created_at)}
                   </span>
                   <span className="block truncate font-semibold">{r.place ? `Vá até: ${r.place} · ` : ""}{r.body}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{r.job_title}{r.response ? ` · Você respondeu: ${RESPONSE_LABEL[r.response as RecadoResponse] ?? "respondeu"}` : ""}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{r.job_title}{r.response ? ` · Você respondeu: ${r.response === "texto" && r.response_note ? `“${r.response_note}”` : RESPONSE_LABEL[r.response as RecadoResponse] ?? "respondeu"}` : ""}</span>
                 </span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>

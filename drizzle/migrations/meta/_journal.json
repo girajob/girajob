@@ -1877,6 +1877,13 @@
       "when": 1798232381280,
       "tag": "0267_aplicar_0266_acesso_por_evento",
       "breakpoints": true
+    },
+    {
+      "idx": 268,
+      "version": "7",
+      "when": 1798232382280,
+      "tag": "0268_recados_somem",
+      "breakpoints": true
     }
   ]
 }
