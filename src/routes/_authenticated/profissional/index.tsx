@@ -1,4 +1,5 @@
 import { bookingDone } from "@/lib/hired";
+import { SeasonBanner, SeasonHeroDecor, SeasonHeroTag } from "@/components/seasonal";
 import { Mascot } from "@/components/mascot";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -63,27 +64,30 @@ function ProHome() {
       <HowItWorksCard audience="pro" />
       <InstallAppCard audience="pro" />
       <section className="animate-rise relative overflow-hidden rounded-3xl bg-hero p-6 text-primary-foreground">
+        <SeasonHeroDecor />
         <Mascot entrance="inicio" className="absolute right-3 top-3 w-24 sm:right-5 sm:w-32" />
-        <p className="pr-28 text-sm opacity-80 sm:pr-36">Olá, {p?.full_name?.split(" ")[0] ?? "profissional"} 👋</p>
-        <h1 className="mt-1 pr-28 text-3xl font-extrabold sm:pr-36">Bora girar uma renda hoje?</h1>
+        <p className="relative pr-28 text-sm opacity-80 sm:pr-36">Olá, {p?.full_name?.split(" ")[0] ?? "profissional"} 👋</p>
+        <h1 className="relative mt-1 pr-28 text-3xl font-extrabold sm:pr-36">Bora girar uma renda hoje?</h1>
+        <SeasonHeroTag />
         {p && p.status !== "approved" && (
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-card/15 px-3 py-1 text-xs font-bold">
+          <p className="relative mt-3 inline-flex items-center gap-2 rounded-full bg-card/15 px-3 py-1 text-xs font-bold">
             <Hourglass className="size-3.5" /> {PROFILE_STATUS_LABEL[p.status]}
           </p>
         )}
         {p?.status === "rejected" && (
-          <Link to="/profissional/cadastro" className="mt-3 block rounded-2xl bg-card p-3 text-sm text-card-foreground">
+          <Link to="/profissional/cadastro" className="relative mt-3 block rounded-2xl bg-card p-3 text-sm text-card-foreground">
             <strong>Seu cadastro não foi aprovado.</strong> Veja o motivo no aviso que você recebeu, corrija os dados e envie de novo. <span className="font-bold text-primary">Corrigir cadastro →</span>
           </Link>
         )}
         {next && (
-          <Link to="/profissional/agenda" className="mt-5 block rounded-2xl bg-card p-4 text-card-foreground">
+          <Link to="/profissional/agenda" className="relative mt-5 block rounded-2xl bg-card p-4 text-card-foreground">
             <span className="flex items-center gap-2 text-xs font-bold text-cta-ink"><CalendarCheck className="size-4" /> Próximo trabalho</span>
             <span className="mt-1 block font-bold">{next.jobs?.title}</span>
             <span className="text-sm text-muted-foreground">{fmtShift(next.starts_at, next.ends_at)}</span>
           </Link>
         )}
       </section>
+      <SeasonBanner audience="pro" />
       <ProInvites />
       <CpfCard onlyWhenMissing />
       <EnableNoticesCard />

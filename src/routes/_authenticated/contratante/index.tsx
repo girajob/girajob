@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SeasonBanner } from "@/components/seasonal";
 import { useQuery } from "@tanstack/react-query";
 import { Briefcase, CalendarDays, CheckCircle2, Eye, MousePointerClick, Target, UserCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ function Dashboard() {
     <div className="space-y-8">
       <PageHeader title={me?.company?.name ?? "Painel"} subtitle="Resumo das suas vagas"
         action={canEdit ? <Button asChild variant="cta"><Link to="/contratante/vagas/nova">Publicar vaga</Link></Button> : undefined} />
+      <SeasonBanner audience="company" />
       {cid && <FirstEventGuide companyId={cid} />}
       <EnableNoticesCard />
       <HowItWorksCard audience="company" />
