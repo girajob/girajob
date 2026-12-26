@@ -11,7 +11,17 @@ import { clearSellerInvite, saveSellerInvite, termsText } from "@/lib/seller";
 
 export const Route = createFileRoute("/convite-vendedor/$token")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Convite para vendedor — GiraJob" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [
+      { title: "Convite para vendedor — GiraJob" },
+      { name: "robots", content: "noindex" },
+      { name: "description", content: "Indique bares, restaurantes e produtoras e ganhe comissão." },
+      { property: "og:title", content: "Convite para ser vendedor GiraJob" },
+      { property: "og:description", content: "Indique bares, restaurantes e produtoras e ganhe comissão." },
+      { property: "og:image", content: "https://girajob.com.br/og-vendedor.png" },
+      { name: "twitter:image", content: "https://girajob.com.br/og-vendedor.png" },
+    ],
+  }),
   component: SellerInvite,
 });
 
