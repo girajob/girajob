@@ -1,9 +1,10 @@
 // Company team access and the gate (portaria): pure helpers (tested).
 
-export type Perm = "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "caixa" | "mensagens";
+export type Perm = "portaria" | "listas" | "vagas" | "financeiro" | "ocorrencias" | "caixa" | "mensagens" | "saida";
 
 export const PERMS: { id: Perm; label: string; what: string; soon?: boolean }[] = [
-  { id: "portaria", label: "Check-in e portaria", what: "Ler QR ou código, conferir a foto, entrada e saída, imprimir a lista" },
+  { id: "portaria", label: "Check-in e portaria", what: "Ler QR, código ou rosto, conferir a foto e registrar a entrada; imprimir a lista" },
+  { id: "saida", label: "Registrar saída", what: "Na portaria, registrar a saída lendo o QR, o código ou o rosto da pessoa (ou sem leitura, com motivo) e a saída antes do fim" },
   { id: "listas", label: "Ver equipe e listas", what: "Contratados de cada evento, funções e telefones" },
   { id: "vagas", label: "Criar e editar vagas", what: "Publicar, contratar e chamar reserva" },
   { id: "financeiro", label: "Financeiro", what: "Diárias, pagamentos, bônus e vendas do evento" },
@@ -13,9 +14,11 @@ export const PERMS: { id: Perm; label: string; what: string; soon?: boolean }[] 
 ];
 
 export const PRESETS: { id: string; label: string; hint: string; perms: Perm[] }[] = [
-  { id: "portaria", label: "Portaria", hint: "Check-in", perms: ["portaria"] },
-  { id: "portaria_caixa", label: "Portaria e caixa", hint: "Check-in e fechamento de caixa", perms: ["portaria", "caixa"] },
-  { id: "gerente", label: "Gerente", hint: "Tudo, menos financeiro", perms: ["portaria", "listas", "vagas", "ocorrencias"] },
+  { id: "portaria", label: "Portaria", hint: "Entrada e saída", perms: ["portaria", "saida"] },
+  { id: "entrada", label: "Só entrada", hint: "Check-in, sem saída", perms: ["portaria"] },
+  { id: "saida", label: "Só saída", hint: "Registrar a saída", perms: ["saida"] },
+  { id: "portaria_caixa", label: "Portaria e caixa", hint: "Entrada, saída e fechamento de caixa", perms: ["portaria", "saida", "caixa"] },
+  { id: "gerente", label: "Gerente", hint: "Tudo, menos financeiro", perms: ["portaria", "saida", "listas", "vagas", "ocorrencias"] },
   { id: "financeiro", label: "Financeiro", hint: "Pagamentos e listas", perms: ["listas", "financeiro"] },
 ];
 

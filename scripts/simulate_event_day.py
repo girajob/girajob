@@ -69,7 +69,7 @@ for k, v in W.items():
     sql("insert into public.professional_categories_map(professional_id, category_id) values (%s,%s) on conflict do nothing", (v, CAT))
 sql("insert into public.companies(id, owner_id, name, approval, publish_trusted, city, state) values (%s,%s,'Bar BH','aprovada',true,'Belo Horizonte','MG')", (C, OWNER))
 sql("insert into public.companies(id, owner_id, name, approval, publish_trusted, city, state) values (%s,%s,'Bar Novo','aprovada',false,'Belo Horizonte','MG')", (C2, OWNER2))
-sql("insert into public.company_members(company_id,user_id,name,perms,status,created_by) values (%s,%s,'Portaria João','{portaria}','ativo',%s)", (C, GATE, OWNER))
+sql("insert into public.company_members(company_id,user_id,name,perms,status,created_by) values (%s,%s,'Portaria João','{portaria,saida}','ativo',%s)", (C, GATE, OWNER))
 sql("set session_replication_role = origin")
 plan = sql("select id from public.plans where kind='cortesia' limit 1")
 for comp in (C, C2):

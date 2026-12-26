@@ -52,7 +52,7 @@ type JobStatus = Database["public"]["Enums"]["job_status"];
 
 function ManageJob() {
   const { data: me } = useMe();
-  const canVagas = useCan("vagas"), canEdit = useCan("editar_vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas"), canMsg = useCan("mensagens");
+  const canVagas = useCan("vagas"), canEdit = useCan("editar_vagas"), canMoney = useCan("financeiro"), canGate = useCan("portaria"), canLists = useCan("listas"), canMsg = useCan("mensagens"), canExit = useCan("saida");
   const { id } = Route.useParams();
   const qc = useQueryClient();
   const job = useQuery(jobQuery(id));
@@ -225,7 +225,7 @@ function ManageJob() {
       {j.status !== "draft" && canVagas && <JobTimeConflicts jobId={id} />}
       {j.status !== "draft" && <JobTimeHistory jobId={id} />}
       {j.status !== "draft" && (canVagas || canGate) && <SubstituteCalls jobId={id} canClose={canVagas} />}
-      {j.status !== "draft" && <HiredTeam jobId={id} canAct={canVagas || canGate} canLists={canLists} />}
+      {j.status !== "draft" && <HiredTeam jobId={id} canAct={canExit} canLists={canLists} />}
       {j.status !== "draft" && hired > 0 && (canMsg || canVagas || canGate) && (
         <section id="recados" className="space-y-3">
           <JobMessagesTitle />

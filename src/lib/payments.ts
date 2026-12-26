@@ -6,6 +6,8 @@ export type PayRow = {
   pix_key: string | null; pix_key_type: string | null; city: string | null;
   /** Left before the end without pay (0126): kept as history, never to pay. */
   no_pay?: boolean | null; exit_outcome?: string | null; exit_note?: string | null;
+  /** 0270: not payable yet because the exit is missing (by the company's rule); auto_exit = exit put by the system. */
+  exit_pending?: boolean | null; auto_exit?: boolean | null;
 };
 export type PayBoard = { payer: "company" | "girajob"; fee_total: number; rows: PayRow[] };
 export type PayFilter = "todos" | "a_pagar" | "pagos" | "sem_entrada";
@@ -24,8 +26,10 @@ export const isNoEntryUnpaid = (r: Pick<PayRow, "entry_at" | "payment_id" | "sta
  * Still working (0263): entered, no exit and the event has not ended. No payment line yet: it is created
  * when the exit is registered or when the event ends, so whoever leaves on an emergency is never "a pagar".
  */
-export const isWorking = (r: Pick<PayRow, "entry_at" | "exit_at" | "payment_id" | "status">, ended: boolean) =>
-  !ended && !!r.entry_at && !r.exit_at && !r.payment_id && r.status !== "paid";
+export const isWorking = (r: Pick<PayRow, "entry_at" | "exit_at" | "payment_id" | "status" | "exit_pending">, ended: boolean) =>
+  r.exit_pending != null
+    ? !!r.exit_pending && !r.payment_id && r.status !== "paid"
+    : !ended && !!r.entry_at && !r.exit_at && !r.payment_id && r.status !== "paid";
 
 export function payTotals(rows: PayRow[], ended = true) {
   rows = rows.filter((r) => !isNoPay(r) && !isNoEntryUnpaid(r) && !isWorking(r, ended));
