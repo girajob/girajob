@@ -59,7 +59,7 @@ function ProHome() {
   const next = bookings.data?.find((b) => b.status === "confirmed" && !bookingDone(b));
   return (
     <div className="space-y-8">
-      <RecadosLink />
+      <RecadosLink only="urgent" />
       <ProOpenFees />
       <HowItWorksCard audience="pro" />
       <InstallAppCard audience="pro" />
@@ -87,6 +87,7 @@ function ProHome() {
           </Link>
         )}
       </section>
+      <RecadosLink only="normal" />
       <SeasonBanner audience="pro" />
       <ProInvites />
       <CpfCard onlyWhenMissing />

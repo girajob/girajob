@@ -47,3 +47,19 @@ export function recadoCounts(rows: RecadoRow[]) {
     cant: rows.filter((r) => r.response === "nao_consigo").length,
   };
 }
+
+/**
+ * The Recados shortcut on Início and Agenda shows only when it matters: a recado not read yet, or while the worker
+ * has a hired event going on (from 3 h before the start to 24 h after the end). The history stays in Perfil › Recados.
+ */
+export function recadosLinkVisible(
+  unread: number,
+  bookings: { status: string; starts_at: string; ends_at: string }[],
+  now = new Date(),
+) {
+  if (unread > 0) return true;
+  const t = now.getTime();
+  return bookings.some((b) => (b.status === "confirmed" || b.status === "completed")
+    && t >= new Date(b.starts_at).getTime() - 3 * 3_600_000
+    && t <= new Date(b.ends_at).getTime() + 24 * 3_600_000);
+}
