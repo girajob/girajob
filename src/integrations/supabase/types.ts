@@ -866,7 +866,6 @@ export type Database = {
           logo_url: string | null
           name: string
           owner_id: string | null
-          pay_requires_exit: boolean
           phone: string | null
           postal_code: string | null
           publish_trusted: boolean
@@ -894,7 +893,6 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name: string
-          pay_requires_exit?: boolean
           owner_id?: string | null
           phone?: string | null
           postal_code?: string | null
@@ -922,7 +920,6 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name?: string
-          pay_requires_exit?: boolean
           owner_id?: string | null
           phone?: string | null
           postal_code?: string | null
@@ -7625,9 +7622,6 @@ export type Database = {
           validated_by_name: string
         }[]
       }
-      portaria_check_out: { Args: { _booking: string; _method: string }; Returns: undefined }
-      confirm_exit: { Args: { _booking: string; _reason?: string }; Returns: undefined }
-      set_company_pay_requires_exit: { Args: { _company: string; _on: boolean }; Returns: undefined }
       portaria_check_in: {
         Args: { _booking: string; _method: string; _proof: string }
         Returns: string
