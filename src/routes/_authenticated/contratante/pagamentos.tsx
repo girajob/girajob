@@ -1,4 +1,5 @@
 import { MascotPose } from "@/components/mascot-pose";
+import { useCan } from "@/lib/session";
 import { EXIT_LABEL } from "@/lib/early-exit";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -213,7 +214,7 @@ function Payments() {
               </section>
               {working > 0 && (
                 <p className="rounded-xl bg-primary-soft/60 px-4 py-3 text-sm text-primary">
-                  {working === 1 ? "1 pessoa ainda está trabalhando" : `${working} pessoas ainda estão trabalhando`}: entram no pagamento quando a saída for registrada ou quando o evento terminar.
+                  {working === 1 ? "1 pessoa ainda está trabalhando" : `${working} pessoas ainda estão trabalhando`}: entram no pagamento quando a saída for registrada{rows.some((x) => x.exit_pending != null && x.exit_pending) ? "" : " ou quando o evento terminar"}.
                 </p>
               )}
 
@@ -364,7 +365,7 @@ function PersonRow({ row: r, direct, picked, working, onToggle, onMark, onUndo, 
           ) : noEntry ? (
             <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-muted-foreground">Não entrou</span>
           ) : working ? (
-            <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-primary">Trabalhando</span>
+            <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-primary">{r.exit_at || r.exit_pending ? "Aguardando saída" : "Trabalhando"}</span>
           ) : direct ? (
             <span className="rounded-full bg-cta-soft px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-cta-ink">A pagar</span>
           ) : (
@@ -373,7 +374,12 @@ function PersonRow({ row: r, direct, picked, working, onToggle, onMark, onUndo, 
         </div>
 
         {working ? (
-          <p className="mt-4 rounded-2xl bg-primary-soft/60 px-3 py-2 text-sm text-primary">Em andamento: o pagamento fica pronto quando a saída for registrada ou quando o evento terminar.</p>
+          <div className="mt-4 space-y-2 rounded-2xl bg-primary-soft/60 px-3 py-2 text-sm text-primary">
+            <p>{r.exit_pending && r.exit_at
+              ? r.auto_exit ? "Saída automática do sistema: confirme a saída para liberar o pagamento." : "Falta confirmar a saída: o pagamento é liberado depois da saída."
+              : "Em andamento: o pagamento fica pronto quando a saída for registrada" + (r.exit_pending ? "." : " ou quando o evento terminar.")}</p>
+            {r.exit_pending && r.exit_at && <ConfirmExitButton bookingId={r.booking_id} auto={!!r.auto_exit} />}
+          </div>
         ) : noPay ? (
           <p className="mt-4 rounded-2xl bg-muted px-3 py-2 text-sm text-muted-foreground">Saiu antes do fim sem pagamento: não entra no total nem na lista de Pix.{r.exit_note ? ` Motivo: ${r.exit_note}` : ""}</p>
         ) : (
@@ -591,4 +597,31 @@ function DoneList({ list, jobId, onPick }: { list: EventPay[]; jobId: string | n
       })}
     </div>
   );
+}
+
+/** Company rule "pagamento só depois da saída": confirm the system's exit or register it now (with reason). */
+function ConfirmExitButton({ bookingId, auto }: { bookingId: string; auto: boolean }) {
+  const qc = useQueryClient();
+  const canExit = useCan("saida");
+  const [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState("");
+  const [asking, setAsking] = useState(false);
+  if (!canExit) return <p className="text-xs">Quem tem “Registrar saída” confirma a saída.</p>;
+  async function go() {
+    setBusy(true);
+    const { error } = await supabase.rpc("confirm_exit", { _booking: bookingId, ...(reason.trim() ? { _reason: reason.trim() } : {}) });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success("Saída confirmada: o pagamento foi liberado");
+    setAsking(false);
+    void qc.invalidateQueries({ queryKey: ["payment-board"] });
+    void qc.invalidateQueries({ queryKey: ["payment-overview"] });
+  }
+  if (auto) return <Button size="sm" variant="outline" disabled={busy} onClick={() => void go()}>Confirmar saída</Button>;
+  return asking ? (
+    <div className="flex gap-2">
+      <Input value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="Motivo (ex.: saiu no fim, sem leitura)" className="h-9 bg-card" />
+      <Button size="sm" disabled={busy || reason.trim().length < 5} onClick={() => void go()}>Registrar</Button>
+    </div>
+  ) : <Button size="sm" variant="outline" onClick={() => setAsking(true)}>Registrar saída sem leitura</Button>;
 }

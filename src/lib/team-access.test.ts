@@ -3,7 +3,9 @@ import { presetOf, profileLabel, readGateInput, whatsappInvite } from "./team-ac
 
 describe("team access", () => {
   it("recognises presets in any order", () => {
-    expect(presetOf(["portaria"])).toBe("portaria");
+    expect(presetOf(["saida", "portaria"])).toBe("portaria");
+    expect(presetOf(["portaria"])).toBe("entrada");
+    expect(presetOf(["saida"])).toBe("saida");
     expect(presetOf(["financeiro", "listas"])).toBe("financeiro");
     expect(profileLabel(["portaria", "listas"])).toBe("Personalizado");
   });

@@ -73,3 +73,11 @@ describe("isWorking (0263)", () => {
     expect(isWorking({ ...base, payment_id: "p" }, false)).toBe(false);
   });
 });
+
+describe("exit_pending (0270)", () => {
+  const base = { entry_at: "2026-12-25T17:32:00Z", exit_at: null, payment_id: null, status: "pending" };
+  it("follows the server when it says the exit is missing", () => {
+    expect(isWorking({ ...base, exit_pending: true }, true)).toBe(true);
+    expect(isWorking({ ...base, exit_pending: false }, false)).toBe(false);
+  });
+});

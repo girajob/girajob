@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { maskCep, maskPhone, onlyDigits } from "@/lib/masks";
 import { isValidCpf } from "@/lib/cpf";
 import { DocumentField } from "@/components/document-field";
 import { errMsg } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/contratante/empresa")({
   head: () => ({ meta: [{ title: "Minha empresa — GiraJob" }] }),
@@ -129,6 +130,7 @@ function Company() {
         <Field label="Sobre"><Textarea value={f.description} onChange={set("description")} maxLength={1000} /></Field>
         <Button variant="cta" disabled={busy || looking}>{busy ? "Salvando…" : looking ? "Consultando…" : "Salvar"}</Button>
       </form>
+      {me.company && <PayRuleBlock companyId={me.company.id} />}
       {me.company && <div className="mt-6"><NoticeSettings audience="company" /></div>}
     </div>
   );
@@ -188,6 +190,50 @@ function LogoBlock({ company, userId }: { company: { id: string; name: string; l
           </Button>
           {company.logo_url && <Button type="button" variant="ghost" disabled={busy} onClick={remove}>Remover</Button>}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** When the payment line appears: at the end of the event (default) or only after the exit is registered (0270). */
+function PayRuleBlock({ companyId }: { companyId: string }) {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ["pay-requires-exit", companyId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("companies").select("pay_requires_exit").eq("id", companyId).maybeSingle();
+      if (error) throw error;
+      return !!data?.pay_requires_exit;
+    },
+  });
+  const [busy, setBusy] = useState(false);
+  async function set(on: boolean) {
+    setBusy(true);
+    const { error } = await supabase.rpc("set_company_pay_requires_exit", { _company: companyId, _on: on });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success(on ? "Pagamento só depois da saída registrada" : "Pagamento liberado no fim do evento");
+    void qc.invalidateQueries({ queryKey: ["pay-requires-exit", companyId] });
+  }
+  const on = q.data ?? false;
+  const options = [
+    { v: false, t: "No fim do evento", d: "Quem entrou vai para a lista de pagamento quando a saída é registrada ou quando o evento termina, mesmo sem saída." },
+    { v: true, t: "Só depois da saída registrada", d: "A pessoa só vai para a lista de pagamento depois que a portaria registra a saída. Se ninguém registrar, a saída automática do sistema precisa ser confirmada em Pagamentos." },
+  ];
+  return (
+    <section className="mt-6 space-y-3 rounded-2xl border bg-card p-5 shadow-card">
+      <div>
+        <h2 className="font-bold">Quando liberar o pagamento</h2>
+        <p className="text-sm text-muted-foreground">Vale para todos os eventos da empresa. Quem saiu sem pagamento nunca entra na lista.</p>
+      </div>
+      <div className="grid gap-2">
+        {options.map((o) => (
+          <button key={String(o.v)} type="button" aria-pressed={on === o.v} disabled={busy || q.isLoading} onClick={() => on !== o.v && void set(o.v)}
+            className={cn("rounded-xl border-2 p-3 text-left", on === o.v ? "border-primary bg-primary-soft/50" : "border-border")}>
+            <span className="block font-bold">{o.t}</span>
+            <span className="block text-sm text-muted-foreground">{o.d}</span>
+          </button>
+        ))}
       </div>
     </section>
   );

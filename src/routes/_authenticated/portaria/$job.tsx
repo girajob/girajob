@@ -22,6 +22,7 @@ import { errMsg, fmtTime } from "@/lib/format";
 import { useMediaUrl } from "@/lib/media";
 import { GATE_STATUS, readGateInput } from "@/lib/team-access";
 import { cn } from "@/lib/utils";
+import { useCan } from "@/lib/session";
 import { readFaces, useCamera } from "@/lib/face";
 import { faceProblem } from "@/lib/face-rules";
 
@@ -80,7 +81,8 @@ function Gate() {
   const [kitFor, setKitFor] = useState<Row | null>(null);
   const register = useJobRegister(job);
   const [cashFor, setCashFor] = useState<Row | null>(null);
-  const [exitFor, setExitFor] = useState<{ row: Row; pending: ("caixa" | "kit")[] } | null>(null);
+  const [exitFor, setExitFor] = useState<{ row: Row; pending: ("caixa" | "kit")[]; how: { method?: string; reason?: string } } | null>(null);
+  const [exitAsk, setExitAsk] = useState<Row | null>(null);
   /** null = this person does not close a register here (or this user cannot); "none" = not closed today yet. */
   const registerStatus = (booking: string): RegisterState => {
     const reg = register.data;
@@ -109,6 +111,7 @@ function Gate() {
   });
   const methods = ev?.methods ?? [];
   const canGate = ev?.can_gate ?? false;
+  const canExit = useCan("saida");
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["portaria-board", job] }); void qc.invalidateQueries({ queryKey: ["portaria-events"] }); };
 
   // The green screen goes away by itself so the next person can come.
@@ -147,11 +150,25 @@ function Gate() {
     toast.warning("Entrada não liberada. O dono da empresa foi avisado.");
     setFound(null);
   }
-  async function checkOut(r: Row) {
-    const { error } = await supabase.rpc("manual_check_out", { _booking: r.booking_id, _reason: "Saída registrada na portaria" });
+  /** Exit after the person was identified (QR, code or face), or without reading with a written reason. */
+  async function checkOut(r: Row, how: { method?: string; reason?: string }) {
+    const { error } = how.method
+      ? await supabase.rpc("portaria_check_out", { _booking: r.booking_id, _method: how.method })
+      : await supabase.rpc("manual_check_out", { _booking: r.booking_id, _reason: `Saída sem leitura: ${how.reason ?? ""}` });
     if (error) { toast.error(errMsg(error)); return; }
     toast.success(`Saída de ${r.name.split(" ")[0]} registrada`);
     refresh();
+  }
+  /** Before letting someone go: close the register / take the kit back first. */
+  function startExit(r: Row, how: { method?: string; reason?: string }) {
+    const pend = exitPending(kitBoard.data?.get(r.booking_id), registerStatus(r.booking_id));
+    if (pend.length) setExitFor({ row: r, pending: pend, how }); else void checkOut(r, how);
+  }
+  function exitFound() {
+    if (!found) return;
+    const r = (board.data ?? []).find((x) => x.booking_id === found.booking_id);
+    setFound(null);
+    if (r) startExit(r, { method: found.method });
   }
 
   if (board.isLoading || events.isLoading) return <Spinner />;
@@ -198,8 +215,9 @@ function Gate() {
         <Count n={late} label="atrasados" tone="text-destructive" />
       </div>
 
-      {canGate && (
+      {(canGate || canExit) && (
         <section className="space-y-2 rounded-2xl border bg-card p-3 shadow-card">
+          {!canGate && <p className="text-sm font-semibold">Para registrar a saída, identifique a pessoa:</p>}
           {methods.includes("rosto") && (
             <div>
               <Button size="lg" className="h-14 w-full text-base" onClick={() => setFaceScan(true)}><ScanFace /> Reconhecer rosto</Button>
@@ -230,7 +248,7 @@ function Gate() {
       </div>
 
       <ul className="divide-y rounded-2xl border bg-card">
-        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} onManual={() => setManual(r)} onOut={() => { const pend = exitPending(kitBoard.data?.get(r.booking_id), registerStatus(r.booking_id)); if (pend.length) setExitFor({ row: r, pending: pend }); else void checkOut(r); }} onEarly={() => setLeaving(r)} training={training.data?.find((t) => t.booking_id === r.booking_id)} kit={kitBoard.data?.get(r.booking_id)} onKit={() => setKitFor(r)} register={registerStatus(r.booking_id)} onCash={() => setCashFor(r)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
+        {list.map((r) => <PersonRow key={r.booking_id} r={r} canGate={canGate} canExit={canExit} onManual={() => setManual(r)} onOut={() => setExitAsk(r)} onEarly={() => setLeaving(r)} training={training.data?.find((t) => t.booking_id === r.booking_id)} kit={kitBoard.data?.get(r.booking_id)} onKit={() => setKitFor(r)} register={registerStatus(r.booking_id)} onCash={() => setCashFor(r)} leaveNote={leaveRequests.data?.has(r.booking_id) ? leaveRequests.data.get(r.booking_id) ?? "" : null} />)}
         {!list.length && <li className="p-4 text-sm text-muted-foreground">Ninguém neste filtro.</li>}
       </ul>
 
@@ -238,7 +256,10 @@ function Gate() {
 
       {faceScan && <FaceScanner job={job} onClose={() => setFaceScan(false)} onFound={(f) => { setFaceScan(false); setFound(f); }} />}
       {scan && <Scanner onClose={() => setScan(false)} onRead={(v) => { setScan(false); void identify(v); }} />}
-      {found && <ConfirmPerson found={found} busy={busy} onYes={() => void confirmEntry()} onNo={() => void refuse()} onClose={() => setFound(null)} />}
+      {found && <ConfirmPerson found={found} busy={busy} canEntry={canGate} canExit={canExit} onYes={() => void confirmEntry()} onExit={exitFound} onNo={() => void refuse()} onClose={() => setFound(null)} />}
+      {exitAsk && <ExitHow row={exitAsk} methods={methods} onClose={() => setExitAsk(null)}
+        onScan={() => { setExitAsk(null); setScan(true); }} onFace={() => { setExitAsk(null); setFaceScan(true); }}
+        onNoRead={(reason) => { const r = exitAsk; setExitAsk(null); startExit(r, { reason }); }} />}
       {cashFor && register.data && (() => {
         const person = register.data.people.find((p) => p.booking_id === cashFor.booking_id);
         const change = (kitBoard.data?.get(cashFor.booking_id) ?? []).filter((l) => l.kind === "valor").reduce((s, l) => s + Number(l.amount ?? 0), 0);
@@ -246,7 +267,7 @@ function Gate() {
       })()}
       {exitFor && <ExitChecklist name={exitFor.row.name} pending={exitFor.pending} onClose={() => setExitFor(null)}
         onCash={() => { setCashFor(exitFor.row); setExitFor(null); }} onKit={() => { setKitFor(exitFor.row); setExitFor(null); }}
-        onExit={() => { void checkOut(exitFor.row); setExitFor(null); }} />}
+        onExit={() => { void checkOut(exitFor.row, exitFor.how); setExitFor(null); }} />}
       {kitFor && <KitDialog jobId={job} person={kitFor} lines={kitBoard.data?.get(kitFor.booking_id) ?? []} onClose={() => setKitFor(null)} />}
       {leaving && <ExitDialog bookingId={leaving.booking_id} name={leaving.name} jobId={job} onClose={() => { setLeaving(null); refresh(); void qc.invalidateQueries({ queryKey: ["job-leave-requests", job] }); }} />}
       {manual && <ManualEntry row={manual} onClose={() => setManual(null)} onDone={() => { setOk({ name: manual.name, at: new Date().toISOString() }); setManual(null); refresh(); }} />}
@@ -263,7 +284,7 @@ function Count({ n, label, tone }: { n: number; label: string; tone: string }) {
   );
 }
 
-function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, kit, onKit, register, onCash }: { r: Row; canGate: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined; kit?: KitLine[] | undefined; onKit: () => void; register: RegisterState; onCash: () => void }) {
+function PersonRow({ r, canGate, canExit, onManual, onOut, onEarly, leaveNote, training, kit, onKit, register, onCash }: { r: Row; canGate: boolean; canExit: boolean; onManual: () => void; onOut: () => void; onEarly: () => void; leaveNote: string | null; training?: (PersonTraining & { first_time: boolean }) | undefined; kit?: KitLine[] | undefined; onKit: () => void; register: RegisterState; onCash: () => void }) {
   const photo = useMediaUrl(r.avatar_url);
   const st = GATE_STATUS[r.status] ?? GATE_STATUS["falta"]!;
   const steps = flowSteps(r, kit, register);
@@ -303,12 +324,12 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
         )}
         {leaveNote !== null && inside && <div className="mt-1 text-xs font-bold text-destructive">Pediu para sair antes{leaveNote ? `: ${leaveNote}` : ""}</div>}
       </div>
-      {canGate && next && main && (
+      {(next === "saida" ? canExit : canGate) && next && main && (
         <Button size="sm" variant={next === "saida" ? "outline" : "default"} className="shrink-0" onClick={main} aria-label={`${NEXT_LABEL[next]}: ${r.name}`}>
           {next === "saida" ? <Exit /> : next === "entrada" ? null : <Package />} {NEXT_LABEL[next]}
         </Button>
       )}
-      {(canGate || r.phone) && (
+      {(canGate || canExit || r.phone) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="icon" variant="ghost" className="shrink-0" aria-label={`Mais ações para ${r.name}`}><MoreVertical /></Button>
@@ -317,13 +338,48 @@ function PersonRow({ r, canGate, onManual, onOut, onEarly, leaveNote, training, 
             {phoneLinks(r.phone) && <DropdownMenuItem asChild><a href={phoneLinks(r.phone)!.tel}><Phone /> Ligar</a></DropdownMenuItem>}
             {phoneLinks(r.phone) && <DropdownMenuItem asChild><a href={phoneLinks(r.phone)!.whatsapp} target="_blank" rel="noreferrer"><MessageCircle /> WhatsApp</a></DropdownMenuItem>}
             {canGate && !r.checked_in_at && next !== "entrada" && <DropdownMenuItem onSelect={onManual}>Entrada manual</DropdownMenuItem>}
-            {canGate && kit?.length && (r.checked_in_at || r.arrived_at) ? <DropdownMenuItem onSelect={onKit}><Package /> Kit</DropdownMenuItem> : null}
-            {canGate && register && r.checked_in_at ? <DropdownMenuItem onSelect={onCash}><Calculator /> {register === "none" ? "Fechar caixa" : "Ver caixa"}</DropdownMenuItem> : null}
-            {canGate && inside && <DropdownMenuItem onSelect={onEarly} className="text-destructive">Saída antes do fim</DropdownMenuItem>}
+            {(canGate || canExit) && kit?.length && (r.checked_in_at || r.arrived_at) ? <DropdownMenuItem onSelect={onKit}><Package /> Kit</DropdownMenuItem> : null}
+            {(canGate || canExit) && register && r.checked_in_at ? <DropdownMenuItem onSelect={onCash}><Calculator /> {register === "none" ? "Fechar caixa" : "Ver caixa"}</DropdownMenuItem> : null}
+            {canExit && inside && <DropdownMenuItem onSelect={onEarly} className="text-destructive">Saída antes do fim</DropdownMenuItem>}
           </DropdownMenuContent>
         </DropdownMenu>
       )}
     </li>
+  );
+}
+
+/** "Saída" on a row: identify the person (QR, face or code at the top) or, as an exception, without reading with a reason. */
+function ExitHow({ row, methods, onClose, onScan, onFace, onNoRead }: { row: Row; methods: string[]; onClose: () => void; onScan: () => void; onFace: () => void; onNoRead: (reason: string) => void }) {
+  const [noRead, setNoRead] = useState(false);
+  const [reason, setReason] = useState("");
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Saída de {row.name.split(" ")[0]}</DialogTitle>
+          <DialogDescription>A saída é registrada identificando a pessoa, como na entrada.</DialogDescription>
+        </DialogHeader>
+        {!noRead ? (
+          <div className="space-y-2">
+            {methods.includes("qr") && <Button className="h-12 w-full" onClick={onScan}><ScanLine /> Ler o QR da pessoa</Button>}
+            {methods.includes("rosto") && <Button className="h-12 w-full" variant="outline" onClick={onFace}><ScanFace /> Reconhecer o rosto</Button>}
+            {methods.includes("codigo") && <p className="text-center text-xs text-muted-foreground">Ou digite o código de 6 números da pessoa no topo da tela.</p>}
+            <button type="button" className="w-full pt-2 text-center text-sm font-semibold text-muted-foreground underline" onClick={() => setNoRead(true)}>Não dá para ler (celular descarregado, sem internet…)</button>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <label className="block space-y-1 text-sm font-semibold">Por que a saída vai sem leitura?
+              <Input autoFocus value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="Ex.: celular descarregado, conferi o documento" />
+            </label>
+            <p className="text-xs text-muted-foreground">Fica registrado como “Saída sem leitura” com o seu nome e o motivo.</p>
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setNoRead(false)}>Voltar</Button>
+              <Button disabled={reason.trim().length < 5} onClick={() => onNoRead(reason.trim())}><Exit /> Registrar saída sem leitura</Button>
+            </DialogFooter>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -485,8 +541,9 @@ function FaceScanner({ job, onFound, onClose }: { job: string; onFound: (f: Foun
   );
 }
 
-function ConfirmPerson({ found, busy, onYes, onNo, onClose }: { found: Found; busy: boolean; onYes: () => void; onNo: () => void; onClose: () => void }) {
+function ConfirmPerson({ found, busy, canEntry, canExit, onYes, onExit, onNo, onClose }: { found: Found; busy: boolean; canEntry: boolean; canExit: boolean; onYes: () => void; onExit: () => void; onNo: () => void; onClose: () => void }) {
   const photo = useMediaUrl(found.avatar_url);
+  const exiting = !!found.checked_in_at;
   return (
     <div className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-sidebar p-5 text-sidebar-foreground">
       <button type="button" onClick={onClose} aria-label="Fechar" className="ml-auto grid size-11 place-items-center rounded-xl hover:bg-sidebar-accent"><X className="size-6" /></button>
@@ -503,11 +560,17 @@ function ConfirmPerson({ found, busy, onYes, onNo, onClose }: { found: Found; bu
           <li className="flex gap-2"><Check className="size-4 text-[#2fd07a]" />{found.method === "qr" ? "QR válido para este evento" : found.method === "rosto" ? "Rosto reconhecido na equipe deste evento" : "Código válido para este evento"}</li>
           <li className="flex gap-2">{found.confirmed ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.confirmed ? "Confirmou presença" : "Ainda não confirmou presença"}</li>
           <li className="flex gap-2">{found.verified ? <Check className="size-4 text-[#2fd07a]" /> : <X className="size-4 text-[#ffb48a]" />}{found.verified ? "Documento conferido pela GiraJob" : "Documento ainda não conferido: peça o RG ou a CNH"}</li>
-          {found.checked_in_at && <li className="flex gap-2 font-bold text-[#ff8a96]"><X className="size-4" />Já entrou às {fmtTime(found.checked_in_at)}</li>}
+          {found.checked_in_at && <li className="flex gap-2 font-bold text-white"><Check className="size-4 text-[#2fd07a]" />Entrou às {fmtTime(found.checked_in_at)}</li>}
         </ul>
-        <p className="text-center text-lg font-bold text-white">A pessoa na sua frente é a da foto?</p>
+        <p className="text-center text-lg font-bold text-white">{exiting ? "Saída: a pessoa na sua frente é a da foto?" : "A pessoa na sua frente é a da foto?"}</p>
         <div className="mt-auto grid gap-2 pb-2">
-          <Button size="lg" disabled={busy || !!found.checked_in_at} onClick={onYes} className="h-14 bg-[#2fd07a] text-lg font-extrabold text-[#0b3d25] hover:bg-[#2fd07a]/90">Sim, confirmar entrada</Button>
+          {exiting ? (
+            canExit
+              ? <Button size="lg" disabled={busy} onClick={onExit} className="h-14 bg-[#f07a2e] text-lg font-extrabold text-white hover:bg-[#f07a2e]/90"><Exit /> Sim, confirmar saída</Button>
+              : <p className="rounded-xl bg-sidebar-accent p-3 text-center text-sm font-semibold">Já entrou. A saída é registrada por quem tem a permissão “Registrar saída”.</p>
+          ) : canEntry
+            ? <Button size="lg" disabled={busy} onClick={onYes} className="h-14 bg-[#2fd07a] text-lg font-extrabold text-[#0b3d25] hover:bg-[#2fd07a]/90">Sim, confirmar entrada</Button>
+            : <p className="rounded-xl bg-sidebar-accent p-3 text-center text-sm font-semibold">Esta pessoa ainda não entrou. A entrada é feita por quem tem “Check-in e portaria”.</p>}
           <Button size="lg" variant="outline" disabled={busy} onClick={onNo} className="h-12 border-2 border-[#ff8a96] bg-transparent font-bold text-[#ff8a96] hover:bg-[#ff8a96]/10">Não é a pessoa</Button>
           <p className="text-center text-xs opacity-70">"Não é a pessoa" não libera a entrada e avisa o dono da empresa.</p>
         </div>
