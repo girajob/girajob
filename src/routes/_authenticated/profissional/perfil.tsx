@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet, ShieldAlert, ScanLine , LifeBuoy, Sparkles, ScanFace } from "lucide-react";
+import { CalendarCheck, ChevronRight, LogOut, MapPin, Pencil, ShieldCheck, Wallet, ShieldAlert, ScanLine , LifeBuoy, Sparkles, ScanFace, MessageSquare } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,7 @@ function Profile() {
           { to: "/profissional/ganhos", icon: Wallet, label: "Meus ganhos", hint: "Horas, valores e pagamentos do mês" },
           ...(face.data ? [{ to: "/profissional/rosto", icon: ScanFace, label: "Entrada pelo rosto", hint: "Cadastre o rosto e entre sem mostrar o celular" }] : []),
           { to: "/profissional/disponibilidade", icon: CalendarCheck, label: "Minha disponibilidade", hint: "Dias livres e até onde você vai" },
+          { to: "/profissional/recados", icon: MessageSquare, label: "Recados", hint: "Mensagens das empresas nos seus eventos" },
           { to: "/profissional/ocorrencias", icon: ShieldAlert, label: "Ocorrências e elogios", hint: "O que foi registrado nos seus eventos" },
           { to: "/profissional/como-funciona", icon: Sparkles, label: "Como funciona", hint: "Da candidatura ao pagamento, passo a passo" },
           { to: "/profissional/ajuda", icon: LifeBuoy, label: "Fale com a GiraJob", hint: "Dúvidas, pagar pendência, ser vendedor" },
