@@ -50,7 +50,7 @@ export function recadoCounts(rows: RecadoRow[]) {
 
 /**
  * The Recados shortcut on Início and Agenda shows only when it matters: a recado not read yet, or while the worker
- * has a hired event going on (from 3 h before the start to 24 h after the end). The history stays in Perfil › Recados.
+ * has a hired event going on (from 3 h before the start to 24 h after the end). Perfil › Recados lists them until 24 h after the event ends (my_messages, 0268).
  */
 export function recadosLinkVisible(
   unread: number,
