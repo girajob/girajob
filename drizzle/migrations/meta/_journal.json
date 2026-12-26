@@ -1898,6 +1898,13 @@
       "when": 1798294603328,
       "tag": "0270_saida_identificada",
       "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1798318152844,
+      "tag": "0271_aplicar_0270_saida_identificada",
+      "breakpoints": true
     }
   ]
 }

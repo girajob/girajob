@@ -472,6 +472,7 @@ export type Database = {
           day_no: number | null
           ends_at: string
           entry_code: string | null
+          exit_confirmed_at: string | null
           exit_fee_waived: boolean
           exit_note: string | null
           exit_outcome: string | null
@@ -517,6 +518,7 @@ export type Database = {
           day_no?: number | null
           ends_at: string
           entry_code?: string | null
+          exit_confirmed_at?: string | null
           exit_fee_waived?: boolean
           exit_note?: string | null
           exit_outcome?: string | null
@@ -560,6 +562,7 @@ export type Database = {
           day_no?: number | null
           ends_at?: string
           entry_code?: string | null
+          exit_confirmed_at?: string | null
           exit_fee_waived?: boolean
           exit_note?: string | null
           exit_outcome?: string | null
@@ -866,6 +869,7 @@ export type Database = {
           logo_url: string | null
           name: string
           owner_id: string | null
+          pay_requires_exit: boolean
           phone: string | null
           postal_code: string | null
           publish_trusted: boolean
@@ -894,6 +898,7 @@ export type Database = {
           logo_url?: string | null
           name: string
           owner_id?: string | null
+          pay_requires_exit?: boolean
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
@@ -921,6 +926,7 @@ export type Database = {
           logo_url?: string | null
           name?: string
           owner_id?: string | null
+          pay_requires_exit?: boolean
           phone?: string | null
           postal_code?: string | null
           publish_trusted?: boolean
@@ -6481,6 +6487,10 @@ export type Database = {
         }[]
       }
       company_uses_packages: { Args: { _company: string }; Returns: boolean }
+      confirm_exit: {
+        Args: { _booking: string; _reason?: string }
+        Returns: undefined
+      }
       confirm_hire: { Args: { _app: string }; Returns: string }
       confirm_kit: { Args: { _booking: string }; Returns: number }
       confirm_presence: { Args: { _booking: string }; Returns: undefined }
@@ -6566,6 +6576,7 @@ export type Database = {
         Returns: Json
       }
       events_plans_on: { Args: Record<PropertyKey, never>; Returns: boolean }
+      exit_ready: { Args: { _booking: string }; Returns: boolean }
       expand_job_role: {
         Args: { _ask_referral?: boolean; _extra: number; _job_role: string }
         Returns: Json
@@ -7626,6 +7637,10 @@ export type Database = {
         Args: { _booking: string; _method: string; _proof: string }
         Returns: string
       }
+      portaria_check_out: {
+        Args: { _booking: string; _method: string }
+        Returns: undefined
+      }
       portaria_events: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -8037,6 +8052,10 @@ export type Database = {
       }
       set_company_blocked: {
         Args: { _blocked: boolean; _company: string; _reason?: string }
+        Returns: undefined
+      }
+      set_company_pay_requires_exit: {
+        Args: { _company: string; _on: boolean }
         Returns: undefined
       }
       set_company_size: {
