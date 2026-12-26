@@ -5,7 +5,7 @@ import { bookingDone } from "@/lib/hired";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { BellRing, CalendarDays, GraduationCap, MapPin, QrCode, ShieldAlert } from "lucide-react";
+import { BellRing, CalendarDays, GraduationCap, MapPin, QrCode, ShieldAlert, Wallet } from "lucide-react";
 import { IncidentDialog } from "@/components/incidents";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState, PageHeader, Spinner, StatusPill } from "@/components/gj";
 import { myBookingsQuery } from "@/lib/pro-queries";
-import { brl, errMsg, fmtDate, fmtShift, fmtTime } from "@/lib/format";
+import { errMsg, fmtDate, fmtTime } from "@/lib/format";
 import { myWaitlistQuery } from "@/lib/presence-queries";
 import { canConfirmNow, confirmBadge } from "@/lib/presence";
 import { ProCheckin } from "@/components/pro-checkin";
@@ -95,25 +95,28 @@ function Agenda() {
               <div className="space-y-3">
                 {(list as typeof upcoming).map((b) => (
                   <div key={b.id} className="animate-rise rounded-2xl border bg-card p-4 shadow-card">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="font-bold">{b.jobs?.title}</div>
-                        {b.role_label && <div className="font-semibold text-primary">{b.role_label}</div>}
-                        <div className="text-sm text-muted-foreground">{fmtDate(b.starts_at)} · chegue até {fmtTime(b.starts_at)}, fim {fmtTime(b.ends_at)} · {payLine(b.pay_amount ?? b.jobs?.pay_amount, b.job_roles?.commission_pct)}</div>
-                        <div className="mt-1 flex items-center gap-1 text-sm"><MapPin className="size-3.5" />{b.jobs?.address ?? b.jobs?.venue_name} · {b.jobs?.city}</div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-lg font-extrabold leading-tight">{b.jobs?.title}</div>
+                        {b.role_label && <div className="text-sm font-bold uppercase tracking-wide text-primary">{b.role_label}</div>}
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="shrink-0">
                         {canConfirmNow(b, now) ? (
                           <Link to="/profissional/confirmar/$id" params={{ id: b.id }} className="rounded-full bg-cta px-3 py-1.5 text-xs font-extrabold tracking-wide text-cta-foreground shadow-cta">{b.confirm_deadline ? confirmBadge(b.confirm_deadline) : "CONFIRMAR PRESENÇA"}</Link>
                         ) : (
                           b.no_show_at ? <StatusPill status="blocked" label="Falta" />
-                            : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at ? "Trabalhou" : b.jobs?.status === "closed" && new Date(b.ends_at) > now ? "Evento encerrado" : b.confirmed_at ? "Presença confirmada" : "Contratado") : b.cancel_reason === "evento_cancelado" ? "Evento cancelado" : undefined} />
-                        )}
-                        {b.status === "confirmed" && !done(b) && (
-                          <Button size="sm" variant="outline" onClick={() => showQr(b.id)}><QrCode /> QR Code</Button>
+                            : <StatusPill status={b.status} label={b.status === "confirmed" ? (b.checked_out_at ? "Trabalhou" : b.jobs?.status === "closed" && new Date(b.ends_at) > now ? "Evento encerrado" : b.checked_in_at && new Date(b.ends_at) <= now ? "Evento terminou" : b.checked_in_at ? "Trabalhando" : b.confirmed_at ? "Presença confirmada" : "Contratado") : b.cancel_reason === "evento_cancelado" ? "Evento cancelado" : undefined} />
                         )}
                       </div>
                     </div>
+                    <ul className="mt-3 space-y-1.5 text-sm">
+                      <li className="flex items-start gap-2"><CalendarDays className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><span>{shiftLine(b.starts_at, b.ends_at)}</span></li>
+                      <li className="flex items-start gap-2"><Wallet className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><span className="font-semibold">{payLine(b.pay_amount ?? b.jobs?.pay_amount, b.job_roles?.commission_pct)}</span></li>
+                      <li className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><span className="min-w-0">{b.jobs?.address ?? b.jobs?.venue_name} · {b.jobs?.city}</span></li>
+                    </ul>
+                    {b.status === "confirmed" && !done(b) && (
+                      <Button variant="outline" className="mt-3 w-full" onClick={() => showQr(b.id)}><QrCode /> Mostrar meu QR Code</Button>
+                    )}
                     {training.data?.get(b.id) && (training.data.get(b.id)!.pending ? (
                       <div className="mt-3 rounded-xl bg-cta-soft p-3">
                         <p className="flex items-center gap-1.5 text-sm font-bold text-cta-ink"><GraduationCap className="size-4" /> A empresa mandou um treinamento</p>
@@ -171,4 +174,12 @@ function Agenda() {
       </Dialog>
     </div>
   );
+}
+
+const TZ = "America/Sao_Paulo";
+const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: TZ });
+/** "sex., 25 de dez. · chegue até 15:00 · termina às 16:00", with the end day when the event ends on another day. */
+function shiftLine(starts: string, ends: string) {
+  const end = dayKey(starts) === dayKey(ends) ? `termina às ${fmtTime(ends)}` : `termina ${fmtDate(ends)} às ${fmtTime(ends)}`;
+  return `${fmtDate(starts)} · chegue até ${fmtTime(starts)} · ${end}`;
 }

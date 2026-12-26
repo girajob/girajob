@@ -80,6 +80,7 @@ export function ProCheckin({ booking, gateExit = false }: { booking: Booking; ga
           <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-success"><LogIn className="size-4 shrink-0" /> Entrada às {fmtTime(booking.checked_in_at)}</p>
           {canSelfExit
             ? <Button variant="outline" size="sm" disabled={busy} onClick={() => void send("out")}><LogOut /> {busy ? "Conferindo…" : "Registrar saída"}</Button>
+            : gateExit && new Date(booking.ends_at).getTime() <= Date.now() ? <span className="text-right text-xs text-muted-foreground">O evento terminou: a portaria registra a sua saída</span>
             : gateExit && lastMinutes ? <span className="text-right text-xs text-muted-foreground">Na saída, passe na portaria</span>
             : !booking.leave_requested_at && !asking && <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setAsking(true)}>Preciso sair antes</Button>}
         </div>
