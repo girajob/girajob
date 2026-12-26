@@ -73,21 +73,34 @@ export function HiredTeam({ jobId, canAct = false, canLists = false }: { jobId: 
   return (
     <section aria-labelledby="equipe-titulo" className="rounded-2xl border bg-card p-4 shadow-card">
       <h2 id="equipe-titulo" className="text-lg font-extrabold">Equipe contratada <span className="font-normal text-muted-foreground">({team.length})</span></h2>
-      <p className="mb-3 text-sm text-muted-foreground">Toque na pessoa para ver a foto grande e o histórico.</p>
+      <p className="mb-3 text-sm text-muted-foreground">Toque na pessoa para ver a foto grande e o histórico, ou ligue direto pelo cartão.</p>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {team.map((r) => {
           const p = pendency(r);
           return (
-            <li key={r.application_id}>
-              <button type="button" onClick={() => setOpen(r)} className="flex w-full flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition hover:border-primary">
+            <li key={r.application_id} className="flex flex-col overflow-hidden rounded-2xl border bg-card transition hover:border-primary">
+              <button type="button" onClick={() => setOpen(r)} className="flex flex-1 flex-col items-center gap-1.5 p-3 pb-2 text-center">
                 <PersonPhoto path={r.avatar_url} name={r.full_name} className="size-20 text-xl" />
-                <span className="line-clamp-1 text-sm font-bold">{r.full_name ?? "Profissional"}</span>
-                {r.role_label && <span className="line-clamp-1 text-xs text-muted-foreground">{r.role_label}</span>}
-                {phoneLinks(phones.data?.get(r.booking_id!)) && <span className="text-xs font-semibold tabular-nums">{phoneLinks(phones.data?.get(r.booking_id!))!.text}</span>}
+                <span className="line-clamp-2 text-sm font-bold leading-tight">{r.full_name ?? "Profissional"}</span>
+                {r.role_label && <span className="line-clamp-1 text-[11px] font-bold uppercase tracking-wide text-primary">{r.role_label}</span>}
                 <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-bold", TONE[p.tone])}>{p.text}</span>
                 {leaves.data?.has(r.booking_id!) && <span className="rounded-md bg-destructive px-1.5 py-0.5 text-[11px] font-bold text-destructive-foreground">Pediu para sair</span>}
                 {exits.data?.get(r.booking_id!) && <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-bold", exits.data.get(r.booking_id!)!.exit_outcome === "dispensado_pago" ? "bg-muted text-foreground" : "bg-destructive/10 text-destructive")}>{EXIT_LABEL[exits.data.get(r.booking_id!)!.exit_outcome]}</span>}
+                <span className="text-[11px] font-semibold text-muted-foreground">Ver histórico</span>
               </button>
+              {(() => {
+                const tel = phoneLinks(phones.data?.get(r.booking_id!));
+                if (!tel) return null;
+                return (
+                  <div className="border-t bg-muted/40 px-2 py-2">
+                    <p className="mb-1.5 flex items-center justify-center gap-1 text-xs font-bold tabular-nums"><Phone className="size-3.5 text-muted-foreground" /> {tel.text}</p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <a href={tel.tel} aria-label={`Ligar para ${r.full_name ?? "a pessoa"}`} className="flex items-center justify-center gap-1 rounded-lg border bg-card py-1.5 text-xs font-bold"><Phone className="size-3.5" /> Ligar</a>
+                      <a href={tel.whatsapp} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${r.full_name ?? "a pessoa"}`} className="flex items-center justify-center gap-1 rounded-lg border bg-card py-1.5 text-xs font-bold text-success"><MessageCircle className="size-3.5" /> WhatsApp</a>
+                    </div>
+                  </div>
+                );
+              })()}
             </li>
           );
         })}
