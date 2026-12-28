@@ -160,7 +160,7 @@ function Agenda() {
           <DialogHeader><DialogTitle>Sua identificação</DialogTitle></DialogHeader>
           {qr && (
             <div className="flex flex-col items-center gap-3">
-              <div className="rounded-2xl bg-card p-3"><QRCodeSVG value={qr} size={220} /></div>
+              <div className="rounded-2xl bg-white p-3"><QRCodeSVG value={qr} size={220} /></div>
               {entryCode && (
                 <div className="text-center">
                   <p className="text-xs text-muted-foreground">Sem QR? Diga este código na portaria</p>

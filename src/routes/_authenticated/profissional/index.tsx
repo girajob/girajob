@@ -63,7 +63,7 @@ function ProHome() {
       <ProOpenFees />
       <HowItWorksCard audience="pro" />
       <InstallAppCard audience="pro" />
-      <section className="animate-rise relative overflow-hidden rounded-3xl bg-hero p-6 text-primary-foreground">
+      <section className="animate-rise relative overflow-hidden rounded-3xl bg-hero p-6 text-white">
         <SeasonHeroDecor />
         <Mascot entrance="inicio" className="absolute right-3 top-3 w-24 sm:right-5 sm:w-32" />
         <p className="relative pr-28 text-sm opacity-80 sm:pr-36">Olá, {p?.full_name?.split(" ")[0] ?? "profissional"} 👋</p>

@@ -109,12 +109,12 @@ export function PaymentThreadDialog({ paymentId, onClose }: { paymentId: string;
                 <div className="flex flex-wrap gap-2">
                   {t.party === "empresa" && t.status !== "com_girajob" && <Button variant="cta" disabled={busy} onClick={() => void send("reply")}>Enviar resposta</Button>}
                   {t.party === "empresa" && t.status === "com_girajob" && <p className="text-sm text-muted-foreground">O profissional disse que ainda não recebeu. A equipe GiraJob está analisando e avisa vocês dois.</p>}
-                  {t.party === "profissional" && (t.status === "aberta" || t.status === "respondida") && <Button disabled={busy} onClick={() => void send("received")} className="bg-success text-white hover:bg-success/90">Recebi</Button>}
+                  {t.party === "profissional" && (t.status === "aberta" || t.status === "respondida") && <Button disabled={busy} onClick={() => void send("received")} className="bg-success text-white dark:text-background hover:bg-success/90">Recebi</Button>}
                   {t.party === "profissional" && t.status === "respondida" && <Button variant="outline" disabled={busy} onClick={() => void send("still")}>Ainda não recebi</Button>}
                   {t.party === "profissional" && t.status === "com_girajob" && <p className="text-sm text-muted-foreground">A equipe GiraJob está analisando e avisa você.</p>}
                   {t.party === "girajob" && (
                     <>
-                      <Button disabled={busy || text.trim().length < 5} onClick={() => void send("paid")} className="bg-success text-white hover:bg-success/90">Foi pago</Button>
+                      <Button disabled={busy || text.trim().length < 5} onClick={() => void send("paid")} className="bg-success text-white dark:text-background hover:bg-success/90">Foi pago</Button>
                       <Button variant="destructive" disabled={busy || text.trim().length < 5} onClick={() => void send("unpaid")}>Não foi pago</Button>
                     </>
                   )}

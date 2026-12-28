@@ -566,7 +566,7 @@ export function JobForm({ job, copyFrom }: { job?: Job | null; copyFrom?: Job | 
             <div className="flex flex-wrap gap-2">
               {roles.map((r, i) => (
                 <span key={i} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold" style={{ background: roleColor(i).soft, color: roleColor(i).ink }}>
-                  {r.label.trim() || `Cargo ${i + 1}`} <span className="rounded-full bg-white/70 px-1.5 text-xs">{r.positions || 0}</span>
+                  {r.label.trim() || `Cargo ${i + 1}`} <span className="rounded-full bg-white/70 dark:bg-black/30 px-1.5 text-xs">{r.positions || 0}</span>
                 </span>
               ))}
             </div>

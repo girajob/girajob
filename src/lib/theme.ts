@@ -49,9 +49,16 @@ export function themeVars(t: BrandTheme): Record<string, string> {
   };
 }
 
+/** Brand colors go in a ":root" rule (not inline styles), so the dark mode's ":root.dark" rule can win over them. */
 export function applyTheme(t: BrandTheme) {
-  const root = document.documentElement;
-  for (const [k, v] of Object.entries(themeVars(t))) root.style.setProperty(k, v);
+  const css = `:root{${Object.entries(themeVars(t)).map(([k, v]) => `${k}:${v}`).join(";")}}`;
+  let el = document.getElementById("gj-brand-theme") as HTMLStyleElement | null;
+  if (!el) {
+    el = document.createElement("style");
+    el.id = "gj-brand-theme";
+    document.head.appendChild(el);
+  }
+  el.textContent = css;
 }
 
 export async function fetchTheme(): Promise<BrandTheme> {

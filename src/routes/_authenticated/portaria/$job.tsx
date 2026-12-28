@@ -188,12 +188,12 @@ function Gate() {
 
   if (ok) {
     return (
-      <div role="status" className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-success p-6 text-center text-white">
-        <span className="grid size-28 place-items-center rounded-full bg-white text-success"><Check className="size-16" strokeWidth={3} /></span>
+      <div role="status" className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-success p-6 text-center text-white dark:bg-[#15803d]">
+        <span className="grid size-28 place-items-center rounded-full bg-white text-success dark:text-[#15803d]"><Check className="size-16" strokeWidth={3} /></span>
         <p className="font-display text-5xl font-extrabold">ACESSO OK</p>
         <p className="text-2xl font-bold">{ok.name}</p>
         <p className="text-lg opacity-90">Entrada às {fmtTime(ok.at)}</p>
-        <Button size="lg" className="mt-6 h-14 w-full max-w-sm bg-white text-lg font-bold text-success hover:bg-white/90" onClick={() => setOk(null)}>Próxima pessoa</Button>
+        <Button size="lg" className="mt-6 h-14 w-full max-w-sm bg-white text-lg font-bold text-success dark:text-[#15803d] hover:bg-white/90" onClick={() => setOk(null)}>Próxima pessoa</Button>
       </div>
     );
   }
