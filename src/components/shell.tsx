@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut, Menu, type LucideIcon } from "lucide-react";
+import { ColorModeToggle } from "@/components/color-mode-toggle";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +29,7 @@ function NavLinks({ nav, onPick }: { nav: NavItem[]; onPick?: () => void }) {
             activeProps={{ className: "bg-sidebar-accent !opacity-100 text-sidebar-primary" }}>
             <n.icon className="size-5" /> {n.label}
             {!!n.count && (
-              <span className={cn("ml-auto min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5", n.alert ? "bg-destructive text-white" : "text-[#ffb48a]")}
+              <span className={cn("ml-auto min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5", n.alert ? "bg-destructive text-white dark:text-background" : "text-[#ffb48a]")}
                 aria-label={`${n.count} pendente${n.count > 1 ? "s" : ""}`}>{n.count}</span>
             )}
           </Link>
@@ -58,7 +59,7 @@ export function AppShell({ nav, children, badge, brand }: { nav: NavItem[]; chil
   return (
     <div className="min-h-screen md:flex print:block print:min-h-0">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground md:flex print:hidden">
-        <div className="px-2 py-2"><Logo light /></div>
+        <div className="flex items-center justify-between gap-2 px-2 py-2"><Logo light /><ColorModeToggle className="hover:bg-sidebar-accent" /></div>
         {badge && <span className="mx-2 mt-1 w-fit rounded-full bg-sidebar-accent px-2 py-0.5 text-[11px] font-bold">{badge}</span>}
         {brand && <div className="mx-2 mt-4">{brand}</div>}
         <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
@@ -72,7 +73,10 @@ export function AppShell({ nav, children, badge, brand }: { nav: NavItem[]; chil
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:hidden print:hidden">
           {brand ?? <Logo />}
-          <Button size="sm" variant="ghost" onClick={signOut} aria-label="Sair"><LogOut /></Button>
+          <div className="flex items-center gap-1">
+            <ColorModeToggle className="hover:bg-muted" />
+            <Button size="sm" variant="ghost" onClick={signOut} aria-label="Sair"><LogOut /></Button>
+          </div>
         </header>
         <main className="mx-auto max-w-6xl overflow-x-clip px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8 print:max-w-none print:p-0">{children}</main>
       </div>

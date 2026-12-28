@@ -113,6 +113,60 @@
   --shadow-cta: 0 10px 24px -10px rgb(240 122 46 / 0.6);
 }
 
+/* Modo escuro das áreas logadas (src/lib/color-mode.ts põe .dark no <html>). ":root.dark" vence as cores da marca,
+   que o admin grava em ":root" (src/lib/theme.ts). Papel impresso, QR e logos continuam claros. */
+:root.dark {
+  --background: #0d0822;
+  --foreground: #f4ede2;
+  --card: #1a1330;
+  --card-foreground: #f4ede2;
+  --popover: #1a1330;
+  --popover-foreground: #f4ede2;
+  --primary: #b48cff;
+  --primary-foreground: #0d0822;
+  --primary-soft: #2a1260;
+  --secondary: #261c40;
+  --secondary-foreground: #f4ede2;
+  --muted: #261c40;
+  --muted-foreground: #a9a1b8;
+  --accent: #33280c;
+  --accent-foreground: #ffd36b;
+  --cta: #f07a2e;
+  --cta-foreground: #0d0822;
+  --cta-soft: #3b2116;
+  --cta-ink: #ffb48a;
+  --success: #5fd38a;
+  --success-soft: #12301f;
+  --warning: #f5c142;
+  --warning-soft: #33280c;
+  --destructive: #ff6b78;
+  --destructive-foreground: #0d0822;
+  --destructive-soft: #3a141a;
+  --border: #3b2f5c;
+  --input: #6d6580;
+  --ring: #b48cff;
+  --chart-1: #b48cff;
+  --chart-2: #f07a2e;
+  --chart-3: #f5c142;
+  --chart-4: #f4ede2;
+  --chart-5: #e85ad6;
+  --navy: #0d0822;
+  --sidebar: #080515;
+  --sidebar-foreground: #f4ede2;
+  --sidebar-primary: #c4a6f7;
+  --sidebar-primary-foreground: #0d0822;
+  --sidebar-accent: #261c40;
+  --sidebar-accent-foreground: #f5c142;
+  --sidebar-border: #261c40;
+  --sidebar-ring: #c4a6f7;
+  --gradient-hero: linear-gradient(135deg, #170f2e, #3a1580 55%, #5b12e0);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-cta: 0 10px 24px -10px rgb(240 122 46 / 0.45);
+}
+:root.dark #gj-boot { background: #0d0822; }
+:root.dark .gj-boot-bar { background: #261c40; }
+:root.dark .gj-boot-bar::after { background: #b48cff; }
+
 @layer base {
   * {
     border-color: var(--color-border);

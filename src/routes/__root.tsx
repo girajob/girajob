@@ -17,6 +17,7 @@ import { clearRef, pendingRef, readRef, saveRef } from "@/lib/share";
 import { Toaster } from "@/components/ui/sonner";
 import { PullToRefresh } from "@/components/pull-refresh";
 import { applyTheme, fetchTheme } from "@/lib/theme";
+import { applyColorMode, COLOR_MODE_SCRIPT } from "@/lib/color-mode";
 import { registerNoticesWorker } from "@/lib/push";
 import { captureInstallPrompt } from "@/lib/install";
 import appCss from "../styles.css?url";
@@ -145,14 +146,16 @@ function removeBoot() {
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body style={{ backgroundColor: "#fcf8f2" }}>
+      <body style={{ backgroundColor: "var(--background, #fcf8f2)" }}>
         {/* Opening screen for the signed-in areas, drawn on the phone only (they would be blank until the app loads).
             Created by this script, not by React, so hydration never sees it; RootComponent removes it when the first
             screen is ready. Public pages arrive already drawn and never get it. */}
+        {/* Dark mode before the first paint (signed-in areas only); rules in src/lib/color-mode.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: COLOR_MODE_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         {children}
         <Scripts />
@@ -169,6 +172,11 @@ function RootComponent() {
     void registerNoticesWorker().catch(() => {});
   }, []);
   useEffect(() => { captureInstallPrompt(); }, []);
+  // Dark mode only inside the signed-in areas: re-checked on every page change (public pages stay light).
+  useEffect(() => {
+    applyColorMode(router.state.location.pathname);
+    return router.subscribe("onResolved", (e) => applyColorMode(e.toLocation.pathname));
+  }, [router]);
   useEffect(() => installBottomBarFix(), []);
   // A tapped notice (sw.js) asks the open app to show its page.
   useEffect(() => {

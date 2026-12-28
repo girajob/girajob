@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { useMe } from "@/lib/session";
 import { useSignOut } from "@/components/shell";
+import { ColorModeToggle } from "@/components/color-mode-toggle";
 
 export const Route = createFileRoute("/_authenticated/portaria")({
   head: () => ({ meta: [{ title: "Portaria — GiraJob" }] }),
@@ -23,6 +24,7 @@ function GateLayout() {
         <Link to="/portaria" className="font-display text-lg font-extrabold">Gira<span className="text-[#f07a2e]">Job</span></Link>
         <span className="rounded-md bg-sidebar-accent px-2 py-0.5 text-[11px] font-bold tracking-wider">PORTARIA</span>
         <span className="ml-auto truncate text-sm opacity-80">{me?.profile?.full_name ?? ""}</span>
+        <ColorModeToggle className="hover:bg-sidebar-accent" />
         <button type="button" onClick={() => void signOut()} aria-label="Sair" className="grid size-10 place-items-center rounded-xl hover:bg-sidebar-accent"><LogOut className="size-5" /></button>
       </header>
       <main className="mx-auto max-w-2xl p-4 print:max-w-none print:p-0"><Outlet /></main>

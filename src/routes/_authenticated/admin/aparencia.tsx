@@ -49,7 +49,7 @@ function Appearance() {
           </label>
         ))}
       </div>
-      <div className="mt-5 rounded-2xl bg-hero p-5 text-primary-foreground">
+      <div className="mt-5 rounded-2xl bg-hero p-5 text-white">
         <div className="font-display text-xl font-extrabold">Prévia</div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button>Botão principal</Button>

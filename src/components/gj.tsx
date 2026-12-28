@@ -11,7 +11,7 @@ import { useMediaUrl } from "@/lib/media";
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("font-display text-xl font-extrabold tracking-tight", light ? "text-primary-foreground" : "text-primary", className)}>
+    <span className={cn("font-display text-xl font-extrabold tracking-tight", light ? "text-white" : "text-primary", className)}>
       Gira<span className="text-cta">Job</span>
     </span>
   );

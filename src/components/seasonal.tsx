@@ -29,7 +29,7 @@ export function SeasonBanner({ audience }: { audience: "pro" | "company" }) {
     setHidden(true);
   };
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-hero p-5 pr-12 text-primary-foreground">
+    <section className="relative overflow-hidden rounded-3xl bg-hero p-5 pr-12 text-white">
       <SeasonDecorArt kind={s.decor} />
       <div className="relative">
         <p className="font-display text-2xl font-extrabold">{s.title}</p>

@@ -8,7 +8,7 @@ const MAX_ZOOM = 15; // positions are approximate; zooming further would suggest
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
 
 function pinIcon(p: MapPin, selected: boolean) {
-  const tone = p.match ? "border-cta bg-cta text-cta-foreground" : "border-border bg-white text-slate-500";
+  const tone = p.match ? "border-cta bg-cta text-cta-foreground" : "border-border bg-card text-muted-foreground";
   const ring = selected ? "outline outline-2 outline-offset-1 outline-primary" : "";
   return L.divIcon({
     className: "",
@@ -18,7 +18,7 @@ function pinIcon(p: MapPin, selected: boolean) {
   });
 }
 function clusterIcon(count: number, match: boolean, selected: boolean) {
-  const tone = match ? "border-cta bg-cta text-cta-foreground" : "border-border bg-white text-slate-500";
+  const tone = match ? "border-cta bg-cta text-cta-foreground" : "border-border bg-card text-muted-foreground";
   const ring = selected ? "outline outline-2 outline-offset-1 outline-primary" : "";
   return L.divIcon({
     className: "",
